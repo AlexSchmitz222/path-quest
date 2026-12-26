@@ -225,7 +225,9 @@ Alte Dateien bleiben nach jedem Update lesbar.
 - **Regionen:** laden, aktualisieren, löschen, Größe und Stand, wartende Punkte.
 - **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, Strecken speichern, Genauigkeit,
   Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API je Start, Karte mit Link,
-  kein Download).
+  kein Download). Aufgeteilt in Unterseiten wie in Plate Quest: Die Seite selbst ist nur eine kurze Liste von Gruppen (Darstellung und
+  Sprache · Sammeln · Aufnahme · Karten und Updates · Töne und Effekte · Daten und Info), jede öffnet ihre eigene Seite. Gruppen,
+  Schreibweisen und Texte sind dieselben wie dort. Unter der Liste: Rückmeldung, Einführung, Zurücksetzen.
 - **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle drei
   vorgewählt, mindestens eine; mit dem Hinweis „Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst“),
   Standortrecht, Online-Karte, Update-Prüfung.

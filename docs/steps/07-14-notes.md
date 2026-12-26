@@ -51,5 +51,16 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
 - 12: Plakettenheft; Dialog bei neuer Plakette oder neuem Rang nach etwa 1,8 s; `showRankIcon` mit dem echten Rang; „Nächstes Ziel“;
   Teilen als Bild. Widget mit Rang und Kilometern ohne Orte, Vorlage in Plate Quest: `PlateWidget.kt`, `layout/widget.xml`, `layout-v31`.
   Rang-Seite: `RankView` aus Paket 6b mit `settings.shownRank`, dazu `rankName`.
+- 13: Die Einstellungen sind eine Liste von Unterseiten (`SettingsPage.kt`, `SettingsGroup`), **gruppiert und benannt wie in Plate Quest**.
+  Gebaut: `LOOK`, `COLLECTING` (Gamification, Tagesserie), `EFFECTS`, `ABOUT`, darunter `GALLERY` (`parent = ABOUT`). Neu dazu:
+  - `COLLECTING`: oben Wegarten und Hardcore-Modus.
+  - `RECORDING` „Aufnahme“ / “Recording” nach `COLLECTING`: Fortbewegungsart, Genauigkeit, Strecken speichern. Gibt es in Plate Quest nicht.
+  - `ONLINE` „Karten und Updates“ / “Maps and updates” vor `EFFECTS`: Online-Karten, Nach Updates suchen, „Jetzt nach Updates suchen“.
+  - `ABOUT`: vor der Galerie Import & Export, Lizenzen, Neuigkeiten (je `parent = ABOUT`), nach ihr GitHub, zuletzt die Version.
+  - Unter der Liste mit `SectionTitle`: „Rückmeldung“ (Problem melden), „Einführung“ (erneut zeigen), „Zurücksetzen“ (Einstellungen, App).
+- 13: **Texte aus Plate Quest übernehmen**, gleiche Schlüssel, nur „Kennzeichen“ und „Funde“ tauschen: `online_maps*`, `update_*`, `import_export`,
+  `export_*`, `import_*`, `licences*`, `licence_*`, `changelog`, `github_link`, `report_problem*`, `feedback_section`, `introduction`,
+  `repeat_welcome`, `reset_*`, `onboarding_*`, `welcome_*`. Die Anleitung listet sie fertig auf, damit Sonnet nicht nachschlagen muss.
+- 11: Ist eine Aufnahme fertig, einmal `rememberTick()`; so steht es im Text der Vibration. 12: „Tagesserie“ / “Day streak” heißt sie überall.
 - 13: Neuigkeiten, „Jetzt suchen“, Problem melden, Lizenzen, Einstellungen und App zurücksetzen, klare Meldung bei beschädigter Datei.
 - 14: Breite Bildschirme. `tools/build.sh lint` ohne unbenutzte Symbole.

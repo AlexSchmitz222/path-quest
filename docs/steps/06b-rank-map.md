@@ -144,7 +144,7 @@ fest und unabhängig von den Systemfarben. Ein `#…` in der Datei ist eine fest
 - Nach seiner Szene blendet jeder Gast wieder aus, und das Wahrzeichen (Hahn, Eule, Schiff) kommt zurück. Das gilt auch bei „Animationen aus“, dort ohne Überblenden.
 - `withFrameNanos` nur, solange sich etwas bewegt. Verlassen der Seite oder `ON_STOP` beendet Ton und Szene, die Ruhelage steht dann da.
 - **Animationen aus** (`rememberMotion()` ist `false`): keine Bewegung. Karte sofort in der neuen Größe, beim Tipp das Standbild (`t = null`) und der Ton.
-- Töne nur mit `settings.surpriseSounds`.
+- Töne nur mit `settings.game && settings.surpriseSounds`: Ohne Gamification ist der Schalter nicht zu sehen.
 
 **Bedienung:** Die Karte ist ein Knopf (`Role.Button`, ohne Ripple) mit Beschreibung und `onClickLabel`. Unter der Karte: Name (`headlineSmall`), `collected`, `ProgressBar`, `missing`, dann sieben Punkte
 mit Häkchen (`ic_check`) für erreichte Ränge in einer `AppCard`. Die Punkte sind für TalkBack **ein** Text („Rang 3 von 7“). Bei 200 % Schrift wird nichts abgeschnitten.
@@ -189,7 +189,7 @@ object Glow {
 ## Teil 6: `app/GlowLayer.kt` und Anschluss
 - `Celebrations`: `rides`, `ridesPlayed`, `ride()` weg. Neu `fun glow(great: Boolean = false)` und `var roads: suspend () -> Collection<Line> = { emptyList() }` („Paket 8 liefert die gesammelten Linien“). Ein Aufruf,
   während es leuchtet, tut nichts.
-- `GlowLayer()` steht in `CelebrationLayer()` an der Stelle von `Rides`. Linien und Netz abseits des Hauptthreads vorbereiten, dann starten Dunkelheit und Ton (`glow`/`greatGlow` über `SoundClock`, nur mit `surpriseSounds`) zusammen.
+- `GlowLayer()` steht in `CelebrationLayer()` an der Stelle von `Rides`. Linien und Netz abseits des Hauptthreads vorbereiten, dann starten Dunkelheit und Ton (`glow`/`greatGlow` über `SoundClock`, nur mit `game && surpriseSounds`) zusammen.
   Das vorbereitete Netz nicht behalten.
 - **Nichts gesammelt:** die Straßen aus `rank_map.tsv` mit `PathMeasure` alle 7 Einheiten abtasten, `near = 526`.
 - **Zeichnen** (`vorlage.js`, `GLOW`, `mix`, `frame`): erst die ganze Fläche, dann alle Ringe, dann je Ring mit `light = a > 0` zwei Höfe und der Kern. Alle Deckkräfte mal `dark`. Hell oder dunkel nach dem Design der App
@@ -206,7 +206,7 @@ object Glow {
 - Ein Tipp beendet das Leuchten mit dem Ton. Darunterliegendes ist solange nicht bedienbar. Beim Abspielen einmal für TalkBack ansagen (`liveRegion`).
 - **Animationen aus:** ein Standbild 2 s lang (`t = 1,8`, groß `t = 5`), mit Ton.
 - `MainScreen`: `Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }`, Kommentar anpassen.
-- `SettingsPage`: letzte Zeile vor `DesignGallery` ist `InfoRow(ic_information_outline, stringResource(R.string.version, BuildConfig.VERSION_NAME))`. Fünf Tipps mit höchstens 900 ms Abstand: `tick()` und `glow()`.
+- `SettingsPage`: Die Zeile mit der Version steht schon auf der Unterseite „Daten und Info“ (`AppVersion()`). Fünf Tipps mit höchstens 900 ms Abstand: `tick()` und `glow()`.
   Mit `pointerInput`/`detectTapGestures`, nicht `clickable`: Es bleibt ein Geheimnis, TalkBack soll keinen Knopf ohne Wirkung ansagen.
 - `AppSettings`: `vehicleSounds` heißt jetzt `surpriseSounds`. **Der gespeicherte Schlüssel bleibt `"vehicle_sounds"`** (Kommentar dazu).
 - `DesignGallery`: statt „Danger“-Fahrt und `RankRoad`: `RankView` mit „Next rank“ sowie Knöpfe „Glow“ und „Great glow“.
@@ -215,15 +215,13 @@ object Glow {
 
 | Name | Englisch | Deutsch |
 |---|---|---|
-| `surprise_sounds` (statt `vehicle_sounds`) | Surprise sounds | Überraschungstöne |
-| `surprise_sounds_short` | For the rank map and a hidden surprise | Für die Rang-Karte und eine versteckte Überraschung |
+| `surprise_sounds`, `_short`, `_hint` (statt `vehicle_sounds…`) | Text unverändert | Text unverändert |
 | `play_sound` (statt `vehicle_play`) | Play the sound | Ton abspielen |
 | `rank_map` | Imaginary map, newest landmark: %1$s | Erfundene Landkarte, neuestes Wahrzeichen: %1$s |
 | `landmark_0` … `landmark_6` | House, Farm, Village, Forest, Town, Mountains, Sea | Haus, Bauernhof, Dorf, Wald, Stadt, Berge, Meer |
 | `rank_of` | Rank %1$d of %2$d | Rang %1$d von %2$d |
 | `glow_running` | Your collected roads light up | Deine gesammelten Wege leuchten auf |
 | `glow_running_empty` | A little map lights up | Eine kleine Karte leuchtet auf |
-| `version` | Version %1$s | Version %1$s |
 
 `rank_here` entfällt. Symbol der Einstellung: `ic_image_filter_hdr` statt `ic_car`; `ic_car` löschen, falls danach unbenutzt.
 
@@ -263,7 +261,7 @@ object Glow {
 | `light` vor der Welle / weit dahinter / bei `all = 1` | 0 / 0,28 / 1 |
 
 ## Im Emulator ansehen (`tools/emu.sh`, immer mit Fenster)
-Über die Gestaltungsgalerie am Ende der Einstellungen: alle 7 Ränge, jeder Gast mindestens einmal, Ankunft mit Zoom; hell, dunkel, Systemfarben; 200 % Schrift; Animationen aus
+Über die Design-Galerie (Einstellungen, „Daten und Info“): alle 7 Ränge, jeder Gast mindestens einmal, Ankunft mit Zoom; hell, dunkel, Systemfarben; 200 % Schrift; Animationen aus
 (`settings put global animator_duration_scale 0`, danach zurück auf 1); beide Leuchten ohne gesammelte Wege, **hell und dunkel**; 5-mal auf „Version“; Wischfolge hoch, hoch, runter, runter, links, rechts, links, rechts; App währenddessen
 verlassen (kein Ton läuft weiter). Bilder mit dem Entwurf vergleichen: `docs/entwurf/rang-und-leuchten.html?light#r4.6` (`?dark`; Zahl = Rang und Anteil, `b` dahinter = Gast, `@1.7` = Sekunde).
 Update prüfen: Vorversion installieren, „Überraschungstöne“ ausschalten, neue Version darüber: bleibt aus.

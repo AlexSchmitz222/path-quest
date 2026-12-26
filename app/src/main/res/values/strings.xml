@@ -27,30 +27,42 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="dynamic_colors">Dynamic colours</string>
-    <string name="dynamic_colors_short">Colours of your wallpaper</string>
-    <string name="dynamic_colors_unsupported">From Android 12 on</string>
+    <string name="dynamic_colors_hint">Use the colours of your wallpaper</string>
+    <string name="dynamic_unsupported">Needs Android 12 or newer</string>
+    <string name="rank_icon">Rank as app icon</string>
+    <string name="rank_icon_short">The app icon shows your rank</string>
+    <string name="rank_icon_hint">The colour of the app icon shows your rank, from grey for “First steps” to gold for “Living atlas”. Some launchers show it a moment late, and a shortcut you placed yourself may need to be placed again.</string>
+    <string name="language_label">Language</string>
     <string name="language_system">System</string>
     <string name="language_en">English</string>
     <string name="language_de">Deutsch</string>
 
-    <string name="settings_game">Ranks and stickers</string>
-    <string name="game">Show ranks and stickers</string>
-    <string name="game_more">Without them the app shows only your kilometres and shares. It keeps counting, so nothing is lost when you switch them on again.</string>
-    <string name="streak">Show days in a row</string>
-    <string name="rank_icon">Rank as app icon</string>
-    <string name="rank_icon_short">The icon takes the colour of your rank</string>
-    <string name="rank_icon_more">From grey for “First steps” to gold for “Living atlas”. Some home screens move the icon when it changes, or show the new one only after a moment.</string>
+    <string name="settings_collecting">Collecting</string>
+    <string name="gamification">Gamification</string>
+    <string name="gamification_short">Ranks, stickers, streaks, confetti</string>
+    <string name="gamification_hint">Ranks, stickers, streaks and confetti. Off leaves the plain collection and the statistics; your roads and stickers stay and come back when you switch it on.</string>
+    <string name="day_streak">Day streak</string>
+    <string name="day_streak_short">Count the days in a row</string>
+    <string name="day_streak_hint">Counts the days in a row you made a recording: the line on the progress page and its stickers. Switch it off to collect without a streak; nothing is lost, switch it on again and the streak is back.</string>
 
     <string name="settings_effects">Sounds and effects</string>
     <string name="confetti">Confetti</string>
-    <string name="confetti_short">For new stickers and finished districts</string>
+    <string name="confetti_short">Confetti for stickers and districts</string>
+    <string name="confetti_hint">A big burst for stickers, ranks and complete districts, a small one for every recording and every complete street.</string>
     <string name="celebration_sound">Sound with the confetti</string>
-    <string name="celebration_sound_short">Silent when the phone is</string>
+    <string name="celebration_sound_short">A sound for a new sticker</string>
+    <string name="celebration_sound_hint">A short party horn when you earn a sticker, reach a rank or complete a district. Stays silent when the phone is on silent or vibrate.</string>
+    <string name="haptics">Vibration feedback</string>
+    <string name="haptics_short">Vibrate when a recording is done</string>
+    <string name="haptics_hint">A short vibration when a recording is done and for hidden surprises.</string>
     <string name="vehicle_sounds">Surprise sounds</string>
-    <string name="vehicle_sounds_short">For the little extras in the app</string>
+    <string name="vehicle_sounds_short">Sounds for the little surprises</string>
+    <string name="vehicle_sounds_hint">Sounds that belong to the little surprises in the app. Stays silent when the phone is on silent or vibrate.</string>
     <string name="vehicle_play">Play the sound</string>
-    <string name="haptics">Vibration</string>
-    <string name="haptics_short">A short one when something is done</string>
+
+    <string name="settings_about">Data and about</string>
+    <string name="design_gallery">Design gallery</string>
+    <string name="version">Version %1$s</string>
 
     <string name="rank_0">First steps</string>
     <string name="rank_1">Around the corner</string>

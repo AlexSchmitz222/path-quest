@@ -32,13 +32,15 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 - Stored keys and formats never change (`AppSettings`, `core` ids, files); old data stays readable, with a test.
 - Always load all kinds of roads; the user's choice only decides what is collected, counted and shown.
 - Below zoom 10 (`MapDetail.ROADS_FROM`) the map shows no roads at all, only districts: empty, hatched, filled.
-- No new dependencies. Plate Quest (`../plate-quest`) is read only and not needed.
+- No new dependencies. Plate Quest (`../plate-quest`) is read only; needed only for its texts (below).
 
 ## User interface
 
 - Every text in `values/strings.xml` and `values-de/strings.xml` in the same change; numbers and plurals through resources.
 - Terms: Strecke/track, Aufnahme/recording, Weg/road, Wegart/kind of road, Region/region, Kreis/district, Gemeinde/
   municipality, Plakette/sticker, Rang/rank, gesammelt/collected.
+- Wording, spelling and grouping follow Plate Quest: for anything it has too, take its text from `../plate-quest/app/src/main/res/
+  values*/strings.xml` and swap only the subject (plate/find → road/track). Read there with `grep`, never the whole file.
 - Building blocks: `SubPage`, `PillButton` (`Primary` once per page), `ToolButton` in headers, `FilledRow` for anything
   tappable in a list, `SettingToggle`, `ChoiceGroup` for 2 or 3 options, `InfoButton` for longer explanations, `AppCard`,
   `EmptyState`, `Reveal`. `TextButton` only in dialogs.

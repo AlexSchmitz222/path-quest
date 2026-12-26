@@ -27,30 +27,42 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="dynamic_colors">Dynamische Farben</string>
-    <string name="dynamic_colors_short">Farben deines Hintergrundbilds</string>
-    <string name="dynamic_colors_unsupported">Ab Android 12</string>
+    <string name="dynamic_colors_hint">Farben des Hintergrundbilds verwenden</string>
+    <string name="dynamic_unsupported">Ab Android 12</string>
+    <string name="rank_icon">Rang als App-Symbol</string>
+    <string name="rank_icon_short">Das App-Symbol zeigt deinen Rang</string>
+    <string name="rank_icon_hint">Die Farbe des App-Symbols zeigt deinen Rang, von Grau für „Erste Schritte“ bis Gold für „Lebender Atlas“. Manche Launcher zeigen es mit etwas Verzögerung, und eine selbst angelegte Verknüpfung muss eventuell neu angelegt werden.</string>
+    <string name="language_label">Sprache</string>
     <string name="language_system">System</string>
     <string name="language_en">English</string>
     <string name="language_de">Deutsch</string>
 
-    <string name="settings_game">Ränge und Plaketten</string>
-    <string name="game">Ränge und Plaketten zeigen</string>
-    <string name="game_more">Ohne sie zeigt die App nur deine Kilometer und Anteile. Gezählt wird weiter, beim Einschalten ist also nichts verloren.</string>
-    <string name="streak">Tage in Folge zeigen</string>
-    <string name="rank_icon">Rang als App-Symbol</string>
-    <string name="rank_icon_short">Das Symbol trägt die Farbe deines Rangs</string>
-    <string name="rank_icon_more">Von Grau für „Erste Schritte“ bis Gold für „Lebender Atlas“. Manche Startbildschirme verschieben das Symbol beim Wechsel oder zeigen das neue erst nach einem Moment.</string>
+    <string name="settings_collecting">Sammeln</string>
+    <string name="gamification">Gamification</string>
+    <string name="gamification_short">Ränge, Plaketten, Serien, Konfetti</string>
+    <string name="gamification_hint">Ränge, Plaketten, Serien und Konfetti. Aus bleibt die reine Sammlung mit der Statistik; deine Wege und Plaketten bleiben erhalten und sind wieder da, wenn du es einschaltest.</string>
+    <string name="day_streak">Tagesserie</string>
+    <string name="day_streak_short">Tage in Folge zählen</string>
+    <string name="day_streak_hint">Zählt die Tage in Folge, an denen du eine Aufnahme gemacht hast: die Zeile auf der Fortschrittsseite und ihre Plaketten. Schalte sie aus, um ohne Serie zu sammeln; es geht nichts verloren, schaltest du sie wieder ein, ist die Serie zurück.</string>
 
     <string name="settings_effects">Töne und Effekte</string>
     <string name="confetti">Konfetti</string>
-    <string name="confetti_short">Für neue Plaketten und fertige Kreise</string>
+    <string name="confetti_short">Konfetti bei Plaketten und Kreisen</string>
+    <string name="confetti_hint">Ein großer Schwall für Plaketten, Ränge und abgeschlossene Kreise, ein kleiner für jede Aufnahme und jede fertige Straße.</string>
     <string name="celebration_sound">Ton beim Konfetti</string>
-    <string name="celebration_sound_short">Bleibt still, wenn das Handy lautlos ist</string>
+    <string name="celebration_sound_short">Ton bei einer neuen Plakette</string>
+    <string name="celebration_sound_hint">Ein kurzer Tröten-Ton, wenn du eine Plakette oder einen Rang erreichst oder einen Kreis abschließt. Bleibt still, wenn das Handy lautlos oder auf Vibration steht.</string>
+    <string name="haptics">Vibrationsrückmeldung</string>
+    <string name="haptics_short">Vibration nach einer Aufnahme</string>
+    <string name="haptics_hint">Eine kurze Vibration, wenn eine Aufnahme fertig ist, und bei versteckten Überraschungen.</string>
     <string name="vehicle_sounds">Überraschungstöne</string>
-    <string name="vehicle_sounds_short">Zu den kleinen Extras in der App</string>
+    <string name="vehicle_sounds_short">Töne zu den kleinen Überraschungen</string>
+    <string name="vehicle_sounds_hint">Töne, die zu den kleinen Überraschungen in der App gehören. Bleibt still, wenn das Handy auf lautlos oder Vibration steht.</string>
     <string name="vehicle_play">Ton abspielen</string>
-    <string name="haptics">Vibration</string>
-    <string name="haptics_short">Kurz, wenn etwas geschafft ist</string>
+
+    <string name="settings_about">Daten und Info</string>
+    <string name="design_gallery">Design-Galerie</string>
+    <string name="version">Version %1$s</string>
 
     <string name="rank_0">Erste Schritte</string>
     <string name="rank_1">Um die Ecke</string>

@@ -197,6 +197,17 @@ fun InfoRow(
     if (onClick == null) row(modifier) else FilledRow(Modifier.clickable(onClick = onClick)) { row(modifier.padding(horizontal = Spacing.medium)) }
 }
 
+/** A row that only opens another page: a symbol, the title and an arrow. */
+@Composable
+fun LinkRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) = FilledRow(Modifier.clickable(onClick = onClick)) {
+    ListItem(
+        headlineContent = { Text(stringResource(title)) },
+        leadingContent = { SymbolIcon(icon, null) },
+        trailingContent = { SymbolIcon(R.drawable.ic_chevron_right, null) },
+        colors = rowColors(),
+    )
+}
+
 /**
  * A switch row: the title, at most one [short] line under it, and a longer explanation behind an [InfoButton] ([more]).
  * [compact] (the introduction, which explains things itself) shows the title only.

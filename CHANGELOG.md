@@ -10,6 +10,6 @@ All notable changes to this project are documented here. The format follows
 
 - App frame with the pages map, record and progress, in light and dark, English and German.
 - Map of Germany that shows only the districts from far away: outlined, hatched or filled.
-- Settings for theme, colours of the system, language, ranks and stickers, confetti, sounds and vibration; the app icon can take
-  the colour of the rank.
+- Settings in groups, each on a page of its own: theme, dynamic colours, language, gamification, day streak, confetti, sounds and
+  vibration; the app icon can show the rank.
 - Road data for German districts, built from OpenStreetMap, and the matching of recorded points to roads.

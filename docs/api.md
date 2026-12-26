@@ -79,14 +79,15 @@ SubPage(title, onBack, modifier, actions) { … };  EmptyState(icon, text);  App
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active, enabled)
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more)
-InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing)
+InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
 ProgressBar(fraction);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode)
 
 // Celebrations.kt, RankRoad.kt, SettingsPage.kt: they follow the settings themselves
 class Celebrations { fun big(); fun small(); fun ride() };  rememberTick(): () -> Unit   // CelebrationLayer() is already in MainScreen
 RankRoad(current, from: List<String>, share, missing: String?, modifier);  rankName(rank): Int   // string resource
-SettingsGroup(title) { … };  DesignGallery()   // debug builds only, at the end of the settings
+SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title)
+DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 
 // RoadMap.kt, BaseMap.kt, MapPage.kt
 data class RoadMapContent(val districts: String, val missing: String, val collected: String)   // GeoJSON from MapJson

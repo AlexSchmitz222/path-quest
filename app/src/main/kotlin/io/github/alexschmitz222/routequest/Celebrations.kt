@@ -34,9 +34,11 @@ fun CelebrationLayer() {
     val app = LocalContext.current.app
     val settings = app.settings
     val now = app.celebrations
-    Confetti(now.big, now.bigPlayed, settings.celebrationSound, settings.confetti) { now.bigPlayed = it }
-    Confetti(now.small, now.smallPlayed, sound = false, enabled = settings.confetti, small = true) { now.smallPlayed = it }
-    Rides(now.rides, now.ridesPlayed, { null to settings.vehicleSounds }) { now.ridesPlayed = it }
+    // Without the game its switches are hidden, so what they stand for has to stay off.
+    val confetti = settings.game && settings.confetti
+    Confetti(now.big, now.bigPlayed, settings.game && settings.celebrationSound, confetti) { now.bigPlayed = it }
+    Confetti(now.small, now.smallPlayed, sound = false, enabled = confetti, small = true) { now.smallPlayed = it }
+    Rides(now.rides, now.ridesPlayed, { null to (settings.game && settings.vehicleSounds) }) { now.ridesPlayed = it }
 }
 
 /** A short vibration when something is done, if the user wants it. */

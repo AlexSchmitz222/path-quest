@@ -9,5 +9,5 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 - Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.
 - Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
-- Einstellungen für Design, Systemfarben, Sprache, Ränge und Plaketten, Konfetti, Töne und Vibration. Das App-Symbol kann die Farbe
-  des Rangs tragen.
+- Einstellungen in Gruppen, jede auf einer eigenen Seite: Design, dynamische Farben, Sprache, Gamification, Tagesserie, Konfetti,
+  Töne und Vibration. Das App-Symbol kann den Rang zeigen.
