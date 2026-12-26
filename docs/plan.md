@@ -23,7 +23,7 @@ sein.
 | Repos | `route-quest` (App) und `route-quest-roads` (nur Wegedaten, ODbL) |
 | Logo | Kachel Braun `#865e3c`, weißes MDI-Icon `map-marker-path` |
 | Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß |
-| Wegedaten | je Region einmal laden, danach offline; Version 1 nur Deutschland |
+| Wegedaten | je Region laden, von selbst nach der Aufnahme (Schalter) oder von Hand, danach offline; Version 1 nur Deutschland |
 | Wegarten | der Nutzer wählt, was er sammelt: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege |
 | Karte | offline nur das Wegenetz; online zusätzlich eine vollständige Karte darunter |
 | Online-Karte | Frage in der Einführung, bis zur Antwort aus |
@@ -74,8 +74,8 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
   Ausschalten fragt die App, ob vorhandene Strecken gelöscht werden.
 - Weder Cloud-Backup noch Übertragung auf ein neues Gerät durch Android: `allowBackup=false` **und**
   `data_extraction_rules.xml`, das beides ausschließt. Sicherung nur als Export durch den Nutzer.
-- Netz nur auf Wunsch: Region laden (verrät GitHub grob die Gegend), Online-Karte (verrät dem Kartenserver den
-  Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte und Update-Prüfung sind bis zur Antwort aus.
+- Netz nur auf Wunsch: Region laden, von Hand oder mit dem Schalter automatisch (verrät GitHub grob die Gegend), Online-Karte (verrät dem Kartenserver den
+  Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte, automatisches Laden und Update-Prüfung sind bis zur Antwort aus.
 - Der Kachel-Zwischenspeicher von MapLibre auf dem Gerät ist aus, weil er angesehene Gegenden verrät. Er
   liegt nur im Arbeitsspeicher (im Emulator geprüft: keine Dateien nach der Online-Karte).
 - Grenze: Die eingefärbte Karte zeigt weiterhin, **wo** man war, auch rund ums Zuhause.
@@ -103,6 +103,24 @@ dann zu Fuß 11 bis 18 % der gesammelten Straßen falsch statt höchstens etwa 2
 der App fragt nach dem neuesten Release und bekäme sonst die Wegedaten. Die Formatversion steht im Namen des Index
 (`index-1.json`); findet eine ältere App ihren Index nicht mehr, bittet sie um ein App-Update. Geladene Regionen
 funktionieren weiter. Beide Repos müssen öffentlich sein. Neu gebaut wird etwa vierteljährlich.
+
+**Warum Dateien statt JSON-API:** Miesbach hat als Datei 0,7 MB, dieselben Daten als JSON 1,7 MB gepackt und 9,2 MB entpackt. GitHub Pages
+erlaubt je Seite 1 GB und etwa 100 GB Datenverkehr im Monat, Releases haben keine solche Gesamtgrenze. Die App braucht nur statische
+Dateien über HTTPS; die Adresse des Index steht an einer Stelle (`ROADS_URL`).
+
+**Umzug ohne App-Update:** Der Index bleibt auf GitHub und darf mit `files` auf einen anderen Speicherort zeigen (eigene Nextcloud, Webserver).
+Die Prüfsummen kommen weiter von GitHub. Der Betreiber dieses Servers sieht dann IP-Adresse und Kreis, deshalb nennt die App ihn beim Laden.
+Start mit GitHub, ein eigener Server erst bei Bedarf: Bei GitHub sieht der Inhaber keine IP-Adressen, nur die Zahl der Downloads je Datei.
+GitHub Pages hilft davor nicht als Proxy: Es liefert nur feste Dateien, und nach einer Weiterleitung fragt das Handy den Server doch direkt.
+
+**Automatisch laden** (Schalter „Wegedaten automatisch laden“, Frage in der Einführung, dort „An“ vorausgewählt):
+- **An:** Nach einer Aufnahme lädt die offene App die fehlenden Kreise und gleicht die wartenden Punkte ab. Automatisch Geladenes belegt
+  höchstens 50 MB, dann räumt die App auf. Jede Region lässt sich fest behalten.
+- **Aus:** Regionen lädt der Nutzer selbst, sie bleiben, bis er sie löscht.
+- **Nie während der Aufnahme** (sonst sähe GitHub live den Kreis, und es kostet Akku) und **immer ganze Kreise** (kleinere Stücke
+  verrieten den Ort genauer).
+- Gesammeltes und Zahlen hängen nicht an der Datei. Sie dient dem Abgleich und zeigt die noch fehlenden Wege.
+- Fehlt bei neuen Wegedaten die alte Datei, wird ungenauer neu zugeordnet. **Noch zu messen.**
 
 **Welche Region?** Die Kreisumrisse in der App sind stark vereinfacht (Abweichung bis etwa 440 m). Sie bestimmen nur,
 welche Region **angeboten** wird: jede, deren Umriss höchstens 1 km von einem Punkt entfernt ist. 22 Kreisnamen gibt
@@ -234,7 +252,7 @@ Alte Dateien bleiben nach jedem Update lesbar.
   löschen mit „Rückgängig“).
 - **Fortschritt:** Kilometer, Anteile je Gemeinde, Kreis, Land, fertige Straßen, Plaketten, Rang. **Teilen** als Bild
   nur mit Prozenten, Rang und Plaketten: keine Karte, keine Ortsnamen unterhalb des Landes.
-- **Regionen:** laden, aktualisieren, löschen, Größe und Stand, wartende Punkte.
+- **Regionen:** laden, behalten, aktualisieren, löschen, Größe und Stand, wartende Punkte.
 - **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, Strecken speichern, Genauigkeit,
   Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API je Start, Karte mit Link,
   kein Download). Aufgeteilt in Unterseiten wie in Plate Quest: Die Seite selbst ist nur eine kurze Liste von Gruppen (Darstellung und
@@ -242,7 +260,7 @@ Alte Dateien bleiben nach jedem Update lesbar.
   Schreibweisen und Texte sind dieselben wie dort. Unter der Liste: Rückmeldung, Einführung, Zurücksetzen.
 - **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle drei
   vorgewählt, mindestens eine; mit dem Hinweis „Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst“),
-  Standortrecht, Online-Karte, Update-Prüfung.
+  Standortrecht, Wegedaten automatisch laden, Online-Karte, Update-Prüfung.
 
 **GPX-Import** sammelt nur Wege und ändert keine Summen, sonst zählte eine zweimal importierte Datei doppelt. Die
 Fortbewegungsart wählt der Nutzer. Die Strecke wird nur bei eingeschaltetem Speichern behalten.

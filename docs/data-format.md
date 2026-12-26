@@ -33,6 +33,9 @@ The number is the format version. An app that does not find its index asks for a
   "municipalities": {"09182132": ["Name", metres of streets, of tracks, of paths, number of named streets]}}]}
 ```
 
+Optional: `"files": "https://example.org/roads/"`, the folder of the road files if they are not beside the index. Only `https`,
+ending in `/`. The hashes still come from the index, so another host cannot change a file unnoticed. `build.py` does not write it yet.
+
 ## `<district>.roads.gz`
 
 Gzip around one block of bytes. Numbers are unsigned LEB128 (7 bits per byte, lowest first, top bit: more follows).

@@ -20,12 +20,24 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
 - `BuildConfig.ROADS_URL` (Debug: `tools/emu.sh roads` auf diesem Rechner, geprüft erreichbar). Index `index-1.json`, 404 heißt „App aktualisieren“.
 - Weitere Länder (Plan, Abschnitt 2) nicht bauen, aber nicht verbauen: Kennungen nie zerlegen außer an **einer** Stelle, die Kreis und
   Land einer deutschen Gemeinde liefert. Texte sagen „noch keine Wegedaten für diese Gegend“ statt „außerhalb Deutschlands“.
-- Der Index wird nur auf Knopfdruck geladen, nie beim Öffnen der Seite. Ein Download nach dem anderen, abbrechbar, läuft beim
+- Der Index wird nur auf Knopfdruck oder mit „automatisch laden“ geladen, nie beim Öffnen der Seite. Ein Download nach dem anderen, abbrechbar, läuft beim
   Seitenwechsel weiter. In eine temporäre Datei, höchstens so viele Bytes wie im Index, SHA-256 prüfen, probelesen, dann atomar umbenennen.
 - Aktualisieren: neu lesen → `Relocation.find(neu, linien, alt)` → speichern → **danach** Datei umbenennen. Ein Absturz dazwischen
   schadet nicht. Aktualität über die SHA-256 der Datei, kein Zusatzfeld.
 - 401 Kreise brauchen eine `LazyColumn` (`SubPage` scrollt selbst): neuer Baustein `ListPage`. Suche, gruppiert nach Land; Ländernamen als Texte.
 - Danach wartende Punkte abgleichen, `Progress.done` neu rechnen, `setDone`.
+- Feld `files` im Index (`docs/data-format.md`) von Anfang an lesen und testen: fehlt es, liegen die Dateien neben dem Index; nur `https`, sonst
+  Index ablehnen. Zeigt es auf einen anderen Rechner als `ROADS_URL`, nennt die Seite „Regionen“ dessen Namen, und automatisch wird erst
+  nach einer neuen Zustimmung geladen.
+- **Automatisch laden** (Plan 4.1): neuer Schalter in `AppSettings`, Schlüssel `"auto_roads"`, Standard aus, bis die Einführung gefragt hat.
+  - Auslöser: Es gibt wartende Punkte, die App ist offen und keine Aufnahme läuft. Nie aus dem Dienst. Dann auch den Index laden.
+    Fehler: Punkte bleiben liegen (30 Tage), Hinweis mit „Erneut versuchen“, keine Schleife.
+  - Automatisch Geladenes in `cacheDir/roads` (Android darf es löschen, das muss überall wie „nicht geladen“ gelten), Behaltenes und
+    von Hand Geladenes in `filesDir/roads`. „Behalten“ verschiebt nur.
+  - Über 50 MB: löschen, was gerade weder für wartende Punkte noch für die Zusammenfassung oder den Kartenausschnitt nötig ist, sonst
+    in zufälliger Reihenfolge. **Keine Zeit der letzten Nutzung speichern**, auch kein Dateidatum (auf 0 setzen): Es verriete, wann man wo war.
+  - Kreis ohne Datei auf der Karte: Knopf „Wege laden“, nicht von selbst beim Verschieben.
+  - Vorher messen: `Relocation.find` ohne `alt` über ein Jahr Kartenänderungen. Sind deutlich mehr als 2 % falsch, dem Inhaber zeigen.
 
 ## 8 Karte
 - Fertig und im Emulator angesehen: Ebenen, Zoomgrenze, Schraffur, Antippen eines Kreises, hell/dunkel, online/offline, keine Kacheln auf dem Gerät.
@@ -57,7 +69,7 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
   Gebaut: `LOOK`, `COLLECTING` (Gamification, Tagesserie), `EFFECTS`, `ABOUT`, darunter `GALLERY` (`parent = ABOUT`). Neu dazu:
   - `COLLECTING`: oben Wegarten und Hardcore-Modus.
   - `RECORDING` „Aufnahme“ / “Recording” nach `COLLECTING`: Fortbewegungsart, Genauigkeit, Strecken speichern. Gibt es in Plate Quest nicht.
-  - `ONLINE` „Karten und Updates“ / “Maps and updates” vor `EFFECTS`: Online-Karten, Nach Updates suchen, „Jetzt nach Updates suchen“.
+  - `ONLINE` „Karten und Updates“ / “Maps and updates” vor `EFFECTS`: Wegedaten automatisch laden / “Load road data automatically”, Online-Karten, Nach Updates suchen, „Jetzt nach Updates suchen“.
   - `ABOUT`: vor der Galerie Import & Export, Lizenzen, Neuigkeiten (je `parent = ABOUT`), nach ihr GitHub, zuletzt die Version.
   - Unter der Liste mit `SectionTitle`: „Rückmeldung“ (Problem melden), „Einführung“ (erneut zeigen), „Zurücksetzen“ (Einstellungen, App).
 - 13: **Texte aus Plate Quest übernehmen**, gleiche Schlüssel, nur „Kennzeichen“ und „Funde“ tauschen: `online_maps*`, `update_*`, `import_export`,
