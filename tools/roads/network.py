@@ -4,7 +4,7 @@
 An edge runs from junction to junction inside one municipality and is cut into pieces of at most 50 m. Some lines
 only accompany a street: the second carriageway of a divided road, a sidewalk, a cycleway beside the road. The same holds
 for the second track of a railway. They are needed to match a track, but the street or line must count once. Their pieces are "accompanying" and name the counted
-pieces ("mains") they stand for.
+pieces ("mains") they stand for. So is a piece whose line another counted piece already has, in either direction.
 """
 
 import math
@@ -182,7 +182,7 @@ def _nearest(a, b, d) -> dict:
 
 
 def link_accompanying(edges: list[Edge]) -> None:
-    """Finds second carriageways, paths beside streets and second tracks and links their pieces to the counted ones.
+    """Finds second carriageways, paths beside streets, second tracks and twins and links their pieces to the counted ones.
 
     An edge can be partly accompanying: it is then split, so that every edge is either counted or not.
     """
@@ -198,6 +198,7 @@ def link_accompanying(edges: list[Edge]) -> None:
     _link_carriageways(edges, p, beside, links)
     _link_paths(edges, p, street, beside, links)
     _link_tracks(edges, p, beside, links)
+    _link_twins(edges, beside, links)  # last: it looks at what is still counted
 
     out, begin_piece = [], 0
     ids = np.full(n, -1)
@@ -225,6 +226,22 @@ def link_accompanying(edges: list[Edge]) -> None:
         if out[i].beside:
             out[i].links = [sorted(place[m] for m in links[old] if not beside[m]) for old in pieces]
     edges[:] = out
+
+
+def _link_twins(edges, beside, links) -> None:
+    """Rounding can give two pieces of a kind the same points, also the other way round. Only one of them may count."""
+    lines = [(e.kind, min(part, part[::-1])) for e in edges for start, end in zip([0, *e.cuts], e.cuts)
+             for part in [tuple(e.points[start:end + 1])]]
+    unnamed = [not e.name for e in edges for _ in e.cuts]
+    first, twin_of = {}, {}
+    # A named piece first, so that no street loses its name to a twin without one.
+    for i in sorted(np.nonzero(~beside)[0].tolist(), key=unnamed.__getitem__):
+        if first.setdefault(lines[i], i) != i:
+            twin_of[i] = first[lines[i]]
+    for i, linked in enumerate(links):
+        links[i] = {twin_of.get(m, m) for m in linked}
+    for i, main in twin_of.items():
+        beside[i], links[i] = True, {main}
 
 
 def _link_carriageways(edges, p, beside, links) -> None:

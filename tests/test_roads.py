@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Tests of tools/roads. Run: python -m unittest discover tests (needs numpy and shapely)."""
+"""Tests of tools/roads. Run: python -m unittest discover tests (needs numpy, shapely and osmium)."""
 
 import math
 import sys
@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "tools" / "roads"))
 
+import build as builder  # noqa: E402
 import classify  # noqa: E402
 import network  # noqa: E402
 import packformat  # noqa: E402
@@ -220,6 +221,62 @@ class Tracks(unittest.TestCase):
         street = way({"highway": "residential", "name": "A"}, (0, 0), (300, 0))
         edges = build(street, way({"railway": "tram"}, (0, 3), (300, 3)))
         self.assertEqual(0, total(edges, beside=True))
+
+
+class Twins(unittest.TestCase):
+    """Pieces with the same kind and points, in either direction, count once."""
+
+    PATH = {"highway": "path"}
+
+    def check(self, edges, meters):
+        def either_way(points):
+            return min(points, points[::-1])
+
+        lines = [(e.kind, tuple(either_way(e.points[a:b + 1])))
+                 for e in edges if not e.beside for a, b in zip([0, *e.cuts], e.cuts)]
+        self.assertEqual(len(set(lines)), len(lines))
+        self.assertAlmostEqual(meters, total(edges, beside=False), delta=1)
+        sums = builder.sums(edges, {"09182132": ("Name", None)})["09182132"]
+        self.assertAlmostEqual(meters, sum(sums[1:5]), delta=1)
+        for e in edges:
+            if e.beside:
+                for a, b, links in zip([0, *e.cuts], e.cuts, e.links):
+                    self.assertEqual([either_way(e.points[a:b + 1])], [either_way(self.line(edges, m)) for m in links])
+
+    def line(self, edges, link):
+        edge, piece = link
+        self.assertFalse(edges[edge].beside)
+        return edges[edge].points[([0, *edges[edge].cuts])[piece]:edges[edge].cuts[piece] + 1]
+
+    def test_the_same_line_counts_once(self):
+        for copies in (2, 3):
+            with self.subTest(copies=copies):
+                self.check(build(*[way(self.PATH, (0, 0), (120, 0))] * copies), 120)
+
+    def test_the_same_line_the_other_way_round_counts_once(self):
+        self.check(build(way(self.PATH, (0, 0), (120, 0)), way(self.PATH, (120, 0), (0, 0))), 120)
+
+    def test_only_the_shared_part_of_an_edge(self):
+        short = way(self.PATH, (0, 0), (40, 0))
+        self.check(build(short, way(self.PATH, (0, 0), (40, 0), (80, 0))), 80)
+
+    def test_the_named_twin_is_counted(self):
+        unnamed, named = way({"highway": "residential"}, (0, 0), (40, 0)), way(
+            {"highway": "residential", "name": "A"}, (0, 0), (40, 0))
+        edges = build(unnamed, named)
+        self.check(edges, 40)
+        self.assertEqual(["A"], [e.name for e in edges if not e.beside])
+        self.assertEqual(1, builder.sums(edges, {"09182132": ("Name", None)})["09182132"][5])
+
+    def test_another_kind_is_another_line(self):
+        edges = build(way(self.PATH, (0, 0), (40, 0)), way({"highway": "track"}, (0, 0), (40, 0)))
+        self.assertEqual(0, total(edges, beside=True))
+
+    def test_what_accompanied_a_twin_stands_for_the_counted_one(self):
+        street = way({"highway": "residential", "name": "A"}, (0, 0), (40, 0))
+        edges = build(street, street, way({"highway": "footway", "footway": "sidewalk"}, (0, 8), (40, 8)))
+        self.assertAlmostEqual(40, total(edges, beside=False), delta=1)
+        self.assertTrue(all(links for e in edges if e.beside for links in e.links))
 
 
 class Format(unittest.TestCase):

@@ -23,6 +23,8 @@ Needs Python with `osmium`, `shapely` and `numpy`. Tests: `python -m unittest di
 - **Accompanying**: a line that is needed to match a track but must not count: the second carriageway of a divided road, a
   sidewalk or cycleway beside a street, a crossing, the second track of a railway, a siding, a crossover. Its pieces name the
   counted pieces they stand for, possibly none.
+- **Twins**: pieces of the same kind with the same points, in either direction (short bits that rounding lays on each other).
+  One is counted and the others accompany it.
 - **Parallel tracks** of the same family (trains, trams, narrow gauge …) up to 25 m apart are one line, even if they belong to two
   railways: satellites cannot tell them apart. The longest track is the counted one.
 
