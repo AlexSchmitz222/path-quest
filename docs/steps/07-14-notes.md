@@ -18,6 +18,8 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
 
 ## 7 Regionen
 - `BuildConfig.ROADS_URL` (Debug: `tools/emu.sh roads` auf diesem Rechner, geprüft erreichbar). Index `index-1.json`, 404 heißt „App aktualisieren“.
+- Weitere Länder (Plan, Abschnitt 2) nicht bauen, aber nicht verbauen: Kennungen nie zerlegen außer an **einer** Stelle, die Kreis und
+  Land einer deutschen Gemeinde liefert. Texte sagen „noch keine Wegedaten für diese Gegend“ statt „außerhalb Deutschlands“.
 - Der Index wird nur auf Knopfdruck geladen, nie beim Öffnen der Seite. Ein Download nach dem anderen, abbrechbar, läuft beim
   Seitenwechsel weiter. In eine temporäre Datei, höchstens so viele Bytes wie im Index, SHA-256 prüfen, probelesen, dann atomar umbenennen.
 - Aktualisieren: neu lesen → `Relocation.find(neu, linien, alt)` → speichern → **danach** Datei umbenennen. Ein Absturz dazwischen
@@ -64,3 +66,5 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
 - 11: Ist eine Aufnahme fertig, einmal `rememberTick()`; so steht es im Text der Vibration. 12: „Tagesserie“ / “Day streak” heißt sie überall.
 - 13: Neuigkeiten, „Jetzt suchen“, Problem melden, Lizenzen, Einstellungen und App zurücksetzen, klare Meldung bei beschädigter Datei.
 - 14: Breite Bildschirme. `tools/build.sh lint` ohne unbenutzte Symbole.
+- 14: Screenshots ins README, in `docs/screenshots/`: Karte weit weg und nah, Aufnahme, Fortschritt mit wachsender Karte, Kartenleuchten; hell und
+  dunkel. **Nur mit simulierten Fahrten im Emulator**, nie mit echten Wegen des Inhabers: Sie würden zeigen, wo jemand unterwegs ist.

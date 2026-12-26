@@ -11,7 +11,8 @@ Kein Android, keine Dateien, keine Uhr: „heute“ kommt immer als Parameter.
 ## Begriffe
 - **Stück:** ein Hauptstück aus den Wegedaten, bis etwa 50 m lang. `id` gilt nur innerhalb einer geladenen Region.
 - **Kennung eines Gebiets:** Gemeinde 8 Ziffern (`09182132`), Kreis die ersten 5, Land die ersten 2. Immer
-  `String`, sonst geht die führende Null verloren.
+  `String`, sonst geht die führende Null verloren. Andere Länder kommen später mit eigenen Kennungen (`AT-70416`): Kein Code in
+  `Progress` darf Länge oder Ziffern einer Kennung voraussetzen.
 - **Wegart** (`RoadKind`, vorhanden): `STREET`, `TRACK` (Feld- und Waldwege), `PATH` (Fuß-, Rad-, Wanderwege). Der Nutzer
   wählt, welche er sammelt; nicht gewählte sind in `collected` nie enthalten.
 - **Straße:** alle Stücke der Art `STREET` mit demselben Namen in derselben Gemeinde.
@@ -60,8 +61,8 @@ object Progress {
     fun done(pieces: List<RoadPiece>, collected: Set<Int>): Map<String, AreaSum>
     /** Everything there is, per municipality (the build script writes the same numbers into the index). */
     fun total(pieces: List<RoadPiece>): Map<String, AreaSum>
-    /** Rolls municipalities up to areas of [digits] digits: 8 municipality, 5 district, 2 state. */
-    fun areas(done: Map<String, AreaSum>, total: Map<String, AreaSum>?, digits: Int): List<AreaProgress>
+    /** Rolls municipalities up to larger areas; [areaOf] names the area of a municipality, in Germany its first 5 or 2 digits. */
+    fun areas(done: Map<String, AreaSum>, total: Map<String, AreaSum>?, areaOf: (String) -> String): List<AreaProgress>
     /** Missing pieces of named streets that are at least 70 % collected but not done yet. */
     fun gaps(pieces: List<RoadPiece>, collected: Set<Int>): Set<Int>
     /** State of an area, looking only at the [kinds] the user collects. [hardcore]: complete only when nothing is missing. */
@@ -108,7 +109,7 @@ object Ranks {
   90 % der Straßenlänge ist. Unbekannte Kennungen in `collected` werden ignoriert.
 - `total`: dieselbe Zählung für alle Stücke; `streets` ist die Zahl verschiedener Straßennamen.
 - Name leer oder `null`: zählt nur nach Länge.
-- `areas`: Gemeinden aus `done` **und** `total`, nach den ersten `digits` Ziffern zusammengefasst, nach Kennung sortiert.
+- `areas`: Gemeinden aus `done` **und** `total`, nach `areaOf` zusammengefasst, nach Kennung sortiert.
   `total == null` ergibt überall `total = null`. Fehlt nur eine Gemeinde in `total`, zählt sie dort als 0.
 - Anteil: `null` ohne `total` oder bei Gesamtlänge 0, sonst auf höchstens 1,0 begrenzt.
 - `gaps`: nicht gesammelte Stücke benannter Straßen, deren Anteil mindestens 70 %, aber unter 90 % ist.
@@ -163,7 +164,8 @@ object Ranks {
 | Gleicher Name in 2 Gemeinden | 2 Straßen in `total` |
 | Straße ohne Namen; Weg mit Namen | Länge zählt, `streets = 0`, keine Lücken |
 | Unbekannte Kennung in `collected` | ignoriert |
-| `areas` mit 5 und 2 Stellen aus `09182132`, `09182120`, `09162000` | `09162`, `09182`; `09` mit der Summe |
+| `areas` mit `{ it.take(5) }` und `{ it.take(2) }` aus `09182132`, `09182120`, `09162000` | `09162`, `09182`; `09` mit der Summe |
+| `areas` mit `{ it }` aus `09182132` und `AT-70416` | beide, unverändert |
 | `areas` mit `total = null` | Anteile `null` |
 | Gemeinde nur in `total` | `done` 0, Anteil 0,0 |
 | `done` größer als `total` (alter Index) | Anteil 1,0 |

@@ -41,6 +41,18 @@ sein.
 Strecken mit anderen, automatischer Start der Aufnahme (bräuchte Standort im Hintergrund), Austausch mit dem
 Kennzeichenatlas, Import aus anderen Apps (außer GPX).
 
+**Langfristig: Europa, dann weltweit.** Version 1 bleibt bei Deutschland, soll aber nichts verbauen:
+- **Schon offen:** Koordinaten, Abgleich, Wegarten, gesammelte Linien und das Dateiformat gelten überall.
+- **Kennungen:** Ohne Kürzel heißt Deutschland (`09182`). Jedes weitere Land bekommt seinen ISO-Code davor (`AT-704`). Damit bleibt
+  alles Gespeicherte gültig und nichts überschneidet sich.
+- **Zu bauen, Land für Land:** Zuordnung zu Gemeinde und Region aus den OSM-Grenzen (jedes Land gliedert anders), eigene Umrisse, je
+  Land ein Index und ein Release (GitHub erlaubt höchstens 1000 Dateien je Release).
+- **Umrisse** anderer Länder aus OSM bauen und mit den Wegedaten laden, nicht in die App packen: BKG gibt es nur für Deutschland, und
+  die App bliebe klein.
+- **Reihenfolge:** zuerst Österreich und die Schweiz, dann Europa, dann der Rest. Vorher an einem Land messen: Größe, Bauzeit, Güte der
+  OSM-Daten.
+- **Später klären:** Linien über den 180. Längengrad, sehr große Regionen, Kreise als Einheit auf der Weltkarte.
+
 **Warum eine eigene App:** Der Kennzeichenatlas verspricht, nie selbst den Standort zu verfolgen. Ein Rekorder
 braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine eigene Lizenz.
 
@@ -251,7 +263,7 @@ Genaue Regeln: `docs/steps/05-progress.md`.
 | Tage in Folge | 3, 7, 30 |
 | Aktivtage | 10, 50, 100 |
 | Nachtfahrt | unterwegs zwischen 0 und 5 Uhr |
-| Grenzübertritt | in einer Aufnahme innerhalb und außerhalb Deutschlands |
+| Grenzübertritt | in einer Aufnahme innerhalb und außerhalb Deutschlands (später: in zwei Ländern) |
 
 Die letzten beiden werden während der Aufnahme erkannt und nur als erreicht gemerkt.
 

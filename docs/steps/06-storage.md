@@ -104,7 +104,8 @@ Feldnamen in JSON sind genau die Kotlin-Namen, Ausnahmen stehen in der Tabelle. 
   Fehler die temporäre Datei löschen und die Ausnahme weitergeben. Übrig gebliebene `*.tmp` beim Auflisten ignorieren.
 - Alle öffentlichen Funktionen laufen in `synchronized(lock)`, weil Dienst und Oberfläche dieselbe Instanz nutzen.
 - Wegarten mit `RoadKind.id` schreiben. `lines` je Art nach Zahlenfolge sortieren (erste Zahl, dann zweite und so weiter), Karten nach Schlüssel.
-- `<kreis>` muss aus 5 Ziffern bestehen, jede andere `id` aus Buchstaben, Ziffern und `-`; sonst
+- `<kreis>` ist die Kennung einer Region: 5 Ziffern für Deutschland oder, für später, Länderkürzel und Kennung
+  (`[0-9]{5}|[A-Z]{2}-[A-Za-z0-9-]{1,20}`, zum Beispiel `AT-704`). So bleibt ein neuerer Export lesbar. Jede andere `id` aus Buchstaben, Ziffern und `-`; sonst
   `IllegalArgumentException`. Kennungen aus einem Import dürfen nie aus dem Ordner herausführen.
 
 **Lesen**
@@ -163,7 +164,8 @@ Mit einem temporären Ordner je Test (`Files.createTempDirectory`, danach lösch
 | Gleiche Koordinaten als `STREET` und `PATH` | zwei verschiedene Linien |
 | `removeKind(PATH)` | alle `path`-Linien fehlen (auch vorgemerkte), `pathMeters` in `done` ist 0, der Rest bleibt |
 | `deleteAllTracks()` | Ordner leer, Gesammeltes unverändert |
-| Region `../x` oder Strecke `../x` im Import | abgelehnt, nichts geschrieben |
+| Region `AT-704` | wird gespeichert, exportiert und importiert wie `09182` |
+| Region `../x`, `at-704`, `AT-` oder Strecke `../x` im Import | abgelehnt, nichts geschrieben |
 | Export, Import in leeren Ordner | gleicher Stand (außer `lastRecording`) |
 | Derselbe Import zweimal | Stand wie nach dem ersten |
 | Import mit kaputter dritter Region | Ausnahme, Ordner unverändert |
