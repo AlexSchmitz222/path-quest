@@ -2,13 +2,14 @@
 package io.github.alexschmitz222.routequest.core
 
 /**
- * What a user can choose to collect. [id] is stored. Tracks include service roads, paths everything for feet and bicycles. The
- * order is the one of the road files.
+ * What a user can choose to collect. [id] is stored. Tracks include service roads, paths everything for feet and bicycles, rails
+ * trains and trams but no undergrounds. The order is the one of the road files.
  */
 enum class RoadKind(val id: String) {
     STREET("street"),
     TRACK("track"),
     PATH("path"),
+    RAIL("rail"),
     ;
 
     companion object {

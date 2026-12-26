@@ -13,7 +13,7 @@ Kein Android, keine Dateien, keine Uhr: „heute“ kommt immer als Parameter.
 - **Kennung eines Gebiets:** Gemeinde 8 Ziffern (`09182132`), Kreis die ersten 5, Land die ersten 2. Immer
   `String`, sonst geht die führende Null verloren. Andere Länder kommen später mit eigenen Kennungen (`AT-70416`): Kein Code in
   `Progress` darf Länge oder Ziffern einer Kennung voraussetzen.
-- **Wegart** (`RoadKind`, vorhanden): `STREET`, `TRACK` (Feld- und Waldwege), `PATH` (Fuß-, Rad-, Wanderwege). Der Nutzer
+- **Wegart** (`RoadKind`, vorhanden): `STREET`, `TRACK` (Feld- und Waldwege), `PATH` (Fuß-, Rad-, Wanderwege), `RAIL` (Schienen). Der Nutzer
   wählt, welche er sammelt; nicht gewählte sind in `collected` nie enthalten.
 - **Straße:** alle Stücke der Art `STREET` mit demselben Namen in derselben Gemeinde.
 
@@ -28,7 +28,8 @@ Im Paketordner von `core/`: `Progress.kt`, `Totals.kt`, `Stickers.kt`, `Ranks.kt
 
 /** Lengths in metres and named streets of one area; used for "collected" and for "everything there is". */
 data class AreaSum(
-    val streetMeters: Double = 0.0, val trackMeters: Double = 0.0, val pathMeters: Double = 0.0, val streets: Int = 0,
+    val streetMeters: Double = 0.0, val trackMeters: Double = 0.0, val pathMeters: Double = 0.0, val railMeters: Double = 0.0,
+    val streets: Int = 0,
 ) {
     operator fun plus(other: AreaSum): AreaSum
     fun meters(kind: RoadKind): Double
@@ -108,7 +109,7 @@ object Ranks {
 - `done`: Länge der gesammelten Stücke je Gemeinde nach Art. `streets` zählt Straßen, deren gesammelte Länge mindestens
   90 % der Straßenlänge ist. Unbekannte Kennungen in `collected` werden ignoriert.
 - `total`: dieselbe Zählung für alle Stücke; `streets` ist die Zahl verschiedener Straßennamen.
-- Name leer oder `null`: zählt nur nach Länge.
+- Name leer oder `null`: zählt nur nach Länge. Schienen und Wege zählen immer nur nach Länge, auch mit Namen.
 - `areas`: Gemeinden aus `done` **und** `total`, nach `areaOf` zusammengefasst, nach Kennung sortiert.
   `total == null` ergibt überall `total = null`. Fehlt nur eine Gemeinde in `total`, zählt sie dort als 0.
 - Anteil: `null` ohne `total` oder bei Gesamtlänge 0, sonst auf höchstens 1,0 begrenzt.
@@ -162,7 +163,7 @@ object Ranks {
 | Waldstraße: 17 gesammelt | 850 m, `streets = 0`, 3 Lücken |
 | 13 gesammelt (65 %) / 14 gesammelt (70 %) | 0 / 6 Lücken |
 | Gleicher Name in 2 Gemeinden | 2 Straßen in `total` |
-| Straße ohne Namen; Weg mit Namen | Länge zählt, `streets = 0`, keine Lücken |
+| Straße ohne Namen; Weg mit Namen; Schienen mit Namen | Länge zählt, `streets = 0`, keine Lücken |
 | Unbekannte Kennung in `collected` | ignoriert |
 | `areas` mit `{ it.take(5) }` und `{ it.take(2) }` aus `09182132`, `09182120`, `09162000` | `09162`, `09182`; `09` mit der Summe |
 | `areas` mit `{ it }` aus `09182132` und `AT-70416` | beide, unverändert |
@@ -174,13 +175,15 @@ object Ranks {
 | `state`: Straßen 95 %, Feldwege 94 %, beide gewählt / nur Straßen gewählt | `STARTED` / `COMPLETE` |
 | `state`: nur `PATH` gesammelt, aber nur `STREET` gewählt | `EMPTY` |
 | `state`: Straßen 95 %, Wanderwege gewählt, gibt es dort aber nicht | `COMPLETE` |
+| `state`: Straßen 95 %, Schienen 0 %, beide gewählt / Schienen abgewählt | `STARTED` / `COMPLETE` |
 | `state`: etwas gesammelt, `total = null` | `STARTED` |
 | `state`: Straßen 95 %, ohne / mit `hardcore` | `COMPLETE` / `STARTED` |
 | `hardcore`: zwei Gemeinden, `total` je 10 000 m, `done` je 9 999 m | `COMPLETE`, `percent` 100 |
 | `hardcore`: zwei Gemeinden, `done` 10 000 m und 9 990 m | `STARTED`, `percent` 99 |
 | `hardcore`: eine Gemeinde fertig, die andere nur in `total` | `STARTED` |
 | `percent` ohne `total` | `null` |
-| `only(setOf(PATH))` auf 100/200/300 m, 4 Straßen | 0/0/300 m, 0 Straßen |
+| `only(setOf(PATH))` auf 100/200/300/400 m, 4 Straßen | 0/0/300/0 m, 0 Straßen |
+| `meters` von 100/200/300/400 m | 1 000 m |
 | `plus` mit 99 m bei Nacht | unverändert |
 | Tage 20812, 20812, 20813, 20815, 20814 | `activeDays 3`, `streak 1`, `bestStreak 2`, letzter Tag 20815, `recordings 5` |
 | `currentStreak` nach letztem Tag D | D und D+1: `streak`, D+2: 0 |

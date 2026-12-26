@@ -32,6 +32,19 @@ class RoadFileTest {
         assertTrue(f.allows(2, Movement.BIKE) && !f.allows(2, Movement.CAR))
     }
 
+    @Test fun `only trains use railways, and they use nothing else`() {
+        val f = RoadFixture().apply {
+            road(0 to 0, 100 to 0, kind = RoadKind.RAIL)
+            road(0 to 0, 100 to 0)
+        }.file()
+        assertEquals(RoadKind.RAIL, f.kind(0))
+        assertEquals(listOf(Movement.TRAIN), Movement.entries.filter { f.allows(0, it) })
+        assertEquals(Movement.entries - Movement.TRAIN, Movement.entries.filter { f.allows(1, it) })
+    }
+
+    @Test fun `stored ids and their order stay`() =
+        assertEquals(listOf("street", "track", "path", "rail"), RoadKind.entries.map { it.id })
+
     @Test fun `accompanying pieces stand for the street and are not counted`() {
         val f = fixture.file()
         assertContentEquals(intArrayOf(0, 1), f.counted(2))

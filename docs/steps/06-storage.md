@@ -89,8 +89,8 @@ object DataBundle {
 | Datei | Inhalt |
 |---|---|
 | `state.json` | `{"version":1,"totals":{…},"stickers":[…],"lastRecording":7}` |
-| `regions/<kreis>.json` | `{"version":1,"region":"09182","lines":{"street":[[4778100,1183400,…],…],"track":[],"path":[]},"done":{"09182132":[street,track,path,streets]}}` |
-| `pending.json` | `{"version":1,"recording":8,"savedMillis":…,"summary":{…},"lines":{"09182":{"street":[[…]],"track":[],"path":[]}},"trackId":null}` |
+| `regions/<kreis>.json` | `{"version":1,"region":"09182","lines":{"street":[[4778100,1183400,…],…],"track":[],"path":[],"rail":[]},"done":{"09182132":[street,track,path,rail,streets]}}` |
+| `pending.json` | `{"version":1,"recording":8,"savedMillis":…,"summary":{…},"lines":{"09182":{"street":[[…]],"track":[],"path":[],"rail":[]}},"trackId":null}` |
 | `waiting/<id>.json` | `{"version":1,"id":…,"recording":8,"region":…,"movement":"walk","day":20812,"segments":[[[latE5,lonE5,sek,genau],…]]}` |
 | `tracks/<id>.json` | `{"version":1,"id":…,"movement":…,"name":…,"segments":[[[lat,lon,millis,genau],…]]}` |
 
@@ -112,7 +112,7 @@ Feldnamen in JSON sind genau die Kotlin-Namen, Ausnahmen stehen in der Tabelle. 
 - Fehlt eine Datei: leerer Wert. Leere, kaputte oder unvollständige Datei: `StorageException(newer = false)`. `version`
   größer als 1: `StorageException(newer = true)`. In beiden Fällen bleibt die Datei, wie sie ist, und Änderungen daran
   scheitern mit derselben Ausnahme.
-- Unbekannte Felder ignorieren.
+- Unbekannte Felder ignorieren. Fehlt in `lines` eine Wegart, ist sie leer.
 
 **Vormerken**
 - `nextRecording()` ist 1 + die größte Nummer aus `state.lastRecording`, `pending` und `waiting`.
@@ -161,7 +161,8 @@ Mit einem temporären Ordner je Test (`Files.createTempDirectory`, danach lösch
 | Frist 23 h 59 min / 24 h | bleibt vorgemerkt / behalten |
 | Wartend 29 / 30 Tage | bleibt / gelöscht |
 | `removeLine` | nur diese Linie fehlt, `state` unverändert |
-| Gleiche Koordinaten als `STREET` und `PATH` | zwei verschiedene Linien |
+| Gleiche Koordinaten als `STREET` und `RAIL` | zwei verschiedene Linien |
+| `lines` ohne `rail` | wird gelesen, keine Schienen |
 | `removeKind(PATH)` | alle `path`-Linien fehlen (auch vorgemerkte), `pathMeters` in `done` ist 0, der Rest bleibt |
 | `deleteAllTracks()` | Ordner leer, Gesammeltes unverändert |
 | Region `AT-704` | wird gespeichert, exportiert und importiert wie `09182` |

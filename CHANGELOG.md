@@ -13,3 +13,5 @@ All notable changes to this project are documented here. The format follows
 - Settings in groups, each on a page of its own: theme, dynamic colours, language, gamification, day streak, confetti, sounds and
   vibration; the app icon can show the rank.
 - Road data for German districts, built from OpenStreetMap, and the matching of recorded points to roads.
+- Railways as a fourth kind to collect, with trains as a means of travel of their own: trains, trams and narrow gauge railways, but no
+  undergrounds. Parallel tracks count once, and tunnels are filled along the line.

@@ -58,6 +58,31 @@ class MatcherTest {
         assertEquals(setOf(0), collect(f, Movement.WALK, RoadFixture.walk(0 to 0, 100 to 0)))
     }
 
+    /** A street with a double track right beside it. */
+    private fun railwayBesideStreet() = RoadFixture().apply {
+        road(0 to 0, 100 to 0, 200 to 0)
+        road(0 to 15, 100 to 15, 200 to 15, kind = RoadKind.RAIL)
+        road(0 to 19, 100 to 19, 200 to 19, kind = RoadKind.RAIL, links = listOf(listOf(2), listOf(3)))
+    }.file()
+
+    @Test fun `a train collects the railway and a car the street`() {
+        val between = RoadFixture.walk(0 to 8, 200 to 8, step = 40.0, seconds = 2)
+        assertEquals(setOf(2, 3), collect(railwayBesideStreet(), Movement.TRAIN, between))
+        assertEquals(setOf(0, 1), collect(railwayBesideStreet(), Movement.CAR, between))
+    }
+
+    @Test fun `the second track collects the line`() =
+        assertEquals(setOf(2, 3), collect(railwayBesideStreet(), Movement.TRAIN, RoadFixture.walk(200 to 20, 0 to 20, step = 40.0, seconds = 2)))
+
+    @Test fun `a long tunnel is filled for trains only`() {
+        fun line(kind: RoadKind) = RoadFixture().apply { road(0 to 0, 1000 to 0, 5000 to 500, 9000 to 0, 10000 to 0, kind = kind) }.file()
+        val outside = RoadFixture.walk(0 to 0, 1000 to 0, step = 100.0, seconds = 5)
+        val after = RoadFixture.walk(9000 to 0, 10000 to 0, step = 100.0, seconds = 5)
+            .map { it.copy(millis = it.millis!! + outside.last().millis!! + 600_000) }
+        assertEquals(setOf(0, 1, 2, 3), collect(line(RoadKind.RAIL), Movement.TRAIN, outside + after))
+        assertEquals(setOf(0, 3), collect(line(RoadKind.STREET), Movement.CAR, outside + after))
+    }
+
     @Test fun `far from any road nothing is collected`() =
         assertTrue(collect(crossing(), Movement.WALK, RoadFixture.walk(0 to 300, 300 to 300)).isEmpty())
 

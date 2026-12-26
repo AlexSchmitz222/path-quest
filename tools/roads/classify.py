@@ -4,18 +4,27 @@
 from typing import NamedTuple, Optional
 
 # The kinds a user can choose to collect. Tracks include service roads, paths everything for feet and bicycles.
-STREET, TRACK, PATH = 0, 1, 2
+STREET, TRACK, PATH, RAIL = 0, 1, 2, 3
 CAR, BIKE, WALK = 1, 2, 4
 
 # How a way takes part in counting before its surroundings are known.
-MAIN, SIDEWALK, CONNECTOR = 0, 1, 2
+MAIN, SIDEWALK, CONNECTOR = 0, 1, 2  # sidings and crossovers of railways are connectors too
 
 STREETS = {
     "motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "pedestrian",
     "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link",
 }
+# Railways that carry passengers, by what can run beside each other as one line. Undergrounds are left out: without satellites
+# in the tunnel nobody could collect them. Only trains use them, so they need no modes.
+RAILWAYS = {"rail": "train", "light_rail": "train", "preserved": "train", "narrow_gauge": "narrow", "tram": "tram",
+            "funicular": "funicular", "monorail": "monorail"}
+CLOSED_USAGE = {"industrial", "military", "science", "test", "freight"}
+# Trains stop on sidings and change tracks on crossovers; yards and spurs are not for passengers.
+RAIL_CONNECTORS = {"siding", "crossover"}
+
 # Drawn first when the map is zoomed out.
-MAJOR = {h for h in STREETS if h.removesuffix("_link") in ("motorway", "trunk", "primary", "secondary", "tertiary")}
+MAJOR = {h for h in STREETS if h.removesuffix("_link") in ("motorway", "trunk", "primary", "secondary", "tertiary")} | {
+    "rail", "light_rail"}
 TRACKS = {"track", "service"}
 PATHS = {"path", "footway", "cycleway", "bridleway", "steps"}
 # Service roads that lead only onto a property or are part of a car park.
@@ -102,3 +111,15 @@ def classify(tags: dict) -> Optional[Road]:
     if not allowed:
         return None
     return Road(kind, allowed, oneway(tags), role(tags))
+
+
+def classify_rail(tags: dict) -> Optional[Road]:
+    """None for everything no passenger can ride on. "access" is ignored: it is about people on foot."""
+    if tags.get("railway") not in RAILWAYS or tags.get("area") == "yes":
+        return None
+    if tags.get("usage") in CLOSED_USAGE or tags.get("railway:traffic_mode") == "freight":
+        return None
+    service = tags.get("service")
+    if service and service not in RAIL_CONNECTORS:
+        return None
+    return Road(RAIL, 0, 0, CONNECTOR if service else MAIN)

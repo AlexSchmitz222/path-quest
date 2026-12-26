@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.routequest.core
 
-/** How the user moves. Stored by [id], never by name. [maxSpeed] in metres per second. */
-enum class Movement(val id: String, val maxSpeed: Double) {
-    CAR("car", 70.0),
-    BIKE("bike", 25.0),
-    WALK("walk", 10.0),
+/**
+ * How the user moves. Stored by [id], never by name. [maxSpeed] in metres per second. [maxGap]: seconds without a position that
+ * still belong to one journey; trains get more, because city lines stop several times inside one tunnel.
+ */
+enum class Movement(val id: String, val maxSpeed: Double, val maxGap: Int) {
+    CAR("car", 70.0, 300),
+    BIKE("bike", 25.0, 300),
+    WALK("walk", 10.0, 300),
+    TRAIN("train", 95.0, 1200),
     ;
 
     companion object {

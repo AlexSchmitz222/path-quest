@@ -7,6 +7,7 @@
 |---|---|---|
 | 0a, 3, 4 | Wegedaten, Abgleich, Neuzuordnung | fertig |
 | 0b | Gerüst, Karte mit Zoomgrenze, Werkzeuge | fertig |
+| 0c | Schienen als vierte Wegart, „Bahn“ als vierte Fortbewegungsart | fertig |
 | 1 | Strecken | **als Nächstes** |
 | 2 | GPX | offen |
 | 5 | Fortschritt, Plaketten, Ränge | offen |
@@ -19,4 +20,5 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 
 ## Noch nicht geprüft
 - Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
+- GPS-Empfang im Zug und in Tunneln: nur simuliert.
 - `tools/emu.sh gps`: Der Emulator nimmt die Punkte an; ob sie in der App ankommen, zeigt sich erst in Paket 10.

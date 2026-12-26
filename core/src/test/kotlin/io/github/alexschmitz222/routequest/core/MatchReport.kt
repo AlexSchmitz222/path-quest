@@ -61,6 +61,7 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
             for (exit in network.exits(node)) {
                 val edge = exit shr 1
                 if (node == from && edge == arrivedBy shr 1) continue // no turning round on the spot
+                if (network.movement == Movement.TRAIN && turnsBack(by[node] ?: arrivedBy, exit)) continue
                 val next = if (exit and 1 == 0) network.endNode(edge) else network.startNode(edge)
                 val value = c + network.length(edge) * taste(edge)
                 if (value < (cost[next] ?: Double.POSITIVE_INFINITY)) {
@@ -79,6 +80,22 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
         return out.asReversed()
     }
 
+    /** Trains leave a switch the way they came in, never back along the other branch. */
+    private fun turnsBack(arrival: Int, exit: Int): Boolean {
+        fun heading(way: Int, atEnd: Boolean): Pair<Double, Double> {
+            val length = network.length(way shr 1)
+            val step = minOf(10.0, length)
+            val along = if (atEnd) length - step to length else 0.0 to step
+            val (a, b) = if (way and 1 == 0) along else length - along.first to length - along.second
+            val (ax, ay) = network.place(way shr 1, a)
+            val (bx, by) = network.place(way shr 1, b)
+            return bx - ax to by - ay
+        }
+        val (ax, ay) = heading(arrival, atEnd = true)
+        val (bx, by) = heading(exit, atEnd = false)
+        return ax * bx + ay * by < 0
+    }
+
     private fun speed(edge: Int): Double {
         val file = network.files[network.fileIndex(edge)]
         val local = network.localEdge(edge)
@@ -87,6 +104,7 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
             Movement.CAR -> if (motorway) 25 + random.nextDouble() * 14 else if (file.name(local) != null) 8 + random.nextDouble() * 6 else 14 + random.nextDouble() * 12
             Movement.BIKE -> 3.5 + random.nextDouble() * 3.5
             Movement.WALK -> 1.0 + random.nextDouble() * 0.6
+            Movement.TRAIN -> if (file.major(local)) 18 + random.nextDouble() * 22 else 6 + random.nextDouble() * 8
         }
     }
 
@@ -131,7 +149,7 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
             val local = network.localEdge(edge)
             val street = file.kind(local) == RoadKind.STREET && !file.oneway(local)
             val offset = when {
-                !street -> 0.0
+                !street -> 0.0 // rails too
                 network.movement == Movement.WALK -> 5.0 * side
                 else -> 2.0
             }
@@ -160,11 +178,12 @@ fun main(args: Array<String>) {
     val files = args[1].split("+").map { id -> File(args[0], "$id.roads.gz").inputStream().use { RoadFile.read(it) } }
     val journeys = args[2].toInt()
     val movements = args.getOrNull(3)?.split("+")?.mapNotNull { Movement.of(it) } ?: Movement.entries
-    val intervals = mapOf(Movement.CAR to listOf(2, 5, 10), Movement.BIKE to listOf(1, 3, 6), Movement.WALK to listOf(1, 3, 5))
+    val intervals = mapOf(Movement.CAR to listOf(2, 5, 10), Movement.BIKE to listOf(1, 3, 6), Movement.WALK to listOf(1, 3, 5),
+        Movement.TRAIN to listOf(2, 5, 10))
     val lines = movements.parallelStream().map { movement ->
         val network = RoadNetwork(files, movement)
         val matcher = Matcher(network)
-        val meters = when (movement) { Movement.CAR -> 12000.0; Movement.BIKE -> 6000.0; Movement.WALK -> 3000.0 }
+        val meters = when (movement) { Movement.CAR -> 12000.0; Movement.BIKE -> 6000.0; Movement.WALK -> 3000.0; Movement.TRAIN -> 25000.0 }
         Reception.entries.joinToString("\n") { reception ->
             val simulator = Simulator(network, 42L)
             val runs = (1..journeys).mapNotNull { simulator.journey(meters, reception) }

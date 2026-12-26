@@ -51,7 +51,7 @@ object Gpx {
 - `rte` und `wpt` werden nicht gelesen, nur gezählt (`routes`, `waypoints`).
 - Segmente mit weniger als 2 Punkten und Strecken ohne Segmente fallen weg.
 - `type` in Kleinbuchstaben: `car`, `driving` → `CAR`; `bike`, `biking`, `cycling` → `BIKE`; `walk`, `walking`,
-  `hiking`, `running` → `WALK`; alles andere `null`. Das ist nur eine Vorauswahl, der Nutzer bestätigt sie später.
+  `hiking`, `running` → `WALK`; `train`, `rail`, `tram` → `TRAIN`; alles andere `null`. Das ist nur eine Vorauswahl, der Nutzer bestätigt sie später.
 - Der übergebene Strom wird nicht geschlossen, das macht der Aufrufer.
 
 ## Regeln: Schreiben
@@ -83,7 +83,7 @@ Dateien als Zeichenketten im Test. Zeit `2026-12-25T10:00:00Z` = `1798192800000`
 | Leere Datei, `kein xml`, abgeschnittene Datei | `NOT_XML` |
 | `<html></html>` | `NOT_GPX` |
 | DOCTYPE mit externer Entität auf `file:///etc/hostname` | `NOT_GPX`, Inhalt taucht nirgends auf |
-| `type` = `Cycling` / `spaceship` | `BIKE` / `null` |
+| `type` = `Cycling` / `Train` / `spaceship` | `BIKE` / `TRAIN` / `null` |
 
 ## Nicht in diesem Paket
 Dateiauswahl, Größengrenze, Teilen, Texte der Meldungen (Paket 9). Dort wird auch geprüft, ob Androids Parser sich gleich

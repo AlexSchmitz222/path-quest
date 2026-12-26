@@ -42,10 +42,10 @@ class RoadFile private constructor(
     /** Cars may only drive from the first to the last point. */
     fun oneway(edge: Int): Boolean = flags[edge].toInt() and ONEWAY != 0
 
-    /** The edge only accompanies a street (second carriageway, sidewalk): it is matched, but never counted or drawn. */
+    /** The edge only accompanies a street or railway (second carriageway, sidewalk, second track): it is matched, but never counted or drawn. */
     fun beside(edge: Int): Boolean = flags[edge].toInt() and BESIDE != 0
 
-    /** From motorway to tertiary road: drawn first when the map is zoomed out. */
+    /** From motorway to tertiary road, and railways except trams: drawn first when the map is zoomed out. */
     fun major(edge: Int): Boolean = flags[edge].toInt() and MAJOR != 0
 
     fun allows(edge: Int, movement: Movement): Boolean {
@@ -53,6 +53,7 @@ class RoadFile private constructor(
             Movement.CAR -> 1
             Movement.BIKE -> 2
             Movement.WALK -> 4
+            Movement.TRAIN -> return kind(edge) == RoadKind.RAIL
         }
         return (flags[edge].toInt() shr MODES_SHIFT) and bit != 0
     }
@@ -140,7 +141,7 @@ class RoadFile private constructor(
             val names = List(count()) { text() }
             val edges = count()
             val flags = ByteArray(edges) {
-                number().also { f -> if (f > 255 || f and KIND >= RoadKind.entries.size) throw RoadFileException("unknown kind") }.toByte()
+                number().also { f -> if (f > 255) throw RoadFileException("unknown flags") }.toByte()
             }
             val municipalityOf = IntArray(edges) { number().also { m -> municipalities[m] } }
             val nameOf = IntArray(edges) { number().also { n -> if (n > names.size) throw RoadFileException("unknown name") } }

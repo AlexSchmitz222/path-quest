@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 class AccuracyTest {
     @Test fun `the default saves battery`() {
         assertEquals(Accuracy.SAVING, Accuracy.DEFAULT)
-        assertEquals(listOf(10, 6, 5), Movement.entries.map { Accuracy.SAVING.seconds(it) })
+        assertEquals(listOf(10, 6, 5, 10), Movement.entries.map { Accuracy.SAVING.seconds(it) })
     }
 
     @Test fun `stored ids stay`() {

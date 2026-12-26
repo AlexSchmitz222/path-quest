@@ -9,7 +9,7 @@ enum class Accuracy(val id: String, private val car: Int, private val bike: Int,
     ;
 
     fun seconds(movement: Movement): Int = when (movement) {
-        Movement.CAR -> car
+        Movement.CAR, Movement.TRAIN -> car
         Movement.BIKE -> bike
         Movement.WALK -> walk
     }

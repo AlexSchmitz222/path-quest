@@ -4,8 +4,8 @@
 
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-*German name: Streckensammler.* An Android app that collects the roads and paths you have travelled, by car, by bicycle or on
-foot, and colours them on a map. Everything stays on the phone.
+*German name: Streckensammler.* An Android app that collects the roads and paths you have travelled, by car, by train, by bicycle
+or on foot, and colours them on a map. Everything stays on the phone.
 
 **Status: in development, not usable yet.** The app starts and shows the map of the districts; loading road data, recording and
 progress are being built.
@@ -30,7 +30,8 @@ Planned: recording with little battery use, progress by municipality, district a
 
 - Germany only. The outlines of the districts are simplified.
 - Matching was measured with simulated journeys: by car and bicycle about 99 % of the roads are found and at most 0.5 % wrong,
-  on foot in cities 96 to 98 % and 2 to 5 %. It has not been compared with a real journey yet.
+  on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. It has not been compared with a real journey yet.
+- Undergrounds are not collected: there is no reception in the tunnels. How well it works inside a train has not been tested.
 - Battery use and the speed of the map have not been measured on a phone.
 
 ## Development

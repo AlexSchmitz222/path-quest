@@ -14,7 +14,7 @@ class RoadFixture {
     /** A road through [places]; every stretch between two places is one piece. Returns the id of its first piece. */
     fun road(
         vararg places: Pair<Int, Int>, name: String? = null, kind: RoadKind = RoadKind.STREET, oneway: Boolean = false,
-        modes: Int = 7, links: List<List<Int>>? = null, municipality: Int = 0, major: Boolean = false,
+        modes: Int = if (kind == RoadKind.RAIL) 0 else 7, links: List<List<Int>>? = null, municipality: Int = 0, major: Boolean = false,
     ): Int {
         val first = roads.sumOf { it.pieces.size }
         val index = if (name == null) 0 else (names.indexOf(name).takeIf { it >= 0 } ?: names.size.also { names += name }) + 1

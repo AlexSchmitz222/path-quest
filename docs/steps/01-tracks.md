@@ -24,8 +24,8 @@ Jede Datei beginnt mit `// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ```kotlin
 /** How the user moves. Stored by [id], never by name. */
-enum class Movement(val id: String, val maxSpeed: Double /* m/s */) {
-    CAR("car", 70.0), BIKE("bike", 25.0), WALK("walk", 10.0);
+enum class Movement(val id: String, val maxSpeed: Double /* m/s */, val maxGap: Int /* seconds */) {
+    CAR("car", 70.0, 300), BIKE("bike", 25.0, 300), WALK("walk", 10.0, 300), TRAIN("train", 95.0, 1200);
     companion object { fun of(id: String): Movement? }
 }
 
@@ -61,8 +61,8 @@ object Tracks {
 **`clean`** geht jedes Segment von vorn durch, „vorher“ ist der zuletzt behaltene Punkt:
 1. Verwerfen: Koordinate nicht endlich oder außerhalb von ±90 / ±180; Genauigkeit schlechter als 50 m (genau 50 bleibt).
 2. Haben beide Punkte eine Zeit: verwerfen, wenn sie nicht nach der vorherigen liegt.
-3. Haben beide eine Zeit und liegen mehr als 5 Minuten dazwischen: neues Segment mit diesem Punkt beginnen (keine
-   Sprungprüfung).
+3. Haben beide eine Zeit und liegen mehr als `movement.maxGap` Sekunden dazwischen (5 Minuten, Bahn 20 Minuten wegen der
+   S-Bahn-Tunnel): neues Segment mit diesem Punkt beginnen (keine Sprungprüfung).
 4. Haben beide eine Zeit und wäre das Tempo größer als `maxSpeed`: Sprung, Punkt verwerfen. Beim **dritten Sprung in
    Folge** stattdessen ein neues Segment mit diesem Punkt beginnen; sonst würde ein falscher erster Punkt alles
    Weitere verwerfen. Jeder behaltene Punkt setzt den Zähler zurück.
@@ -102,6 +102,8 @@ Hilfsfunktion im Test: `p(lat, lon, sekunden?, genauigkeit?)`. Metervergleiche m
 | Falscher Start | zu Fuß, 5-s-Takt: 49,0 dann 48,0000 / 48,0001 / 48,0002 / 48,0003 | 1 Segment: 48,0002 und 48,0003 |
 | Zeitlücke | 2 Punkte, 301 s Pause, 2 Punkte | 2 Segmente |
 | Knapp keine Lücke | 2 Punkte, 300 s Pause, 2 Punkte (nah beieinander) | 1 Segment |
+| Tunnel mit der Bahn | `TRAIN`: 2 Punkte, 1 200 s Pause, 2 Punkte; dasselbe mit 1 201 s | 1 Segment; 2 Segmente |
+| Schneller Zug | 2 Punkte, 10 s Abstand, 0,0075° Breite (83 m/s) | `TRAIN` 2 Punkte, `CAR` leer |
 | Ohne Zeit | 3 Punkte mit `millis = null`, weit auseinander | alle bleiben |
 | Ungültig | Breite 91 oder `NaN` | verworfen |
 | Länge über Pause | zwei Segmente je 0,001° Breite, dazwischen 1° | 222,39 |
@@ -113,7 +115,7 @@ Hilfsfunktion im Test: `p(lat, lon, sekunden?, genauigkeit?)`. Metervergleiche m
 | Kürzen | Breite 48,000 bis 48,010 in Schritten von 0,001 | Punkte 48,002 bis 48,008 |
 | Kürzen Vorbeikommen | wie oben hin und zurück zum Start | nur Punkte weiter als 200 m vom Start, 1 Segment |
 | Kürzen kurz | Strecke von 150 m | leer |
-| `Movement.of` | `"bike"`, `"plane"` | `BIKE`, `null` |
+| `Movement.of` | `"bike"`, `"train"`, `"plane"` | `BIKE`, `TRAIN`, `null` |
 
 Beim Zickzack-Test liegt jeder zweite Punkt 0,0001° weiter östlich. Mehr Punkte nicht nehmen: Bei diesem Muster wächst
 die Rechenzeit quadratisch.

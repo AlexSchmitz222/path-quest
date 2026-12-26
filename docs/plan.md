@@ -22,9 +22,9 @@ sein.
 | Ordner | `~/Documents/Projects/Android/route-quest` (`route-atlas` ist nur noch ein Link darauf) |
 | Repos | `route-quest` (App) und `route-quest-roads` (nur Wegedaten, ODbL) |
 | Logo | Kachel Braun `#865e3c`, weißes MDI-Icon `map-marker-path` |
-| Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß |
+| Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß, Bahn (Zug, S-Bahn, Tram) |
 | Wegedaten | je Region laden, von selbst nach der Aufnahme (Schalter) oder von Hand, danach offline; Version 1 nur Deutschland |
-| Wegarten | der Nutzer wählt, was er sammelt: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege |
+| Wegarten | der Nutzer wählt, was er sammelt: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege, Schienen (ohne U-Bahn) |
 | Karte | offline nur das Wegenetz; online zusätzlich eine vollständige Karte darunter |
 | Online-Karte | Frage in der Einführung, bis zur Antwort aus |
 | Fortschritt | nach Länge (je Wegart getrennt), dazu fertige Straßen je Gemeinde |
@@ -88,7 +88,11 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
 
 - **Kennungen:** Gemeinde = 8-stelliger Amtlicher Gemeindeschlüssel, Kreis = die ersten 5 Stellen, Land = die ersten
   2. Dieselben 5 Stellen tragen die Kreisumrisse in der App. Die Zuordnung nutzt die genauen Grenzen aus OSM.
-- **Drei Wegarten:** Straßen; Feld- und Waldwege (mit Wirtschafts- und Zufahrtswegen); Fuß-, Rad- und Wanderwege.
+- **Vier Wegarten:** Straßen; Feld- und Waldwege (mit Wirtschafts- und Zufahrtswegen); Fuß-, Rad- und Wanderwege; Schienen.
+- **Schienen:** Eisenbahn, S-Bahn, Tram, Schmalspur, Berg- und Museumsbahnen. **Keine U-Bahn:** In München liegen 176 von 196 km
+  Gleis im Tunnel, ohne Empfang ließe sich ein Kreis nie abschließen. Ebenso nicht: Güter-, Werks- und Militärgleise, Rangiergleise,
+  Stillgelegtes. Parallele Gleise bis 25 m Abstand sind eine Strecke, GPS kann sie nicht unterscheiden. Ausweichgleise und Weichen
+  dienen nur dem Abgleich. Eine fünfte Wegart bräuchte ein neues Dateiformat.
 - **Nebenlinien:** Bei getrennten Richtungsfahrbahnen ist eine Seite die Hauptlinie. Begleitende Rad- und Gehwege
   gehören zur Straße daneben. Der Abgleich nutzt alle Linien, **gesammelt, gezählt und eingefärbt wird nur das
   Hauptstück**. Eigenständige Wege bleiben eigene Wege.
@@ -126,14 +130,15 @@ GitHub Pages hilft davor nicht als Proxy: Es liefert nur feste Dateien, und nach
 welche Region **angeboten** wird: jede, deren Umriss höchstens 1 km von einem Punkt entfernt ist. 22 Kreisnamen gibt
 es doppelt (etwa München), deshalb steht überall „Stadt“ oder „Landkreis“ dabei.
 
-**Größe (gemessen):** Miesbach 0,7 MB, München 2,0 MB, alle 23 Kreise Oberbayerns 17,8 MB. Hochgerechnet auf ganz
+**Größe (gemessen):** Miesbach 0,7 MB, München 2,1 MB, alle 23 Kreise Oberbayerns 18,2 MB, davon Schienen 0,3 MB (1 830 km). Hochgerechnet auf ganz
 Deutschland etwa 300 bis 360 MB. Der Bau dauert für Oberbayern rund eine Minute.
 
 ### 4.2 Abgleich (`core/`, `Matcher.kt`)
 - Gesucht wird der **wahrscheinlichste zusammenhängende Weg im Netz** zur ganzen Punktfolge (Hidden-Markov-Modell,
   Viterbi). Eine einfache Abstandsregel reicht nicht: Bei 10 s und 130 km/h liegen rund 360 m zwischen zwei Punkten.
-- Lücken bis 1,5 km werden entlang des Netzes gefüllt, wenn der Weg höchstens etwa doppelt so lang ist wie die Luftlinie.
-- Die Fortbewegungsart begrenzt die erlaubten Stücke. Einbahnstraßen gelten nur fürs Auto.
+- Lücken bis 1,5 km (Bahn: 12 km, wegen der Tunnel) werden entlang des Netzes gefüllt, wenn der Weg höchstens etwa doppelt so lang ist wie die Luftlinie.
+- Die Fortbewegungsart begrenzt die erlaubten Stücke: „Bahn“ nutzt nur Schienen, alle anderen nie. So landet eine Zugfahrt nicht auf
+  der Straße daneben. Einbahnstraßen gelten nur fürs Auto.
 - Ein Stück zählt, wenn mindestens 80 % seiner Länge auf dem gefundenen Weg liegen.
 - **Blöcke von 5 Minuten, 60 Sekunden überlappend.** Ohne Überlappung gehen zu Fuß 5 bis 7 % verloren.
 
@@ -144,6 +149,10 @@ Deutschland etwa 300 bis 360 MB. Der Bau dauert für Oberbayern rund eine Minute
 | Auto, 2 bis 10 s | 98–99 % | 0,4 % | 99 % und mehr | 0,2 % |
 | Fahrrad, 1 bis 6 s | 99 % | 0,5 % | 99 % und mehr | unter 0,1 % |
 | Zu Fuß, 1 bis 5 s | 96–98 % | 2–5 % | 99 % | 0,6 % |
+| Bahn, 2 bis 10 s | 99 % und mehr | 0,2–0,3 % | 99 % und mehr | unter 0,1 % |
+
+Bahn bei schlechtem Empfang: 98 % gefunden, 1 % falsch. Der Stammstreckentunnel der S-Bahn München wird bei 12 Minuten ohne Empfang zu
+98 % richtig gefüllt (simuliert). **Offen:** Wie stark Zugfenster den Empfang dämpfen, zeigt erst eine echte Fahrt.
 
 Bei schlechtem Empfang steigt der Fehler zu Fuß in der Stadt auf etwa 9 %. **Der Abstand der Messungen ändert die
 Trefferquote kaum.** Rund 80 öffentliche echte Spuren passen zur angenommenen Ungenauigkeit (Median 2 bis 3,5 m).
@@ -154,7 +163,8 @@ Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 18"`.
 - Gespeichert wird die Linie der gesammelten Hauptstücke mit ihrer Wegart, je Kreis (keine OSM-Nummern).
 - **Neue Wegedaten:** `Relocation.find(neu, linien, alt)` ordnet über die Lage neu zu. Die alte Datei wird erst danach
   gelöscht: Was sich nicht geändert hat, behält so seinen Stand. Gemessen über ein Jahr Kartenänderungen bleiben 95 bis
-  99 % erhalten, 0,3 bis 2 % kommen fälschlich dazu.
+  99 % erhalten, 0,3 bis 2 % kommen fälschlich dazu. Schienen: 99 % und mehr, höchstens 1 % falsch; sie dürfen bis 25 m entfernt liegen,
+  weil nach einer Änderung ein anderes der parallelen Gleise zählen kann.
 - Prozent = gesammelte Länge / Gesamtlänge. Gesammelte Länge zählt sofort, auch bei halb begangenen Straßen.
 - Eine **Straße** ist ein Name innerhalb einer Gemeinde, fertig ab 90 % ihrer Länge („37 von 214 Straßen“). Wege und
   Straßen ohne Namen zählen nur nach Länge.
@@ -178,7 +188,7 @@ die Karte still steht und der Rand verlassen oder die Zoomstufe gewechselt ist.
 |---|---|---|
 | ab 14 | alle gewählten Wegarten | 8 400 / 17 700 |
 | 13 | alle Straßen | 10 200 / 20 600 |
-| 12 | Hauptstraßen (`RoadFile.major`) | 7 300 / 14 700 |
+| 12 | Hauptstraßen und Bahnstrecken ohne Tram (`RoadFile.major`) | 7 300 / 14 700 |
 | 10 und 11 | keine, nur Gesammeltes | – |
 | unter 10 | **gar keine Wege, auch nichts Gesammeltes: nur noch die Kreise** | 401 Flächen |
 
@@ -216,7 +226,7 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - Vordergrunddienst `RecordingService` (Typ `location`), `LocationManager` mit GPS, keine Play-Dienste.
 - Schieberegler mit drei beschrifteten Stufen und einem Satz zum Verbrauch. Startwerte:
 
-  | Stufe | Auto | Fahrrad | zu Fuß |
+  | Stufe | Auto, Bahn | Fahrrad | zu Fuß |
   |---|---|---|---|
   | Sparsam (Standard) | 10 s | 6 s | 5 s |
   | Ausgewogen | 5 s | 3 s | 3 s |
@@ -258,7 +268,7 @@ Alte Dateien bleiben nach jedem Update lesbar.
   kein Download). Aufgeteilt in Unterseiten wie in Plate Quest: Die Seite selbst ist nur eine kurze Liste von Gruppen (Darstellung und
   Sprache · Sammeln · Aufnahme · Karten und Updates · Töne und Effekte · Daten und Info), jede öffnet ihre eigene Seite. Gruppen,
   Schreibweisen und Texte sind dieselben wie dort. Unter der Liste: Rückmeldung, Einführung, Zurücksetzen.
-- **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle drei
+- **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle vier
   vorgewählt, mindestens eine; mit dem Hinweis „Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst“),
   Standortrecht, Wegedaten automatisch laden, Online-Karte, Update-Prüfung.
 
@@ -393,6 +403,9 @@ Töne: `core/Sounds.kt`, je einer für beide Arten des Leuchtens und für jedes 
   - Oberflächenregeln aus dessen `CLAUDE.md` (Pillen-Knöpfe, `ToolButton`, `Spacing`, `Motion`)
 - `CLAUDE.md`, `docs/STATUS.md`, `docs/api.md`.
 - Schon gebaut und im Emulator angesehen: Karte mit Zoomgrenze und den drei Kreiszuständen (`RoadMap.kt`).
+
+**0c – Schienen: erledigt** (26.12.2026). Vierte Wegart und vierte Fortbewegungsart in Bauskript, Leser, Abgleich und Neuzuordnung,
+gemessen und getestet. Straßen und Wege blieben dabei in allen 23 Kreisen unverändert. Die Anleitungen 1, 2, 5 und 6 sind angepasst.
 
 ## 9. Pakete
 

@@ -38,7 +38,7 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 
 - Every text in `values/strings.xml` and `values-de/strings.xml` in the same change; numbers and plurals through resources.
 - Terms: Strecke/track, Aufnahme/recording, Weg/road, Wegart/kind of road, Region/region, Kreis/district, Gemeinde/
-  municipality, Plakette/sticker, Rang/rank, gesammelt/collected.
+  municipality, Plakette/sticker, Rang/rank, gesammelt/collected, Schienen/railways, Bahn/train (means of travel).
 - Wording, spelling and grouping follow Plate Quest: for anything it has too, take its text from `../plate-quest/app/src/main/res/
   values*/strings.xml` and swap only the subject (plate/find → road/track). Read there with `grep`, never the whole file.
 - Building blocks: `SubPage`, `PillButton` (`Primary` once per page), `ToolButton` in headers, `FilledRow` for anything

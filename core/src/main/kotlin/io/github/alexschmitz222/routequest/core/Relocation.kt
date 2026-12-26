@@ -13,6 +13,7 @@ import kotlin.math.hypot
  */
 object Relocation {
     private const val NEAR = 6.0 // metres; corrections in the map are usually smaller
+    private const val NEAR_RAIL = 25.0 // which of several parallel tracks is counted can change with the data
     private const val STEP = 5.0
     private const val COVERED = 0.8
     private const val ALIGNED = 0.85 // cosine of about 32 degrees, so that crossing roads do not count
@@ -22,9 +23,9 @@ object Relocation {
     private class Part(val ax: Double, val ay: Double, val bx: Double, val by: Double) {
         val length = hypot(bx - ax, by - ay)
 
-        fun near(x: Double, y: Double): Boolean {
+        fun near(x: Double, y: Double, distance: Double): Boolean {
             val t = (((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (length * length)).coerceIn(0.0, 1.0)
-            return hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t) <= NEAR
+            return hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t) <= distance
         }
 
         fun aligned(o: Part) = abs((bx - ax) * (o.bx - o.ax) + (by - ay) * (o.by - o.ay)) >= ALIGNED * length * o.length
@@ -50,8 +51,9 @@ object Relocation {
 
         val grid = HashMap<Triple<RoadKind, Int, Int>, MutableList<Part>>()
         for ((kind, part) in lines.flatMap { line -> parts(line.e5).map { line.kind to it } }) {
-            for (cx in cell(minOf(part.ax, part.bx) - NEAR)..cell(maxOf(part.ax, part.bx) + NEAR)) {
-                for (cy in cell(minOf(part.ay, part.by) - NEAR)..cell(maxOf(part.ay, part.by) + NEAR)) {
+            val near = near(kind)
+            for (cx in cell(minOf(part.ax, part.bx) - near)..cell(maxOf(part.ax, part.bx) + near)) {
+                for (cy in cell(minOf(part.ay, part.by) - near)..cell(maxOf(part.ay, part.by) + near)) {
                     grid.getOrPut(Triple(kind, cx, cy)) { ArrayList() } += part
                 }
             }
@@ -67,7 +69,7 @@ object Relocation {
                     val x = part.ax + (part.bx - part.ax) * t
                     val y = part.ay + (part.by - part.ay) * t
                     samples++
-                    if (grid[Triple(line.kind, cell(x), cell(y))].orEmpty().any { old -> old.aligned(part) && old.near(x, y) }) hits++
+                    if (grid[Triple(line.kind, cell(x), cell(y))].orEmpty().any { old -> old.aligned(part) && old.near(x, y, near(line.kind)) }) hits++
                 }
             }
             return samples > 0 && hits >= COVERED * samples
@@ -77,6 +79,8 @@ object Relocation {
             !file.beside(file.edge(piece)) && file.line(piece).let { it in known || (it !in unchanged && covered(it)) }
         }
     }
+
+    private fun near(kind: RoadKind) = if (kind == RoadKind.RAIL) NEAR_RAIL else NEAR
 
     private fun cell(meters: Double): Int = floor(meters / CELL).toInt()
 }

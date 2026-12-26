@@ -38,6 +38,16 @@ class RelocationTest {
         assertTrue(Relocation.find(new, lines).isEmpty())
     }
 
+    @Test fun `a railway stays collected when another of its tracks counts now`() {
+        val before = RoadFixture().apply { road(0 to 0, 50 to 0, 100 to 0, kind = RoadKind.RAIL) }.file()
+        val after = RoadFixture().apply {
+            road(0 to 14, 50 to 14, 100 to 14, kind = RoadKind.RAIL)
+            road(0 to 14, 50 to 14, 100 to 14)
+            road(0 to 40, 50 to 40, 100 to 40, kind = RoadKind.RAIL)
+        }.file()
+        assertEquals(setOf(0, 1), Relocation.find(after, listOf(0, 1).map { before.line(it) }))
+    }
+
     @Test fun `an unchanged piece keeps its state`() {
         val before = RoadFixture().apply {
             road(0 to 0, 50 to 0, 100 to 0)

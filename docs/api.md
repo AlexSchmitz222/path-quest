@@ -12,7 +12,7 @@ class JsonException(message: String) : Exception
 object Json { fun parse(text: String): Any?; fun write(value: Any?, indent: Int = 0): String }   // writes Int, Long, Double too
 
 // Track.kt, Geo.kt
-enum class Movement(val id: String, val maxSpeed: Double) { CAR, BIKE, WALK; companion { fun of(id): Movement? } }
+enum class Movement(val id: String, val maxSpeed: Double, val maxGap: Int) { CAR, BIKE, WALK, TRAIN; companion { fun of(id): Movement? } }
 data class TrackPoint(val lat: Double, val lon: Double, val millis: Long?, val accuracy: Float? = null)
 typealias Segment = List<TrackPoint>
 data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>)
@@ -22,7 +22,7 @@ object Geo { const val EARTH_RADIUS; fun distance(lat1, lon1, lat2, lon2): Doubl
 enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
 
 // RoadPiece.kt
-enum class RoadKind(val id: String) { STREET, TRACK, PATH; companion { fun of(id): RoadKind? } }
+enum class RoadKind(val id: String) { STREET, TRACK, PATH, RAIL; companion { fun of(id): RoadKind? } }
 data class RoadPiece(val id: Int, val kind: RoadKind, val meters: Double, val municipality: String, val street: String?)
 data class Line(val kind: RoadKind, val e5: List<Int>)   // lat, lon, lat, lon … in 1/100 000 degree
 
@@ -31,7 +31,7 @@ class RoadFileException(message, val newer: Boolean) : Exception
 class RoadFile {
     val district: String; val municipalities: List<String>; val edgeCount: Int; val pieceCount: Int
     val latE5: IntArray; val lonE5: IntArray
-    fun kind(edge); fun oneway(edge); fun beside(edge); fun major(edge); fun allows(edge, movement)   // beside: matched, not counted
+    fun kind(edge); fun oneway(edge); fun beside(edge); fun major(edge); fun allows(edge, movement)   // beside: matched, not counted; TRAIN: only RAIL
     fun municipality(edge): String; fun name(edge): String?
     fun pieces(edge): IntRange; fun edge(piece): Int; fun points(piece): IntRange   // indices into latE5, lonE5
     fun counted(piece): IntArray; fun line(piece): Line; fun meters(piece): Double; fun countedPieces(): List<RoadPiece>

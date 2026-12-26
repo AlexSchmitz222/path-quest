@@ -21,7 +21,8 @@ def place(x, y):
 
 
 def way(tags, *places):
-    return tags, classify.classify(tags), [(p, *place(*p)) for p in places]
+    road = classify.classify_rail(tags) if "railway" in tags else classify.classify(tags)
+    return tags, road, [(p, *place(*p)) for p in places]
 
 
 def build(*ways):
@@ -63,6 +64,21 @@ class Classify(unittest.TestCase):
                      {"highway": "residential", "access": "private"}, {"highway": "construction"}, {"highway": "bus_stop"},
                      {"highway": "footway", "area": "yes"}, {"highway": "corridor"}, {}):
             self.assertIsNone(classify.classify(tags), tags)
+
+    def test_railways(self):
+        rail = lambda **tags: classify.classify_rail({k.replace("__", ":"): v for k, v in tags.items()})  # noqa: E731
+        for kind in ("rail", "light_rail", "tram", "narrow_gauge", "funicular", "monorail", "preserved"):
+            self.assertEqual((classify.RAIL, 0, classify.MAIN), (rail(railway=kind).kind, rail(railway=kind).modes, rail(railway=kind).role))
+        self.assertEqual(classify.MAIN, rail(railway="rail", access="no", usage="main", railway__traffic_mode="mixed").role)
+        self.assertEqual(classify.CONNECTOR, rail(railway="rail", service="siding").role)
+        self.assertEqual(classify.CONNECTOR, rail(railway="rail", service="crossover").role)
+
+    def test_railways_without_passengers(self):
+        for tags in ({"railway": "subway"}, {"railway": "abandoned"}, {"railway": "disused"}, {"railway": "platform"},
+                     {"railway": "rail", "service": "yard"}, {"railway": "rail", "service": "spur"},
+                     {"railway": "rail", "usage": "industrial"}, {"railway": "rail", "usage": "military"},
+                     {"railway": "rail", "railway:traffic_mode": "freight"}, {"highway": "residential"}, {}):
+            self.assertIsNone(classify.classify_rail(tags), tags)
 
     def test_oneway(self):
         self.assertEqual(1, classify.oneway({"highway": "motorway"}))
@@ -154,7 +170,64 @@ class Accompanying(unittest.TestCase):
         self.assertEqual(0, total(edges, beside=False))
 
 
+class Tracks(unittest.TestCase):
+    RAIL = {"railway": "rail"}
+
+    def check_links(self, edges):
+        """Riding on any track collects the whole line."""
+        linked = {m for e in edges if e.beside for links in e.links for m in links}
+        self.assertEqual({(i, j) for i, e in enumerate(edges) if not e.beside for j in range(len(e.cuts))}, linked)
+
+    def test_parallel_tracks_count_once(self):
+        for others in ((4,), (4, 9, 14), (-4, 4)):
+            for back in (False, True):
+                with self.subTest(others=others, back=back):
+                    edges = build(way(self.RAIL, (0, 0), (420, 0)), *(
+                        way(self.RAIL, *(((400, y), (0, y)) if back else ((0, y), (400, y)))) for y in others))
+                    self.assertAlmostEqual(420, total(edges, beside=False), delta=3)
+                    self.assertTrue(all(links for e in edges if e.beside for links in e.links))
+                    self.check_links(edges)
+
+    def test_a_single_line_is_not_beside_itself(self):
+        edges = build(way(self.RAIL, (0, 0), (210, 0), (400, 30)), way(self.RAIL, (400, 30), (600, 60)))
+        self.assertEqual(0, total(edges, beside=True))
+
+    def test_lines_apart_crossing_or_of_another_family_stay_their_own(self):
+        line = way(self.RAIL, (0, 0), (300, 0))
+        for other in (way(self.RAIL, (0, 40), (300, 40)), way(self.RAIL, (150, -200), (150, 200)),
+                      way({"railway": "tram"}, (0, 10), (300, 10))):
+            self.assertEqual(0, total(build(line, other), beside=True))
+
+    def test_a_track_between_two_lines_stands_for_the_nearer_one(self):
+        edges = build(way(self.RAIL, (0, 0), (420, 0)), way(self.RAIL, (0, 30), (410, 30)), way(self.RAIL, (0, 10), (400, 10)))
+        main = [i for i, e in enumerate(edges) if not e.beside]
+        self.assertEqual(2, len(main))
+        nearer = next(i for i in main if edges[i].points[0] == place(0, 0))
+        self.assertEqual({nearer}, {m[0] for e in edges if e.beside for links in e.links for m in links})
+
+    def test_sidings_never_count_but_stand_for_the_line(self):
+        siding = way({**self.RAIL, "service": "siding"}, (0, 5), (300, 5))
+        self.assertEqual(0, total(build(siding), beside=False))
+        edges = build(siding, way(self.RAIL, (0, 0), (300, 0)))
+        self.assertAlmostEqual(300, total(edges, beside=False), delta=3)
+        self.check_links(edges)
+
+    def test_a_level_crossing_is_no_junction(self):
+        edges = build(way({"highway": "residential"}, (0, 0), (20, 0), (40, 0)), way(self.RAIL, (20, -20), (20, 0), (20, 20)))
+        self.assertEqual(2, len(edges))
+
+    def test_streets_and_railways_do_not_touch_each_other(self):
+        street = way({"highway": "residential", "name": "A"}, (0, 0), (300, 0))
+        edges = build(street, way({"railway": "tram"}, (0, 3), (300, 3)))
+        self.assertEqual(0, total(edges, beside=True))
+
+
 class Format(unittest.TestCase):
+    def test_railways_use_the_last_kind(self):
+        self.assertEqual(3, classify.RAIL)  # two bits, nothing left for a fifth kind
+        self.assertIn("rail", classify.MAJOR)
+        self.assertNotIn("tram", classify.MAJOR)
+
     def test_main_roads(self):
         self.assertIn("primary_link", classify.MAJOR)
         self.assertNotIn("residential", classify.MAJOR)

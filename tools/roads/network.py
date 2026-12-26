@@ -2,8 +2,8 @@
 """From classified ways to edges, pieces and the links of accompanying lines to the line that is counted.
 
 An edge runs from junction to junction inside one municipality and is cut into pieces of at most 50 m. Some lines
-only accompany a street: the second carriageway of a divided road, a sidewalk, a cycleway beside the road. They are
-needed to match a track, but the street must count once. Their pieces are "accompanying" and name the counted
+only accompany a street: the second carriageway of a divided road, a sidewalk, a cycleway beside the road. The same holds
+for the second track of a railway. They are needed to match a track, but the street or line must count once. Their pieces are "accompanying" and name the counted
 pieces ("mains") they stand for.
 """
 
@@ -28,6 +28,8 @@ BESIDE_GAP_WIDE = 25.0  # main roads are wide, and their sidewalks often have no
 WIDE = {"trunk", "primary", "secondary"}
 BESIDE_SHARE = 0.6
 BESIDE_KINDS = {"footway", "path", "cycleway"}
+# Satellites cannot tell parallel tracks apart, so they are one line, also where two lines share an embankment.
+RAIL_GAP, RAIL_ANGLE = 25.0, 20.0
 
 
 @dataclass
@@ -37,7 +39,7 @@ class Edge:
     municipality: str
     name: str | None
     ref: str | None
-    highway: str
+    highway: str  # for railways the value of "railway"
     kind: int
     modes: int
     oneway: bool
@@ -74,15 +76,16 @@ def cut(points: list) -> tuple[list, list]:
 
 def split_at_junctions(ways: list) -> list:
     """`ways`: (tags, road, [(node id, lat_e5, lon_e5)]). Returns (tags, road, points) from junction to junction."""
-    uses = Counter()
-    for _, _, nodes in ways:
-        uses.update(n[0] for n in nodes)
-        uses.update((nodes[0][0], nodes[-1][0]))  # the ends always split
+    uses = Counter()  # a level crossing is no junction: nobody turns from the road onto the rails
+    for _, road, nodes in ways:
+        rail = road.kind == classify.RAIL
+        uses.update((rail, n[0]) for n in nodes)
+        uses.update(((rail, nodes[0][0]), (rail, nodes[-1][0])))  # the ends always split
     out = []
     for tags, road, nodes in ways:
         start = 0
         for i in range(1, len(nodes)):
-            if i == len(nodes) - 1 or uses[nodes[i][0]] > 1:
+            if i == len(nodes) - 1 or uses[road.kind == classify.RAIL, nodes[i][0]] > 1:
                 points = [nodes[start][1:]]
                 for n in nodes[start + 1:i + 1]:
                     if n[1:] != points[-1]:
@@ -118,7 +121,8 @@ def build_edges(ways: list, municipality_of) -> list[Edge]:
             if own[i] is not None:
                 edges.append(Edge(
                     points[begin:ends[i] + 1], [e - begin for e in ends[first:i + 1]], own[i],
-                    tags.get("name") or None, tags.get("ref") or None, tags["highway"], road.kind, road.modes,
+                    tags.get("name") or None, tags.get("ref") or None,
+                    tags["railway" if road.kind == classify.RAIL else "highway"], road.kind, road.modes,
                     road.oneway != 0, road.role, tags.get("junction") in ("roundabout", "circular"),
                 ))
             begin, first = ends[i], i + 1
@@ -178,7 +182,7 @@ def _nearest(a, b, d) -> dict:
 
 
 def link_accompanying(edges: list[Edge]) -> None:
-    """Finds second carriageways and paths beside streets and links their pieces to the counted ones.
+    """Finds second carriageways, paths beside streets and second tracks and links their pieces to the counted ones.
 
     An edge can be partly accompanying: it is then split, so that every edge is either counted or not.
     """
@@ -193,6 +197,7 @@ def link_accompanying(edges: list[Edge]) -> None:
 
     _link_carriageways(edges, p, beside, links)
     _link_paths(edges, p, street, beside, links)
+    _link_tracks(edges, p, beside, links)
 
     out, begin_piece = [], 0
     ids = np.full(n, -1)
@@ -267,7 +272,7 @@ def _link_paths(edges, p, street, beside, links) -> None:
     role = np.array([e.role for e in edges])[p.edge]
     # A path beside a motorway is a way of its own. Where cyclists must use the cycleway, the street still counts for it.
     open_road = np.array([e.modes & (classify.BIKE | classify.WALK) != 0 for e in edges])[p.edge]
-    candidate = np.array([e.highway in BESIDE_KINDS for e in edges])[p.edge]
+    candidate = np.array([e.kind != classify.RAIL and e.highway in BESIDE_KINDS for e in edges])[p.edge]
     paths, streets = np.nonzero(candidate & (role != classify.CONNECTOR))[0], np.nonzero(street)[0]
     beside[np.nonzero(role == classify.CONNECTOR)[0]] = True  # joins sidewalks across a street, never counted
 
@@ -304,3 +309,39 @@ def _link_paths(edges, p, street, beside, links) -> None:
     pairs.update(zip(a[keep].tolist(), b[keep].tolist()))
     for x, y in pairs:
         links[x].update(links[y] if beside[y] else (y,))
+
+
+def _link_tracks(edges, p, beside, links) -> None:
+    """Of parallel tracks one is counted, the longest first; sidings and crossovers never are."""
+    rail = np.nonzero(np.array([e.kind == classify.RAIL for e in edges])[p.edge])[0]
+    if not len(rail):
+        return
+    a, b, d = _pairs(p.middle[rail], p.lines[rail], RAIL_GAP)
+    a, b = rail[a], rail[b]
+    aligned = np.abs((p.direction[a] * p.direction[b]).sum(1)) >= math.cos(math.radians(RAIL_ANGLE))
+    # Beside, not behind: the next piece of the same line is near and aligned as well.
+    ahead = np.abs(((p.middle[a] - p.middle[b]) * p.direction[b]).sum(1)) <= p.length[b] / 2 + 1
+    family = np.array([classify.RAILWAYS.get(e.highway, "") for e in edges])[p.edge]
+    keep = aligned & ahead & (p.edge[a] != p.edge[b]) & (family[a] == family[b])
+    # Partner -> metres; `on` from the middle of a piece to the other line, `off` the other way round.
+    on: dict[int, dict] = {}
+    off: dict[int, dict] = {}
+    for x, y, dist in zip(a[keep].tolist(), b[keep].tolist(), d[keep].tolist()):
+        on.setdefault(x, {})[y] = dist
+        off.setdefault(y, {})[x] = dist
+
+    main = np.array([e.role == classify.MAIN for e in edges])[p.edge]
+    total = [sum(meters(u, v) for u, v in zip(e.points, e.points[1:])) for e in edges]
+    counted = set()
+    for x in sorted(rail[main[rail]].tolist(), key=lambda x: (-total[p.edge[x]], edges[p.edge[x]].points, x)):
+        if counted.isdisjoint(on.get(x, ())) and counted.isdisjoint(off.get(x, ())):
+            counted.add(x)
+    for x in rail.tolist():
+        if x in counted:
+            continue
+        beside[x] = True
+        near = {y: dist for partners in (off, on) for y, dist in partners.get(x, {}).items() if y in counted}
+        if near:
+            # A track between two counted lines stands for the nearer one only.
+            limit = min(near.values()) + 5
+            links[x].update(y for y, dist in near.items() if dist <= limit)

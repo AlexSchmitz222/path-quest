@@ -26,7 +26,8 @@ import network
 import packformat
 
 TAGS = ("highway", "name", "ref", "oneway", "access", "vehicle", "motor_vehicle", "motorcar", "bicycle", "foot", "service",
-        "footway", "cycleway", "path", "is_sidepath", "area", "indoor", "tracktype", "junction", "motorroad")
+        "footway", "cycleway", "path", "is_sidepath", "area", "indoor", "tracktype", "junction", "motorroad",
+        "railway", "usage", "railway:traffic_mode")
 AGS = "de:amtlicher_gemeindeschluessel"
 
 
@@ -49,18 +50,21 @@ def read_boundaries(extract: str) -> tuple[dict, dict]:
 
 
 def read_ways(extract: str) -> list:
-    ways = []
-    roads = (osmium.FileProcessor(extract).with_locations()
-             .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY)).with_filter(osmium.filter.KeyFilter("highway")))
-    for way in roads:
+    """Roads first, railways after them: the first edge sets the scale of a district, and railways must not move the roads."""
+    ways, rails = [], []
+    lines = (osmium.FileProcessor(extract).with_locations()
+             .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY)).with_filter(osmium.filter.KeyFilter("highway", "railway")))
+    for way in lines:
         tags = {k: way.tags[k] for k in TAGS if k in way.tags}
-        road = classify.classify(tags)
-        if road is None:
+        # A tram in the middle of a street can share its line with it: that is a street and a railway.
+        found = [road for road in (classify.classify(tags), classify.classify_rail(tags)) if road]
+        if not found:
             continue
         nodes = [(n.ref, round(n.location.lat * 1e5), round(n.location.lon * 1e5)) for n in way.nodes if n.location.valid()]
         if len(nodes) > 1:
-            ways.append((tags, road, nodes))
-    return ways
+            for road in found:
+                (rails if road.kind == classify.RAIL else ways).append((tags, road, nodes))
+    return ways + rails
 
 
 def assign(ways: list, districts: dict, wanted: set) -> dict:
@@ -91,8 +95,8 @@ def build_district(key: str, name: str, ways: list, municipalities: dict) -> tup
 
 
 def sums(edges: list, municipalities: dict) -> dict:
-    """What there is to collect: [name, metres of streets, of tracks, of paths, number of named streets]."""
-    meters, streets = defaultdict(lambda: [0.0, 0.0, 0.0]), defaultdict(set)
+    """What there is to collect: [name, metres of streets, of tracks, of paths, of railways, number of named streets]."""
+    meters, streets = defaultdict(lambda: [0.0] * 4), defaultdict(set)
     for e in edges:
         if e.beside:
             continue
@@ -135,9 +139,10 @@ def main() -> None:
     entries = []
     with multiprocessing.get_context("fork").Pool(options.jobs) as pool:
         for entry, seconds in pool.imap_unordered(_job, sorted(wanted)):
-            total = [sum(m[i] for m in entry["municipalities"].values()) for i in (1, 2, 3, 4)]
+            total = [sum(m[i] for m in entry["municipalities"].values()) for i in range(1, 6)]
             print(f"{entry['id']} {entry['name']}: {entry['bytes'] / 1e6:.2f} MB, streets {total[0] / 1000:.0f} km, "
-                  f"tracks {total[1] / 1000:.0f} km, paths {total[2] / 1000:.0f} km, {total[3]} names, {seconds:.0f} s", flush=True)
+                  f"tracks {total[1] / 1000:.0f} km, paths {total[2] / 1000:.0f} km, railways {total[3] / 1000:.0f} km, {total[4]} names, "
+                  f"{seconds:.0f} s", flush=True)
             entries.append(entry)
     index = {"version": packformat.FORMAT, "districts": sorted(entries, key=lambda e: e["id"])}
     (options.output / f"index-{packformat.FORMAT}.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))

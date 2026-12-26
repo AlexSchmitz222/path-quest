@@ -13,6 +13,8 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
   geladenen Netz kein Weg im Umkreis von 25 m liegt (`RoadNetwork.near`). Sonst fragt die App an jeder Kreisgrenze nach dem Nachbarn.
 - An wartenden Stellen das Segment teilen, sonst füllt der Abgleich Lücken quer durch das falsche Netz. Wartende Stücke an beiden
   Enden um 3 Punkte verlängern; doppelt Gesammeltes ist unschädlich.
+- **Bahn:** Bei einem Tunnel liegen zwischen zwei Punkten bis zu 12 km und 20 Minuten. Der Abgleich füllt das nur, wenn beide Punkte im
+  selben Segment stehen und alle Kreise dazwischen geladen sind; sonst müssen beide Tunnelenden auf den fehlenden Kreis warten.
 - Das Netz je Dateimenge und Fortbewegungsart behalten, nicht je Block neu bauen. Nur gewählte Wegarten zurückgeben.
 - Dazu `RoadFile`: gespeicherte `Set<Line>` → Nummern der Stücke.
 
@@ -54,6 +56,10 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
 ## 9 bis 14
 - 10: Reine Logik in `core/Recorder.kt` (Blöcke 5 min mit 60 s Überlappung, Stillstand 2 min / 20 min / 2 h, Nacht, Grenze), der Dienst
   verbindet nur. Nach diesem Paket ein Review mit Opus.
+- 10, Bahn: Die Überlappung der Blöcke muss immer den letzten Punkt vor einer Empfangslücke enthalten, sonst fehlt der Tunnel. Ein Block
+  endet nie in einer Lücke. **Kein Empfang ist kein Stillstand:** In einem S-Bahn-Tunnel darf die Aufnahme nicht pausieren oder enden.
+- 10 und 11: Fortbewegungsart „Bahn“ / “Train”, Symbol `train` von Pictogrammers (fehlt noch). Kurztext: „Zug, S-Bahn und Tram, keine U-Bahn“ /
+  “Trains, suburban trains and trams, no underground”. Tipp dazu: am Fenster ist der Empfang besser.
 - 9: Androids XML-Parser im Emulator mit GPX 1.0, 1.1 und DOCTYPE prüfen.
 - 8 und 12: Zustand immer über `Progress.state(…, settings.kinds, settings.hardcore)`, Gemeinden mit `setOf(STREET)`. Prozente nur über `percent`.
 - 13: Schalter „Hardcore-Modus“ / “Hardcore mode” bei den Wegarten, Standard aus. Kurz: „Abgeschlossen erst bei 100 %“ / “Complete only at 100 %”.
@@ -67,7 +73,7 @@ Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Gen
   Rang-Seite: `RankView` aus Paket 6b mit `settings.shownRank`, dazu `rankName`.
 - 13: Die Einstellungen sind eine Liste von Unterseiten (`SettingsPage.kt`, `SettingsGroup`), **gruppiert und benannt wie in Plate Quest**.
   Gebaut: `LOOK`, `COLLECTING` (Gamification, Tagesserie), `EFFECTS`, `ABOUT`, darunter `GALLERY` (`parent = ABOUT`). Neu dazu:
-  - `COLLECTING`: oben Wegarten und Hardcore-Modus.
+  - `COLLECTING`: oben Wegarten (vier; „Schienen“ / “Railways”, hinter dem (i): keine U-Bahn, weil es im Tunnel keinen Empfang gibt) und Hardcore-Modus.
   - `RECORDING` „Aufnahme“ / “Recording” nach `COLLECTING`: Fortbewegungsart, Genauigkeit, Strecken speichern. Gibt es in Plate Quest nicht.
   - `ONLINE` „Karten und Updates“ / “Maps and updates” vor `EFFECTS`: Wegedaten automatisch laden / “Load road data automatically”, Online-Karten, Nach Updates suchen, „Jetzt nach Updates suchen“.
   - `ABOUT`: vor der Galerie Import & Export, Lizenzen, Neuigkeiten (je `parent = ABOUT`), nach ihr GitHub, zuletzt die Version.

@@ -10,13 +10,17 @@ import kotlin.math.hypot
  * as a whole has to make sense, which keeps crossed and neighbouring roads out.
  */
 class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tuning.of(network.movement)) {
-    /** [spacing]: points closer together than this only add noise. */
-    data class Tuning(val spacing: Double, val sigma: Double, val radius: Double, val detour: Double) {
+    /**
+     * [spacing]: points closer together than this only add noise. [gap]: longest distance without a point that is filled along the
+     * network. Railways branch so rarely that even a long tunnel leaves only one way.
+     */
+    data class Tuning(val spacing: Double, val sigma: Double, val radius: Double, val detour: Double, val gap: Double = 1500.0) {
         companion object {
             fun of(movement: Movement) = when (movement) {
                 Movement.CAR -> Tuning(spacing = 15.0, sigma = 7.0, radius = 45.0, detour = 12.0)
                 Movement.BIKE -> Tuning(spacing = 12.0, sigma = 7.0, radius = 40.0, detour = 8.0)
                 Movement.WALK -> Tuning(spacing = 8.0, sigma = 8.0, radius = 40.0, detour = 6.0)
+                Movement.TRAIN -> Tuning(spacing = 20.0, sigma = 8.0, radius = 50.0, detour = 12.0, gap = 12_000.0)
             }
         }
     }
@@ -100,7 +104,7 @@ class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tun
         last: Step, candidates: List<RoadNetwork.Near>, x: Double, y: Double, millis: Long?, sigma: Double,
     ): List<State> {
         val straight = hypot(x - last.x, y - last.y)
-        if (straight > MAX_GAP) return emptyList()
+        if (straight > tuning.gap) return emptyList()
         var limit = straight * 2 + 150
         if (millis != null && last.millis != null) {
             limit = minOf(limit, (millis - last.millis) / 1000.0 * network.movement.maxSpeed + 50)
@@ -141,7 +145,6 @@ class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tun
 
     private companion object {
         const val MAX_CANDIDATES = 12
-        const val MAX_GAP = 1500.0
         const val COVERED = 0.8
     }
 }
