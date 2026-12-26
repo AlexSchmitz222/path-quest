@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Nächstes Paket: 6** (`docs/steps/06-storage.md`), Sonnet 5.6, Effort medium.
+**Nächstes Paket: 6b** (`docs/steps/06b-rank-map.md`), Sonnet 5.6, Effort high.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -11,8 +11,8 @@
 | 1 | Strecken | fertig |
 | 2 | GPX | fertig |
 | 5 | Fortschritt, Plaketten, Ränge | fertig |
-| 6 | Speicher | **als Nächstes** |
-| 6b | Wachsende Karte, Kartenleuchten (`docs/steps/06b-rank-map.md`), Sonnet, Effort **high**; hängt nur von 0b ab, darf vorgezogen werden | offen |
+| 6 | Speicher | fertig |
+| 6b | Wachsende Karte, Kartenleuchten (`docs/steps/06b-rank-map.md`), Sonnet, Effort **high**; hängt nur von 0b ab | **als Nächstes** |
 | – | Anleitungen für 7 bis 14 schreiben | danach mit **Opus**, Effort xhigh, neue Sitzung: „Schreibe die Anleitungen nach docs/steps/07-14-notes.md.“ |
 | 7–14 | Regionen, Karte, Strecken, Aufnahme, Seiten, Abschluss | offen |
 

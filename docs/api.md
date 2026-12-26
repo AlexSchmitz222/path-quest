@@ -88,6 +88,24 @@ object Stickers {
 }
 object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; fun missingMeters(collectedMeters: Double): Double? }
 
+// UserData.kt, DataStore.kt, DataBundle.kt
+data class RegionData(val region: String, val lines: Set<Line>, val done: Map<String, AreaSum>)
+data class State(val totals: Totals, val stickers: Set<String>, val lastRecording: Long)
+data class Pending(val recording: Long, val savedMillis: Long, val summary: RecordingSummary, val lines: Map<String, Set<Line>>, val trackId: String?)
+data class Waiting(val id: String, val recording: Long, val region: String, val movement: Movement, val epochDay: Long, val segments: List<List<WaitingPoint>>)
+data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
+class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null) : Exception
+class DataStore(dir: File) {   // one instance per folder; bad ids throw IllegalArgumentException
+    fun state(): State;  fun region(id): RegionData;  fun regions(): List<String>
+    fun addLines(region, lines: Set<Line>);  fun removeLine(region, line);  fun removeKind(kind)
+    fun replaceRegion(data);  fun setDone(region, done: Map<String, AreaSum>);  fun addStickers(ids: Set<String>)
+    fun nextRecording(): Long;  fun pending(): Pending?;  fun setPending(pending);  fun keepPending();  fun discardPending()
+    fun waiting(): List<Waiting>;  fun addWaiting(waiting);  fun removeWaiting(id)
+    fun tracks(): List<Track>;  fun saveTrack(track);  fun deleteTrack(id);  fun deleteAllTracks()
+    fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files
+}
+object DataBundle { fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException, JsonException
+
 // Districts.kt, from assets/districts.json
 enum class DistrictType { CITY, COUNTY }
 class Ring(val lat: DoubleArray, val lon: DoubleArray)

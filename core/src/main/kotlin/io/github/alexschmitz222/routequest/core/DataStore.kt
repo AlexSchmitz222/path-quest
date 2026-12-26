@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+package io.github.alexschmitz222.routequest.core
+
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+
+/**
+ * Everything the app stores about the user, as JSON files in [dir]. There must be only one instance per folder: service and
+ * user interface share it. Every change reads the file first, so a damaged or newer one is never overwritten.
+ */
+class DataStore(private val dir: File) {
+    internal val lock = Any()
+
+    fun state(): State = synchronized(lock) { read(STATE, UserDataJson::readState) ?: State() }
+
+    /** Empty if there is no file. */
+    fun region(id: String): RegionData = synchronized(lock) {
+        val name = regionFile(id)
+        read(name, UserDataJson::readRegion)?.also { expect(it.region == id, name) } ?: RegionData(id, emptySet(), emptyMap())
+    }
+
+    /** Sorted. */
+    fun regions(): List<String> = synchronized(lock) { ids(REGIONS, UserDataJson.REGION_ID) }
+
+    fun addLines(region: String, lines: Set<Line>): Unit = synchronized(lock) {
+        val data = region(region)
+        if (!data.lines.containsAll(lines)) writeRegion(data.copy(lines = data.lines + lines))
+    }
+
+    fun removeLine(region: String, line: Line): Unit = synchronized(lock) {
+        val data = region(region)
+        if (line in data.lines) writeRegion(data.copy(lines = data.lines - line))
+    }
+
+    /** The user no longer collects this kind and wants the lines gone; also clears it in [RegionData.done] and pending. */
+    fun removeKind(kind: RoadKind): Unit = synchronized(lock) {
+        val others = RoadKind.entries.toSet() - kind
+        fun Set<Line>.kept() = filterTo(mutableSetOf()) { it.kind != kind }
+        // Everything is read before the first write, so that one damaged file leaves all as they are.
+        val regions = regions().map(::region)
+        val pending = pending()
+        for (data in regions) {
+            val cleared = data.copy(lines = data.lines.kept(), done = data.done.mapValues { it.value.only(others) })
+            if (cleared != data) writeRegion(cleared)
+        }
+        if (pending != null) writePending(pending.copy(lines = pending.lines.mapValues { it.value.kept() }))
+    }
+
+    /** After new road data: the lines were matched again. */
+    fun replaceRegion(data: RegionData): Unit = synchronized(lock) {
+        region(data.region)
+        writeRegion(data)
+    }
+
+    fun setDone(region: String, done: Map<String, AreaSum>): Unit = synchronized(lock) {
+        val data = region(region)
+        if (data.done != done) writeRegion(data.copy(done = done))
+    }
+
+    fun addStickers(ids: Set<String>): Unit = synchronized(lock) {
+        val state = state()
+        if (!state.stickers.containsAll(ids)) writeState(state.copy(stickers = state.stickers + ids))
+    }
+
+    /** One more than any number in use. */
+    fun nextRecording(): Long = synchronized(lock) {
+        val used = waiting().map { it.recording } + state().lastRecording + (pending()?.recording ?: 0)
+        1 + used.max()
+    }
+
+    fun pending(): Pending? = synchronized(lock) { read(PENDING, UserDataJson::readPending) }
+
+    /** Keeps an older pending one first. */
+    fun setPending(pending: Pending): Unit = synchronized(lock) {
+        require(pending.lines.keys.all(UserDataJson.REGION_ID::matches)) { "invalid region id" }
+        require(pending.trackId == null || UserDataJson.FILE_ID.matches(pending.trackId)) { "invalid track id" }
+        keepPending()
+        writePending(pending)
+    }
+
+    /**
+     * The order matters: after a crash a second call finishes the work. Adding lines twice does no harm, and the number of the
+     * recording, written together with the totals, keeps it from being counted twice.
+     */
+    fun keepPending(): Unit = synchronized(lock) {
+        val pending = pending() ?: return
+        pending.lines.forEach { (region, lines) -> addLines(region, lines) }
+        val state = state()
+        if (pending.recording > state.lastRecording) {
+            writeState(state.copy(totals = state.totals.plus(pending.summary), lastRecording = pending.recording))
+        }
+        delete(PENDING)
+    }
+
+    fun discardPending(): Unit = synchronized(lock) {
+        val pending = pending() ?: return
+        waiting().filter { it.recording == pending.recording }.forEach { removeWaiting(it.id) }
+        pending.trackId?.let(::deleteTrack)
+        delete(PENDING)
+    }
+
+    /** Sorted by id. */
+    fun waiting(): List<Waiting> = synchronized(lock) { ids(WAITING, UserDataJson.FILE_ID).mapNotNull(::readWaiting) }
+
+    fun addWaiting(waiting: Waiting): Unit = synchronized(lock) {
+        require(UserDataJson.REGION_ID.matches(waiting.region)) { "invalid region id" }
+        readWaiting(waiting.id)
+        write(waitingFile(waiting.id), UserDataJson.waiting(waiting))
+    }
+
+    /** Also removes a damaged file: here the user or the deadline asks for it. */
+    fun removeWaiting(id: String): Unit = synchronized(lock) { delete(waitingFile(id)) }
+
+    /** Sorted by id. */
+    fun tracks(): List<Track> = synchronized(lock) { ids(TRACKS, UserDataJson.FILE_ID).mapNotNull(::readTrack) }
+
+    fun saveTrack(track: Track): Unit = synchronized(lock) {
+        readTrack(track.id)
+        write(trackFile(track.id), UserDataJson.track(track))
+    }
+
+    internal fun hasTrack(id: String): Boolean = synchronized(lock) { File(dir, trackFile(id)).exists() }
+
+    /** Also removes a damaged file: the user asks for it. */
+    fun deleteTrack(id: String): Unit = synchronized(lock) { delete(trackFile(id)) }
+
+    /** Also removes damaged and half written files: no position may stay behind. */
+    fun deleteAllTracks(): Unit = synchronized(lock) {
+        File(dir, TRACKS).listFiles().orEmpty().forEach { Files.delete(it.toPath()) }
+    }
+
+    /** Keeps a pending recording after 24 hours, deletes waiting points after 30 days. */
+    fun applyDeadlines(nowMillis: Long, today: Long): Unit = synchronized(lock) {
+        deleteLeftovers()
+        waiting()
+            .filter { today - it.epochDay >= WAITING_DAYS || it.epochDay > today + 1 }
+            .forEach { removeWaiting(it.id) }
+        val pending = pending() ?: return
+        val age = nowMillis - pending.savedMillis
+        // Far in the future means that the clock was changed; waiting for it could take forever.
+        if (age >= PENDING_MILLIS || age < -PENDING_MILLIS) keepPending()
+    }
+
+    internal fun writeState(state: State): Unit = synchronized(lock) { write(STATE, UserDataJson.state(state)) }
+
+    private fun writeRegion(data: RegionData) = write(regionFile(data.region), UserDataJson.region(data))
+
+    private fun writePending(pending: Pending) = write(PENDING, UserDataJson.pending(pending))
+
+    private fun readWaiting(id: String): Waiting? {
+        val name = waitingFile(id)
+        return read(name, UserDataJson::readWaiting)?.also { expect(it.id == id, name) }
+    }
+
+    private fun readTrack(id: String): Track? {
+        val name = trackFile(id)
+        return read(name, UserDataJson::readTrack)?.also { expect(it.id == id, name) }
+    }
+
+    private fun regionFile(id: String): String {
+        require(UserDataJson.REGION_ID.matches(id)) { "invalid region id" }
+        return "$REGIONS/$id.json"
+    }
+
+    private fun waitingFile(id: String) = "$WAITING/${checked(id)}.json"
+
+    private fun trackFile(id: String) = "$TRACKS/${checked(id)}.json"
+
+    private fun checked(id: String): String = id.also { require(UserDataJson.FILE_ID.matches(it)) { "invalid id" } }
+
+    private fun ids(folder: String, pattern: Regex): List<String> = File(dir, folder).list().orEmpty()
+        .filter { it.endsWith(SUFFIX) }
+        .map { it.removeSuffix(SUFFIX) }
+        .filter(pattern::matches)
+        .sorted()
+
+    /** Null if there is no file. */
+    private fun <T> read(name: String, parse: (Any?, String) -> T): T? {
+        val file = File(dir, name)
+        if (!file.exists()) return null
+        val text = file.readText()
+        return try {
+            parse(Json.parse(text), name)
+        } catch (e: JsonException) {
+            throw StorageException(name, newer = false, e)
+        }
+    }
+
+    /** A file whose content belongs to another name is as useless as a damaged one. */
+    private fun expect(matches: Boolean, name: String) {
+        if (!matches) throw StorageException(name, newer = false)
+    }
+
+    /** Through a temporary file in the same folder, so that there is always either the old or the new content. */
+    private fun write(name: String, value: Map<String, Any?>) {
+        val file = File(dir, name)
+        val folder = file.absoluteFile.parentFile!!
+        Files.createDirectories(folder.toPath())
+        val temporary = File.createTempFile(TEMPORARY_PREFIX, TEMPORARY_SUFFIX, folder)
+        try {
+            FileOutputStream(temporary).use {
+                it.write(Json.write(value).toByteArray())
+                // Without this a power cut can leave an empty file behind the new name.
+                it.fd.sync()
+            }
+            Files.move(temporary.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+        } finally {
+            temporary.delete()
+        }
+    }
+
+    private fun delete(name: String) {
+        Files.deleteIfExists(File(dir, name).toPath())
+    }
+
+    /** Files of writes that a crash interrupted; they can hold positions. */
+    private fun deleteLeftovers() {
+        listOf("", REGIONS, WAITING, TRACKS)
+            .flatMap { File(dir, it).listFiles().orEmpty().asList() }
+            .filter { it.name.startsWith(TEMPORARY_PREFIX) && it.name.endsWith(TEMPORARY_SUFFIX) }
+            .forEach { Files.delete(it.toPath()) }
+    }
+
+    private companion object {
+        const val STATE = "state.json"
+        const val PENDING = "pending.json"
+        const val REGIONS = "regions"
+        const val WAITING = "waiting"
+        const val TRACKS = "tracks"
+        const val SUFFIX = ".json"
+        const val TEMPORARY_PREFIX = "write-"
+        const val TEMPORARY_SUFFIX = ".tmp"
+        const val PENDING_MILLIS = 24 * 60 * 60 * 1000L
+        const val WAITING_DAYS = 30
+    }
+}

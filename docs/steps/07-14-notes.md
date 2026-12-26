@@ -12,6 +12,22 @@ Noch **nicht** entschieden. Code und Tests folgen `05-progress.md`. Vor dem Lös
 - Fehlen darf je Gemeinde `2 m + 0,000001 × Gesamtlänge`. Gibt es von einer Wegart weniger als das, steht sie in `full`, auch wenn
   nichts davon gesammelt ist: `percent` zeigt dann 100 bei `share` 0, auch ohne Hardcore. Soll `full` etwas Gesammeltes verlangen?
 
+## Aus Paket 6
+Entschieden, wo `06-storage.md` offen war (so steht es im Code):
+- `deleteTrack`, `deleteAllTracks` und `removeWaiting` löschen auch beschädigte Dateien, sonst würde man Positionsdaten nicht
+  mehr los. Alle anderen Änderungen lassen eine beschädigte oder neuere Datei unangetastet.
+- `applyDeadlines` löscht zuerst liegengebliebene temporäre Dateien (`write-*.tmp`), weil darin Positionen stehen können.
+- Vor dem Umbenennen wird jede Datei mit `fsync` geschrieben, damit ein Stromausfall keine leere Datei hinterlässt.
+- Kennungen von Strecken und Wartepunkten haben höchstens 100 Zeichen.
+
+Grenzen:
+- Eine einzige beschädigte Strecken- oder Wartedatei lässt `tracks()` bzw. `waiting()` ganz scheitern, bei den Wartepunkten
+  damit auch `nextRecording()` und `applyDeadlines()`. In 10 und 13 entscheiden, wie die App damit umgeht.
+- Bricht ein Import beim Schreiben ab (Speicher voll), kann er halb übernommen sein. Ein zweiter Import holt den Rest nach,
+  ohne doppelt zu zählen. In 13 die Meldung darauf auslegen.
+- Der Speicher ist nur mit Tests auf dem JDK geprüft, nicht unter Android: beim ersten Anschluss an die App im Emulator
+  ansehen.
+
 ## Zuerst selbst bauen (Opus): `core/Collector.kt`
 Eine Strecke kann über mehrere, teils nicht geladene Kreise gehen. Eingabe: Segmente, Fortbewegungsart, gewählte Wegarten, geladene
 Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Genutzt von 7 (wartende Punkte), 9 (GPX), 10 (Aufnahme).

@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+package io.github.alexschmitz222.routequest.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DataStoreTest : StorageTest() {
+    private val hour = 60 * 60 * 1000L
+
+    @Test fun `an empty folder gives empty values`() {
+        assertEquals(State(), store.state())
+        assertEquals(RegionData("09182", emptySet(), emptyMap()), store.region("09182"))
+        assertEquals(emptyList(), store.regions())
+        assertNull(store.pending())
+        assertEquals(emptyList(), store.waiting())
+        assertEquals(emptyList(), store.tracks())
+        assertEquals(1, store.nextRecording())
+        store.keepPending()
+        store.discardPending()
+        store.applyDeadlines(0, 0)
+        assertEquals(emptyMap(), contents())
+    }
+
+    @Test fun `the order of adding does not show in the file`() {
+        val lines = listOf(line(2), line(1), line(0, RoadKind.PATH), Line(RoadKind.STREET, listOf(4778101, 1, 2, 3)))
+        lines.forEach { store.addLines("09182", setOf(it)) }
+        val first = file("regions/09182.json").readText()
+        file("regions/09182.json").delete()
+        lines.reversed().forEach { store.addLines("09182", setOf(it)) }
+        assertEquals(first, file("regions/09182.json").readText())
+    }
+
+    @Test fun `removing a line leaves the rest`() {
+        store.setPending(pending(lines = mapOf("09182" to setOf(line(1), line(2)))))
+        store.keepPending()
+        val state = store.state()
+        store.removeLine("09182", line(1))
+        assertEquals(setOf(line(2)), store.region("09182").lines)
+        assertEquals(state, store.state())
+    }
+
+    @Test fun `the same coordinates as street and rail are two lines`() {
+        store.addLines("09182", setOf(line(1), line(1, RoadKind.RAIL)))
+        assertEquals(2, store.region("09182").lines.size)
+        store.removeLine("09182", line(1))
+        assertEquals(setOf(line(1, RoadKind.RAIL)), store.region("09182").lines)
+    }
+
+    @Test fun `removing a kind clears lines, sums and pending`() {
+        store.addLines("09182", setOf(line(1), line(2, RoadKind.PATH)))
+        store.setDone("09182", mapOf("09182132" to AreaSum(1.0, 2.0, 3.0, 4.0, 5)))
+        store.setPending(pending(lines = mapOf("09182" to setOf(line(3), line(4, RoadKind.PATH)))))
+        store.removeKind(RoadKind.PATH)
+        assertEquals(setOf(line(1)), store.region("09182").lines)
+        assertEquals(AreaSum(1.0, 2.0, 0.0, 4.0, 5), store.region("09182").done["09182132"])
+        assertEquals(setOf(line(3)), store.pending()!!.lines["09182"])
+    }
+
+    @Test fun `new road data replaces a region`() {
+        store.addLines("09182", setOf(line(1)))
+        val data = RegionData("09182", setOf(line(2)), mapOf("09182132" to AreaSum(streets = 1)))
+        store.replaceRegion(data)
+        assertEquals(data, store.region("09182"))
+    }
+
+    @Test fun `regions of other countries are stored`() {
+        store.addLines("AT-704", setOf(line(1)))
+        assertEquals(listOf("AT-704"), store.regions())
+        assertEquals(setOf(line(1)), store.region("AT-704").lines)
+    }
+
+    @Test fun `ids that could leave the folder are refused`() {
+        for (id in listOf("../x", "at-704", "AT-", "0918")) {
+            assertFailsWith<IllegalArgumentException>(id) { store.addLines(id, setOf(line(1))) }
+        }
+        assertFailsWith<IllegalArgumentException> { store.saveTrack(track("../x")) }
+        assertFailsWith<IllegalArgumentException> { store.addWaiting(waiting("a/b")) }
+        assertFailsWith<IllegalArgumentException> { store.deleteTrack("..") }
+        assertFailsWith<IllegalArgumentException> { store.setPending(pending(trackId = "../x")) }
+        assertEquals(emptyMap(), contents())
+    }
+
+    @Test fun `a damaged state keeps everything as it is`() {
+        store.setPending(pending())
+        file("state.json").writeText("{")
+        assertFailsWith<StorageException> { store.keepPending() }
+        assertEquals("{", file("state.json").readText())
+        assertTrue(file("pending.json").exists())
+    }
+
+    @Test fun `a damaged file is not overwritten`() {
+        for (name in listOf("regions/09182.json", "waiting/w1.json", "tracks/t1.json")) {
+            file(name).parentFile.mkdirs()
+            file(name).writeText("")
+        }
+        assertFailsWith<StorageException> { store.addLines("09182", setOf(line(1))) }
+        assertFailsWith<StorageException> { store.replaceRegion(RegionData("09182", emptySet(), emptyMap())) }
+        assertFailsWith<StorageException> { store.removeKind(RoadKind.STREET) }
+        assertFailsWith<StorageException> { store.addWaiting(waiting()) }
+        assertFailsWith<StorageException> { store.saveTrack(track()) }
+        for (name in contents().keys) assertEquals("", file(name).readText(), name)
+    }
+
+    @Test fun `keeping twice counts once`() {
+        store.setPending(pending())
+        store.keepPending()
+        store.keepPending()
+        assertEquals(1, store.state().totals.recordings)
+        assertEquals(1000.0, store.state().totals.meters)
+        assertEquals(1, store.state().lastRecording)
+        assertEquals(setOf(line(1)), store.region("09182").lines)
+        assertNull(store.pending())
+    }
+
+    @Test fun `a crash before deleting the pending file counts once`() {
+        store.setPending(pending())
+        val saved = file("pending.json").readText()
+        store.keepPending()
+        file("pending.json").writeText(saved)
+        store.keepPending()
+        assertEquals(1, store.state().totals.recordings)
+        assertNull(store.pending())
+    }
+
+    @Test fun `discarding removes only what belongs to the recording`() {
+        store.addWaiting(waiting("w7", recording = 7))
+        store.addWaiting(waiting("w8", recording = 8))
+        store.saveTrack(track("t8"))
+        store.saveTrack(track("other"))
+        store.setPending(pending(recording = 8, trackId = "t8"))
+        val state = store.state()
+        store.discardPending()
+        assertEquals(listOf("w7"), store.waiting().map { it.id })
+        assertEquals(listOf("other"), store.tracks().map { it.id })
+        assertNull(store.pending())
+        assertEquals(state, store.state())
+        assertEquals(emptyList(), store.regions())
+    }
+
+    @Test fun `a new pending recording keeps the old one`() {
+        store.setPending(pending(recording = 1))
+        store.setPending(pending(recording = 2))
+        assertEquals(1, store.state().totals.recordings)
+        assertEquals(setOf(line(1)), store.region("09182").lines)
+        assertEquals(2, store.pending()!!.recording)
+    }
+
+    @Test fun `the next recording follows every number in use`() {
+        store.addWaiting(waiting(recording = 9))
+        assertEquals(10, store.nextRecording())
+        store.setPending(pending(recording = 11))
+        assertEquals(12, store.nextRecording())
+        store.keepPending()
+        assertEquals(12, store.nextRecording())
+    }
+
+    @Test fun `a pending recording is kept after 24 hours`() {
+        val saved = 100 * 24 * hour
+        store.setPending(pending(savedMillis = saved))
+        store.applyDeadlines(saved + 24 * hour - 60_000, 20812)
+        store.applyDeadlines(saved - 24 * hour, 20812)
+        assertTrue(store.pending() != null)
+        store.applyDeadlines(saved + 24 * hour, 20812)
+        assertNull(store.pending())
+        assertEquals(1, store.state().totals.recordings)
+    }
+
+    @Test fun `a pending recording from the far future is kept`() {
+        store.setPending(pending(savedMillis = 100 * hour))
+        store.applyDeadlines(0, 20812)
+        assertNull(store.pending())
+    }
+
+    @Test fun `waiting points are deleted after 30 days`() {
+        store.addWaiting(waiting("old", epochDay = 20812))
+        store.addWaiting(waiting("future", epochDay = 20812 + 31))
+        store.addWaiting(waiting("tomorrow", epochDay = 20812 + 30))
+        store.applyDeadlines(0, 20812 + 29)
+        assertEquals(listOf("old", "tomorrow"), store.waiting().map { it.id })
+        store.applyDeadlines(0, 20812 + 30)
+        assertEquals(listOf("tomorrow"), store.waiting().map { it.id })
+    }
+
+    @Test fun `deleting all tracks leaves the collection`() {
+        store.addLines("09182", setOf(line(1)))
+        store.saveTrack(track())
+        file("tracks/write-1.tmp").writeText("x")
+        store.deleteAllTracks()
+        assertEquals(emptyList(), file("tracks").list()!!.toList())
+        assertEquals(setOf(line(1)), store.region("09182").lines)
+    }
+
+    @Test fun `left over temporary files are ignored and removed with the deadlines`() {
+        store.addLines("09182", setOf(line(1)))
+        file("regions/x.tmp").writeText("{")
+        file("regions/write-1.tmp").writeText("{")
+        assertEquals(listOf("09182"), store.regions())
+        store.applyDeadlines(0, 0)
+        assertEquals(setOf("regions/09182.json", "regions/x.tmp"), contents().keys)
+    }
+}

@@ -18,3 +18,4 @@ All notable changes to this project are documented here. The format follows
 - Track calculations: filtering of recorded points, length, duration, simplification and trimming of the ends before sharing.
 - Reading GPX files of other devices and apps, and writing tracks as GPX 1.1.
 - Calculation of the progress per area, running totals, stickers and ranks.
+- Storage of the collected data on the device, with the deadlines for unfinished recordings, export and import.
