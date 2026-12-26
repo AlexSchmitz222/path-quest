@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only the debug build may load road data without encryption, from this computer (tools/emu.sh roads). -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

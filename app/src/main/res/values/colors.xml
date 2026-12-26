@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <color name="ic_launcher_background">#865E3C</color>
+    <!-- The app icon at each rank, from grey to gold. -->
+    <color name="ic_launcher_rank0">#78909C</color>
+    <color name="ic_launcher_rank1">#43A047</color>
+    <color name="ic_launcher_rank2">#1E88E5</color>
+    <color name="ic_launcher_rank3">#8E24AA</color>
+    <color name="ic_launcher_rank4">#EF6C00</color>
+    <color name="ic_launcher_rank5">#E53935</color>
+    <color name="ic_launcher_rank6">#B8860B</color>
+</resources>

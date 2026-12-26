@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<resources>
+    <string name="app_name">Streckensammler</string>
+    <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
+    <string name="more_about">Mehr dazu: %1$s</string>
+    <string name="more_info">Mehr dazu</string>
+
+    <string name="page_map">Karte</string>
+    <string name="page_record">Aufnehmen</string>
+    <string name="page_progress">Fortschritt</string>
+    <string name="page_regions">Regionen</string>
+    <string name="page_tracks">Strecken</string>
+    <string name="page_settings">Einstellungen</string>
+    <string name="page_empty">Hier ist noch nichts.</string>
+
+    <string name="district_city">%1$s (Stadt)</string>
+    <string name="district_county">%1$s (Landkreis)</string>
+
+    <string name="map_description">Karte deiner Wege. Von weit weg zeigt sie die Kreise.</string>
+    <string name="map_attribution">© OpenStreetMap-Mitwirkende, © BKG</string>
+    <string name="map_attribution_online">© VersaTiles, © OpenStreetMap-Mitwirkende, © BKG</string>
+
+    <string name="settings_look">Darstellung und Sprache</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="dynamic_colors">Dynamische Farben</string>
+    <string name="dynamic_colors_short">Farben deines Hintergrundbilds</string>
+    <string name="dynamic_colors_unsupported">Ab Android 12</string>
+    <string name="language_system">System</string>
+    <string name="language_en">English</string>
+    <string name="language_de">Deutsch</string>
+
+    <string name="settings_game">Ränge und Plaketten</string>
+    <string name="game">Ränge und Plaketten zeigen</string>
+    <string name="game_more">Ohne sie zeigt die App nur deine Kilometer und Anteile. Gezählt wird weiter, beim Einschalten ist also nichts verloren.</string>
+    <string name="streak">Tage in Folge zeigen</string>
+    <string name="rank_icon">Rang als App-Symbol</string>
+    <string name="rank_icon_short">Das Symbol trägt die Farbe deines Rangs</string>
+    <string name="rank_icon_more">Von Grau für „Erste Schritte“ bis Gold für „Lebender Atlas“. Manche Startbildschirme verschieben das Symbol beim Wechsel oder zeigen das neue erst nach einem Moment.</string>
+
+    <string name="settings_effects">Töne und Effekte</string>
+    <string name="confetti">Konfetti</string>
+    <string name="confetti_short">Für neue Plaketten und fertige Kreise</string>
+    <string name="celebration_sound">Ton beim Konfetti</string>
+    <string name="celebration_sound_short">Bleibt still, wenn das Handy lautlos ist</string>
+    <string name="vehicle_sounds">Überraschungstöne</string>
+    <string name="vehicle_sounds_short">Zu den kleinen Extras in der App</string>
+    <string name="vehicle_play">Ton abspielen</string>
+    <string name="haptics">Vibration</string>
+    <string name="haptics_short">Kurz, wenn etwas geschafft ist</string>
+
+    <string name="rank_0">Erste Schritte</string>
+    <string name="rank_1">Um die Ecke</string>
+    <string name="rank_2">Ortskundig</string>
+    <string name="rank_3">Viel unterwegs</string>
+    <string name="rank_4">Fernweh</string>
+    <string name="rank_5">Karte im Kopf</string>
+    <string name="rank_6">Lebender Atlas</string>
+    <string name="rank_here">%1$s · Du bist hier</string>
+</resources>

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+plugins {
+    kotlin("jvm")
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+// ./gradlew -q :core:matchReport -PreportArgs="DIR 09162 walk 5 normal 40" drives simulated tracks through real road files.
+tasks.register<JavaExec>("matchReport") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.alexschmitz222.routequest.core.MatchReportKt")
+    args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
+}
+
+// ./gradlew -q :core:soundFiles writes every sound as a WAV file to build/sounds.
+tasks.register<JavaExec>("soundFiles") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.alexschmitz222.routequest.core.SoundFilesKt")
+    args(rootProject.layout.buildDirectory.dir("sounds").get().asFile.path)
+}

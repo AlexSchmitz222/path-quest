@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+"""Tests of tools/roads. Run: python -m unittest discover tests (needs numpy and shapely)."""
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "tools" / "roads"))
+
+import classify  # noqa: E402
+import network  # noqa: E402
+import packformat  # noqa: E402
+
+LON = network.METERS_PER_E5 * math.cos(math.radians(48))
+
+
+def place(x, y):
+    """Metres east and north of 48 N, 11 E."""
+    return 4_800_000 + round(y / network.METERS_PER_E5), 1_100_000 + round(x / LON)
+
+
+def way(tags, *places):
+    return tags, classify.classify(tags), [(p, *place(*p)) for p in places]
+
+
+def build(*ways):
+    edges = network.build_edges(list(ways), lambda lon, lat: ["09182132"] * len(lon))
+    network.link_accompanying(edges)
+    return edges
+
+
+def total(edges, **wanted):
+    return sum(network.meters(a, b) for e in edges if all(getattr(e, k) == v for k, v in wanted.items())
+               for a, b in zip(e.points, e.points[1:]))
+
+
+class Classify(unittest.TestCase):
+    def check(self, expected_kind, expected_modes, **tags):
+        road = classify.classify({k.replace("__", ":"): v for k, v in tags.items()})
+        self.assertEqual((expected_kind, expected_modes), road and (road.kind, road.modes), tags)
+
+    def test_kinds_and_modes(self):
+        everyone = classify.CAR | classify.BIKE | classify.WALK
+        self.check(classify.STREET, everyone, highway="residential")
+        self.check(classify.STREET, classify.CAR, highway="motorway")
+        self.check(classify.STREET, classify.CAR, highway="primary", motorroad="yes")
+        self.check(classify.STREET, classify.WALK, highway="pedestrian")
+        self.check(classify.PATH, classify.WALK, highway="footway")
+        self.check(classify.PATH, classify.WALK | classify.BIKE, highway="footway", bicycle="yes")
+        self.check(classify.TRACK, classify.WALK | classify.BIKE, highway="track")
+        self.check(classify.TRACK, everyone, highway="track", tracktype="grade1")
+        self.check(classify.TRACK, classify.WALK | classify.BIKE, highway="track", tracktype="grade1", motor_vehicle="agricultural")
+
+    def test_general_access_never_adds_a_mode(self):
+        self.check(classify.PATH, classify.WALK, highway="footway", access="yes")
+
+    def test_own_tag_beats_general_tag(self):
+        self.check(classify.TRACK, classify.WALK, highway="service", access="private", foot="yes")
+
+    def test_left_out(self):
+        for tags in ({"highway": "service", "service": "driveway"}, {"highway": "service", "service": "parking_aisle"},
+                     {"highway": "residential", "access": "private"}, {"highway": "construction"}, {"highway": "bus_stop"},
+                     {"highway": "footway", "area": "yes"}, {"highway": "corridor"}, {}):
+            self.assertIsNone(classify.classify(tags), tags)
+
+    def test_oneway(self):
+        self.assertEqual(1, classify.oneway({"highway": "motorway"}))
+        self.assertEqual(-1, classify.oneway({"highway": "residential", "oneway": "-1"}))
+        self.assertEqual(1, classify.oneway({"highway": "tertiary", "junction": "roundabout"}))
+        self.assertEqual(0, classify.oneway({"highway": "residential"}))
+
+
+class Pieces(unittest.TestCase):
+    def test_cut_into_equal_pieces(self):
+        points, ends = network.cut([place(0, 0), place(120, 0)])
+        self.assertEqual(3, len(ends))
+        begin = 0
+        for end in ends:
+            self.assertAlmostEqual(40, sum(network.meters(a, b) for a, b in zip(points[begin:end + 1], points[begin + 1:end + 1])), delta=1.5)
+            begin = end
+
+    def test_short_road_is_one_piece(self):
+        self.assertEqual(1, len(network.cut([place(0, 0), place(20, 0)])[1]))
+
+    def test_split_at_junctions(self):
+        street = {"highway": "residential", "name": "A"}
+        edges = build(way(street, (0, 0), (100, 0), (200, 0)), way({"highway": "track"}, (100, 0), (100, 90)))
+        self.assertEqual(3, len(edges))
+
+    def test_against_the_way(self):
+        edges = build(way({"highway": "residential", "oneway": "-1"}, (0, 0), (40, 0)))
+        self.assertEqual(place(40, 0), edges[0].points[0])
+
+    def test_outside_is_dropped_and_borders_split(self):
+        def west_only(lon, lat):
+            return ["09182132" if x < 11 + 100 / LON / 1e5 else None for x in lon]
+        edges = network.build_edges([way({"highway": "track"}, (0, 0), (200, 0))], west_only)
+        self.assertAlmostEqual(100, total(edges), delta=25)  # borders split between pieces, not inside them
+
+    def test_empty(self):
+        self.assertEqual([], build())
+
+
+class Accompanying(unittest.TestCase):
+    ROAD = {"highway": "primary", "name": "Ring", "oneway": "yes"}
+
+    def check_divided(self, ways):
+        edges = build(*ways)
+        self.assertAlmostEqual(400, total(edges, beside=False), delta=5)
+        self.assertAlmostEqual(400, total(edges, beside=True), delta=5)
+        linked = {m for e in edges if e.beside for links in e.links for m in links}
+        counted = {(i, j) for i, e in enumerate(edges) if not e.beside for j in range(len(e.cuts))}
+        self.assertEqual(counted, linked)  # driving either side collects everything
+
+    def test_divided_road_counts_once_in_every_direction(self):
+        for angle in range(0, 360, 15):
+            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+            turn = lambda x, y: (x * c - y * s, x * s + y * c)  # noqa: B023, E731
+            with self.subTest(angle=angle):
+                self.check_divided([way(self.ROAD, turn(0, 0), turn(400, 0)), way(self.ROAD, turn(400, 18), turn(0, 18))])
+
+    def test_different_streets_are_no_divided_road(self):
+        edges = build(way({**self.ROAD, "name": "A"}, (0, 0), (200, 0)), way({**self.ROAD, "name": "B"}, (200, 18), (0, 18)))
+        self.assertEqual(0, total(edges, beside=True))
+
+    def test_same_direction_is_no_divided_road(self):
+        edges = build(way(self.ROAD, (0, 0), (200, 0)), way(self.ROAD, (0, 18), (200, 18)))
+        self.assertEqual(0, total(edges, beside=True))
+
+    def test_sidewalk_belongs_to_the_street(self):
+        street = way({"highway": "residential", "name": "A"}, (0, 0), (200, 0))
+        edges = build(street, way({"highway": "footway", "footway": "sidewalk"}, (0, 20), (200, 20)))
+        self.assertAlmostEqual(200, total(edges, beside=False), delta=3)
+        self.assertTrue(all(links for e in edges if e.beside for links in e.links))
+
+    def test_untagged_path_beside_and_away(self):
+        street = way({"highway": "residential", "name": "A"}, (0, 0), (300, 0))
+        self.assertAlmostEqual(300, total(build(street, way({"highway": "path"}, (0, 9), (300, 9))), beside=True), delta=3)
+        self.assertEqual(0, total(build(street, way({"highway": "path"}, (0, 40), (300, 40))), beside=True))
+        self.assertEqual(0, total(build(street, way({"highway": "path"}, (150, 5), (150, 300))), beside=True))
+
+    def test_path_beside_a_motorway_is_its_own(self):
+        edges = build(way({"highway": "motorway", "ref": "A 8"}, (0, 0), (300, 0)), way({"highway": "path"}, (0, 12), (300, 12)))
+        self.assertEqual(0, total(edges, beside=True))
+
+    def test_compulsory_cycleway_belongs_to_the_street(self):
+        street = way({"highway": "secondary", "name": "A", "bicycle": "use_sidepath"}, (0, 0), (300, 0))
+        edges = build(street, way({"highway": "cycleway", "oneway": "yes"}, (0, 9), (300, 9)))
+        self.assertAlmostEqual(300, total(edges, beside=True), delta=3)
+
+    def test_crossing_is_never_counted(self):
+        edges = build(way({"highway": "footway", "footway": "crossing"}, (0, 0), (0, 12)))
+        self.assertEqual(0, total(edges, beside=False))
+
+
+class Format(unittest.TestCase):
+    def test_main_roads(self):
+        self.assertIn("primary_link", classify.MAJOR)
+        self.assertNotIn("residential", classify.MAJOR)
+
+    def test_numbers(self):
+        w = packformat.Writer()
+        for value in (0, 127, 128, 300):
+            w.number(value)
+        for value in (0, -1, 1, -64, 64):
+            w.signed(value)
+        self.assertEqual(bytes([0, 127, 128, 1, 172, 2, 0, 1, 2, 127, 128, 1]), bytes(w.out))
+
+    def test_same_input_gives_the_same_file(self):
+        ways = [way({"highway": "residential", "name": "A"}, (0, 0), (120, 0)), way({"highway": "track"}, (120, 0), (120, 90))]
+        self.assertEqual(packformat.write("09182", build(*ways)), packformat.write("09182", build(*ways)))
+
+
+if __name__ == "__main__":
+    unittest.main()

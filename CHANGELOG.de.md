@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Änderungen (Kurzfassung auf Deutsch)
+
+Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Version nur, was man als Nutzer merkt.
+
+## [Unreleased]
+
+### Neu
+
+- Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.
+- Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
+- Einstellungen für Design, Systemfarben, Sprache, Ränge und Plaketten, Konfetti, Töne und Vibration. Das App-Symbol kann die Farbe
+  des Rangs tragen.

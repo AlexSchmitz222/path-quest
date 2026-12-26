@@ -1,0 +1,55 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Notizen für die Anleitungen 7 bis 14
+
+Für Opus. Daraus und aus `docs/plan.md` (Abschnitte 3 bis 6 und 9) je Paket eine Datei wie `05-progress.md` machen: Dateien,
+Signaturen, Regeln, Testfälle, Texte en/de, „fertig wenn“. Vorher den fertigen Code der Pakete 1, 2, 5 und 6 ansehen.
+Was hier steht, ist geprüft oder entschieden. Danach diese Datei löschen.
+
+## Zuerst selbst bauen (Opus): `core/Collector.kt`
+Eine Strecke kann über mehrere, teils nicht geladene Kreise gehen. Eingabe: Segmente, Fortbewegungsart, gewählte Wegarten, geladene
+Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Genutzt von 7 (wartende Punkte), 9 (GPX), 10 (Aufnahme).
+- `Districts.near` je Punkt; leer heißt außerhalb Deutschlands: Punkt verwerfen, Grenzübertritt merken.
+- Ein Punkt wartet auf einen fehlenden Kreis nur, wenn dieser höchstens 500 m entfernt ist (Fehler der Umrisse 440 m) **und** im
+  geladenen Netz kein Weg im Umkreis von 25 m liegt (`RoadNetwork.near`). Sonst fragt die App an jeder Kreisgrenze nach dem Nachbarn.
+- An wartenden Stellen das Segment teilen, sonst füllt der Abgleich Lücken quer durch das falsche Netz. Wartende Stücke an beiden
+  Enden um 3 Punkte verlängern; doppelt Gesammeltes ist unschädlich.
+- Das Netz je Dateimenge und Fortbewegungsart behalten, nicht je Block neu bauen. Nur gewählte Wegarten zurückgeben.
+- Dazu `RoadFile`: gespeicherte `Set<Line>` → Nummern der Stücke.
+
+## 7 Regionen
+- `BuildConfig.ROADS_URL` (Debug: `tools/emu.sh roads` auf diesem Rechner, geprüft erreichbar). Index `index-1.json`, 404 heißt „App aktualisieren“.
+- Der Index wird nur auf Knopfdruck geladen, nie beim Öffnen der Seite. Ein Download nach dem anderen, abbrechbar, läuft beim
+  Seitenwechsel weiter. In eine temporäre Datei, höchstens so viele Bytes wie im Index, SHA-256 prüfen, probelesen, dann atomar umbenennen.
+- Aktualisieren: neu lesen → `Relocation.find(neu, linien, alt)` → speichern → **danach** Datei umbenennen. Ein Absturz dazwischen
+  schadet nicht. Aktualität über die SHA-256 der Datei, kein Zusatzfeld.
+- 401 Kreise brauchen eine `LazyColumn` (`SubPage` scrollt selbst): neuer Baustein `ListPage`. Suche, gruppiert nach Land; Ländernamen als Texte.
+- Danach wartende Punkte abgleichen, `Progress.done` neu rechnen, `setDone`.
+
+## 8 Karte
+- Fertig und im Emulator angesehen: Ebenen, Zoomgrenze, Schraffur, Antippen eines Kreises, hell/dunkel, online/offline, keine Kacheln auf dem Gerät.
+- Es fehlen: Zustand der Kreise (`Progress.state`), Wege im sichtbaren Ausschnitt, Antippen eines Wegs, Entfernen, Lücken, eigener Standort.
+- **Kreise zuerst liefern, Wege später.** Zusammen mit 19 000 Linien erschienen sie im Emulator erst nach 6 s. Vorbereitung der Linien
+  dort rund 2 s, deshalb Ausschnitt, Verketten zusammenhängender Stücke und Vereinfachen auf 1 dp.
+- Zoom 10 und 11 zeigen nur Gesammeltes: aus den gespeicherten Linien zeichnen, ohne Wegedateien zu lesen. Sonst höchstens die
+  nötigen Dateien lesen und wenige im Speicher halten.
+- Kamera: `MapState.isCameraMoving`, `viewport?.visibleBounds`, `cameraPosition.zoom`. `onClick` der Ebenen liefert Eigenschaften der Fläche.
+  Das Antippen kommt wegen des Doppeltipps leicht verzögert an.
+- `celebrations.roads` (Paket 6b) mit den gespeicherten Linien aller Kreise verbinden, erst beim Aufruf lesen.
+- Kreise als Text für TalkBack: Die Karte ist nur ein Bild, dieselben Angaben stehen auf der Seite „Fortschritt“.
+
+## 9 bis 14
+- 10: Reine Logik in `core/Recorder.kt` (Blöcke 5 min mit 60 s Überlappung, Stillstand 2 min / 20 min / 2 h, Nacht, Grenze), der Dienst
+  verbindet nur. Nach diesem Paket ein Review mit Opus.
+- 9: Androids XML-Parser im Emulator mit GPX 1.0, 1.1 und DOCTYPE prüfen.
+- 8 und 12: Zustand immer über `Progress.state(…, settings.kinds, settings.hardcore)`, Gemeinden mit `setOf(STREET)`. Prozente nur über `percent`.
+- 13: Schalter „Hardcore-Modus“ / “Hardcore mode” bei den Wegarten, Standard aus. Kurz: „Abgeschlossen erst bei 100 %“ / “Complete only at 100 %”.
+  Hinter dem (i): sonst reichen 95 %; gesperrte Wege und Empfangslücken können 100 % verhindern; neue Wegedaten können einen
+  Kreis wieder öffnen; Plaketten und Ränge bleiben gleich. Nicht in die Einführung.
+- 13: Texte des CHANGELOG über `Changelog.parse`; „Unreleased“ in der App nicht zeigen. Sprachwechsel: `recreate()`.
+- 11: App-Verknüpfung „Aufnahme starten“ neben der Kachel. Zusammenfassung mit `celebrations`, erst wenn die App offen ist, nie aus
+  dem Dienst.
+- 12: Plakettenheft; Dialog bei neuer Plakette oder neuem Rang nach etwa 1,8 s; `showRankIcon` mit dem echten Rang; „Nächstes Ziel“;
+  Teilen als Bild. Widget mit Rang und Kilometern ohne Orte, Vorlage in Plate Quest: `PlateWidget.kt`, `layout/widget.xml`, `layout-v31`.
+  Rang-Seite: `RankView` aus Paket 6b mit `settings.shownRank`, dazu `rankName`.
+- 13: Neuigkeiten, „Jetzt suchen“, Problem melden, Lizenzen, Einstellungen und App zurücksetzen, klare Meldung bei beschädigter Datei.
+- 14: Breite Bildschirme. `tools/build.sh lint` ohne unbenutzte Symbole.

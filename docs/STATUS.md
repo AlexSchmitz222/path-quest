@@ -1,0 +1,22 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Stand
+
+**Nächstes Paket: 1** (`docs/steps/01-tracks.md`), Sonnet 5.6, Effort medium.
+
+| Paket | Inhalt | Stand |
+|---|---|---|
+| 0a, 3, 4 | Wegedaten, Abgleich, Neuzuordnung | fertig |
+| 0b | Gerüst, Karte mit Zoomgrenze, Werkzeuge | fertig |
+| 1 | Strecken | **als Nächstes** |
+| 2 | GPX | offen |
+| 5 | Fortschritt, Plaketten, Ränge | offen |
+| 6 | Speicher | offen |
+| 6b | Wachsende Karte, Kartenleuchten (`docs/steps/06b-rank-map.md`), Sonnet, Effort **high**; hängt nur von 0b ab, darf vorgezogen werden | offen |
+| – | Anleitungen für 7 bis 14 schreiben | danach mit **Opus**, Effort xhigh, neue Sitzung: „Schreibe die Anleitungen nach docs/steps/07-14-notes.md.“ |
+| 7–14 | Regionen, Karte, Strecken, Aufnahme, Seiten, Abschluss | offen |
+
+Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
+
+## Noch nicht geprüft
+- Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
+- `tools/emu.sh gps`: Der Emulator nimmt die Punkte an; ob sie in der App ankommen, zeigt sich erst in Paket 10.

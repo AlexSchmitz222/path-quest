@@ -1,0 +1,56 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Route Quest – notes for Claude Code
+
+Android app (Kotlin, Compose) that collects the roads and paths a user travelled. German name: Streckensammler.
+Speak German with the owner. Code, comments, tests, README and CHANGELOG are English; `docs/plan.md` and `docs/steps/` German.
+
+## How to work
+
+- `docs/STATUS.md` names the next package. Read only its file in `docs/steps/` and what that file lists. Do not read
+  `docs/plan.md`. Signatures of what exists: `docs/api.md`.
+- The package file decides everything. If it is wrong or leaves something open, say so instead of guessing.
+- One package per session. At its end: tests green, `docs/STATUS.md`, `CHANGELOG.md` (Unreleased) and, for what a user
+  notices, `CHANGELOG.de.md` updated, new public signatures added to `docs/api.md`.
+- Never commit, tag, push, create a repository or publish without being asked. Commits end with the attribution line.
+- Never require a connected phone; check in the emulator. Say plainly what was not checked.
+
+## Commands
+
+- `tools/build.sh test` all tests, short output; `lint`; `debug`; `release` only when asked.
+- `tools/emu.sh` drives an emulator of its own, in a window the owner can watch (never hidden): `start`, `install`, `fresh`,
+  `shot NAME`, `ui`, `tap TEXT`, `log`, `stop`. Prefer
+  `ui` to `shot`, it costs less. Never stop or use other running emulators.
+- `tools/emu.sh roads` serves 23 districts of Upper Bavaria as road data to the debug app (09162 Munich, 09182 Miesbach).
+
+## Rules that are easy to break
+
+- **Privacy first.** Collected pieces carry no time, order or movement. No positions, places or file contents in logs or
+  errors. Tracks are stored only while the switch is on (default off). Network only for road data, the online map and the
+  update check, each only after the user chose it. No background location, no Play services, no analytics.
+- **Battery second.** No work in the background except a running recording. Default accuracy is `SAVING`.
+- `core/` is plain Kotlin without Android imports and holds every rule and calculation, with tests. `app/` only shows and connects.
+- Stored keys and formats never change (`AppSettings`, `core` ids, files); old data stays readable, with a test.
+- Always load all kinds of roads; the user's choice only decides what is collected, counted and shown.
+- Below zoom 10 (`MapDetail.ROADS_FROM`) the map shows no roads at all, only districts: empty, hatched, filled.
+- No new dependencies. Plate Quest (`../plate-quest`) is read only and not needed.
+
+## User interface
+
+- Every text in `values/strings.xml` and `values-de/strings.xml` in the same change; numbers and plurals through resources.
+- Terms: Strecke/track, Aufnahme/recording, Weg/road, Wegart/kind of road, Region/region, Kreis/district, Gemeinde/
+  municipality, Plakette/sticker, Rang/rank, gesammelt/collected.
+- Building blocks: `SubPage`, `PillButton` (`Primary` once per page), `ToolButton` in headers, `FilledRow` for anything
+  tappable in a list, `SettingToggle`, `ChoiceGroup` for 2 or 3 options, `InfoButton` for longer explanations, `AppCard`,
+  `EmptyState`, `Reveal`. `TextButton` only in dialogs.
+- Distances only from `Spacing`, colours from the theme, durations from `Motion`; `tools/check_ui.py` counts violations, the number must not rise.
+- Confetti, sound and vibration only through `context.app.celebrations` and `rememberTick`, never from a service.
+- Every control has a label for TalkBack and 48 dp. A state is never shown by colour alone. Texts with numbers are never
+  cut. Everything stays usable at 200 % font size.
+- Icons: Material Design Icons (Pictogrammers) as `res/drawable/ic_<name>.xml`, copy the form of an existing one.
+
+## Environment
+
+JDK 21 in `~/.local/share/jdk`, SDK in `~/Android/Sdk` (`tools/build.sh` sets both). AGP 9.5.3, Kotlin 2.5.0, `compileSdk` 37.2,
+`minSdk` 29. Python for the roads: `~/.cache/route-quest/venv`. In a ViewModel the `init` block with coroutines stands last.
+Licences: code PolyForm-Noncommercial-1.0.0, texts and docs CC-BY-SA-4.0, icons Apache-2.0, road data ODbL in its own repository
+(deliberately different from the no-ODbL rule of Plate Quest). Every file starts with its SPDX line.

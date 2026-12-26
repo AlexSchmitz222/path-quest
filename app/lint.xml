@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- Warnings that are decided on purpose; every entry says why. Everything else lint finds is fixed. -->
+<lint>
+    <!-- Release builds are arm64 only; the emulator runs the debug build. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+    <!-- The app is not distributed as an App Bundle, so there is no Play Core language split to wait for. -->
+    <issue id="AppBundleLocaleChanges" severity="ignore" />
+    <!-- The attributes are read by Android 12 / 13 and simply ignored below; minSdk is 29. -->
+    <issue id="UnusedAttribute" severity="ignore" />
+    <issue id="DataExtractionRules" severity="ignore" />
+</lint>

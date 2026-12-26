@@ -1,0 +1,404 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Streckensammler (Route Quest) – Projektplan
+
+Stand 2026-12-25. Dieser Plan ist ohne den Chat verständlich, in dem er entstanden ist. Die persönlichen Regeln des
+Inhabers (`~/.claude/CLAUDE.md`) gelten zusätzlich und werden hier nicht wiederholt.
+
+## 1. Ziel
+
+Eine Android-App, die **gefahrene und gelaufene Straßen und Wege sammelt**, so wie die Karte in Forza Horizon 5
+zeigt, wo man schon war. Gebiete (Gemeinden, Kreise, Länder) sind nur die Gliederung des Fortschritts; Gebiete
+sammeln kann man im Kennzeichenatlas (`plate-quest`). Alles funktioniert offline, online kommt nur mehr Karte dazu.
+
+**Leitlinien:** Datensparsamkeit und Batteriesparsamkeit gehen vor. Routenverläufe sollen möglichst nicht sichtbar
+sein.
+
+## 2. Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Name | Deutsch **Streckensammler**, Englisch **Route Quest** |
+| Application ID | `io.github.alexschmitz222.routequest` |
+| Ordner | `~/Documents/Projects/Android/route-quest` (`route-atlas` ist nur noch ein Link darauf) |
+| Repos | `route-quest` (App) und `route-quest-roads` (nur Wegedaten, ODbL) |
+| Logo | Kachel Braun `#865e3c`, weißes MDI-Icon `map-marker-path` |
+| Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß |
+| Wegedaten | je Region einmal laden, danach offline; Version 1 nur Deutschland |
+| Wegarten | der Nutzer wählt, was er sammelt: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege |
+| Karte | offline nur das Wegenetz; online zusätzlich eine vollständige Karte darunter |
+| Online-Karte | Frage in der Einführung, bis zur Antwort aus |
+| Fortschritt | nach Länge (je Wegart getrennt), dazu fertige Straßen je Gemeinde |
+| Plaketten | viele, mit Rängen, nicht getrennt nach Fortbewegungsart |
+| Strecken speichern | Schalter, **standardmäßig aus** |
+| Sichtschutz (App-Sperre, Screenshot-Blockade, Zuhause-Zone) | keiner |
+| GPS-Genauigkeit | Schieberegler: **Sparsam (Standard)**, Ausgewogen, Genau |
+| Hardcore-Modus | Schalter, **standardmäßig aus**: Kreise und Gemeinden gelten erst bei 100 % als abgeschlossen |
+| Karte weit weg | unter Zoom 10 keine Straßen mehr, nur noch Kreise: leer, schraffiert, farbig |
+| Stillstand | nach 20 Minuten pausieren, erst nach 2 Stunden beenden |
+| „Nebel“ (abgedunkelte Karte) | entfällt, die eingefärbten Wege zeigen, wo man war |
+
+**Nicht in Version 1:** andere Länder, Routenplanung, Android Auto, Cloud oder Konto, Teilen von Karten oder
+Strecken mit anderen, automatischer Start der Aufnahme (bräuchte Standort im Hintergrund), Austausch mit dem
+Kennzeichenatlas, Import aus anderen Apps (außer GPX).
+
+**Warum eine eigene App:** Der Kennzeichenatlas verspricht, nie selbst den Standort zu verfolgen. Ein Rekorder
+braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine eigene Lizenz.
+
+## 3. Datensparsamkeit
+
+- GPS-Punkte werden während der Aufnahme in Blöcken (alle paar Minuten) abgeglichen und dann verworfen.
+- **Wartende Punkte:** Fehlen Wegedaten, bleiben die Punkte dieser Region liegen, bis sie geladen und abgeglichen
+  ist: ohne Uhrzeit (nur Sekunden seit Beginn), mit dem Tag, damit sie **nach 30 Tagen gelöscht** werden können. Die
+  App zeigt sie an und kann sie auch sofort löschen. Punkte außerhalb Deutschlands werden sofort verworfen.
+- **Gesammelte Wegstücke:** nur ihre Lage, **ohne Uhrzeit, Datum, Reihenfolge und Fortbewegungsart**. Die Datei ist
+  nach Koordinaten sortiert, damit auch ihre Reihenfolge nichts verrät.
+- **Nur gewählte Wegarten** werden gespeichert. Wer eine Art später einschaltet, fängt dort bei null an. Beim
+  Abwählen fragt die App, ob das bisher Gesammelte dieser Art gelöscht wird.
+- **Vorgemerkte Stücke** der letzten Aufnahme (siehe 4.3) gelten nach 24 Stunden als behalten. Fristen werden beim
+  Öffnen der App und beim Start einer Aufnahme geprüft, es läuft nichts im Hintergrund.
+- **Summen für Plaketten:** Kilometer, Zahl der Aufnahmen, längste Aufnahme, Zahl der Aktivtage, aktuelle und längste
+  Serie, letzter Aktivtag. Keine Liste der Tage.
+- **Strecken speichern** (aus): Eingeschaltet gibt es zusätzlich Streckenliste, Detail und GPX-Export. Beim
+  Ausschalten fragt die App, ob vorhandene Strecken gelöscht werden.
+- Weder Cloud-Backup noch Übertragung auf ein neues Gerät durch Android: `allowBackup=false` **und**
+  `data_extraction_rules.xml`, das beides ausschließt. Sicherung nur als Export durch den Nutzer.
+- Netz nur auf Wunsch: Region laden (verrät GitHub grob die Gegend), Online-Karte (verrät dem Kartenserver den
+  Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte und Update-Prüfung sind bis zur Antwort aus.
+- Der Kachel-Zwischenspeicher von MapLibre auf dem Gerät ist aus, weil er angesehene Gegenden verrät. Er
+  liegt nur im Arbeitsspeicher (im Emulator geprüft: keine Dateien nach der Online-Karte).
+- Grenze: Die eingefärbte Karte zeigt weiterhin, **wo** man war, auch rund ums Zuhause.
+
+## 4. Wege sammeln
+
+### 4.1 Wegedaten
+`tools/roads/build.py` baut aus dem Geofabrik-Auszug (OpenStreetMap) je Kreis eine Datei und dazu einen Index. Format:
+`docs/data-format.md`. Leser: `RoadFile.kt`.
+
+- **Kennungen:** Gemeinde = 8-stelliger Amtlicher Gemeindeschlüssel, Kreis = die ersten 5 Stellen, Land = die ersten
+  2. Dieselben 5 Stellen tragen die Kreisumrisse in der App. Die Zuordnung nutzt die genauen Grenzen aus OSM.
+- **Drei Wegarten:** Straßen; Feld- und Waldwege (mit Wirtschafts- und Zufahrtswegen); Fuß-, Rad- und Wanderwege.
+- **Nebenlinien:** Bei getrennten Richtungsfahrbahnen ist eine Seite die Hauptlinie. Begleitende Rad- und Gehwege
+  gehören zur Straße daneben. Der Abgleich nutzt alle Linien, **gesammelt, gezählt und eingefärbt wird nur das
+  Hauptstück**. Eigenständige Wege bleiben eigene Wege.
+- **Nicht enthalten:** Grundstückszufahrten, Fahrgassen auf Parkplätzen, Plätze, Wege in Gebäuden und alles, was man
+  nicht betreten oder befahren darf.
+
+**Immer alle Wegarten laden.** Die Auswahl des Nutzers bestimmt nur, was gesammelt, gezählt und hervorgehoben wird, nicht
+was geladen wird. Fehlen die Wege, ordnet der Abgleich einen Spaziergang im Park der nächsten Straße zu: Gemessen wären
+dann zu Fuß 11 bis 18 % der gesammelten Straßen falsch statt höchstens etwa 2 %. Gespart würden je Kreis nur 0,4 bis 0,9 MB.
+
+**Verteilung.** Anhänge der Releases im eigenen Repo `route-quest-roads`. Es muss getrennt sein: Die Update-Prüfung
+der App fragt nach dem neuesten Release und bekäme sonst die Wegedaten. Die Formatversion steht im Namen des Index
+(`index-1.json`); findet eine ältere App ihren Index nicht mehr, bittet sie um ein App-Update. Geladene Regionen
+funktionieren weiter. Beide Repos müssen öffentlich sein. Neu gebaut wird etwa vierteljährlich.
+
+**Welche Region?** Die Kreisumrisse in der App sind stark vereinfacht (Abweichung bis etwa 440 m). Sie bestimmen nur,
+welche Region **angeboten** wird: jede, deren Umriss höchstens 1 km von einem Punkt entfernt ist. 22 Kreisnamen gibt
+es doppelt (etwa München), deshalb steht überall „Stadt“ oder „Landkreis“ dabei.
+
+**Größe (gemessen):** Miesbach 0,7 MB, München 2,0 MB, alle 23 Kreise Oberbayerns 17,8 MB. Hochgerechnet auf ganz
+Deutschland etwa 300 bis 360 MB. Der Bau dauert für Oberbayern rund eine Minute.
+
+### 4.2 Abgleich (`core/`, `Matcher.kt`)
+- Gesucht wird der **wahrscheinlichste zusammenhängende Weg im Netz** zur ganzen Punktfolge (Hidden-Markov-Modell,
+  Viterbi). Eine einfache Abstandsregel reicht nicht: Bei 10 s und 130 km/h liegen rund 360 m zwischen zwei Punkten.
+- Lücken bis 1,5 km werden entlang des Netzes gefüllt, wenn der Weg höchstens etwa doppelt so lang ist wie die Luftlinie.
+- Die Fortbewegungsart begrenzt die erlaubten Stücke. Einbahnstraßen gelten nur fürs Auto.
+- Ein Stück zählt, wenn mindestens 80 % seiner Länge auf dem gefundenen Weg liegen.
+- **Blöcke von 5 Minuten, 60 Sekunden überlappend.** Ohne Überlappung gehen zu Fuß 5 bis 7 % verloren.
+
+**Gemessen** mit simulierten Fahrten durch das echte Wegenetz (der wahre Weg ist bekannt), normaler Empfang:
+
+| | Stadt gefunden | Stadt falsch | Land gefunden | Land falsch |
+|---|---|---|---|---|
+| Auto, 2 bis 10 s | 98–99 % | 0,4 % | 99 % und mehr | 0,2 % |
+| Fahrrad, 1 bis 6 s | 99 % | 0,5 % | 99 % und mehr | unter 0,1 % |
+| Zu Fuß, 1 bis 5 s | 96–98 % | 2–5 % | 99 % | 0,6 % |
+
+Bei schlechtem Empfang steigt der Fehler zu Fuß in der Stadt auf etwa 9 %. **Der Abstand der Messungen ändert die
+Trefferquote kaum.** Rund 80 öffentliche echte Spuren passen zur angenommenen Ungenauigkeit (Median 2 bis 3,5 m).
+Grenze: Die Simulation bleibt auf bekannten Wegen; eine echte Fahrt mit bekanntem Weg fehlt noch.
+Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 18"`.
+
+### 4.3 Speichern und Zählen
+- Gespeichert wird die Linie der gesammelten Hauptstücke mit ihrer Wegart, je Kreis (keine OSM-Nummern).
+- **Neue Wegedaten:** `Relocation.find(neu, linien, alt)` ordnet über die Lage neu zu. Die alte Datei wird erst danach
+  gelöscht: Was sich nicht geändert hat, behält so seinen Stand. Gemessen über ein Jahr Kartenänderungen bleiben 95 bis
+  99 % erhalten, 0,3 bis 2 % kommen fälschlich dazu.
+- Prozent = gesammelte Länge / Gesamtlänge. Gesammelte Länge zählt sofort, auch bei halb begangenen Straßen.
+- Eine **Straße** ist ein Name innerhalb einer Gemeinde, fertig ab 90 % ihrer Länge („37 von 214 Straßen“). Wege und
+  Straßen ohne Namen zählen nur nach Länge.
+- Eine **Gemeinde** ist komplett ab 95 % ihrer Straßenlänge (im Hardcore-Modus erst bei 100 %). Die anderen Wegarten zählen dafür nicht.
+- Wird eine Region gelöscht, bleiben Gesammeltes und erreichte Zahlen erhalten, nur die Karte zeigt sie nicht mehr.
+- **Behalten oder verwerfen:** Nach jeder Aufnahme sind die neuen Stücke vorgemerkt. Behalten wird durch Antippen, nach
+  24 Stunden oder beim Start der nächsten Aufnahme. Summen und Plaketten ändern sich erst dann, beim Verwerfen ist
+  also nichts zurückzurechnen; wartende Punkte und eine gespeicherte Strecke dieser Aufnahme verschwinden mit.
+- **Entfernen:** Auf der Karte lässt sich ein gesammeltes Stück antippen und entfernen. Summen bleiben unverändert.
+
+### 4.4 Karte
+Eine bewegliche MapLibre-Karte für beide Modi. Offline: leerer Hintergrund, die Wege der gewählten Arten grau,
+gesammelte farbig **und breiter** (nie nur über die Farbe), ohne Beschriftung; ein Antippen zeigt den Straßennamen.
+Online: dieselben Linien über der Basiskarte (VersaTiles).
+
+**Nie alles auf einmal zeichnen.** Die App liest aus den Wegedateien nur den sichtbaren Ausschnitt plus 25 % Rand und gibt
+ihn als GeoJSON an MapLibre, auf 1 dp vereinfacht und außerhalb des Hauptthreads berechnet. Neu berechnet wird erst, wenn
+die Karte still steht und der Rand verlassen oder die Zoomstufe gewechselt ist.
+
+| Zoom (512er-Kacheln) | Graue Linien | Münchner Innenstadt, Linien / Punkte |
+|---|---|---|
+| ab 14 | alle gewählten Wegarten | 8 400 / 17 700 |
+| 13 | alle Straßen | 10 200 / 20 600 |
+| 12 | Hauptstraßen (`RoadFile.major`) | 7 300 / 14 700 |
+| 10 und 11 | keine, nur Gesammeltes | – |
+| unter 10 | **gar keine Wege, auch nichts Gesammeltes: nur noch die Kreise** | 401 Flächen |
+
+**Kreise (unter Zoom 10)**, wie im Kennzeichenatlas:
+
+| Darstellung | Bedeutung |
+|---|---|
+| nicht farbig (nur Umriss) | nichts gesammelt |
+| schraffiert (schräge Linien auf blasser Fläche) | mindestens ein Stück gesammelt, aber noch nicht abgeschlossen |
+| farbig (voll gefüllt) | abgeschlossen: in **jeder** gewählten Wegart mindestens 95 % der Länge |
+
+Genau 100 % wären praktisch nicht erreichbar (Empfangslücken, gesperrte Wege), deshalb dieselben 95 % wie bei der Gemeinde.
+Wer es genau will, schaltet den **Hardcore-Modus** ein: Dann muss wirklich jedes Stück gesammelt sein, für Kreise wie für Gemeinden.
+Fertige Straßen, Plaketten und Ränge bleiben davon unberührt, Umschalten kostet also nichts. „100 %“ zeigt die App in beiden
+Modi nur, wenn nichts mehr fehlt.
+Der Stand kommt aus den gespeicherten Zahlen je Gemeinde und dem Index, also auch ohne geladene Region. Ohne Index (nie
+online gewesen) gibt es nur „leer“ und „schraffiert“. Antippen zeigt Name, Zustand als Wort und Prozent je Wegart. Unter
+der Online-Karte gilt dasselbe, nur blasser, damit sie lesbar bleibt. Berechnung: `Progress.state` (`05-progress.md`).
+
+Gesammeltes erscheint ab Zoom 10 immer, darunter nie. Die Grenzen stehen als Konstanten an einer Stelle. Auf einem echten Handy ist das
+Tempo **nicht gemessen**; die Obergrenze von rund 10 000 Linien ist deshalb bewusst vorsichtig.
+
+**Lücken in der Nähe** (zuschaltbar): fehlende Stücke in Straßen, die schon zu mindestens 70 % gesammelt, aber nicht
+fertig sind, werden gestrichelt hervorgehoben. Der Standort wird dafür nur bei offener Karte genutzt und nicht
+gespeichert.
+
+## 5. App
+
+### 5.1 Aufbau
+`core/` ist reines Kotlin ohne Android-Importe und mit Unit-Tests, `app/` enthält alles Android-Eigene. Datentypen,
+Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und Speichern in `05-progress.md` und
+`06-storage.md`.
+
+### 5.2 Aufnahme und Batterie
+- Vordergrunddienst `RecordingService` (Typ `location`), `LocationManager` mit GPS, keine Play-Dienste.
+- Schieberegler mit drei beschrifteten Stufen und einem Satz zum Verbrauch. Startwerte:
+
+  | Stufe | Auto | Fahrrad | zu Fuß |
+  |---|---|---|---|
+  | Sparsam (Standard) | 10 s | 6 s | 5 s |
+  | Ausgewogen | 5 s | 3 s | 3 s |
+  | Genau | 2 s | 1 s | 1 s |
+
+  Die Trefferquote ist bei allen Stufen fast gleich (4.2), deshalb ist „Sparsam“ der Standard. Der Akkuverbrauch lässt sich ohne echtes Handy
+  nicht messen und wird im README als ungemessen genannt.
+- Punkte gebündelt liefern lassen (ab Android 12 möglich, vorher einzeln). Kein dauerhaftes Wachhalten, keine
+  Live-Karte.
+- **Stillstand:** Nach 2 Minuten nur noch eine Messung je Minute. Nach **20 Minuten** Pause: GPS aus, der
+  Bewegungssensor weckt die Aufnahme wieder, die Benachrichtigung zeigt „Pausiert“. Nach **2 Stunden** endet die
+  Aufnahme mit einem Hinweis (ungenauer Alarm, kein zusätzliches Recht). Ohne Bewegungssensor bleibt es bei einer
+  Messung je Minute.
+- Laufende Benachrichtigung mit „Stopp“. Noch nicht abgeglichene Punkte werden blockweise gesichert; eine
+  unterbrochene Aufnahme wird beim nächsten Öffnen angeboten („fortsetzen oder beenden“).
+- **Schnellstart:** Kachel in den Schnelleinstellungen (`TileService`). Sie öffnet die App und startet dort die
+  Aufnahme, ohne Standortrecht im Hintergrund.
+- Rechte im Manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (muss mit angefragt werden),
+  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`. **Kein**
+  `ACCESS_BACKGROUND_LOCATION`: Die Aufnahme beginnt bei sichtbarer App und läuft mit Bildschirm aus weiter.
+- **Pflicht ist nur der genaue Standort.** Fehlt er oder wurde nur der ungefähre erlaubt, bleibt die Aufnahme aus, mit
+  einem Satz Begründung. Ohne Benachrichtigungsrecht läuft sie trotzdem; die App weist einmal darauf hin.
+
+### 5.3 Speicher
+Alles liegt im privaten Speicher der App und wird atomar geschrieben. Format und Regeln: `docs/steps/06-storage.md`.
+Alte Dateien bleiben nach jedem Update lesbar.
+
+### 5.4 Seiten
+- **Karte** (Startseite): siehe 4.4.
+- **Aufnehmen:** Start, Fortbewegungsart, Länge, Dauer, Tempo, Stopp. Danach die **Zusammenfassung**: neue Kilometer,
+  fertig gewordene Straßen, neue Plaketten, „behalten“ oder „verwerfen“.
+- **Strecken** (nur bei eingeschaltetem Speichern): Liste und Detail (Karte, Zahlen, umbenennen, als GPX teilen,
+  löschen mit „Rückgängig“).
+- **Fortschritt:** Kilometer, Anteile je Gemeinde, Kreis, Land, fertige Straßen, Plaketten, Rang. **Teilen** als Bild
+  nur mit Prozenten, Rang und Plaketten: keine Karte, keine Ortsnamen unterhalb des Landes.
+- **Regionen:** laden, aktualisieren, löschen, Größe und Stand, wartende Punkte.
+- **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, Strecken speichern, Genauigkeit,
+  Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API je Start, Karte mit Link,
+  kein Download).
+- **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle drei
+  vorgewählt, mindestens eine; mit dem Hinweis „Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst“),
+  Standortrecht, Online-Karte, Update-Prüfung.
+
+**GPX-Import** sammelt nur Wege und ändert keine Summen, sonst zählte eine zweimal importierte Datei doppelt. Die
+Fortbewegungsart wählt der Nutzer. Die Strecke wird nur bei eingeschaltetem Speichern behalten.
+
+### 5.5 Plaketten und Ränge
+Unabhängig von der Fortbewegungsart. Eine erreichte Plakette bleibt, auch wenn neue Wegedaten den Anteil senken.
+Genaue Regeln: `docs/steps/05-progress.md`.
+
+| Plakette | Stufen |
+|---|---|
+| Aufnahmen | 1, 10, 50, 100, 500 |
+| Kilometer gesamt | 10, 100, 500, 1 000, 5 000, 10 000 |
+| Längste Aufnahme (km) | 10, 50, 100, 300, 500 |
+| Gesammelte Wegkilometer | 10, 100, 500, 1 000, 5 000 |
+| Fertige Straßen | 1, 10, 50, 100, 500, 1 000 |
+| Straßen einer Gemeinde | 25 %, 50 %, komplett (95 %) |
+| Besuchte Gemeinden (ab 500 m) | 1, 10, 50, 100, 500 |
+| Tage in Folge | 3, 7, 30 |
+| Aktivtage | 10, 50, 100 |
+| Nachtfahrt | unterwegs zwischen 0 und 5 Uhr |
+| Grenzübertritt | in einer Aufnahme innerhalb und außerhalb Deutschlands |
+
+Die letzten beiden werden während der Aufnahme erkannt und nur als erreicht gemerkt.
+
+| Rang ab | Deutsch | Englisch |
+|---|---|---|
+| 0 km | Erste Schritte | First steps |
+| 10 km | Um die Ecke | Around the corner |
+| 50 km | Ortskundig | Local knowledge |
+| 200 km | Viel unterwegs | Out and about |
+| 500 km | Fernweh | Wanderlust |
+| 2 000 km | Karte im Kopf | Map in your head |
+| 10 000 km | Lebender Atlas | Living atlas |
+
+Es zählen die gesammelten Wegkilometer.
+
+### 5.6 Kleine Extras (aus dem Kennzeichenatlas übernommen)
+
+Alles einzeln abschaltbar, nichts davon läuft im Hintergrund.
+
+| Extra | Stand |
+|---|---|
+| Systemfarben, hell/dunkel, Sprache (System, Deutsch, English), sanfte Übergänge | gebaut |
+| Konfetti, Ton, Vibration, Rang als App-Symbol | Bausteine gebaut, Anschluss in 11 und 12 |
+| Wachsende Karte (Rang-Seite), Kartenleuchten (Überraschung) | Paket 6b, Anschluss in 8 und 12 |
+| Verknüpfung „Aufnahme starten“ am App-Symbol, neben der Schnelleinstellungs-Kachel | Paket 11 |
+| Plakettenheft, Dialog bei neuer Plakette oder neuem Rang, „Nächstes Ziel“, Teilen als Bild | Paket 12 |
+| Widget für den Startbildschirm: nur Rang und Kilometer, keine Orte, keine Karte | Paket 12 |
+| Einführung, „Neu in dieser Version“, Neuigkeiten, Update-Hinweis, Problem melden, Zurücksetzen | Paket 13 |
+| Breite Bildschirme | Paket 14 |
+
+**Bewusst nicht:** Android Auto, Sprachassistenten, Reisepass, Sprüche, automatische Kopie des vorigen Stands (Gelöschtes
+soll gelöscht sein).
+
+**Entschieden (25.12.2026):** Die Rang-Seite zeigt die **wachsende Karte** statt der Rang-Straße, die Überraschung ist das
+**Kartenleuchten** statt der Fahrzeuge. Entwurf zum Ausprobieren: `docs/entwurf/rang-und-leuchten.html`. Das Leuchten richtet sich nur
+nach der Entfernung zur Mitte, nie nach Zeit oder Reihenfolge.
+Das Leuchten bringt seine Karte selbst mit: Die Seite wird dunkel (im hellen Design wie Papier, die Wege glühen dann orange), darüber leuchtet das eigene gesammelte Wegenetz, auf jeder Seite und
+ohne Netz. 5-mal auf die Versionszeile: eine Welle, wo am meisten gesammelt ist. Wischfolge: das große Leuchten, das bis zu allem
+Gesammelten herauszoomt (bei nur einer Gegend drei Wellen). Noch nichts gesammelt: die Wege der wachsenden Karte.
+Jeder Rang bringt ein neues **Wahrzeichen** auf die wachsende Karte, sein Ton ist dessen Stimme. Es taucht erst beim Erreichen auf und
+fehlt in der blassen Vorschau. Ein Tipp auf die Karte spielt es erneut; etwa jedes fünfte Mal kommt stattdessen ein seltener Gast mit
+eigenem Bild und Ton, nie zweimal hintereinander und nie beim ersten Erreichen.
+
+| Rang | Wahrzeichen (Ton) | selten |
+|---|---|---|
+| 0 | Haus (Türklingel, zweimal) | Nachbar mäht den Rasen |
+| 1 | Bauernhof (Hahn) | Kuh, der Hahn ist dann weg |
+| 2 | Dorf (Kirche, die Turmuhr nur als hellgrauer Kreis ohne Zeiger) | Hochzeit: „Treulich geführt“ auf der Orgel |
+| 3 | Wald (Eule) | Wolf |
+| 4 | Stadt (Dampflok hält am Bahnsteig, mittig vor dem Bahnhof) | Schnellzug auf eigenem Gleis davor, die Dampflok bleibt stehen |
+| 5 | Berge (Alphorn) | Gewitter mit Blitz und Regen |
+| 6 | Meer (Schiff) | Flugzeug statt Schiff |
+
+**Seltene Gäste** blenden in 0,7 s ein und nach ihrer Szene wieder aus, ebenso das Wahrzeichen, das ihnen Platz macht (Hahn, Eule, Schiff). Nichts ploppt auf.
+
+**Musiknoten** steigen bei Türklingel und Alphorn auf und zeigen genau, was erklingt: eine Note je Ton, Achtel, Viertel oder Halbe nach der Dauer, Höhe in echten Notenstufen; das Alphorn spielt eine durchgehende, zum Ende hin verspielte Melodie; das kurze Echo mit blasseren Noten vom rechten Berg fällt immer zwischen ihre Töne.
+
+**Ebenen der Karte:** Boden (Wasser, Felder, Garten, Gleise), darüber die Straßen, darüber alles, was steht, zuoberst Flugzeug und Punkt.
+
+**Gleichlauf:** Alle Zeitpunkte stehen in `core/PlaceMotion.kt`, Ton und Bild lesen beide daraus. Das Bild folgt der Uhr des Tons
+(`AudioTrack.getTimestamp`), ohne Ton einer eigenen. Vorlage für jede Bewegung: `pose()` im Entwurf. Beim Erreichen
+eines Rangs zoomt erst die Karte (0,9 s), dann beginnen Ton und Bewegung zusammen.
+
+Töne: `core/Sounds.kt`, je einer für beide Arten des Leuchtens und für jedes Wahrzeichen; abschaltbar, still bei lautlosem Handy.
+
+## 6. Daten und Lizenzen
+
+- Code: PolyForm-Noncommercial-1.0.0.
+- Texte, Dokumentation und Logo: CC BY-SA 4.0, wie im Kennzeichenatlas (bewusste Abweichung von CC BY-NC).
+- Kreisumrisse aus dem Kennzeichenatlas: „© BKG (VG250), dl-de/by-2-0; simplified“. Der Hinweis steht in der App.
+- **Wegedateien: ODbL**, „© OpenStreetMap contributors“, als eigene Datenbank im eigenen Repo. Sie werden nur aus
+  OSM-Daten gebaut, auch die Grenzen; die BKG-Umrisse fließen nicht ein. Das weicht von der Regel im Kennzeichenatlas
+  („kein ODbL“) ab und steht deshalb in `CLAUDE.md` und README.
+- `INTERNET` dient nur zum Laden der Regionen, für die Online-Karte und die Update-Prüfung.
+- Projektsprache ist Englisch. Dieser Plan und die Anleitungen in `docs/steps/` sind für den Inhaber deutsch; Code,
+  Kommentare, Tests, README und CHANGELOG sind englisch.
+
+## 7. So wird mit Sonnet 5.6 Token gespart
+
+1. Eine kurze `CLAUDE.md` (höchstens 60 Zeilen) ist der Dauerkontext. Sonnet liest diesen Plan nicht.
+2. Je Arbeitspaket eine Datei `docs/steps/NN-name.md` mit Dateien, Signaturen, Regeln, Testfällen, Texten (en/de) und
+   „fertig wenn“. Darin bleibt nichts zu entscheiden.
+3. `docs/STATUS.md` nennt das nächste Paket. Eine Sitzung je Paket, danach `/clear`. Startsatz: „Setze das nächste
+   Paket aus docs/STATUS.md um.“
+4. Aus Plate Quest wird nur in der Vorbereitung übernommen; `docs/api.md` listet die Signaturen.
+5. Knappe Ausgaben: `tools/build.sh test` zeigt nur Fehler; `tools/emu.sh` mit `install`, `shot` (540 px Breite),
+   `ui` (kurze Textliste statt XML), `tap`, `log`.
+
+## 8. Vorbereitung (Opus, Effort xhigh)
+
+**0a – Daten und Abgleich, enthält die Pakete 3 und 4**
+- Erledigt: Ordner umbenannt, Modul `core`, Bauskript, Format und Leser, Abgleich, Neuzuordnung, Messungen, Tests.
+- Der geplante Kartentest auf dem Handy des Inhabers entfällt auf seinen Wunsch. Stattdessen begrenzt die Karte die
+  Menge der Linien (4.4). **Kein Paket darf ein angeschlossenes Handy
+  voraussetzen;** geprüft wird im Emulator.
+
+**0b – Gerüst: erledigt**, bis auf die Anleitungen für 7 bis 14. Diese schreibt Opus in einer eigenen Sitzung nach den Paketen
+1, 2, 5 und 6, nach `docs/steps/07-14-notes.md`. So fängt Sonnet früher an, und die Anleitungen passen zum fertigen Code.
+- Modul `app`; Lizenzen, Logo, README, CHANGELOGs, `.gitignore`, `tools/build.sh`, `tools/emu.sh`, `tools/check_ui.py`
+  mit leerer Baseline.
+- Aus Plate Quest übernehmen (Paket umbenennen, SPDX anpassen):
+  - `core/`: `Districts` (aus `GeoPack`), `AppLanguages`, `Versions`, `Dates`, `Changelog`
+  - `app/`: `Theme`, `Controls` (samt `SymbolIcon`, `FilledRow`, `rowColors` aus `Components.kt`), aus `Motion.kt` nur
+    der allgemeine Teil bis `softSize`, `UpdateCheck` (Repo-Adresse und User-Agent anpassen)
+  - aus `VersaMap.kt` **nur** `rememberBaseStyle` und `MapAttribution`; der Rest ist ein Standbild und hängt an
+    Dateien, die nicht gebraucht werden. Die bewegliche Karte entsteht neu in Paket 8.
+  - `tools/map/` (Kartenstile, Straßen dort schon gedämpft), `data_extraction_rules.xml`, Kreisumrisse
+    (`shapes.json` von DE)
+  - Oberflächenregeln aus dessen `CLAUDE.md` (Pillen-Knöpfe, `ToolButton`, `Spacing`, `Motion`)
+- `CLAUDE.md`, `docs/STATUS.md`, `docs/api.md`.
+- Schon gebaut und im Emulator angesehen: Karte mit Zoomgrenze und den drei Kreiszuständen (`RoadMap.kt`).
+
+## 9. Pakete
+
+| Nr | Modell | Inhalt | Fertig wenn | Anleitung |
+|---|---|---|---|---|
+| 3 | Opus, in 0a | Bauskript, Dateiformat, Wegedateien lesen | **erledigt** | – |
+| 4 | Opus, in 0a | Abgleich, Neuzuordnung nach neuen Wegedaten | **erledigt** | – |
+| 1 | Sonnet, medium | Strecken: Länge, Filter, Vereinfachen, Enden kürzen | Kerntests grün | fertig |
+| 2 | Sonnet, medium | GPX lesen und schreiben | Kerntests grün | fertig |
+| 5 | Sonnet, medium | Fortschritt, fertige Straßen, Plaketten, Ränge | Kerntests grün | fertig |
+| 6 | Sonnet, medium | Speicher, Vormerken, Fristen, Export/Import | Tests mit altem Stand | fertig |
+| 7 | Sonnet, medium | Regionen laden, prüfen, löschen | Emulator, auch mit Abbruch | nach Paket 6 |
+| 8 | Sonnet, high | Karte offline und online, Stück entfernen, Lücken in der Nähe | Emulator, höchstens rund 10 000 Linien | nach Paket 6 |
+| 9 | Sonnet, medium | Streckenliste und Detail, GPX-Import/-Export | Emulator | nach Paket 6 |
+| 10 | Sonnet, high | Aufnahme-Dienst, Abgleich in Blöcken, Stillstand | GPX-Wiedergabe im Emulator | nach Paket 6 |
+| 11 | Sonnet, medium | Seite „Aufnehmen“, Zusammenfassung, Kachel, Wiederaufnahme | Emulator | nach Paket 6 |
+| 12 | Sonnet, medium | Seite „Fortschritt“, Bild teilen | Emulator | nach Paket 6 |
+| 13 | Sonnet, medium | Einstellungen, Einführung, Update-Prüfung, Lizenzen | frische Installation | nach Paket 6 |
+| 14 | Sonnet, medium | Abschlussprüfung: Update, Schrift 200 %, hell/dunkel, de/en, TalkBack | Liste abgehakt | nach Paket 6 |
+
+Jeder sichtbare Text kommt schon im jeweiligen Paket auf Englisch und Deutsch. Kartentempo, Akkuverbrauch und eine echte
+Fahrt bleiben ungeprüft, bis der Inhaber die App selbst benutzt; das steht so im README. Nach Paket 10 und vor einem
+Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
+
+## 10. Umgebung
+
+- JDK 21 in `~/.local/share/jdk/jdk-21*`, Android SDK in `~/Android/Sdk`.
+- AGP 9.5.3, Kotlin 2.5.0, Gradle 9.9.4, Compose BOM 2026.12.00, MapLibre Compose 0.21.0, `compileSdk` 37.2,
+  `targetSdk` 37, `minSdk` 29.
+- Emulatoren: `pq_test` (Android 16, Start mit `-gpu swiftshader_indirect`), `pq_test37` (Android 17).
+- Neuer Release-Schlüssel `~/.android/routequest-release.jks` (sichern, nie den von Plate Quest nehmen). Debug- und
+  Release-Build sind verschieden signiert: einen vor dem anderen deinstallieren.
+- Standort im Emulator: Extended Controls → Location → GPX laden, oder `adb emu geo fix <lon> <lat>`.
+- Erfahrung aus Plate Quest: In einem ViewModel steht der `init`-Block mit Coroutinen am Ende der Klasse.
+- Python-Umgebung für `tools/roads`: `~/.cache/route-quest/venv`. Dort liegen auch die OSM-Auszüge und gebauten Dateien;
+  der Ordner kann jederzeit gelöscht und neu erzeugt werden.
+
+## 11. Vor dem ersten Release
+
+- Name „Route Quest“ gründlich prüfen. Eine kurze Suche am 2026-12-25 fand keinen gleichnamigen Eintrag im Play Store.
+- Kein Commit, Tag, Push, GitHub-Repo oder Release ohne ausdrückliche Bitte des Inhabers.

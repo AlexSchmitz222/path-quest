@@ -1,0 +1,55 @@
+<img src="docs/logo.svg" alt="" width="96" align="right">
+
+# Route Quest
+
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+*German name: Streckensammler.* An Android app that collects the roads and paths you have travelled, by car, by bicycle or on
+foot, and colours them on a map. Everything stays on the phone.
+
+**Status: in development, not usable yet.** The app starts and shows the map of the districts; loading road data, recording and
+progress are being built.
+
+## Features
+
+- Map of Germany: from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer
+  the roads themselves.
+- Works offline with the road network alone; an online map below it is optional.
+- Light, dark or in the colours of the system, in English and German. Confetti, sounds and vibration can each be turned off.
+
+Planned: recording with little battery use, progress by municipality, district and state, stickers and ranks, GPX.
+
+## Data and privacy
+
+- No account, no analytics, no cloud backup, no location in the background.
+- The app will store which roads were collected, without time, order or means of travel. Tracks are only kept if switched on.
+- It goes online only for road data (GitHub sees roughly which area), the optional online map (its server sees the visible
+  part) and the optional check for a new version.
+
+## Known limitations
+
+- Germany only. The outlines of the districts are simplified.
+- Matching was measured with simulated journeys: by car and bicycle about 99 % of the roads are found and at most 0.5 % wrong,
+  on foot in cities 96 to 98 % and 2 to 5 %. It has not been compared with a real journey yet.
+- Battery use and the speed of the map have not been measured on a phone.
+
+## Development
+
+`tools/build.sh test` runs all tests, `tools/build.sh debug` builds the app, `tools/emu.sh` drives it in an emulator. Needs JDK 21 and
+the Android SDK. Signatures: `docs/api.md`. Road data: `docs/data-format.md`. The plan is in German: `docs/plan.md`.
+
+Built with the help of Claude (Anthropic).
+
+## License
+
+Copyright (c) 2026 Alex Schmitz
+
+- Code: [PolyForm Noncommercial 1.0.0](LICENSE)
+- Texts, documentation and logo tile: [CC BY-SA 4.0](LICENSE-DATA)
+- Icons, also in the logo: Material Design Icons by [Pictogrammers](https://pictogrammers.com/library/mdi/), Apache-2.0
+- District outlines: © BKG (VG250), dl-de/by-2-0; simplified
+- Road data, published apart from the app: © OpenStreetMap contributors, ODbL
+- Online map: VersaTiles, © OpenStreetMap contributors
+
+PolyForm Noncommercial is not an open source licence as defined by the OSI: commercial use is not allowed. CC BY-SA is a licence for
+texts and pictures, not for software, and not OSI-approved either.

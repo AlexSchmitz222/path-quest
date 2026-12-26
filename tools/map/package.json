@@ -1,0 +1,9 @@
+{
+  "name": "route-quest-map-style",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Generates the MapLibre styles of Route Quest from VersaTiles Style",
+  "scripts": { "build": "node generate.mjs" },
+  "dependencies": { "@versatiles/style": "9.1.3" }
+}

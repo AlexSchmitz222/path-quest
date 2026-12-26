@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+package io.github.alexschmitz222.routequest
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.alexschmitz222.routequest.core.Dates
+import io.github.alexschmitz222.routequest.core.District
+import io.github.alexschmitz222.routequest.core.DistrictType
+
+/** From this font size on, rows leave out pictures and stack their controls. */
+internal const val MAX_THUMB_FONT_SCALE = 1.15f
+
+/** A Material Design Icon from `res/drawable`. */
+@Composable
+fun SymbolIcon(
+    @DrawableRes id: Int,
+    description: String?,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    tint: Color = LocalContentColor.current,
+) = Icon(painterResource(id), description, modifier.size(size), tint)
+
+/** A scrolling page: its title, a back button if [onBack] is set, [actions] (each a [ToolButton]) and its blocks. */
+@Composable
+fun SubPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.statusBarsPadding().padding(horizontal = Spacing.medium)) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = Spacing.small),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) ToolButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack)
+            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            actions()
+        }
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.medium), content = content,
+        )
+    }
+}
+
+@Composable
+fun EmptyState(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(Spacing.large),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        SymbolIcon(icon, null, size = 48.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+/** List rows take the colour of what they lie on, so the same row looks right on a page and in a card. */
+@Composable
+fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+/**
+ * The one look of a tappable list row (settings, links, switches): a filled, rounded surface, so that a row is recognised as
+ * a button. [modifier] is the clickable or toggleable of the row.
+ */
+@Composable
+fun FilledRow(modifier: Modifier, content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).then(modifier),
+    ) { content() }
+}
+
+/** The one card of the app: flat, in the low container colour, with the large shape. */
+@Composable
+fun AppCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = MaterialTheme.shapes.large
+    Card(
+        if (onClick == null) modifier else modifier.clip(shape).clickable(onClickLabel = onClickLabel, onClick = onClick),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        content = content,
+    )
+}
+
+/** A date as the app writes it everywhere, in the app's language. */
+@Composable
+fun formatDate(millis: Long): String = Dates.date(millis, LocalConfiguration.current.locales[0])
+
+/** The name of a district as it is shown everywhere: "Munich (city)" where a county has the same name. */
+@Composable
+fun districtName(district: District): String = when (district.type) {
+    null -> district.name
+    DistrictType.CITY -> stringResource(R.string.district_city, district.name)
+    DistrictType.COUNTY -> stringResource(R.string.district_county, district.name)
+}
