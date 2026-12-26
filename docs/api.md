@@ -104,7 +104,7 @@ data class Waiting(val id: String, val recording: Long, val region: String, val 
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null) : Exception
 data class Unreadable(val file: String, val newer: Boolean)   // file such as "tracks/t1.json"
-class DataStore(dir: File) {   // one instance per folder; bad ids throw IllegalArgumentException
+class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too; one instance per folder; bad ids throw IllegalArgumentException
     fun state(): State;  fun region(id): RegionData;  fun regions(): List<String>
     fun addLines(region, lines: Set<Line>);  fun removeLines(region, lines: Set<Line>);  fun removeKind(kind)
     fun addPending(lines: Map<String, Set<Line>>)   // does nothing without a pending recording

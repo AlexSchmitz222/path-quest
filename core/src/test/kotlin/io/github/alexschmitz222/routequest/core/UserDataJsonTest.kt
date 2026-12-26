@@ -29,9 +29,9 @@ class UserDataJsonTest : StorageTest() {
     @Test fun `stored files carry no time`() {
         store.addLines("09182", setOf(line(0)))
         store.addWaiting(waiting())
-        val region = file("regions/09182.json").readText()
+        val region = unpacked("regions/09182.json")
         for (word in listOf("millis", "day", "movement", "recording")) assertFalse(word in region, word)
-        assertFalse("millis" in file("waiting/w1.json").readText())
+        assertFalse("millis" in unpacked("waiting/w1.json"))
     }
 
     @Test fun `the stored format of version 1 is still read`() {

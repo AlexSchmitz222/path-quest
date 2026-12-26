@@ -16,6 +16,7 @@
 | 6b | Wachsende Karte, Kartenleuchten | fertig |
 | – | Anleitungen für 6c bis 14, Abgleich über mehrere Kreise (`Collector`) | fertig |
 | 6c | Kleine Korrekturen an Karte, Leuchten, Fortschritt und Speicher | fertig |
+| 6d | Gesammelte Wege und Strecken auf dem Gerät gepackt (Gzip) | fertig |
 | 7a | Wegedaten laden und verwalten, Zählen (`core/`) | fertig |
 | 7b | Seite „Regionen“, automatisch laden | **als Nächstes** |
 | 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | offen |

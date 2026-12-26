@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.routequest.core
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.attribute.FileTime
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 /** A stored track or a waiting part that cannot be read. [file] is relative to the folder, such as "tracks/t1.json". */
 data class Unreadable(val file: String, val newer: Boolean)
 
 /**
- * Everything the app stores about the user, as JSON files in [dir]. There must be only one instance per folder: service and
- * user interface share it. Every change reads the file first, so a damaged or newer one is never overwritten.
+ * Everything the app stores about the user, as JSON files in [dir], packed with gzip. There must be only one instance per
+ * folder: service and user interface share it. Every change reads the file first, so a damaged or newer one is never
+ * overwritten.
  */
 class DataStore(private val dir: File) {
     internal val lock = Any()
@@ -233,12 +238,25 @@ class DataStore(private val dir: File) {
     private fun <T> read(name: String, parse: (Any?, String) -> T): T? {
         val file = File(dir, name)
         if (!file.exists()) return null
-        val text = file.readText()
+        // Apart from unpacking: a file that cannot be opened is not a damaged one.
+        val bytes = file.readBytes()
         return try {
-            parse(Json.parse(text), name)
+            parse(Json.parse(unpack(bytes)), name)
         } catch (e: JsonException) {
             throw StorageException(name, newer = false, e)
+        } catch (e: IOException) {
+            throw StorageException(name, newer = false, e)
         }
+    }
+
+    /** The coordinates of the lines are long and alike: gzip takes about a quarter of the space. */
+    private fun pack(text: String): ByteArray =
+        ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray()) } }.toByteArray()
+
+    /** Plain JSON is read too: it starts with a brace, gzip never does. */
+    private fun unpack(bytes: ByteArray): String {
+        val packed = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
+        return String(if (packed) GZIPInputStream(bytes.inputStream()).use { it.readBytes() } else bytes)
     }
 
     private fun <T> readable(read: () -> T): T? = try {
@@ -267,7 +285,7 @@ class DataStore(private val dir: File) {
         val temporary = File.createTempFile(TEMPORARY_PREFIX, TEMPORARY_SUFFIX, folder)
         try {
             FileOutputStream(temporary).use {
-                it.write(Json.write(value).toByteArray())
+                it.write(pack(Json.write(value)))
                 // Without this a power cut can leave an empty file behind the new name.
                 it.fd.sync()
             }

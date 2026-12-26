@@ -2,8 +2,10 @@
 package io.github.alexschmitz222.routequest.core
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -27,10 +29,10 @@ class DataStoreTest : StorageTest() {
     @Test fun `the order of adding does not show in the file`() {
         val lines = listOf(line(2), line(1), line(0, RoadKind.PATH), Line(RoadKind.STREET, listOf(4778101, 1, 2, 3)))
         lines.forEach { store.addLines("09182", setOf(it)) }
-        val first = file("regions/09182.json").readText()
+        val first = file("regions/09182.json").readBytes()
         file("regions/09182.json").delete()
         lines.reversed().forEach { store.addLines("09182", setOf(it)) }
-        assertEquals(first, file("regions/09182.json").readText())
+        assertContentEquals(first, file("regions/09182.json").readBytes())
     }
 
     @Test fun `removing a line leaves the rest`() {
@@ -102,6 +104,38 @@ class DataStoreTest : StorageTest() {
         assertFailsWith<StorageException> { store.addWaiting(waiting()) }
         assertFailsWith<StorageException> { store.saveTrack(track()) }
         for (name in contents().keys) assertEquals("", file(name).readText(), name)
+    }
+
+    @Test fun `everything is stored packed`() {
+        store.addLines("09182", (0 until 1000).mapTo(mutableSetOf()) { line(it) })
+        store.addStickers(setOf("night-1"))
+        store.addWaiting(waiting())
+        store.saveTrack(track())
+        store.setPending(pending())
+        for (name in listOf("state.json", "pending.json", "regions/09182.json", "waiting/w1.json", "tracks/t1.json")) {
+            assertTrue(unpacked(name).startsWith("{"), name)
+        }
+        assertTrue(file("regions/09182.json").length() * 3 < unpacked("regions/09182.json").length)
+    }
+
+    @Test fun `a plain file is packed with the next change`() {
+        file("regions").mkdirs()
+        file("regions/09182.json").writeText(Json.write(UserDataJson.region(RegionData("09182", setOf(line(1)), emptyMap()))))
+        store.addLines("09182", setOf(line(2)))
+        assertTrue(unpacked("regions/09182.json").startsWith("{"))
+        assertEquals(setOf(line(1), line(2)), store.region("09182").lines)
+    }
+
+    @Test fun `a cut off or changed packed file is damaged and stays`() {
+        store.addLines("09182", setOf(line(1)))
+        val whole = file("regions/09182.json").readBytes()
+        val changed = whole.copyOf().also { it[it.size - 6] = (it[it.size - 6] + 1).toByte() } // in the checksum
+        for (bytes in listOf(whole.copyOf(2), whole.copyOf(whole.size / 2), whole.copyOf(whole.size - 1), changed)) {
+            file("regions/09182.json").writeBytes(bytes)
+            assertFalse(assertFailsWith<StorageException> { store.region("09182") }.newer)
+            assertFailsWith<StorageException> { store.addLines("09182", setOf(line(2))) }
+            assertContentEquals(bytes, file("regions/09182.json").readBytes())
+        }
     }
 
     @Test fun `adding to the pending recording joins the lines`() {
@@ -182,9 +216,9 @@ class DataStoreTest : StorageTest() {
 
     @Test fun `a crash before deleting the pending file counts once`() {
         store.setPending(pending())
-        val saved = file("pending.json").readText()
+        val saved = file("pending.json").readBytes()
         store.keepPending()
-        file("pending.json").writeText(saved)
+        file("pending.json").writeBytes(saved)
         store.keepPending()
         assertEquals(1, store.state().totals.recordings)
         assertNull(store.pending())

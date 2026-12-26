@@ -86,6 +86,8 @@ object DataBundle {
 
 ## Dateien auf dem Gerät
 
+Seit 6d mit Gzip gepackt, die Namen bleiben. Ungepacktes JSON wird weiter gelesen. Der Export (`DataBundle`) bleibt lesbares JSON.
+
 | Datei | Inhalt |
 |---|---|
 | `state.json` | `{"version":1,"totals":{…},"stickers":[…],"lastRecording":7}` |
