@@ -15,3 +15,6 @@ All notable changes to this project are documented here. The format follows
 - Road data for German districts, built from OpenStreetMap, and the matching of recorded points to roads.
 - Railways as a fourth kind to collect, with trains as a means of travel of their own: trains, trams and narrow gauge railways, but no
   undergrounds. Parallel tracks count once, and tunnels are filled along the line.
+- Track calculations: filtering of recorded points, length, duration, simplification and trimming of the ends before sharing.
+- Reading GPX files of other devices and apps, and writing tracks as GPX 1.1.
+- Calculation of the progress per area, running totals, stickers and ranks.

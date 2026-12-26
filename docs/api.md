@@ -18,6 +18,22 @@ typealias Segment = List<TrackPoint>
 data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>)
 object Geo { const val EARTH_RADIUS; fun distance(lat1, lon1, lat2, lon2): Double; fun distance(a: TrackPoint, b: TrackPoint): Double }
 
+// Tracks.kt
+object Tracks {
+    fun clean(segments: List<Segment>, movement: Movement): List<Segment>
+    fun length(segments): Double;  fun duration(segments): Long?;  fun averageSpeed(segments): Double?   // m, ms, m/s
+    fun simplify(segment: Segment, tolerance: Double): Segment
+    fun trimEnds(segments, radius: Double = 200.0): List<Segment>   // hides the start and end before sharing
+}
+
+// Gpx.kt
+enum class GpxProblem { NOT_XML, NOT_GPX, NO_TRACK }
+class GpxException(val problem: GpxProblem, cause: Throwable? = null) : Exception
+data class GpxNotes(skippedPoints, pointsWithoutTime, routes, waypoints: Int = 0)
+data class GpxTrack(val name: String?, val movement: Movement?, val segments: List<Segment>)
+data class GpxFile(val tracks: List<GpxTrack>, val notes: GpxNotes)
+object Gpx { fun read(input: InputStream): GpxFile; fun write(track: Track): String }   // read leaves input open
+
 // Accuracy.kt
 enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
 
@@ -42,6 +58,35 @@ class RoadFile {
 class RoadNetwork(val files: List<RoadFile>, val movement: Movement)
 class Matcher(network: RoadNetwork) { fun collect(segment: Segment): Map<Int, Set<Int>> }   // index in files -> counted pieces
 object Relocation { fun find(file: RoadFile, lines: Collection<Line>, before: RoadFile? = null): Set<Int> }   // after new road data
+
+// Progress.kt: municipality and area ids are Strings, never assume their length
+data class AreaSum(streetMeters, trackMeters, pathMeters, railMeters: Double = 0.0, streets: Int = 0) {
+    operator fun plus(other): AreaSum;  fun meters(kind): Double;  val meters: Double;  fun only(kinds: Set<RoadKind>): AreaSum
+}
+data class AreaProgress(val area: String, val done: AreaSum, val total: AreaSum?, val full: Set<RoadKind> = emptySet()) {
+    fun share(kind): Double?;  fun percent(kind): Int?
+}
+enum class AreaState { EMPTY, STARTED, COMPLETE }
+object Progress {
+    const val STREET_DONE, MUNICIPALITY_DONE, DISTRICT_DONE, GAP_FROM, VISITED_METERS
+    fun done(pieces: List<RoadPiece>, collected: Set<Int>): Map<String, AreaSum>;  fun total(pieces): Map<String, AreaSum>   // per municipality
+    fun areas(done, total: Map<String, AreaSum>?, areaOf: (String) -> String): List<AreaProgress>
+    fun gaps(pieces, collected): Set<Int>;  fun state(area: AreaProgress, kinds: Set<RoadKind>, hardcore: Boolean): AreaState
+}
+
+// Totals.kt, Stickers.kt, Ranks.kt
+data class RecordingSummary(val meters: Double, val epochDay: Long, val night: Boolean, val border: Boolean)
+data class Totals(recordings, meters, longestMeters, activeDays, streak, bestStreak, lastActiveDay: Long?, night, border) {
+    fun plus(recording: RecordingSummary): Totals;  fun currentStreak(today: Long): Int
+}
+enum class StickerFamily(val id: String, val steps: List<Int>) { RECORDINGS, DISTANCE, LONGEST, NETWORK, STREETS, MUNICIPALITY, VISITED, STREAK, DAYS, NIGHT, BORDER }
+data class Sticker(val family: StickerFamily, val step: Int) { val id: String }
+object Stickers {
+    val all: List<Sticker>;  fun of(id: String): Sticker?
+    fun value(family, totals: Totals, municipalities: List<AreaProgress>): Double   // municipalities: one entry each, not areas
+    fun earned(totals, municipalities, earned: Set<String>): Set<String>
+}
+object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; fun missingMeters(collectedMeters: Double): Double? }
 
 // Districts.kt, from assets/districts.json
 enum class DistrictType { CITY, COUNTY }

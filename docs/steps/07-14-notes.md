@@ -5,6 +5,13 @@ Für Opus. Daraus und aus `docs/plan.md` (Abschnitte 3 bis 6 und 9) je Paket ein
 Signaturen, Regeln, Testfälle, Texte en/de, „fertig wenn“. Vorher den fertigen Code der Pakete 1, 2, 5 und 6 ansehen.
 Was hier steht, ist geprüft oder entschieden. Danach diese Datei löschen.
 
+## Zuerst prüfen (Opus): offene Punkte aus Paket 5
+Noch **nicht** entschieden. Code und Tests folgen `05-progress.md`. Vor dem Löschen dieser Datei entscheiden und, falls nötig, ändern.
+- `Progress.MUNICIPALITY_DONE` wird nirgends verwendet: `state` rechnet für jedes Gebiet mit `DISTRICT_DONE` (auch für Gemeinden,
+  siehe 8 und 12), und die Plakettenstufe 95 steht fest in `StickerFamily`. Verwenden oder streichen?
+- Fehlen darf je Gemeinde `2 m + 0,000001 × Gesamtlänge`. Gibt es von einer Wegart weniger als das, steht sie in `full`, auch wenn
+  nichts davon gesammelt ist: `percent` zeigt dann 100 bei `share` 0, auch ohne Hardcore. Soll `full` etwas Gesammeltes verlangen?
+
 ## Zuerst selbst bauen (Opus): `core/Collector.kt`
 Eine Strecke kann über mehrere, teils nicht geladene Kreise gehen. Eingabe: Segmente, Fortbewegungsart, gewählte Wegarten, geladene
 Dateien. Ergebnis: Linien je Kreis und wartende Segmente je fehlendem Kreis. Genutzt von 7 (wartende Punkte), 9 (GPX), 10 (Aufnahme).
