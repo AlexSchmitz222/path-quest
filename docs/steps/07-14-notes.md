@@ -5,6 +5,23 @@ Für Opus. Daraus und aus `docs/plan.md` (Abschnitte 3 bis 6 und 9) je Paket ein
 Signaturen, Regeln, Testfälle, Texte en/de, „fertig wenn“. Vorher den fertigen Code der Pakete 1, 2, 5 und 6 ansehen.
 Was hier steht, ist geprüft oder entschieden. Danach diese Datei löschen.
 
+## Zuerst prüfen (Opus): offene Punkte aus Paket 6b
+6b ist gebaut und im Emulator angesehen. Folgendes war in `06b-rank-map.md` unklar oder offen; so steht es im Code. Prüfen und
+entscheiden; was das Aussehen oder den Klang betrifft, den Inhaber fragen. Muss der fertige Code geändert werden, das vor dem
+Löschen dieser Datei als eigenes kleines Paket für Sonnet festhalten (`docs/steps/06c-….md`, Zeile in `docs/STATUS.md`).
+- **Großes Leuchten ohne gesammelte Wege:** Nach der Formel in Teil 5 (`total = 1,1 × Ausdehnung`) füllt die kleine Karte am Ende
+  etwa 91 % der Breite. Der Entwurf zoomt auf die ganze Karte (1000 Einheiten), dort sind es etwa 67 %. Code: Paket (`Glow.frame`).
+  Vergleich im Entwurf: `rang-und-leuchten.html?light#ns5`.
+- **`Glow.metres`:** Das Paket nennt als Bezug „ersten Punkt nach Sortierung“ und „Mittel der kleinsten und größten Werte“.
+  Code: das Mittel, auch für den Kosinus.
+- **Ankunft bei „Animationen aus“:** Das Paket nennt den Ton nur für den Tipp. Code: Er spielt auch bei der Ankunft, wie im Entwurf.
+- **Unterbrochene Ankunft:** Tipp oder `ON_STOP` melden sie als gesehen (`onShown`), das Verlassen der Seite nicht, sie läuft beim
+  nächsten Mal noch einmal. Für 12 so lassen?
+- **Farbe des App-Symbols je Rang:** Die alte Rang-Straße zeigte sie mit `settings.rankIcon` als Punkt neben jedem Rang, `RankView`
+  nicht (im Paket nicht erwähnt). Braucht 12 das wieder?
+- **Grenze 12 000 Stücke (`Glow.net`):** Vergröbert wird nur das äußere Raster. Ein sehr dichtes Netz innerhalb von `1,5 · near`
+  kann darüber bleiben. In 8 mit echten Linien messen (Ruckeln beim Leuchten).
+
 ## Zuerst prüfen (Opus): offene Punkte aus Paket 5
 Noch **nicht** entschieden. Code und Tests folgen `05-progress.md`. Vor dem Löschen dieser Datei entscheiden und, falls nötig, ändern.
 - `Progress.MUNICIPALITY_DONE` wird nirgends verwendet: `state` rechnet für jedes Gebiet mit `DISTRICT_DONE` (auch für Gemeinden,

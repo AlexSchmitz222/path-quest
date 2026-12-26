@@ -19,3 +19,5 @@ All notable changes to this project are documented here. The format follows
 - Reading GPX files of other devices and apps, and writing tracks as GPX 1.1.
 - Calculation of the progress per area, running totals, stickers and ranks.
 - Storage of the collected data on the device, with the deadlines for unfinished recordings, export and import.
+- An invented map that grows with every rank by a landmark with a voice of its own.
+- A hidden surprise.

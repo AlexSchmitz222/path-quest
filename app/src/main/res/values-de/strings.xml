@@ -55,10 +55,10 @@
     <string name="haptics">Vibrationsrückmeldung</string>
     <string name="haptics_short">Vibration nach einer Aufnahme</string>
     <string name="haptics_hint">Eine kurze Vibration, wenn eine Aufnahme fertig ist, und bei versteckten Überraschungen.</string>
-    <string name="vehicle_sounds">Überraschungstöne</string>
-    <string name="vehicle_sounds_short">Töne zu den kleinen Überraschungen</string>
-    <string name="vehicle_sounds_hint">Töne, die zu den kleinen Überraschungen in der App gehören. Bleibt still, wenn das Handy auf lautlos oder Vibration steht.</string>
-    <string name="vehicle_play">Ton abspielen</string>
+    <string name="surprise_sounds">Überraschungstöne</string>
+    <string name="surprise_sounds_short">Töne zu den kleinen Überraschungen</string>
+    <string name="surprise_sounds_hint">Töne, die zu den kleinen Überraschungen in der App gehören. Bleibt still, wenn das Handy auf lautlos oder Vibration steht.</string>
+    <string name="play_sound">Ton abspielen</string>
 
     <string name="settings_about">Daten und Info</string>
     <string name="design_gallery">Design-Galerie</string>
@@ -71,5 +71,15 @@
     <string name="rank_4">Fernweh</string>
     <string name="rank_5">Karte im Kopf</string>
     <string name="rank_6">Lebender Atlas</string>
-    <string name="rank_here">%1$s · Du bist hier</string>
+    <string name="rank_map">Erfundene Landkarte, neuestes Wahrzeichen: %1$s</string>
+    <string name="landmark_0">Haus</string>
+    <string name="landmark_1">Bauernhof</string>
+    <string name="landmark_2">Dorf</string>
+    <string name="landmark_3">Wald</string>
+    <string name="landmark_4">Stadt</string>
+    <string name="landmark_5">Berge</string>
+    <string name="landmark_6">Meer</string>
+    <string name="rank_of">Rang %1$d von %2$d</string>
+    <string name="glow_running">Deine gesammelten Wege leuchten auf</string>
+    <string name="glow_running_empty">Eine kleine Karte leuchtet auf</string>
 </resources>

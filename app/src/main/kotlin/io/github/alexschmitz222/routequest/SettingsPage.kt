@@ -2,11 +2,13 @@
 package io.github.alexschmitz222.routequest
 
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -124,18 +127,40 @@ private fun EffectSettings() {
     }
     SettingToggle(R.drawable.ic_vibrate, R.string.haptics, settings.haptics, { settings.haptics = it }, R.string.haptics_short, R.string.haptics_hint)
     if (settings.game) SettingToggle(
-        R.drawable.ic_car, R.string.vehicle_sounds, settings.vehicleSounds, { settings.vehicleSounds = it },
-        R.string.vehicle_sounds_short, R.string.vehicle_sounds_hint,
+        R.drawable.ic_image_filter_hdr, R.string.surprise_sounds, settings.surpriseSounds, { settings.surpriseSounds = it },
+        R.string.surprise_sounds_short, R.string.surprise_sounds_hint,
     )
 }
 
-/** The last row of the page about the app. */
+private const val SECRET_TAPS = 5
+private const val SECRET_PAUSE_MILLIS = 900L
+
+/** The last row of the page about the app. Tapping it five times in a row lights up the roads. */
 @Composable
-private fun AppVersion() = ListItem(
-    headlineContent = { Text(stringResource(R.string.app_name)) },
-    supportingContent = { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) },
-    leadingContent = { SymbolIcon(R.drawable.ic_information_outline, null) },
-)
+private fun AppVersion() {
+    val celebrations = LocalContext.current.app.celebrations
+    val tick = rememberTick()
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.app_name)) },
+        // Not clickable: it stays a secret, and TalkBack announces no button without a visible effect.
+        modifier = Modifier.pointerInput(Unit) {
+            var taps = 0
+            var last = 0L
+            detectTapGestures {
+                val now = SystemClock.uptimeMillis()
+                taps = if (now - last <= SECRET_PAUSE_MILLIS) taps + 1 else 1
+                last = now
+                if (taps == SECRET_TAPS) {
+                    taps = 0
+                    tick()
+                    celebrations.glow()
+                }
+            }
+        },
+        supportingContent = { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME)) },
+        leadingContent = { SymbolIcon(R.drawable.ic_information_outline, null) },
+    )
+}
 
 /** A heading between the rows of a page. */
 @Composable

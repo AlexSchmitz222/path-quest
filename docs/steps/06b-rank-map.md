@@ -76,7 +76,8 @@ object PlacePose {
 - Gruppen: `home`, `mower`, `cock`, `cow`, `church`, `heart0` bis `heart2`, `owl`, `wolf`, `steam`, `express`, `bolt`, `ship`, `plane`.
 - `grow(k)` heißt `sx = 1 + 0,07 k`, `sy = 1 + 0,16 k` um den Fuß der Form.
 - Drehpunkte: `home` 488/556, `church` 462/424, `wolf` 236/512, `ship` 120/96, `plane` 0/0.
-- **Musiknoten** (`BELL`, `HORN`, `float` in `vorlage.js`): nur bei der Türklingel (Rang 0) und beim Alphorn (Rang 5), nie mit Gast. Dem Inhaber ist wichtig, dass sie **genau das zeigen, was erklingt**:
+- **Musiknoten** (`BELL`, `HORN`, `float` in `vorlage.js`): bei der Türklingel (Rang 0), der Kirchenglocke (Rang 2) und beim Alphorn (Rang 5), nie mit Gast. Dem Inhaber ist wichtig, dass sie **genau das zeigen, was erklingt**:
+  - Kirche (nach dem Entwurf vom Inhaber ergänzt, fehlt in `vorlage.js`): je Schlag aus `PlaceMotion.churchStrokes` eine halbe Note, alle gleich hoch.
   - Ein Ton ist eine Note. Zeiten und Tonhöhen aus `PlaceMotion.doorBell` und `alphornNotes`, nichts abschreiben. Das Alphorn spielt **eine** Melodie aus 13 Tönen; die blassere, kleinere Reihe am rechten Berg
     ist das Echo (`ALPHORN_ECHO` später). Es fällt nie auf einen Ton der Melodie, ein Test in `PlaceMotionTest` sichert das.
   - Höhe in Notenstufen über dem tiefsten Ton: `round(7 · log2(f / tiefster))`. Klingel (Gis, E): 2, 0, 2, 0. Alphorn: 0, 3, 5, 7, 3, 7, 10, 7, 5, 7, 5, 0, 3. Eine Stufe ist ein halber Notenkopf. Alle Noten einer
@@ -140,7 +141,7 @@ fest und unabhängig von den Systemfarben. Ein `#…` in der Datei ist eine fest
 - **Erreichen** (`rank > shown`): Kamera in 1,1 s von `boxes[shown]` nach `boxes[rank]` (Smoothstep `u²(3−2u)`). Nach 0,55 s wachsen die Wahrzeichen in 0,7 s aus ihrem Fuß (Skala 0 → 1,
   `CubicBezierEasing(.3f, 1.5f, .5f, 1f)`). Nach **0,9 s** beginnen Ton und Bewegung zusammen, davor `t = -1`. Nie mit Gast. Bei mehreren neuen Rängen nur der letzte. Danach `onShown(rank)`.
 - `rank < shown` (nach Zurücksetzen): sofort zeigen, ohne Ton, `onShown(rank)`.
-- **Tipp auf die Karte:** Szene erneut oder Gast (`RankMap.rare`, Zufall aus `Random`). Der vorige Ton endet sofort. Stehende Tiere (Formen mit Fuß **und** Gruppe) hüpfen dabei in 0,4 s wie beim Wachsen.
+- **Tipp auf die Karte:** Szene erneut oder Gast (`RankMap.rare`, Zufall aus `Random`). Der vorige Ton endet sofort. Die stehenden Tiere (Hahn, Kuh, Eule, Wolf) hüpfen dabei in 0,4 s wie beim Wachsen.
 - Nach seiner Szene blendet jeder Gast wieder aus, und das Wahrzeichen (Hahn, Eule, Schiff) kommt zurück. Das gilt auch bei „Animationen aus“, dort ohne Überblenden.
 - `withFrameNanos` nur, solange sich etwas bewegt. Verlassen der Seite oder `ON_STOP` beendet Ton und Szene, die Ruhelage steht dann da.
 - **Animationen aus** (`rememberMotion()` ist `false`): keine Bewegung. Karte sofort in der neuen Größe, beim Tipp das Standbild (`t = null`) und der Ton.

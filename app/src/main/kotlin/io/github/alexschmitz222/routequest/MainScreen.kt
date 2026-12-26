@@ -41,8 +41,8 @@ fun MainScreen() {
     val motion = rememberMotion()
     val app = LocalContext.current.app
     val tick = rememberTick()
-    // The surprise of Plate Quest: swipe up, up, down, down, left, right, left, right.
-    Box(Modifier.swipeCode { tick(); app.celebrations.ride() }) {
+    // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
+    Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
         Scaffold(
             bottomBar = {
                 if (pages.last().tab) NavigationBar {

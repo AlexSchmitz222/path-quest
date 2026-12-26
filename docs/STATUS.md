@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Nächstes Paket: 6b** (`docs/steps/06b-rank-map.md`), Sonnet 5.6, Effort high.
+**Als Nächstes:** die Anleitungen für 7 bis 14 schreiben, mit **Opus**, Effort xhigh, neue Sitzung:
+„Schreibe die Anleitungen nach docs/steps/07-14-notes.md.“
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -12,8 +13,8 @@
 | 2 | GPX | fertig |
 | 5 | Fortschritt, Plaketten, Ränge | fertig |
 | 6 | Speicher | fertig |
-| 6b | Wachsende Karte, Kartenleuchten (`docs/steps/06b-rank-map.md`), Sonnet, Effort **high**; hängt nur von 0b ab | **als Nächstes** |
-| – | Anleitungen für 7 bis 14 schreiben | danach mit **Opus**, Effort xhigh, neue Sitzung: „Schreibe die Anleitungen nach docs/steps/07-14-notes.md.“ |
+| 6b | Wachsende Karte, Kartenleuchten | fertig |
+| – | Anleitungen für 7 bis 14 schreiben | **als Nächstes** |
 | 7–14 | Regionen, Karte, Strecken, Aufnahme, Seiten, Abschluss | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
@@ -21,5 +22,7 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 ## Noch nicht geprüft
 - GPX lesen: nur mit dem Parser des JDK getestet, Androids Parser folgt in Paket 9.
 - Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
+- Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
+- Leuchten mit echten gesammelten Wegen: erst mit Paket 8; bisher nur die kleine Karte, `core` mit erfundenen Netzen.
 - GPS-Empfang im Zug und in Tunneln: nur simuliert.
 - `tools/emu.sh gps`: Der Emulator nimmt die Punkte an; ob sie in der App ankommen, zeigt sich erst in Paket 10.

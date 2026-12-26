@@ -9,6 +9,7 @@ import androidx.core.content.edit
 import io.github.alexschmitz222.routequest.core.Accuracy
 import io.github.alexschmitz222.routequest.core.AppLanguages
 import io.github.alexschmitz222.routequest.core.Movement
+import io.github.alexschmitz222.routequest.core.Ranks
 import io.github.alexschmitz222.routequest.core.RoadKind
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -44,13 +45,17 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Little extras, all on at first except the icon, which moves on some home screens. Sounds obey the silent mode. */
     var confetti: Boolean by flag("confetti", true)
     var celebrationSound: Boolean by flag("celebration_sound", true)
-    var vehicleSounds: Boolean by flag("vehicle_sounds", true)
+    // The stored key keeps its old name, so that the choice survives the update.
+    var surpriseSounds: Boolean by flag("vehicle_sounds", true)
     var haptics: Boolean by flag("haptics", true)
 
     /** Ranks, stickers and the streak are hidden without [game]; they are still counted. */
     var game: Boolean by flag("game", true)
     var streak: Boolean by flag("streak", true)
     var rankIcon: Boolean by flag("rank_icon")
+
+    /** The newest rank whose arrival the growing map has played. */
+    var shownRank: Int by stored("shown_rank", 0, { text -> text.toIntOrNull()?.takeIf { it in Ranks.thresholds.indices } }, Int::toString)
 
     private fun flag(key: String, default: Boolean = false) = stored(key, default, String::toBooleanStrictOrNull, Boolean::toString)
 

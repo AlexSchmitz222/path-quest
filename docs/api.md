@@ -117,6 +117,20 @@ enum class MapDetail(val from: Int) { DISTRICTS, COLLECTED, MAJOR_STREETS, STREE
 object MapJson { const val EMPTY; fun districts(districts, state: (District) -> String): String; fun lines(lines: List<List<Int>>): String }
 
 // Small helpers
+// Growing map and glow
+enum class MapPart { FOLD, GROUND, SIDE, MAIN, STAND, TOP }
+class MapShape(part, rank: Int?, rare: Boolean?, group: String?, landmark, footX: Float?, footY: Float?, paint, width: Float?, round, dash, path)
+class MapBox(x, y, width: Float)
+object RankMap { const val SIZE; val boxes; fun parse(text): List<MapShape>; fun coloured(road, index, count, rank, share): Float; fun rare(last, roll): Boolean }
+data class Pose(dx, dy, angle, sx, sy: Float, pivotX, pivotY: Float?, alpha);  class Scene(groups: Map<String, Pose>, notes, rain, smoke, horn, arcs, mownTo)
+object PlacePose { fun seconds(rank, rare): Float; fun of(rank, rare, t: Float?): Scene }   // t = null: at rest
+class GlowNet(near, midX, midY, minX, minY, maxX, maxY, rings);  class GlowFrame(dark, x, y, width, fronts, tail, all)
+object Glow {   // metres (or map units); the light depends on the distance to the densest area only
+    const val NEAR_METRES, SECONDS, GREAT_SECONDS;  fun metres(lines: Collection<Line>): List<FloatArray>
+    fun net(lines, near): GlowNet?;  fun frame(net, great, t, aspect): GlowFrame?;  fun light(frame, distance): Float
+    fun ring(distance, near): Int;  fun distance(ring, near): Float
+}
+
 object Versions { fun isNewer(latest: String, current: String): Boolean }
 object Dates { fun date(millis, locale): String; fun dateTime(millis, locale): String; fun age(millis, now): Age? }
 object Changelog { fun parse(text: String): List<ChangelogRelease> }
@@ -132,7 +146,7 @@ Test helper `RoadFixture`: `road(0 to 0, 50 to 0, name = "X", kind = …, munici
 ```kotlin
 class RouteQuestApp : Application { val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon(rank = 0) }   // context.app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
-    confetti, celebrationSound, vehicleSounds, haptics, game, streak, rankIcon }
+    confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; fun latestTag(): String? }   // blocks
@@ -146,9 +160,13 @@ InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, on
 ProgressBar(fraction);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode)
 
-// Celebrations.kt, RankRoad.kt, SettingsPage.kt: they follow the settings themselves
-class Celebrations { fun big(); fun small(); fun ride() };  rememberTick(): () -> Unit   // CelebrationLayer() is already in MainScreen
-RankRoad(current, from: List<String>, share, missing: String?, modifier);  rankName(rank): Int   // string resource
+// Celebrations.kt, RankMapView.kt, SettingsPage.kt: they follow the settings themselves
+class Celebrations { fun big(); fun small(); fun glow(great = false); var roads: suspend () -> Collection<Line> }   // package 8 sets roads
+rememberTick(): () -> Unit   // CelebrationLayer() (confetti and glow) is already in MainScreen
+RankView(rank, share, collected: String, missing: String?, shown, onShown: (Int) -> Unit, modifier)   // shown: AppSettings.shownRank
+RankMapPicture(rank, share, shown, onShown, modifier);  rankName(rank): Int   // string resource
+class SoundClock(context, samples: ShortArray?, volume) { fun seconds(frameNanos): Float; fun stop() };  Modifier.swipeCode(onCode)
+MapColours.of(dark);  GlowColours.of(dark)   // Theme.kt, fixed colours
 SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title)
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 

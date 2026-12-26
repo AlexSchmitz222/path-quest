@@ -55,10 +55,10 @@
     <string name="haptics">Vibration feedback</string>
     <string name="haptics_short">Vibrate when a recording is done</string>
     <string name="haptics_hint">A short vibration when a recording is done and for hidden surprises.</string>
-    <string name="vehicle_sounds">Surprise sounds</string>
-    <string name="vehicle_sounds_short">Sounds for the little surprises</string>
-    <string name="vehicle_sounds_hint">Sounds that belong to the little surprises in the app. Stays silent when the phone is on silent or vibrate.</string>
-    <string name="vehicle_play">Play the sound</string>
+    <string name="surprise_sounds">Surprise sounds</string>
+    <string name="surprise_sounds_short">Sounds for the little surprises</string>
+    <string name="surprise_sounds_hint">Sounds that belong to the little surprises in the app. Stays silent when the phone is on silent or vibrate.</string>
+    <string name="play_sound">Play the sound</string>
 
     <string name="settings_about">Data and about</string>
     <string name="design_gallery">Design gallery</string>
@@ -71,5 +71,15 @@
     <string name="rank_4">Wanderlust</string>
     <string name="rank_5">Map in your head</string>
     <string name="rank_6">Living atlas</string>
-    <string name="rank_here">%1$s · You are here</string>
+    <string name="rank_map">Imaginary map, newest landmark: %1$s</string>
+    <string name="landmark_0">House</string>
+    <string name="landmark_1">Farm</string>
+    <string name="landmark_2">Village</string>
+    <string name="landmark_3">Forest</string>
+    <string name="landmark_4">Town</string>
+    <string name="landmark_5">Mountains</string>
+    <string name="landmark_6">Sea</string>
+    <string name="rank_of">Rank %1$d of %2$d</string>
+    <string name="glow_running">Your collected roads light up</string>
+    <string name="glow_running_empty">A little map lights up</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 enum class ThemeMode(val key: String) {
@@ -126,4 +127,69 @@ object MapSizes {
     val startedOutline = 1.5.dp
     val hatchGap = 8.dp
     val hatchLine = 1.5.dp
+}
+
+/** The colours of the growing map by their names in rank_map.tsv: fixed, not taken from the system's colours. */
+object MapColours {
+    private val light = mapOf(
+        "card" to Color(0xFFF4EAD9), "fold" to Color(0x0D000000),
+        "water" to Color(0xFF8FC3DC), "shore" to Color(0xFFE9D29A),
+        "field" to Color(0xFFDFD58F), "field2" to Color(0xFFC9D79A),
+        "tree" to Color(0xFF6F9B5A), "tree2" to Color(0xFF55824A),
+        "wall" to Color(0xFFFFFDF8), "wall2" to Color(0xFFE2D2C2),
+        "roof" to Color(0xFFC4553A), "roof2" to Color(0xFF9D3F2A),
+        "rock" to Color(0xFFA99C94), "rock2" to Color(0xFF877B75),
+        "snow" to Color(0xFFFFFFFF), "moon" to Color(0xFFF0B93A),
+        "glow" to Color(0xFFFF9D2E), "rain" to Color(0xFF4A93BB),
+    )
+    private val dark = mapOf(
+        "card" to Color(0xFF211B14), "fold" to Color(0x0DFFFFFF),
+        "water" to Color(0xFF24505F), "shore" to Color(0xFF6A5937),
+        "field" to Color(0xFF4A4526), "field2" to Color(0xFF38452A),
+        "tree" to Color(0xFF4C7446), "tree2" to Color(0xFF3A5C38),
+        "wall" to Color(0xFFD8C7B6), "wall2" to Color(0xFFA08D7C),
+        "roof" to Color(0xFFB5553C), "roof2" to Color(0xFF8A3C29),
+        "rock" to Color(0xFF6E655F), "rock2" to Color(0xFF524A46),
+        "snow" to Color(0xFFE6E1DC), "moon" to Color(0xFFFFD97A),
+        "glow" to Color(0xFFFFF0C9), "rain" to Color(0xFF8FC3DC),
+    )
+
+    fun of(isDark: Boolean): Map<String, Color> = if (isDark) dark else light
+
+    /** A fixed colour of the drawing, written as #rrggbb. */
+    fun fixed(hex: String): Color = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
+}
+
+/** The glowing roads: light in the night on dark ground, embers on paper on light ground. */
+class GlowColours(
+    val ground: Color, val groundAlpha: Float, val net: Color, val netAlpha: Float, val halo: Color,
+    /** Width and opacity of the two halos around a lit road. */
+    val halos: List<Pair<Dp, Float>>,
+    val core: Color, val coreWidth: Dp,
+    /** Only on light ground: the core behind the wave has this colour and stays opaque. */
+    val after: Color?,
+) {
+    companion object {
+        val netWidth = 1.8.dp
+        private val light = GlowColours(
+            Color(0xFFFFF8EC), 1f, Color(0xFFC9A888), 0.7f, Color(0xFFFF8A1F), listOf(14.dp to 0.14f, 7.dp to 0.38f),
+            Color(0xFFC23C00), 2.6.dp, after = Color(0xFFFFB768),
+        )
+        private val dark = GlowColours(
+            Color(0xFF130D09), 0.985f, Color(0xFF7A5636), 0.55f, Color(0xFFFF9D2E), listOf(12.dp to 0.10f, 6.dp to 0.25f),
+            Color(0xFFFFE2B0), 2.4.dp, after = null,
+        )
+
+        fun of(isDark: Boolean) = if (isDark) dark else light
+    }
+}
+
+/** How far a swipe of the secret code has to go at least. */
+val SwipeMinimum = 80.dp
+
+/** The dots of the ranks under the growing map. */
+object RankSizes {
+    val dot = 26.dp
+    val dotEdge = 2.dp
+    val check = 16.dp
 }

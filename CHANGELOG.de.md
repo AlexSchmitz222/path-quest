@@ -11,3 +11,5 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
 - Einstellungen in Gruppen, jede auf einer eigenen Seite: Design, dynamische Farben, Sprache, Gamification, Tagesserie, Konfetti,
   Töne und Vibration. Das App-Symbol kann den Rang zeigen.
+- Eine erfundene Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst.
+- Eine versteckte Überraschung.
