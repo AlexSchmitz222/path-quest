@@ -14,3 +14,5 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Eine erfundene Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst.
 - Eine versteckte Überraschung.
 - Zeigt das App-Symbol den Rang, tragen die Punkte der Ränge die Farben des Symbols.
+- Seite „Regionen“: Wegedaten je Kreis laden, behalten, aktualisieren und löschen, mit Suche, Fortschritt und Abbrechen. Auf
+  Wunsch lädt die App selbst, was einer Fahrt noch fehlt.

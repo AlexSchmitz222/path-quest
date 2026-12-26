@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -62,18 +67,42 @@ fun SubPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.statusBarsPadding().padding(horizontal = Spacing.medium)) {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = Spacing.small),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) ToolButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack)
-            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            actions()
-        }
+        PageHeader(title, onBack, actions)
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium), content = content,
         )
+    }
+}
+
+/** [SubPage] for many rows: only those in sight are composed. */
+@Composable
+fun ListPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
+    state: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit,
+) {
+    Column(modifier.statusBarsPadding().padding(horizontal = Spacing.medium)) {
+        PageHeader(title, onBack, actions)
+        LazyColumn(
+            Modifier.fillMaxWidth(), state, contentPadding = PaddingValues(bottom = Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.small), content = content,
+        )
+    }
+}
+
+@Composable
+private fun PageHeader(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = Spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) ToolButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack)
+        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        actions()
     }
 }
 
@@ -131,4 +160,29 @@ fun districtName(district: District): String = when (district.type) {
     null -> district.name
     DistrictType.CITY -> stringResource(R.string.district_city, district.name)
     DistrictType.COUNTY -> stringResource(R.string.district_county, district.name)
+}
+
+/** The state a district or municipality lies in, from the first two digits of its id. */
+@Composable
+fun stateName(id: String): String {
+    val name = when (id.take(2)) {
+        "01" -> R.string.state_01
+        "02" -> R.string.state_02
+        "03" -> R.string.state_03
+        "04" -> R.string.state_04
+        "05" -> R.string.state_05
+        "06" -> R.string.state_06
+        "07" -> R.string.state_07
+        "08" -> R.string.state_08
+        "09" -> R.string.state_09
+        "10" -> R.string.state_10
+        "11" -> R.string.state_11
+        "12" -> R.string.state_12
+        "13" -> R.string.state_13
+        "14" -> R.string.state_14
+        "15" -> R.string.state_15
+        "16" -> R.string.state_16
+        else -> return id
+    }
+    return stringResource(name)
 }

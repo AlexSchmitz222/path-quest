@@ -42,6 +42,12 @@ class AppSettings(private val prefs: SharedPreferences) {
     var updateCheck: Boolean by flag("update_check")
     var introduced: Boolean by flag("introduced")
 
+    /** Load road data by itself when waiting points need it. */
+    var autoRoads: Boolean by flag("auto_roads")
+
+    /** The host of the road data the user last agreed to; null is the one the app was built with. */
+    var roadsHost: String? by stored("roads_host", null, { it.ifEmpty { null } }, { it.orEmpty() })
+
     /** Little extras, all on at first except the icon, which moves on some home screens. Sounds obey the silent mode. */
     var confetti: Boolean by flag("confetti", true)
     var celebrationSound: Boolean by flag("celebration_sound", true)

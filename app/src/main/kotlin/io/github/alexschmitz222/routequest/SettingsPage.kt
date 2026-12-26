@@ -164,8 +164,11 @@ private fun AppVersion() {
 
 /** A heading between the rows of a page. */
 @Composable
-fun SectionTitle(@StringRes title: Int) =
+fun SectionTitle(@StringRes title: Int) = SectionTitle(stringResource(title))
+
+@Composable
+fun SectionTitle(title: String) =
     Text(
-        stringResource(title), Modifier.padding(top = Spacing.small).semantics { heading() },
+        title, Modifier.padding(top = Spacing.small).semantics { heading() },
         style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
     )

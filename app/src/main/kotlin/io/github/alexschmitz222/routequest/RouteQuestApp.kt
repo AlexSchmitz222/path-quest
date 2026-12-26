@@ -3,10 +3,28 @@ package io.github.alexschmitz222.routequest
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.alexschmitz222.routequest.core.DataStore
 import io.github.alexschmitz222.routequest.core.Districts
+import io.github.alexschmitz222.routequest.core.Gain
+import io.github.alexschmitz222.routequest.core.RoadBook
+import io.github.alexschmitz222.routequest.core.RoadLibrary
+import io.github.alexschmitz222.routequest.core.StorageException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import org.maplibre.compose.map.DefaultMapRuntime
 import org.maplibre.compose.util.ExperimentalMaplibreComposeApi
+import java.io.File
+import java.net.URI
+import java.time.LocalDate
 
 /** Holds what the pages and the recording service share. */
 class RouteQuestApp : Application() {
@@ -16,6 +34,55 @@ class RouteQuestApp : Application() {
     val districts by lazy { Districts.parse(assets.open("districts.json").bufferedReader().use { it.readText() }) }
 
     val celebrations = Celebrations()
+
+    /** For work that goes on when the page changes. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    // [store], [library] and [book] read files: never use them on the main thread.
+    val store by lazy { DataStore(File(filesDir, "data")) }
+    val library by lazy { RoadLibrary(File(filesDir, "roads"), File(cacheDir, "roads"), BuildConfig.ROADS_URL, RoadServerHttp) }
+    val book by lazy {
+        RoadBook(store, districts, library, { settings.kinds }, { settings.hardcore }) { scope.launch { changes++ } }
+    }
+    val loader by lazy { RoadLoader(this) }
+
+    /** Grows with every change of the collected roads or the road files; a key for what pages compute. */
+    var changes by mutableIntStateOf(0)
+        internal set
+
+    /** The last stored file that could not be read or written; package 13 shows it. */
+    var damaged: StorageException? by mutableStateOf(null)
+        private set
+
+    /** Where the road data may be loaded from without asking again. */
+    val agreedHost: String get() = settings.roadsHost ?: URI(BuildConfig.ROADS_URL).host
+
+    /** Runs [block], which reads or changes stored data, off the main thread; [default] if the storage fails. */
+    suspend fun <T> read(default: T, block: () -> T): T = try {
+        withContext(Dispatchers.IO) { block() }
+    } catch (e: StorageException) {
+        report(e)
+        default
+    }
+
+    fun report(e: StorageException) {
+        Log.w("RouteQuest", e.javaClass.simpleName)
+        damaged = e
+    }
+
+    /** Every time the app comes to the front. */
+    fun opened() {
+        scope.launch {
+            celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
+            loader.automatic()
+        }
+    }
+
+    /** Confetti for what a change brought; package 12 adds the dialog. */
+    fun celebrate(gain: Gain) {
+        if (gain.stickers.isNotEmpty() || gain.rank != null || gain.districts.isNotEmpty()) celebrations.big()
+        else if (gain.streets > 0) celebrations.small()
+    }
 
     /** Package 12 passes the real rank; until then everyone is at the start. */
     fun showRankIcon(rank: Int = 0) = LauncherIcon.apply(this, rank.takeIf { settings.game && settings.rankIcon })

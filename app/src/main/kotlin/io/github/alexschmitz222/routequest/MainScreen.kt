@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
 /** The pages. Those with [tab] stand in the bar at the bottom; the others are opened from a page and lead back to it. */
 enum class Page(@param:StringRes val title: Int, @param:DrawableRes val icon: Int, val tab: Boolean) {
@@ -41,6 +43,7 @@ fun MainScreen() {
     val motion = rememberMotion()
     val app = LocalContext.current.app
     val tick = rememberTick()
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { app.opened() }
     // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
     Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
         Scaffold(
@@ -60,7 +63,8 @@ fun MainScreen() {
                     when (page) {
                         Page.MAP -> MapPage(open)
                         Page.SETTINGS -> SettingsPage(back)
-                        // Filled by the packages 7 and 9 to 13.
+                        Page.REGIONS -> RegionsPage(back)
+                        // Filled by the packages 9 to 13.
                         else -> SubPage(stringResource(page.title), back.takeIf { !page.tab }) {
                             EmptyState(page.icon, stringResource(R.string.page_empty))
                         }

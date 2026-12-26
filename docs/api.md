@@ -187,15 +187,29 @@ Test helpers `RoadFixture(district, municipalities)`: `road(0 to 0, 50 to 0, nam
 ## app
 
 ```kotlin
-class RouteQuestApp : Application { val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon(rank = 0) }   // context.app
+class RouteQuestApp : Application {   // context.app
+    val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon(rank = 0)
+    val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
+    val loader: RoadLoader; var changes: Int; var damaged: StorageException?; val agreedHost: String
+    suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged
+    fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain)
+}
+object RoadServerHttp : RoadServer
+class RoadLoader(app) {   // main thread; queue, progress, problem, failed and searching are Compose state
+    val queue: List<String>; val progress: Float; val problem: RoadProblem?; val failed: List<String>; val searching: Boolean
+    fun load(districts: Collection<String>, keep: Boolean);  fun cancel();  fun retry();  fun dismiss()
+    fun refreshIndex();  fun automatic();  fun keep(district: String);  fun delete(district: String)
+}
+RegionsPage(onBack)
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
-    confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank }
+    confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
+    autoRoads, roadsHost }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
-SubPage(title, onBack, modifier, actions) { … };  EmptyState(icon, text);  AppCard { … };  FilledRow(modifier) { … };  rowColors()
+SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(modifier) { … };  rowColors()
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active, enabled)
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more)
@@ -210,7 +224,7 @@ RankView(rank, share, collected: String, missing: String?, shown, onShown: (Int)
 RankMapPicture(rank, share, shown, onShown, modifier);  rankName(rank): Int   // string resource
 class SoundClock(context, samples: ShortArray?, volume) { fun seconds(frameNanos): Float; fun stop() };  Modifier.swipeCode(onCode)
 MapColours.of(dark);  GlowColours.of(dark)   // Theme.kt, fixed colours
-SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title)
+SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title: Int or String)
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 
 // RoadMap.kt, BaseMap.kt, MapPage.kt

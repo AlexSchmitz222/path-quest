@@ -27,3 +27,5 @@ All notable changes to this project are documented here. The format follows
 - While the app icon shows the rank, the dots of the ranks carry the colours of the icon.
 - Loading, checking and tidying of the road data, and one place for all changes to the collection, so that numbers, stickers
   and rank always follow.
+- Page "Regions": load, keep, update and delete the road data of each district, with a search, progress and cancel, and
+  optionally load what a journey still needs by itself.

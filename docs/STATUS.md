@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **7b** (`docs/steps/07b-regions.md`) mit **Sonnet 5.6**, Effort medium, neue Sitzung:
+**Als Nächstes:** Paket **8** (`docs/steps/08-map.md`) mit **Sonnet 5.6**, Effort high, neue Sitzung:
 „Setze das nächste Paket aus docs/STATUS.md um.“
 
 | Paket | Inhalt | Stand |
@@ -18,8 +18,8 @@
 | 6c | Kleine Korrekturen an Karte, Leuchten, Fortschritt und Speicher | fertig |
 | 6d | Gesammelte Wege und Strecken auf dem Gerät gepackt (Gzip) | fertig |
 | 7a | Wegedaten laden und verwalten, Zählen (`core/`) | fertig |
-| 7b | Seite „Regionen“, automatisch laden | **als Nächstes** |
-| 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | offen |
+| 7b | Seite „Regionen“, automatisch laden | fertig |
+| 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | **als Nächstes** |
 | 9 | Strecken, GPX-Import und -Export | offen |
 | 10 | Aufnahme (Effort high) | offen |
 | – | Review von 10 mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
@@ -34,8 +34,9 @@
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
 ## Noch nicht geprüft
-- Wegedaten laden: `RoadLibrary` nur auf dem JDK, mit den echten Dateien von 23 Kreisen von der Platte; kein echter Server,
-  noch nicht auf Android.
+- Wegedaten laden: im Emulator nur vom Rechner (`tools/emu.sh roads`), kein echter Server, keine Weiterleitung.
+- Seite „Regionen“: „Aktualisieren“ bei neuer Fassung, „Alle laden“, „Jetzt löschen“ der wartenden Punkte und TalkBack nicht
+  angesehen. Automatisches Laden nur mit einer von Hand angelegten Wartedatei; mit echten Fahrten in 9 und 10.
 - GPX lesen: nur mit dem Parser des JDK getestet, Androids Parser folgt in Paket 9.
 - Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
 - Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
