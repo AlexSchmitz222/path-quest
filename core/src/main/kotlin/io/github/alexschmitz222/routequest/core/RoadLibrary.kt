@@ -32,7 +32,8 @@ data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
  * The road files on the device. [kept] is safe, [automatic] may be emptied by the system at any time. [address] is the folder
  * of the index, ending in "/". One instance per app.
  *
- * Nothing remembers when a file was used or loaded, not even its date: that would tell when somebody was where.
+ * Nothing remembers when a file was used or loaded, not even the date of a file or of its folder: that would tell when
+ * somebody was where.
  */
 class RoadLibrary(
     private val kept: File, private val automatic: File, private val address: String, private val server: RoadServer,
@@ -87,9 +88,11 @@ class RoadLibrary(
                         it.write(bytes)
                         it.fd.sync()
                     }
+                    Files.setLastModifiedTime(part.toPath(), FileTime.fromMillis(0))
                     Files.move(part.toPath(), File(kept, RoadIndex.NAME).toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
                 } finally {
                     part.delete()
+                    undate()
                 }
             }
             stored = index
@@ -164,6 +167,7 @@ class RoadLibrary(
                 install(district, after, region.sha256, part, keep)
             } finally {
                 part.delete()
+                undate()
             }
         }
     }
@@ -180,6 +184,7 @@ class RoadLibrary(
             Files.createDirectories(kept.toPath())
             Files.move(source.toPath(), path(kept, district).toPath(), REPLACE_EXISTING)
         }
+        undate()
         folders[district] = kept
     }
 
@@ -189,6 +194,7 @@ class RoadLibrary(
             Files.deleteIfExists(path(kept, district).toPath())
             Files.deleteIfExists(path(automatic, district).toPath())
         }
+        undate()
         forget(district)
     }
 
@@ -220,7 +226,13 @@ class RoadLibrary(
                 if (district in found) file.delete() else found[district] = folder
             }
         }
+        undate() // Also after a process that ended while writing.
         return found
+    }
+
+    /** Every change in a folder dates it anew. Best effort: a folder that does not exist yet stays as it is. */
+    private fun undate() {
+        for (folder in listOf(kept, automatic)) folder.setLastModified(0)
     }
 
     private fun path(folder: File, district: String) = File(folder, district + SUFFIX)
@@ -245,7 +257,10 @@ class RoadLibrary(
             .also { if (it.district != district) throw RoadFileException("file of another district") }
             .also { remember(district, it) }
     } catch (e: RoadFileException) {
-        if (!e.newer) path.delete()
+        if (!e.newer) {
+            path.delete()
+            undate()
+        }
         forget(district)
         null
     } catch (e: IOException) {

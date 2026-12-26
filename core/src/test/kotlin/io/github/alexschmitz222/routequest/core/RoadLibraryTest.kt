@@ -41,6 +41,46 @@ class RoadLibraryTest : StorageTest() {
         assertEquals(true, library.current("09182"))
     }
 
+    @Test fun `the stored index carries no date, also after loading it again`() {
+        repeat(2) {
+            library.loadIndex()
+            assertEquals(0L, File(kept, "index-1.json").lastModified())
+        }
+    }
+
+    private fun assertUndated() {
+        for (folder in listOf(kept, automatic)) assertEquals(0L, folder.lastModified(), folder.name)
+    }
+
+    @Test fun `the folders carry no date after writing and deleting`() {
+        library.load("09182", keep = false)
+        assertUndated()
+        library.keep("09182")
+        assertUndated()
+        library.load("09184", keep = false)
+        library.tidy(needed = emptySet(), limit = 0)
+        assertUndated()
+        library.delete("09182")
+        assertUndated()
+        library.loadIndex()
+        assertUndated()
+    }
+
+    @Test fun `the folders carry no date after a failed load`() {
+        server.content[server.url("09182")] = roads(length = 300)
+        fails(RoadProblem.DAMAGED) { library.load("09182", keep = true) }
+        assertUndated()
+    }
+
+    @Test fun `the first look at the folders removes their dates`() {
+        File(kept, "09182.roads.gz.part").writeText("left over")
+        File(automatic, "09184.roads.gz").writeText("damaged")
+        library.has("09182")
+        assertUndated()
+        assertNull(library.file("09184"))
+        assertUndated()
+    }
+
     @Test fun `the index is loaded once per instance`() {
         library.load("09182", keep = true)
         library.load("09184", keep = true)
