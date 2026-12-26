@@ -76,6 +76,9 @@ fun Modifier.swipeCode(onCode: () -> Unit): Modifier = this.pointerInput(Unit) {
 private const val SAMPLE_STEP = 7f
 private const val MAP_NEAR = 526f
 
+/** The whole little map is seen at the end of the great glow; this way it fills two thirds of the width. */
+private const val MAP_MARGIN = 1.5f
+
 /** When the still picture is taken without animations, and how long it stays. */
 private const val STILL_SECONDS = 1.8f
 private const val GREAT_STILL_SECONDS = 5f
@@ -110,7 +113,7 @@ private suspend fun mapLines(context: Context): List<FloatArray> {
 
 private suspend fun picture(context: Context, lines: Collection<Line>): GlowPicture {
     val own = withContext(Dispatchers.Default) { Glow.net(Glow.metres(lines), Glow.NEAR_METRES) }
-    val net = own ?: mapLines(context).let { withContext(Dispatchers.Default) { Glow.net(it, MAP_NEAR)!! } }
+    val net = own ?: mapLines(context).let { withContext(Dispatchers.Default) { Glow.net(it, MAP_NEAR, MAP_MARGIN)!! } }
     return withContext(Dispatchers.Default) { GlowPicture(net, paths(net), own != null) }
 }
 

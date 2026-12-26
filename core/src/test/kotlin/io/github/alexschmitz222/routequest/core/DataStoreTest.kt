@@ -37,7 +37,7 @@ class DataStoreTest : StorageTest() {
         store.setPending(pending(lines = mapOf("09182" to setOf(line(1), line(2)))))
         store.keepPending()
         val state = store.state()
-        store.removeLine("09182", line(1))
+        store.removeLines("09182", setOf(line(1)))
         assertEquals(setOf(line(2)), store.region("09182").lines)
         assertEquals(state, store.state())
     }
@@ -45,7 +45,7 @@ class DataStoreTest : StorageTest() {
     @Test fun `the same coordinates as street and rail are two lines`() {
         store.addLines("09182", setOf(line(1), line(1, RoadKind.RAIL)))
         assertEquals(2, store.region("09182").lines.size)
-        store.removeLine("09182", line(1))
+        store.removeLines("09182", setOf(line(1)))
         assertEquals(setOf(line(1, RoadKind.RAIL)), store.region("09182").lines)
     }
 
@@ -102,6 +102,71 @@ class DataStoreTest : StorageTest() {
         assertFailsWith<StorageException> { store.addWaiting(waiting()) }
         assertFailsWith<StorageException> { store.saveTrack(track()) }
         for (name in contents().keys) assertEquals("", file(name).readText(), name)
+    }
+
+    @Test fun `adding to the pending recording joins the lines`() {
+        store.addPending(mapOf("09182" to setOf(line(1))))
+        assertEquals(emptyMap(), contents())
+        store.setPending(pending(lines = mapOf("09182" to setOf(line(1)))))
+        val summary = store.pending()!!.summary
+        store.addPending(mapOf("09182" to setOf(line(1), line(2)), "09162" to setOf(line(3))))
+        assertEquals(mapOf("09182" to setOf(line(1), line(2)), "09162" to setOf(line(3))), store.pending()!!.lines)
+        assertEquals(summary, store.pending()!!.summary)
+    }
+
+    @Test fun `removing lines takes them out of the pending recording too`() {
+        store.addLines("09182", setOf(line(1), line(2)))
+        store.setPending(pending(lines = mapOf("09182" to setOf(line(1), line(3)))))
+        store.removeLines("09182", setOf(line(1)))
+        assertEquals(setOf(line(2)), store.region("09182").lines)
+        assertEquals(setOf(line(3)), store.pending()!!.lines["09182"])
+    }
+
+    @Test fun `a damaged track is left out and named`() {
+        store.saveTrack(track("t1"))
+        file("tracks/t2.json").writeText("{")
+        assertEquals(listOf("t1"), store.tracks().map { it.id })
+        assertEquals(listOf(Unreadable("tracks/t2.json", newer = false)), store.unreadable())
+        assertEquals("{", file("tracks/t2.json").readText())
+        store.removeUnreadable("tracks/t2.json")
+        assertEquals(setOf("tracks/t1.json"), contents().keys)
+    }
+
+    @Test fun `a waiting file of a newer app does not block recording`() {
+        store.addWaiting(waiting("w1"))
+        file("waiting/w2.json").writeText("""{"version":99}""")
+        assertEquals(listOf("w1"), store.waiting().map { it.id })
+        assertEquals(listOf(Unreadable("waiting/w2.json", newer = true)), store.unreadable())
+        assertEquals(2, store.nextRecording())
+    }
+
+    @Test fun `an unreadable waiting file is deleted 30 days after its date`() {
+        val day = 24 * hour
+        val now = 1000 * day
+        file("waiting").mkdirs()
+        file("tracks").mkdirs()
+        for ((name, age) in listOf("waiting/old.json" to 31, "waiting/new.json" to 1, "tracks/old.json" to 31)) {
+            file(name).writeText("{")
+            assertTrue(file(name).setLastModified(now - age * day))
+        }
+        store.applyDeadlines(now, 20812)
+        assertEquals(setOf("waiting/new.json", "tracks/old.json"), contents().keys)
+    }
+
+    @Test fun `only unreadable files can be removed that way`() {
+        store.setPending(pending())
+        store.keepPending()
+        store.saveTrack(track("t1"))
+        val before = contents()
+        store.removeUnreadable("state.json")
+        store.removeUnreadable("../x")
+        store.removeUnreadable("tracks/t1.json")
+        assertEquals(before, contents())
+    }
+
+    @Test fun `the date of a region file says nothing`() {
+        store.addLines("09182", setOf(line(1)))
+        assertEquals(0, file("regions/09182.json").lastModified())
     }
 
     @Test fun `keeping twice counts once`() {

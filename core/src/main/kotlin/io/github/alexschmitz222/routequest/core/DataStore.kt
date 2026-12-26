@@ -6,6 +6,10 @@ import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.nio.file.attribute.FileTime
+
+/** A stored track or a waiting part that cannot be read. [file] is relative to the folder, such as "tracks/t1.json". */
+data class Unreadable(val file: String, val newer: Boolean)
 
 /**
  * Everything the app stores about the user, as JSON files in [dir]. There must be only one instance per folder: service and
@@ -30,9 +34,17 @@ class DataStore(private val dir: File) {
         if (!data.lines.containsAll(lines)) writeRegion(data.copy(lines = data.lines + lines))
     }
 
-    fun removeLine(region: String, line: Line): Unit = synchronized(lock) {
+    /** The user removed these lines from the map; also takes them out of the pending recording. */
+    fun removeLines(region: String, lines: Set<Line>): Unit = synchronized(lock) {
+        // Both are read before the first write, so that one damaged file leaves both as they are.
         val data = region(region)
-        if (line in data.lines) writeRegion(data.copy(lines = data.lines - line))
+        val pending = pending()
+        val waitingLines = pending?.lines?.get(region).orEmpty()
+        // The pending recording first: after a crash in between it cannot bring the lines back.
+        if (pending != null && waitingLines.any { it in lines }) {
+            writePending(pending.copy(lines = pending.lines + (region to waitingLines - lines)))
+        }
+        if (data.lines.any { it in lines }) writeRegion(data.copy(lines = data.lines - lines))
     }
 
     /** The user no longer collects this kind and wants the lines gone; also clears it in [RegionData.done] and pending. */
@@ -81,6 +93,15 @@ class DataStore(private val dir: File) {
         writePending(pending)
     }
 
+    /** Adds lines that were matched later to the pending recording. Does nothing without one. */
+    fun addPending(lines: Map<String, Set<Line>>): Unit = synchronized(lock) {
+        require(lines.keys.all(UserDataJson.REGION_ID::matches)) { "invalid region id" }
+        val pending = pending() ?: return
+        val merged = pending.lines.toMutableMap()
+        lines.forEach { (region, added) -> merged[region] = merged[region].orEmpty() + added }
+        if (merged != pending.lines) writePending(pending.copy(lines = merged))
+    }
+
     /**
      * The order matters: after a crash a second call finishes the work. Adding lines twice does no harm, and the number of the
      * recording, written together with the totals, keeps it from being counted twice.
@@ -102,8 +123,10 @@ class DataStore(private val dir: File) {
         delete(PENDING)
     }
 
-    /** Sorted by id. */
-    fun waiting(): List<Waiting> = synchronized(lock) { ids(WAITING, UserDataJson.FILE_ID).mapNotNull(::readWaiting) }
+    /** Sorted by id. Leaves out what cannot be read, see [unreadable]. */
+    fun waiting(): List<Waiting> = synchronized(lock) {
+        ids(WAITING, UserDataJson.FILE_ID).mapNotNull { readable { readWaiting(it) } }
+    }
 
     fun addWaiting(waiting: Waiting): Unit = synchronized(lock) {
         require(UserDataJson.REGION_ID.matches(waiting.region)) { "invalid region id" }
@@ -114,8 +137,25 @@ class DataStore(private val dir: File) {
     /** Also removes a damaged file: here the user or the deadline asks for it. */
     fun removeWaiting(id: String): Unit = synchronized(lock) { delete(waitingFile(id)) }
 
-    /** Sorted by id. */
-    fun tracks(): List<Track> = synchronized(lock) { ids(TRACKS, UserDataJson.FILE_ID).mapNotNull(::readTrack) }
+    /** Sorted by id. Leaves out what cannot be read, see [unreadable]. */
+    fun tracks(): List<Track> = synchronized(lock) {
+        ids(TRACKS, UserDataJson.FILE_ID).mapNotNull { readable { readTrack(it) } }
+    }
+
+    /**
+     * Tracks and waiting points that [tracks] and [waiting] leave out, sorted by file name. One damaged file must not take
+     * the whole list, the deadlines and the next recording with it, but it must not vanish silently either.
+     */
+    fun unreadable(): List<Unreadable> = synchronized(lock) {
+        val tracks = ids(TRACKS, UserDataJson.FILE_ID).mapNotNull { problem(trackFile(it)) { readTrack(it) } }
+        val waiting = ids(WAITING, UserDataJson.FILE_ID).mapNotNull { problem(waitingFile(it)) { readWaiting(it) } }
+        (tracks + waiting).sortedBy { it.file }
+    }
+
+    /** Only for names that [unreadable] returned; anything else does nothing. */
+    fun removeUnreadable(file: String): Unit = synchronized(lock) {
+        if (unreadable().any { it.file == file }) delete(file)
+    }
 
     fun saveTrack(track: Track): Unit = synchronized(lock) {
         readTrack(track.id)
@@ -132,9 +172,15 @@ class DataStore(private val dir: File) {
         File(dir, TRACKS).listFiles().orEmpty().forEach { Files.delete(it.toPath()) }
     }
 
-    /** Keeps a pending recording after 24 hours, deletes waiting points after 30 days. */
+    /**
+     * Keeps a pending recording after 24 hours, deletes waiting points after 30 days. An unreadable waiting file holds
+     * positions too, but its day cannot be read, so the date of the file counts.
+     */
     fun applyDeadlines(nowMillis: Long, today: Long): Unit = synchronized(lock) {
         deleteLeftovers()
+        unreadable()
+            .filter { it.file.startsWith("$WAITING/") && nowMillis - File(dir, it.file).lastModified() >= WAITING_MILLIS }
+            .forEach { delete(it.file) }
         waiting()
             .filter { today - it.epochDay >= WAITING_DAYS || it.epochDay > today + 1 }
             .forEach { removeWaiting(it.id) }
@@ -189,6 +235,19 @@ class DataStore(private val dir: File) {
         }
     }
 
+    private fun <T> readable(read: () -> T): T? = try {
+        read()
+    } catch (e: StorageException) {
+        null // Not lost: [unreadable] names it.
+    }
+
+    private fun problem(name: String, read: () -> Unit): Unreadable? = try {
+        read()
+        null
+    } catch (e: StorageException) {
+        Unreadable(name, e.newer)
+    }
+
     /** A file whose content belongs to another name is as useless as a damaged one. */
     private fun expect(matches: Boolean, name: String) {
         if (!matches) throw StorageException(name, newer = false)
@@ -207,6 +266,8 @@ class DataStore(private val dir: File) {
                 it.fd.sync()
             }
             Files.move(temporary.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+            // The content has no time on purpose; the date of the file would still tell when somebody last collected there.
+            if (name.startsWith("$REGIONS/")) Files.setLastModifiedTime(file.toPath(), FileTime.fromMillis(0))
         } finally {
             temporary.delete()
         }
@@ -235,5 +296,6 @@ class DataStore(private val dir: File) {
         const val TEMPORARY_SUFFIX = ".tmp"
         const val PENDING_MILLIS = 24 * 60 * 60 * 1000L
         const val WAITING_DAYS = 30
+        const val WAITING_MILLIS = WAITING_DAYS * PENDING_MILLIS
     }
 }

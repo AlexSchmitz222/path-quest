@@ -62,8 +62,8 @@ enum class AreaState { EMPTY, STARTED, COMPLETE }
 
 object Progress {
     const val STREET_DONE = 0.90
-    const val MUNICIPALITY_DONE = 0.95
-    const val DISTRICT_DONE = 0.95
+    /** Municipalities, districts and states count as complete from this share. */
+    const val AREA_DONE = 0.95
     const val GAP_FROM = 0.70
     const val VISITED_METERS = 500.0
 
@@ -94,14 +94,16 @@ object Progress {
             fun sum(sums: Map<String, AreaSum>) =
                 municipalities.fold(AreaSum()) { sum, municipality -> sum + (sums[municipality] ?: AreaSum()) }
             val all = total?.let(::sum)
+            val collected = sum(done)
             val full = if (total == null || all == null) {
                 emptySet()
             } else {
                 RoadKind.entries.filterTo(mutableSetOf()) { kind ->
-                    all.meters(kind) > 0 && municipalities.all { isFull(kind, done[it], total[it]) }
+                    // Without the first condition, less of a kind than the slack would be complete without a visit.
+                    collected.meters(kind) > 0 && all.meters(kind) > 0 && municipalities.all { isFull(kind, done[it], total[it]) }
                 }
             }
-            AreaProgress(area, sum(done), all, full)
+            AreaProgress(area, collected, all, full)
         }
 
     /** Missing pieces of named streets that are at least 70 % collected but not done yet. */
@@ -117,7 +119,7 @@ object Progress {
         // Kinds the area does not have cannot keep it from being complete; share is null for them.
         val shares = kinds.mapNotNull { kind -> area.share(kind)?.let { kind to it } }
         val complete = shares.isNotEmpty() && shares.all { (kind, share) ->
-            if (hardcore) kind in area.full else share >= DISTRICT_DONE - EPSILON
+            if (hardcore) kind in area.full else share >= AREA_DONE - EPSILON
         }
         return if (complete) AreaState.COMPLETE else AreaState.STARTED
     }

@@ -167,6 +167,25 @@ class ProgressTest {
         assertEquals(AreaState.STARTED, Progress.state(area, streets, true))
     }
 
+    private fun shortRail(railDone: Double): AreaProgress {
+        val total = mapOf(town to AreaSum(streetMeters = 100.0, railMeters = 1.5))
+        val done = mapOf(town to AreaSum(streetMeters = 100.0, railMeters = railDone))
+        return Progress.areas(done, total) { it }.single()
+    }
+
+    @Test fun `a kind shorter than the slack is not complete without a visit`() {
+        val area = shortRail(0.0)
+        assertEquals(setOf(RoadKind.STREET), area.full)
+        assertEquals(0, area.percent(RoadKind.RAIL))
+        assertEquals(AreaState.STARTED, Progress.state(area, setOf(RoadKind.STREET, RoadKind.RAIL), true))
+    }
+
+    @Test fun `a kind shorter than the slack is complete once collected`() {
+        val area = shortRail(1.5)
+        assertEquals(setOf(RoadKind.STREET, RoadKind.RAIL), area.full)
+        assertEquals(AreaState.COMPLETE, Progress.state(area, setOf(RoadKind.STREET, RoadKind.RAIL), true))
+    }
+
     @Test fun `percent is rounded down`() {
         assertEquals(29, area(AreaSum(streetMeters = 29.0), AreaSum(streetMeters = 100.0)).percent(RoadKind.STREET))
         assertEquals(99, area(AreaSum(streetMeters = 100.0), AreaSum(streetMeters = 100.0)).percent(RoadKind.STREET))

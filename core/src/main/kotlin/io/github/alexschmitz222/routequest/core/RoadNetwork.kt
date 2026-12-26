@@ -13,7 +13,8 @@ data class Stretch(val edge: Int, val from: Double, val to: Double)
 
 /**
  * The road files of one or more districts as one graph for one kind of movement. Edges are numbered through all files;
- * they meet where their ends have the same coordinates, which also joins neighbouring districts.
+ * they meet where their ends have the same coordinates, which also joins neighbouring districts. Only edges that [allows]
+ * accepts have a place in it; ask nothing else about the others.
  */
 class RoadNetwork(val files: List<RoadFile>, val movement: Movement) {
     private val firstEdge = IntArray(files.size + 1).also { for (i in files.indices) it[i + 1] = it[i] + files[i].edgeCount }
@@ -45,7 +46,8 @@ class RoadNetwork(val files: List<RoadFile>, val movement: Movement) {
         var points = 0
         for (e in 0 until edgeCount) {
             firstPoint[e] = points
-            points += pointsOf(e).let { it.last - it.first + 1 }
+            // Edges of other movements stay empty: for trains nearly the whole file, for cars all paths.
+            if (allows(e)) points += pointsOf(e).let { it.last - it.first + 1 }
         }
         firstPoint[edgeCount] = points
         val lats = files.filter { it.latE5.isNotEmpty() }
@@ -59,6 +61,7 @@ class RoadNetwork(val files: List<RoadFile>, val movement: Movement) {
 
         val nodes = HashMap<Long, Int>()
         for (e in 0 until edgeCount) {
+            if (!allows(e)) continue
             val file = file(e)
             val source = pointsOf(e)
             for ((k, i) in source.withIndex()) {

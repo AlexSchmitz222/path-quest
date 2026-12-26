@@ -60,5 +60,13 @@ class RelocationTest {
         assertEquals(setOf(1, 2), Relocation.find(after, listOf(0, 1).map { before.line(it) }, before))
     }
 
+    @Test fun `without the old file a close neighbour of an unchanged piece stays uncollected`() {
+        val file = RoadFixture().apply {
+            road(0 to 0, 50 to 0, 100 to 0)
+            road(0 to 5, 100 to 5)
+        }.file()
+        assertEquals(setOf(0, 1), Relocation.find(file, listOf(0, 1).map { file.line(it) }))
+    }
+
     @Test fun `nothing collected`() = assertTrue(Relocation.find(old, emptyList()).isEmpty())
 }

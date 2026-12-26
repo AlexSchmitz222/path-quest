@@ -74,6 +74,38 @@ class GlowTest {
     }
 
     @Test
+    fun `a margin sets how wide the great glow ends`() {
+        val net = assertNotNull(Glow.net(listOf(road(0f, 0f, 1_000f)), 526f, margin = 1.5f))
+        val frame = assertNotNull(Glow.frame(net, true, 4.7f, 1f))
+        assertEquals(1500f, frame.width, 1f)
+        assertEquals(500f, frame.x, 1f)
+        assertEquals(0f, frame.y, 1f)
+    }
+
+    @Test
+    fun `a very dense net gets a coarser fine grid too`() {
+        val lines = (0 until 201).flatMap { road ->
+            val across = road * 60f
+            listOf(
+                FloatArray(402) { i -> if (i % 2 == 0) i / 2 * 60f else across },
+                FloatArray(402) { i -> if (i % 2 == 0) across else i / 2 * 60f },
+            )
+        }
+        val net = assertNotNull(Glow.net(lines, near))
+        val pieces = net.rings.sumOf { it.size / 4 }
+        assertTrue(pieces <= 25_000, "was $pieces")
+    }
+
+    @Test
+    fun `a small net keeps the fine grid`() {
+        val net = assertNotNull(Glow.net(listOf(floatArrayOf(0f, 0f, 52f, 0f, 52f, 68f)), near))
+        assertEquals(
+            setOf(listOf(0f, 0f, 45f, 0f), listOf(45f, 0f, 45f, 75f)),
+            net.pieces().flatten().toSet(),
+        )
+    }
+
+    @Test
     fun `one wave comes in the dark and ends`() {
         val net = assertNotNull(Glow.net(listOf(road(0f, 0f, 5_000f)), near))
         assertEquals(0f, assertNotNull(Glow.frame(net, false, 0f, 2f)).dark)

@@ -12,7 +12,10 @@ import kotlin.math.round
 
 /** The net in rings around the middle of the densest area. All lengths in metres (or units of the rank map). */
 class GlowNet(
-    val near: Float, val midX: Float, val midY: Float, val minX: Float, val minY: Float, val maxX: Float, val maxY: Float,
+    val near: Float,
+    /** How much wider than the net the great glow shows at its end. */
+    val margin: Float,
+    val midX: Float, val midY: Float, val minX: Float, val minY: Float, val maxX: Float, val maxY: Float,
     /** Per ring: x1, y1, x2, y2, … of its pieces; may be empty. */
     val rings: List<FloatArray>,
 )
@@ -31,6 +34,8 @@ object Glow {
 
     private const val MAX_PIECES = 12_000
     private const val COARSENINGS = 6
+    private const val FINE_COARSENINGS = 3
+    private const val MARGIN = 1.1f
 
     /** Metres from the middle of the bounding box of all points, x to the east, y to the south. */
     fun metres(lines: Collection<Line>): List<FloatArray> {
@@ -68,7 +73,7 @@ object Glow {
     }
 
     /** Null without any piece. */
-    fun net(lines: List<FloatArray>, near: Float): GlowNet? {
+    fun net(lines: List<FloatArray>, near: Float, margin: Float = MARGIN): GlowNet? {
         val pieces = ArrayList<Piece>()
         for (line in lines) for (i in 0 until line.size - 3 step 2) {
             val piece = Piece.of(line[i], line[i + 1], line[i + 2], line[i + 3])
@@ -82,7 +87,8 @@ object Glow {
         val maxX = pieces.maxOf { it.x2 }
         val minY = pieces.minOf { minOf(it.y1, it.y2) }
         val maxY = pieces.maxOf { maxOf(it.y1, it.y2) }
-        return GlowNet(near, midX, midY, minX, minY, maxX, maxY, rings(thinned(pieces, midX, midY, near, maxOf(maxX - minX, maxY - minY)), midX, midY, near))
+        val kept = thinned(pieces, midX, midY, near, maxOf(maxX - minX, maxY - minY))
+        return GlowNet(near, margin, midX, midY, minX, minY, maxX, maxY, rings(kept, midX, midY, near))
     }
 
     /** The middle of the 3 x 3 cells (a third of [near] wide) with the most road, weighted by length. */
@@ -110,15 +116,23 @@ object Glow {
 
     /**
      * Rounds the points to a grid, fine near the middle and coarse far away, and drops doubles and pieces that shrink to a
-     * point. While too many remain, the coarse grid gets coarser.
+     * point. While too many remain, the coarse grid gets coarser, and if that is not enough the fine one too. The fine one
+     * stops at eight times its size (120 m on real roads): any coarser and the streets would look angular. What remains then
+     * is drawn, even if it is still too much.
      */
     private fun thinned(pieces: List<Piece>, midX: Float, midY: Float, near: Float, width: Float): Collection<Piece> {
-        val fine = near / 800
+        var fine = near / 800
         var coarse = maxOf(fine, width / 800)
         var result = rounded(pieces, midX, midY, near, fine, coarse)
         repeat(COARSENINGS) {
             if (result.size <= MAX_PIECES) return result
             coarse *= 2
+            result = rounded(pieces, midX, midY, near, fine, coarse)
+        }
+        repeat(FINE_COARSENINGS) {
+            if (result.size <= MAX_PIECES) return result
+            fine *= 2
+            coarse = maxOf(coarse, fine)
             result = rounded(pieces, midX, midY, near, fine, coarse)
         }
         return result
@@ -168,7 +182,7 @@ object Glow {
         val dark = minOf(lim(t / 0.35f), lim((end - t) / 0.6f))
         val near = net.near
         if (!great) return GlowFrame(dark, net.midX, net.midY, near, listOf(1.645f * near * lim(t / 2.6f)), 0.61f * near, 0f)
-        val total = maxOf(near, 1.1f * maxOf(net.maxX - net.minX, (net.maxY - net.minY) / aspect))
+        val total = maxOf(near, net.margin * maxOf(net.maxX - net.minX, (net.maxY - net.minY) / aspect))
         val p = ease(lim((t - 1) / 3.6f))
         val width = near * (total / near).pow(p)
         val x = net.midX + ((net.minX + net.maxX) / 2 - net.midX) * p

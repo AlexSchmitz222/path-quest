@@ -52,6 +52,15 @@ class RoadFileTest {
         assertEquals(listOf(0, 1, 3), f.countedPieces().map { it.id })
     }
 
+    @Test fun `finds the pieces of stored lines`() {
+        val f = fixture.file()
+        val stored = setOf(f.line(1), f.line(3), Line(RoadKind.PATH, f.line(0).e5), Line(RoadKind.STREET, listOf(1, 2, 3, 4)))
+        assertEquals(setOf(1, 3), f.piecesOf(stored))
+        assertTrue(f.piecesOf(emptySet()).isEmpty())
+        assertTrue(f.piecesOf(setOf(f.line(2))).isEmpty(), "an accompanying piece")
+        assertEquals(f.meters(1), f.line(1).meters(), 1e-9)
+    }
+
     @Test fun `an empty district is fine`() = assertEquals(0, RoadFixture().file().pieceCount)
 
     @Test fun `a newer format says so`() =

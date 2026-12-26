@@ -21,4 +21,9 @@ enum class RoadKind(val id: String) {
 data class RoadPiece(val id: Int, val kind: RoadKind, val meters: Double, val municipality: String, val street: String?)
 
 /** A collected piece as it is stored: lat, lon, lat, lon … in 1/100 000 degree. Equal lines are the same piece. */
-data class Line(val kind: RoadKind, val e5: List<Int>)
+data class Line(val kind: RoadKind, val e5: List<Int>) {
+    fun meters(): Double = (0 until e5.size / 2 - 1).sumOf {
+        val i = 2 * it
+        Geo.distance(e5[i] / RoadFile.E5, e5[i + 1] / RoadFile.E5, e5[i + 2] / RoadFile.E5, e5[i + 3] / RoadFile.E5)
+    }
+}

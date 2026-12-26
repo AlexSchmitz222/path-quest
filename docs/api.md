@@ -40,7 +40,7 @@ enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(mov
 // RoadPiece.kt
 enum class RoadKind(val id: String) { STREET, TRACK, PATH, RAIL; companion { fun of(id): RoadKind? } }
 data class RoadPiece(val id: Int, val kind: RoadKind, val meters: Double, val municipality: String, val street: String?)
-data class Line(val kind: RoadKind, val e5: List<Int>)   // lat, lon, lat, lon … in 1/100 000 degree
+data class Line(val kind: RoadKind, val e5: List<Int>) { fun meters(): Double }   // lat, lon, lat, lon … in 1/100 000 degree
 
 // RoadFile.kt: an edge runs from junction to junction and consists of pieces
 class RoadFileException(message, val newer: Boolean) : Exception
@@ -51,12 +51,20 @@ class RoadFile {
     fun municipality(edge): String; fun name(edge): String?
     fun pieces(edge): IntRange; fun edge(piece): Int; fun points(piece): IntRange   // indices into latE5, lonE5
     fun counted(piece): IntArray; fun line(piece): Line; fun meters(piece): Double; fun countedPieces(): List<RoadPiece>
+    fun piecesOf(lines: Set<Line>): Set<Int>   // stored lines -> counted pieces; unknown lines are left out
     companion { const val E5 = 100_000.0; fun read(input: InputStream): RoadFile }   // throws RoadFileException
 }
 
 // Matching
 class RoadNetwork(val files: List<RoadFile>, val movement: Movement)
 class Matcher(network: RoadNetwork) { fun collect(segment: Segment): Map<Int, Set<Int>> }   // index in files -> counted pieces
+// Collector.kt: a journey through several districts, some of them not loaded
+interface RoadSource { fun has(district: String): Boolean;  fun file(district: String): RoadFile? }
+data class Found(val lines: Map<String, Set<Line>>, val waiting: Map<String, List<Segment>>, val inside: Boolean, val outside: Boolean) { operator fun plus(other): Found }
+class Collector(districts: Districts, movement, kinds: Set<RoadKind>, roads: RoadSource) {   // keeps the network between calls
+    fun collect(segment: Segment): Found;  fun collectWaiting(waiting: Waiting): Found
+}
+fun Segment.toWaiting(movement, startMillis: Long): List<WaitingPoint>;  fun Waiting.track(): List<Segment>
 object Relocation { fun find(file: RoadFile, lines: Collection<Line>, before: RoadFile? = null): Set<Int> }   // after new road data
 
 // Progress.kt: municipality and area ids are Strings, never assume their length
@@ -68,7 +76,7 @@ data class AreaProgress(val area: String, val done: AreaSum, val total: AreaSum?
 }
 enum class AreaState { EMPTY, STARTED, COMPLETE }
 object Progress {
-    const val STREET_DONE, MUNICIPALITY_DONE, DISTRICT_DONE, GAP_FROM, VISITED_METERS
+    const val STREET_DONE, AREA_DONE, GAP_FROM, VISITED_METERS
     fun done(pieces: List<RoadPiece>, collected: Set<Int>): Map<String, AreaSum>;  fun total(pieces): Map<String, AreaSum>   // per municipality
     fun areas(done, total: Map<String, AreaSum>?, areaOf: (String) -> String): List<AreaProgress>
     fun gaps(pieces, collected): Set<Int>;  fun state(area: AreaProgress, kinds: Set<RoadKind>, hardcore: Boolean): AreaState
@@ -95,9 +103,12 @@ data class Pending(val recording: Long, val savedMillis: Long, val summary: Reco
 data class Waiting(val id: String, val recording: Long, val region: String, val movement: Movement, val epochDay: Long, val segments: List<List<WaitingPoint>>)
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null) : Exception
+data class Unreadable(val file: String, val newer: Boolean)   // file such as "tracks/t1.json"
 class DataStore(dir: File) {   // one instance per folder; bad ids throw IllegalArgumentException
     fun state(): State;  fun region(id): RegionData;  fun regions(): List<String>
-    fun addLines(region, lines: Set<Line>);  fun removeLine(region, line);  fun removeKind(kind)
+    fun addLines(region, lines: Set<Line>);  fun removeLines(region, lines: Set<Line>);  fun removeKind(kind)
+    fun addPending(lines: Map<String, Set<Line>>)   // does nothing without a pending recording
+    fun unreadable(): List<Unreadable>;  fun removeUnreadable(file)   // tracks() and waiting() leave these out
     fun replaceRegion(data);  fun setDone(region, done: Map<String, AreaSum>);  fun addStickers(ids: Set<String>)
     fun nextRecording(): Long;  fun pending(): Pending?;  fun setPending(pending);  fun keepPending();  fun discardPending()
     fun waiting(): List<Waiting>;  fun addWaiting(waiting);  fun removeWaiting(id)
@@ -124,10 +135,10 @@ class MapBox(x, y, width: Float)
 object RankMap { const val SIZE; val boxes; fun parse(text): List<MapShape>; fun coloured(road, index, count, rank, share): Float; fun rare(last, roll): Boolean }
 data class Pose(dx, dy, angle, sx, sy: Float, pivotX, pivotY: Float?, alpha);  class Scene(groups: Map<String, Pose>, notes, rain, smoke, horn, arcs, mownTo)
 object PlacePose { fun seconds(rank, rare): Float; fun of(rank, rare, t: Float?): Scene }   // t = null: at rest
-class GlowNet(near, midX, midY, minX, minY, maxX, maxY, rings);  class GlowFrame(dark, x, y, width, fronts, tail, all)
+class GlowNet(near, margin, midX, midY, minX, minY, maxX, maxY, rings);  class GlowFrame(dark, x, y, width, fronts, tail, all)
 object Glow {   // metres (or map units); the light depends on the distance to the densest area only
     const val NEAR_METRES, SECONDS, GREAT_SECONDS;  fun metres(lines: Collection<Line>): List<FloatArray>
-    fun net(lines, near): GlowNet?;  fun frame(net, great, t, aspect): GlowFrame?;  fun light(frame, distance): Float
+    fun net(lines, near, margin = 1.1f): GlowNet?;  fun frame(net, great, t, aspect): GlowFrame?;  fun light(frame, distance): Float
     fun ring(distance, near): Int;  fun distance(ring, near): Float
 }
 

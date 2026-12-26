@@ -13,3 +13,4 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   Töne und Vibration. Das App-Symbol kann den Rang zeigen.
 - Eine erfundene Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst.
 - Eine versteckte Überraschung.
+- Zeigt das App-Symbol den Rang, tragen die Punkte der Ränge die Farben des Symbols.

@@ -72,6 +72,18 @@ class RoadFile private constructor(
     /** What is stored of a piece when it is collected. */
     fun line(piece: Int): Line = Line(kind(edgeOfPiece[piece]), points(piece).flatMap { listOf(latE5[it], lonE5[it]) })
 
+    /** The counted pieces whose line is one of the stored [lines]; lines from other road data are not found. */
+    fun piecesOf(lines: Set<Line>): Set<Int> {
+        // Compared by their first point, because a city has too many pieces to turn all of them into lines.
+        val starts = lines.groupBy { place(it.e5[0], it.e5[1]) }
+        return (0 until pieceCount).filterTo(HashSet()) { piece ->
+            val first = firstPoint[piece]
+            starts[place(latE5[first], lonE5[first])]?.contains(line(piece)) == true && !beside(edgeOfPiece[piece])
+        }
+    }
+
+    private fun place(lat: Int, lon: Int) = lat.toLong() shl 32 or (lon.toLong() and 0xffffffffL)
+
     fun meters(piece: Int): Double {
         var sum = 0.0
         for (i in firstPoint[piece] until lastPoint[piece]) {

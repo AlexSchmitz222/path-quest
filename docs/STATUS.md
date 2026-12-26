@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** die Anleitungen für 7 bis 14 schreiben, mit **Opus**, Effort xhigh, neue Sitzung:
-„Schreibe die Anleitungen nach docs/steps/07-14-notes.md.“
+**Als Nächstes:** Paket **7a** (`docs/steps/07a-road-library.md`) mit **Sonnet 5.6**, Effort high, neue Sitzung:
+„Setze das nächste Paket aus docs/STATUS.md um.“
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -14,8 +14,21 @@
 | 5 | Fortschritt, Plaketten, Ränge | fertig |
 | 6 | Speicher | fertig |
 | 6b | Wachsende Karte, Kartenleuchten | fertig |
-| – | Anleitungen für 7 bis 14 schreiben | **als Nächstes** |
-| 7–14 | Regionen, Karte, Strecken, Aufnahme, Seiten, Abschluss | offen |
+| – | Anleitungen für 6c bis 14, Abgleich über mehrere Kreise (`Collector`) | fertig |
+| 6c | Kleine Korrekturen an Karte, Leuchten, Fortschritt und Speicher | fertig |
+| 7a | Wegedaten laden und verwalten, Zählen (`core/`) | **als Nächstes** |
+| 7b | Seite „Regionen“, automatisch laden | offen |
+| 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | offen |
+| 9 | Strecken, GPX-Import und -Export | offen |
+| 10 | Aufnahme (Effort high) | offen |
+| – | Review von 10 mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
+| 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | offen |
+| 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
+| 12b | Bild teilen, Widget | offen |
+| 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
+| 13b | Absturzberichte | offen |
+| 13c | Einführung, „Neu in dieser Version“ | offen |
+| 14 | Abschlussprüfung | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -25,4 +38,5 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
 - Leuchten mit echten gesammelten Wegen: erst mit Paket 8; bisher nur die kleine Karte, `core` mit erfundenen Netzen.
 - GPS-Empfang im Zug und in Tunneln: nur simuliert.
+- Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
 - `tools/emu.sh gps`: Der Emulator nimmt die Punkte an; ob sie in der App ankommen, zeigt sich erst in Paket 10.

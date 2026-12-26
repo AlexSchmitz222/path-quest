@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -79,6 +80,12 @@ import kotlin.random.Random
 @StringRes
 fun rankName(rank: Int): Int =
     intArrayOf(R.string.rank_0, R.string.rank_1, R.string.rank_2, R.string.rank_3, R.string.rank_4, R.string.rank_5, R.string.rank_6)[rank]
+
+/** The colour of the app icon at each rank. */
+private val rankColours = intArrayOf(
+    R.color.ic_launcher_rank0, R.color.ic_launcher_rank1, R.color.ic_launcher_rank2, R.color.ic_launcher_rank3,
+    R.color.ic_launcher_rank4, R.color.ic_launcher_rank5, R.color.ic_launcher_rank6,
+)
 
 /** What appears on the map with [rank]. */
 @StringRes
@@ -564,25 +571,30 @@ fun RankView(
     }
 }
 
-/** One dot per rank, ticked when reached; read out as one text. */
+/**
+ * One dot per rank, ticked when reached; read out as one text. While the app icon shows the rank, each dot has the colour of
+ * the icon at that rank, so that the next colour can be seen.
+ */
 @Composable
 private fun RankDots(rank: Int) {
     val count = RankMap.boxes.size
     val description = stringResource(R.string.rank_of, rank + 1, count)
+    val iconColours = LocalContext.current.app.settings.rankIcon
     Row(
         Modifier.fillMaxWidth().padding(Spacing.medium).clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         repeat(count) { dot ->
             val reached = dot <= rank
+            val own = if (iconColours) colorResource(rankColours[dot]) else null
             Box(
                 Modifier.size(RankSizes.dot).then(
-                    if (reached) Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
-                    else Modifier.border(RankSizes.dotEdge, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                    if (reached) Modifier.background(own ?: MaterialTheme.colorScheme.primary, CircleShape)
+                    else Modifier.border(RankSizes.dotEdge, own ?: MaterialTheme.colorScheme.outlineVariant, CircleShape),
                 ),
                 contentAlignment = Alignment.Center,
             ) {
-                if (reached) SymbolIcon(R.drawable.ic_check, null, size = RankSizes.check, tint = MaterialTheme.colorScheme.surface)
+                if (reached) SymbolIcon(R.drawable.ic_check, null, size = RankSizes.check, tint = if (own != null) Color.White else MaterialTheme.colorScheme.surface)
             }
         }
     }

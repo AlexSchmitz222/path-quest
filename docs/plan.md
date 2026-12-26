@@ -124,7 +124,8 @@ GitHub Pages hilft davor nicht als Proxy: Es liefert nur feste Dateien, und nach
 - **Nie während der Aufnahme** (sonst sähe GitHub live den Kreis, und es kostet Akku) und **immer ganze Kreise** (kleinere Stücke
   verrieten den Ort genauer).
 - Gesammeltes und Zahlen hängen nicht an der Datei. Sie dient dem Abgleich und zeigt die noch fehlenden Wege.
-- Fehlt bei neuen Wegedaten die alte Datei, wird ungenauer neu zugeordnet. **Noch zu messen.**
+- Fehlt bei neuen Wegedaten die alte Datei, wird nur über die Lage neu zugeordnet. Gemessen über ein Jahr Kartenänderungen (09162, 09182,
+  09184): 97,5 bis 100 % bleiben erhalten, 0,3 bis 2,3 % kommen fälschlich dazu, also fast so gut wie mit der alten Datei.
 
 **Welche Region?** Die Kreisumrisse in der App sind stark vereinfacht (Abweichung bis etwa 440 m). Sie bestimmen nur,
 welche Region **angeboten** wird: jede, deren Umriss höchstens 1 km von einem Punkt entfernt ist. 22 Kreisnamen gibt
@@ -173,7 +174,8 @@ Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 18"`.
 - **Behalten oder verwerfen:** Nach jeder Aufnahme sind die neuen Stücke vorgemerkt. Behalten wird durch Antippen, nach
   24 Stunden oder beim Start der nächsten Aufnahme. Summen und Plaketten ändern sich erst dann, beim Verwerfen ist
   also nichts zurückzurechnen; wartende Punkte und eine gespeicherte Strecke dieser Aufnahme verschwinden mit.
-- **Entfernen:** Auf der Karte lässt sich ein gesammeltes Stück antippen und entfernen. Summen bleiben unverändert.
+- **Entfernen:** Auf der Karte lässt sich ein gesammelter Weg antippen und entfernen: das zusammenhängende gesammelte Stück der Straße, mit
+  „Rückgängig“. Summen bleiben unverändert.
 
 ### 4.4 Karte
 Eine bewegliche MapLibre-Karte für beide Modi. Offline: leerer Hintergrund, die Wege der gewählten Arten grau,
@@ -240,6 +242,8 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   Bewegungssensor weckt die Aufnahme wieder, die Benachrichtigung zeigt „Pausiert“. Nach **2 Stunden** endet die
   Aufnahme mit einem Hinweis (ungenauer Alarm, kein zusätzliches Recht). Ohne Bewegungssensor bleibt es bei einer
   Messung je Minute.
+- **Kein Empfang ist kein Stillstand:** Im S-Bahn-Tunnel läuft die Aufnahme weiter. Erst nach 30 Minuten ohne jeden Punkt (Tiefgarage)
+  pausiert sie.
 - Laufende Benachrichtigung mit „Stopp“. Noch nicht abgeglichene Punkte werden blockweise gesichert; eine
   unterbrochene Aufnahme wird beim nächsten Öffnen angeboten („fortsetzen oder beenden“).
 - **Schnellstart:** Kachel in den Schnelleinstellungen (`TileService`). Sie öffnet die App und startet dort die
@@ -317,9 +321,11 @@ Alles einzeln abschaltbar, nichts davon läuft im Hintergrund.
 | Konfetti, Ton, Vibration, Rang als App-Symbol | Bausteine gebaut, Anschluss in 11 und 12 |
 | Wachsende Karte (Rang-Seite), Kartenleuchten (Überraschung) | Paket 6b, Anschluss in 8 und 12 |
 | Verknüpfung „Aufnahme starten“ am App-Symbol, neben der Schnelleinstellungs-Kachel | Paket 11 |
-| Plakettenheft, Dialog bei neuer Plakette oder neuem Rang, „Nächstes Ziel“, Teilen als Bild | Paket 12 |
-| Widget für den Startbildschirm: nur Rang und Kilometer, keine Orte, keine Karte | Paket 12 |
-| Einführung, „Neu in dieser Version“, Neuigkeiten, Update-Hinweis, Problem melden, Zurücksetzen | Paket 13 |
+| Plakettenheft, Dialog bei neuer Plakette oder neuem Rang, „Nächstes Ziel“; Teilen als Bild | Paket 12, 12b |
+| Widget für den Startbildschirm: nur Rang und Kilometer, keine Orte, keine Karte | Paket 12b |
+| Neuigkeiten, Update-Hinweis, Problem melden, Zurücksetzen | Paket 13 |
+| Absturzberichte: bleiben auf dem Gerät, nennen nie Orte, gesendet wird nur von Hand | Paket 13b |
+| Einführung, „Neu in dieser Version“ | Paket 13c |
 | Breite Bildschirme | Paket 14 |
 
 **Bewusst nicht:** Android Auto, Sprachassistenten, Reisepass, Sprüche, automatische Kopie des vorigen Stands (Gelöschtes
@@ -388,8 +394,8 @@ Töne: `core/Sounds.kt`, je einer für beide Arten des Leuchtens und für jedes 
   Menge der Linien (4.4). **Kein Paket darf ein angeschlossenes Handy
   voraussetzen;** geprüft wird im Emulator.
 
-**0b – Gerüst: erledigt**, bis auf die Anleitungen für 7 bis 14. Diese schreibt Opus in einer eigenen Sitzung nach den Paketen
-1, 2, 5 und 6, nach `docs/steps/07-14-notes.md`. So fängt Sonnet früher an, und die Anleitungen passen zum fertigen Code.
+**0b – Gerüst: erledigt.** Die Anleitungen für 7 bis 14 schrieb Opus nach den Paketen 1, 2, 5, 6 und 6b (erledigt am 26.12.2026),
+damit sie zum fertigen Code passen.
 - Modul `app`; Lizenzen, Logo, README, CHANGELOGs, `.gitignore`, `tools/build.sh`, `tools/emu.sh`, `tools/check_ui.py`
   mit leerer Baseline.
 - Aus Plate Quest übernehmen (Paket umbenennen, SPDX anpassen):
@@ -417,14 +423,19 @@ gemessen und getestet. Straßen und Wege blieben dabei in allen 23 Kreisen unver
 | 2 | Sonnet, medium | GPX lesen und schreiben | Kerntests grün | fertig |
 | 5 | Sonnet, medium | Fortschritt, fertige Straßen, Plaketten, Ränge | Kerntests grün | fertig |
 | 6 | Sonnet, medium | Speicher, Vormerken, Fristen, Export/Import | Tests mit altem Stand | fertig |
-| 7 | Sonnet, medium | Regionen laden, prüfen, löschen | Emulator, auch mit Abbruch | nach Paket 6 |
-| 8 | Sonnet, high | Karte offline und online, Stück entfernen, Lücken in der Nähe | Emulator, höchstens rund 10 000 Linien | nach Paket 6 |
-| 9 | Sonnet, medium | Streckenliste und Detail, GPX-Import/-Export | Emulator | nach Paket 6 |
-| 10 | Sonnet, high | Aufnahme-Dienst, Abgleich in Blöcken, Stillstand | GPX-Wiedergabe im Emulator | nach Paket 6 |
-| 11 | Sonnet, medium | Seite „Aufnehmen“, Zusammenfassung, Kachel, Wiederaufnahme | Emulator | nach Paket 6 |
-| 12 | Sonnet, medium | Seite „Fortschritt“, Bild teilen | Emulator | nach Paket 6 |
-| 13 | Sonnet, medium | Einstellungen, Einführung, Update-Prüfung, Lizenzen | frische Installation | nach Paket 6 |
-| 14 | Sonnet, medium | Abschlussprüfung: Update, Schrift 200 %, hell/dunkel, de/en, TalkBack | Liste abgehakt | nach Paket 6 |
+| 6c | Sonnet, medium | Kleine Korrekturen an Karte, Leuchten, Fortschritt, Speicher | Kerntests grün | fertig |
+| 7a | Sonnet, medium | Wegedaten laden, prüfen, ersetzen; Zählen (`core/`) | Kerntests grün | fertig |
+| 7b | Sonnet, medium | Seite „Regionen“, automatisch laden | Emulator, auch mit Abbruch | fertig |
+| 8 | Sonnet, high | Karte offline und online, Stück entfernen, Lücken in der Nähe | Emulator, höchstens rund 10 000 Linien | fertig |
+| 9 | Sonnet, medium | Streckenliste und Detail, GPX-Import/-Export | Emulator | fertig |
+| 10 | Sonnet, high | Aufnahme-Dienst, Abgleich in Blöcken, Stillstand | GPX-Wiedergabe im Emulator | fertig |
+| 11 | Sonnet, medium | Seite „Aufnehmen“, Zusammenfassung, Kachel, Wiederaufnahme | Emulator | fertig |
+| 12 | Sonnet, medium | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | Emulator | fertig |
+| 12b | Sonnet, medium | Bild teilen, Widget | Emulator | fertig |
+| 13 | Sonnet, medium | Einstellungen, Import & Export, Update-Prüfung, Lizenzen | Emulator | fertig |
+| 13b | Sonnet, medium | Absturzberichte | Emulator | fertig |
+| 13c | Sonnet, medium | Einführung, „Neu in dieser Version“ | frische Installation und Update | fertig |
+| 14 | Sonnet, medium | Abschlussprüfung: Update, Schrift 200 %, hell/dunkel, de/en, TalkBack | Liste abgehakt | fertig |
 
 Jeder sichtbare Text kommt schon im jeweiligen Paket auf Englisch und Deutsch. Kartentempo, Akkuverbrauch und eine echte
 Fahrt bleiben ungeprüft, bis der Inhaber die App selbst benutzt; das steht so im README. Nach Paket 10 und vor einem
