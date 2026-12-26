@@ -5,7 +5,9 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPOutputStream
 
 /** Small road files for tests: places are metres east and north of 48° N, 11° E. Writes the format of `packformat.py`. */
-class RoadFixture {
+class RoadFixture(
+    private val district: String = "09182", private val municipalities: List<String> = listOf("09182132", "09182120"),
+) {
     class Road(val pieces: List<List<Pair<Int, Int>>>, val flags: Int, val municipality: Int, val name: Int, val links: List<List<Int>>)
 
     val roads = ArrayList<Road>()
@@ -30,8 +32,8 @@ class RoadFixture {
         fun text(s: String) { val b = s.toByteArray(); number(b.size); out.write(b) }
         out.write("RQRD".toByteArray())
         number(format)
-        text("09182")
-        listOf(listOf("09182132", "09182120"), names).forEach { t -> number(t.size); t.forEach(::text) }
+        text(district)
+        listOf(municipalities, names).forEach { t -> number(t.size); t.forEach(::text) }
         number(roads.size)
         roads.forEach { number(it.flags) }
         roads.forEach { number(it.municipality) }

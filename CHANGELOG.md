@@ -24,3 +24,5 @@ All notable changes to this project are documented here. The format follows
 - An invented map that grows with every rank by a landmark with a voice of its own.
 - A hidden surprise.
 - While the app icon shows the rank, the dots of the ranks carry the colours of the icon.
+- Loading, checking and tidying of the road data, and one place for all changes to the collection, so that numbers, stickers
+  and rank always follow.

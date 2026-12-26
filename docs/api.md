@@ -127,6 +127,37 @@ class Districts(val attribution: String, val all: List<District>) { fun of(id): 
 enum class MapDetail(val from: Int) { DISTRICTS, COLLECTED, MAJOR_STREETS, STREETS, ALL; companion { val ROADS_FROM = 10; fun at(zoom: Double) } }
 object MapJson { const val EMPTY; fun districts(districts, state: (District) -> String): String; fun lines(lines: List<List<Int>>): String }
 
+// AreaKeys.kt, Measures.kt
+object AreaKeys { fun district(municipality: String): String; fun state(area: String): String }
+object Measures { fun length(meters: Double, locale): String; fun speed(metersPerSecond: Double, locale): String; fun duration(millis: Long): String }
+
+// RoadIndex.kt, RoadLibrary.kt
+data class Municipality(val name: String, val total: AreaSum)
+data class RoadRegion(val id: String, val name: String, val bytes: Long, val sha256: String, val municipalities: Map<String, Municipality>)
+class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) { val municipalities; companion { const val NAME; fun parse(text) } }   // JsonException
+fun interface RoadServer { fun open(url: String): InputStream }   // FileNotFoundException if missing, else IOException
+enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception
+data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
+class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServer) : RoadSource {   // one per app; address ends in "/"
+    val index: RoadIndex?; val host: String; fun loadIndex(): RoadIndex; fun loaded(): List<LoadedRoads>
+    fun current(district: String): Boolean?   // null also if the index does not have the district
+    fun load(district: String, keep: Boolean, progress: (Long) -> Unit = {}, replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> })
+    fun keep(district: String); fun delete(district: String); fun tidy(needed: Set<String>, limit: Long = AUTOMATIC_LIMIT)
+}   // loading and reading block; the failures of load and loadIndex are RoadLoadException
+
+// RoadBook.kt: the only way the app changes what was collected; never on the main thread
+data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean }
+class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf) }
+class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
+class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kinds: () -> Set<RoadKind>, hardcore: () -> Boolean, changed: () -> Unit) {
+    fun open(nowMillis: Long, today: Long): Gain;  fun settle(): Gain;  fun needed(): Set<String>
+    fun overview(): Overview;  fun regions(): Set<String>;  fun lines(region: String): RegionLines
+    fun preview(): Gain?;  fun keep(): Gain;  fun discard()
+    fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
+    fun wait(recording: Long, movement, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
+    fun replace(before: RoadFile?, after: RoadFile);  fun import(text: String): Gain
+}
+
 // Small helpers
 // Growing map and glow
 enum class MapPart { FOLD, GROUND, SIDE, MAIN, STAND, TOP }
@@ -150,7 +181,8 @@ object PlaceMotion { fun steam(t): Float; val steamPuffs; const val EXPRESS_PASS
 object AppLanguages { val SHIPPED = listOf("de", "en"); fun locale(chosen: String?, system: List<Locale>): Locale }
 ```
 
-Test helper `RoadFixture`: `road(0 to 0, 50 to 0, name = "X", kind = …, municipality = 0)` in metres, `file()`, `RoadFixture.walk(…)`.
+Test helpers `RoadFixture(district, municipalities)`: `road(0 to 0, 50 to 0, name = "X", kind = …, municipality = 0)` in metres,
+`bytes()`, `file()`, `RoadFixture.walk(…)`; `FakeServer`: `publish(bytes…)` puts road files and their index on it.
 
 ## app
 

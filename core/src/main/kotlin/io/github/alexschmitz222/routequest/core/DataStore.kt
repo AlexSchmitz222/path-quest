@@ -18,6 +18,9 @@ data class Unreadable(val file: String, val newer: Boolean)
 class DataStore(private val dir: File) {
     internal val lock = Any()
 
+    /** Told under [lock] which district was written, so that [RoadBook] can forget what it remembers of it. */
+    internal var regionWritten: (String) -> Unit = {}
+
     fun state(): State = synchronized(lock) { read(STATE, UserDataJson::readState) ?: State() }
 
     /** Empty if there is no file. */
@@ -192,7 +195,10 @@ class DataStore(private val dir: File) {
 
     internal fun writeState(state: State): Unit = synchronized(lock) { write(STATE, UserDataJson.state(state)) }
 
-    private fun writeRegion(data: RegionData) = write(regionFile(data.region), UserDataJson.region(data))
+    private fun writeRegion(data: RegionData) {
+        write(regionFile(data.region), UserDataJson.region(data))
+        regionWritten(data.region)
+    }
 
     private fun writePending(pending: Pending) = write(PENDING, UserDataJson.pending(pending))
 
