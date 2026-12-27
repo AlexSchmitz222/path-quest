@@ -31,4 +31,9 @@ class MapJsonTest {
         val coordinates = ((feature["geometry"] as Map<*, *>)["coordinates"] as List<*>)
         assertEquals(listOf(listOf(listOf(listOf(0.0, 0.0), listOf(2.0, 0.0), listOf(2.0, 1.0), listOf(0.0, 0.0)))), coordinates)
     }
+
+    @Test fun `a point is longitude first`() {
+        val feature = features(MapJson.point(47.781, 11.834)).single()
+        assertEquals(listOf(11.834, 47.781), (feature["geometry"] as Map<*, *>)["coordinates"])
+    }
 }

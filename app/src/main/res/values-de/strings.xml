@@ -143,4 +143,92 @@
     <string name="state_14">Sachsen</string>
     <string name="state_15">Sachsen-Anhalt</string>
     <string name="state_16">Thüringen</string>
+    <string name="kind_street">Straßen</string>
+    <string name="kind_track">Feld- und Waldwege</string>
+    <string name="kind_path">Fuß-, Rad- und Wanderwege</string>
+    <string name="kind_rail">Schienen</string>
+    <string name="map_my_position">Meinen Standort zeigen</string>
+    <string name="map_gaps">Lücken zeigen</string>
+    <string name="map_gaps_none">Hier gibt es keine Lücken: Sie erscheinen bei Straßen, die fast fertig sind.</string>
+    <string name="map_zoom_in">Zoome näher heran, um Wege zu sehen.</string>
+    <string name="area_empty">Noch nichts gesammelt</string>
+    <string name="area_started">Angefangen</string>
+    <string name="area_complete">Abgeschlossen</string>
+    <string name="percent">%1$d %%</string>
+    <string name="map_no_numbers">Die Anteile erscheinen, sobald du einmal Wegedaten geladen hast.</string>
+    <string name="map_view">Ansehen</string>
+    <string name="road_collected">Gesammelt</string>
+    <string name="road_missing">Noch nicht gesammelt</string>
+    <string name="road_remove">Entfernen</string>
+    <string name="road_removed">Aus deiner Sammlung entfernt.</string>
+    <string name="undo">Rückgängig</string>
+    <string name="map_no_roads">Für %1$s sind keine Wege geladen.</string>
+    <string name="location_needed_title">Genauer Standort nötig</string>
+    <string name="location_needed_text">Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie.</string>
+    <string name="location_off_title">Standort ist ausgeschaltet</string>
+    <string name="location_off_text">Schalte den Standort in den Einstellungen von Android ein.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+
+    <string name="movement_car">Auto</string>
+    <string name="movement_bike">Fahrrad</string>
+    <string name="movement_walk">Zu Fuß</string>
+    <string name="movement_train">Bahn</string>
+    <string name="movement_train_short">Zug, S-Bahn und Tram, keine U-Bahn</string>
+    <string name="movement_title">Womit warst du unterwegs?</string>
+
+    <string name="tracks_empty">Noch keine Strecken. Neue Aufnahmen erscheinen hier.</string>
+    <string name="tracks_off">Strecken werden nicht gespeichert. Das kannst du in den Einstellungen unter „Aufnahme“ ändern.</string>
+    <plurals name="tracks_unreadable">
+        <item quantity="one">%d Strecke ist beschädigt und lässt sich nicht anzeigen</item>
+        <item quantity="other">%d Strecken sind beschädigt und lassen sich nicht anzeigen</item>
+    </plurals>
+    <plurals name="tracks_newer">
+        <item quantity="one">%d Strecke stammt aus einer neueren Version der App</item>
+        <item quantity="other">%d Strecken stammen aus einer neueren Version der App</item>
+    </plurals>
+    <string name="tracks_unreadable_delete">Beschädigte Strecken löschen?</string>
+    <string name="track_map">Karte der Strecke, %1$s lang</string>
+    <string name="track_length">Länge: %1$s</string>
+    <string name="track_duration">Dauer: %1$s</string>
+    <string name="track_speed">Durchschnitt: %1$s</string>
+    <string name="track_rename">Umbenennen</string>
+    <string name="track_name">Name</string>
+    <string name="save">Speichern</string>
+    <string name="track_deleted">Strecke gelöscht.</string>
+    <string name="track_share">Als GPX teilen</string>
+    <string name="share">Teilen</string>
+    <string name="track_trim">Anfang und Ende kürzen</string>
+    <string name="track_trim_short">Verbirgt 200 m um beide, etwa dein Zuhause</string>
+    <string name="track_too_short">Von dieser Strecke bliebe nichts übrig.</string>
+
+    <string name="gpx_title">GPX importieren</string>
+    <string name="gpx_text">Sammle die Wege einer Strecke aus einem anderen Gerät oder einer anderen App. Die Kilometer zählen nicht zu deinen Summen.</string>
+    <string name="gpx_choose">Dateien wählen</string>
+    <string name="gpx_running">Strecke %1$d von %2$d wird importiert</string>
+    <string name="gpx_result">%1$s neue Wege auf %2$s Strecke.</string>
+    <plurals name="gpx_waiting">
+        <item quantity="one">Wegedaten von %d Kreis fehlen. Der Rest folgt, sobald sie geladen sind.</item>
+        <item quantity="other">Wegedaten von %d Kreisen fehlen. Der Rest folgt, sobald sie geladen sind.</item>
+    </plurals>
+    <plurals name="gpx_skipped">
+        <item quantity="one">%d unbrauchbarer Punkt wurde ausgelassen</item>
+        <item quantity="other">%d unbrauchbare Punkte wurden ausgelassen</item>
+    </plurals>
+    <string name="gpx_routes">Geplante Routen in der Datei wurden ausgelassen: Sie wurden nicht gefahren.</string>
+    <string name="gpx_not_xml">%1$s ist beschädigt oder keine GPX-Datei.</string>
+    <string name="gpx_not_gpx">%1$s ist keine GPX-Datei.</string>
+    <string name="gpx_no_track">In %1$s ist keine Strecke.</string>
+    <string name="gpx_too_large">%1$s ist größer als 50 MB.</string>
+
+    <string name="no_app_for_link">Keine App auf diesem Gerät kann den Link öffnen.</string>
+    <string name="no_app_for_action">Keine App auf diesem Gerät kann das.</string>
+
+    <string name="recording_channel">Laufende Aufnahme</string>
+    <string name="recording_running">Aufnahme läuft</string>
+    <string name="recording_resting">Aufnahme läuft, Stillstand</string>
+    <string name="recording_paused">Pausiert, bis es weitergeht</string>
+    <string name="recording_no_location">Standort ist ausgeschaltet</string>
+    <string name="recording_stop">Stopp</string>
+    <string name="recording_ended">Aufnahme beendet, weil du 2 Stunden nicht unterwegs warst.</string>
+    <string name="recording_done">Aufnahme fertig. Tippe, um zu sehen, was neu ist.</string>
 </resources>

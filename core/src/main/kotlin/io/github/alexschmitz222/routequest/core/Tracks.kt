@@ -6,7 +6,7 @@ import kotlin.math.hypot
 
 object Tracks {
     /** Metres. A position with a worse accuracy says too little about the road. */
-    private const val MAX_ACCURACY = 50f
+    internal const val MAX_ACCURACY = 50f
 
     /** This many impossible speeds in a row mean that the point they are measured from was the wrong one. */
     private const val JUMPS_TO_RESTART = 3

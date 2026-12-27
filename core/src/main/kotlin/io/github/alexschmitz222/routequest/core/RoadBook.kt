@@ -11,6 +11,9 @@ data class Gain(
     val empty: Boolean get() = meters <= 0 && streets == 0 && districts.isEmpty() && stickers.isEmpty() && rank == null
 }
 
+/** [meters]: length of the track after filtering. [waiting]: districts whose road data is missing. */
+data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<String>, val outside: Boolean)
+
 /** The numbers of all pages, read at once. Only the kinds the user collects are in them. */
 class Overview(
     val done: Map<String, AreaSum>,
@@ -131,6 +134,21 @@ class RoadBook(
         award(before)
     }
 
+    /**
+     * Collects the roads of an imported track. Totals, streak and active days stay as they are: a second import of the same
+     * file would count twice. Not locked while matching, which takes long for a long track; [add] and [wait] are.
+     */
+    fun importTrack(segments: List<Segment>, movement: Movement, today: Long): TrackImport {
+        val clean = Tracks.clean(segments, movement)
+        val collector = Collector(districts, movement, kinds(), library)
+        val found = clean.map(collector::collect).fold(Found(), Found::plus)
+        val gain = if (found.lines.isEmpty()) Gain() else add(found.lines)
+        // The first time there is, or a waiting part could keep the time of day.
+        val start = clean.firstNotNullOfOrNull { segment -> segment.firstNotNullOfOrNull { it.millis } } ?: 0
+        wait(0, movement, today, start, found.waiting)
+        return TrackImport(gain, Tracks.length(clean), found.waiting.keys, found.outside)
+    }
+
     /** Stickers stay. */
     @Synchronized
     fun remove(region: String, lines: Set<Line>): Removed = change {
@@ -200,8 +218,10 @@ class RoadBook(
     private fun collectWaiting() {
         val kinds = kinds()
         val collectors = HashMap<Movement, Collector>()
+        // What belongs to a recording that is not finished waits for it, or "discard" could not take it back.
+        val open = store.openNumber()
         for (part in store.waiting()) {
-            if (!library.has(part.region)) continue
+            if (part.recording == open || !library.has(part.region)) continue
             val collector = collectors.getOrPut(part.movement) { Collector(districts, part.movement, kinds, library) }
             val found = collector.collectWaiting(part)
             // Its file turned out to be unreadable.
@@ -222,9 +242,7 @@ class RoadBook(
         recording: Long, movement: Movement, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>,
     ) {
         if (parts.isEmpty()) return
-        // Also the names of unreadable files are taken.
-        val used = store.waiting().mapTo(HashSet()) { it.id }
-        store.unreadable().mapTo(used) { it.file.substringAfterLast('/').removeSuffix(".json") }
+        val used = store.waitingIds().toHashSet()
         for ((region, segments) in parts) {
             val id = generateSequence(1) { it + 1 }.map { "$recording-$region-$it" }.first { used.add(it) }
             val points = segments.map { it.toWaiting(movement, startMillis) }

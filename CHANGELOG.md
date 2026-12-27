@@ -29,3 +29,16 @@ All notable changes to this project are documented here. The format follows
   and rank always follow.
 - Page "Regions": load, keep, update and delete the road data of each district, with a search, progress and cancel, and
   optionally load what a journey still needs by itself.
+- Map close up: collected roads and the missing ones, a tap on a district or a road, removing what was collected by mistake
+  (with undo), gaps of nearly finished streets, your own position, and loading missing road data right from the map.
+- Import of GPX files: their roads are collected without counting towards the totals, with the choice of how they were
+  travelled, progress and cancel, and a button for road data that is still missing.
+- Page "Tracks": stored tracks with their map and numbers; rename, delete (with undo) and share as GPX, by default with 200 m
+  around start and end left out.
+- A message instead of a crash when something cannot be saved because the storage is full.
+- Recording: collects roads also with the screen off, asks for positions less often or not at all while standing still, ends
+  by itself after 2 hours without movement, survives a crash and leaves a recording to keep or discard. A notification with a
+  stop button shows that it runs, without places or distances. The page to start it follows.
+- Recording goes on without batches of positions on devices that never deliver one, and fetches the last batch before it stops.
+- Inside buildings a recording rests, pauses and ends in time, also with poor or no reception.
+- Switching off the saving of tracks holds at once, also for a running or interrupted recording.

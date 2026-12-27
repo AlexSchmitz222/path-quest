@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.routequest
 
-import android.content.Intent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -13,7 +12,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import org.maplibre.compose.style.BaseStyle
 
 private const val OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright"
@@ -38,7 +36,7 @@ fun rememberBaseStyle(): BaseStyle.Json {
 fun MapAttribution(online: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Surface(
-        { context.startActivity(Intent(Intent.ACTION_VIEW, OSM_COPYRIGHT.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+        { context.openLink(OSM_COPYRIGHT) },
         modifier, shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Text(

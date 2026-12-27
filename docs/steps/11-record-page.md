@@ -39,8 +39,8 @@ als 24 h, beendet `app.opened()` sie ohne Frage, **vor** `book.open`.
 - Knöpfe: „Behalten“ (`Primary`), „Auf der Karte ansehen“, „Verwerfen“ (`Danger`, Rückfrage). Darunter `summary_auto_keep`.
 - Behalten: `book.keep()`, dann `app.celebrate(gain, kept = true)`: ohne großen Anlass immer das kleine Konfetti. Verwerfen:
   `book.discard()`.
-- Nach dem Ende einer Aufnahme einmal `rememberTick()` (Vibration) und `loader.automatic()`, wenn die App offen ist
-  (`recording.result` auswerten und auf `null` setzen). `TOO_SHORT`: Snackbar `record_too_short`.
+- Nach dem Ende einer Aufnahme einmal `rememberTick()` (Vibration), wenn die App offen ist (`recording.result` auswerten und auf
+  `null` setzen). Abgleichen und Laden stößt `MainScreen` schon an (`app.opened()`). `TOO_SHORT`: Snackbar `record_too_short`.
 
 **4. Start**
 - `SectionTitle(movement_title)`, `MovementChoice(settings.movement)`, bei „Bahn“ darunter `record_train_tip`, dann „Aufnahme

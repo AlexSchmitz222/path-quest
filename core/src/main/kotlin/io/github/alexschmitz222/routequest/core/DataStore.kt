@@ -18,7 +18,7 @@ data class Unreadable(val file: String, val newer: Boolean)
 /**
  * Everything the app stores about the user, as JSON files in [dir], packed with gzip. There must be only one instance per
  * folder: service and user interface share it. Every change reads the file first, so a damaged or newer one is never
- * overwritten.
+ * overwritten. A change that cannot be written throws a [StorageException] with `failedWrite`.
  */
 class DataStore(private val dir: File) {
     internal val lock = Any()
@@ -87,9 +87,31 @@ class DataStore(private val dir: File) {
 
     /** One more than any number in use. */
     fun nextRecording(): Long = synchronized(lock) {
-        val used = waiting().map { it.recording } + state().lastRecording + (pending()?.recording ?: 0)
+        val used = waiting().map { it.recording } + state().lastRecording + (pending()?.recording ?: 0) +
+            (openRecording()?.number ?: 0)
         1 + used.max()
     }
+
+    /** The running or interrupted recording, null without one. */
+    fun openRecording(): OpenRecording? = synchronized(lock) { read(RECORDING, UserDataJson::readOpenRecording) }
+
+    fun saveOpenRecording(open: OpenRecording): Unit = synchronized(lock) {
+        require(open.lines.keys.all(UserDataJson.REGION_ID::matches)) { "invalid region id" }
+        openRecording()
+        write(RECORDING, UserDataJson.openRecording(open))
+    }
+
+    /** Also removes a damaged file. */
+    fun deleteOpenRecording(): Unit = synchronized(lock) { delete(RECORDING) }
+
+    /** Tracks are no longer saved: that holds for the running or interrupted recording, too. */
+    fun dropOpenTrack(): Unit = synchronized(lock) {
+        val open = openRecording() ?: return
+        if (open.track != null) write(RECORDING, UserDataJson.openRecording(open.copy(track = null)))
+    }
+
+    /** Null without a recording that can be read. */
+    internal fun openNumber(): Long? = synchronized(lock) { readable { openRecording() }?.number }
 
     fun pending(): Pending? = synchronized(lock) { read(PENDING, UserDataJson::readPending) }
 
@@ -136,6 +158,9 @@ class DataStore(private val dir: File) {
         ids(WAITING, UserDataJson.FILE_ID).mapNotNull { readable { readWaiting(it) } }
     }
 
+    /** Also of unreadable files. Quick: reads none of them. */
+    internal fun waitingIds(): List<String> = synchronized(lock) { ids(WAITING, UserDataJson.FILE_ID) }
+
     fun addWaiting(waiting: Waiting): Unit = synchronized(lock) {
         require(UserDataJson.REGION_ID.matches(waiting.region)) { "invalid region id" }
         readWaiting(waiting.id)
@@ -149,6 +174,12 @@ class DataStore(private val dir: File) {
     fun tracks(): List<Track> = synchronized(lock) {
         ids(TRACKS, UserDataJson.FILE_ID).mapNotNull { readable { readTrack(it) } }
     }
+
+    /** For one track after the other: [tracks] holds the points of all of them at once. */
+    fun trackIds(): List<String> = synchronized(lock) { ids(TRACKS, UserDataJson.FILE_ID) }
+
+    /** Null if there is none or it cannot be read; then [unreadable] names it. */
+    fun track(id: String): Track? = synchronized(lock) { readable { readTrack(id) } }
 
     /**
      * Tracks and waiting points that [tracks] and [waiting] leave out, sorted by file name. One damaged file must not take
@@ -175,9 +206,14 @@ class DataStore(private val dir: File) {
     /** Also removes a damaged file: the user asks for it. */
     fun deleteTrack(id: String): Unit = synchronized(lock) { delete(trackFile(id)) }
 
-    /** Also removes damaged and half written files: no position may stay behind. */
+    /**
+     * Also removes damaged and half written files and the track of the open recording: no position may stay behind. A running
+     * recording writes its track again unless it was told to drop it.
+     */
     fun deleteAllTracks(): Unit = synchronized(lock) {
-        File(dir, TRACKS).listFiles().orEmpty().forEach { Files.delete(it.toPath()) }
+        writing(TRACKS) { File(dir, TRACKS).listFiles().orEmpty().forEach { Files.delete(it.toPath()) } }
+        // A damaged one is left to the user, like everywhere.
+        if (openNumber() != null) dropOpenTrack()
     }
 
     /**
@@ -278,7 +314,7 @@ class DataStore(private val dir: File) {
     }
 
     /** Through a temporary file in the same folder, so that there is always either the old or the new content. */
-    private fun write(name: String, value: Map<String, Any?>) {
+    private fun write(name: String, value: Map<String, Any?>): Unit = writing(name) {
         val file = File(dir, name)
         val folder = file.absoluteFile.parentFile!!
         Files.createDirectories(folder.toPath())
@@ -297,8 +333,16 @@ class DataStore(private val dir: File) {
         }
     }
 
-    private fun delete(name: String) {
+    private fun delete(name: String): Unit = writing(name) {
         Files.deleteIfExists(File(dir, name).toPath())
+    }
+
+    private fun writing(name: String, change: () -> Unit) {
+        try {
+            change()
+        } catch (e: IOException) {
+            throw StorageException(name, newer = false, e, failedWrite = true)
+        }
     }
 
     /** Files of writes that a crash interrupted; they can hold positions. */
@@ -306,12 +350,13 @@ class DataStore(private val dir: File) {
         listOf("", REGIONS, WAITING, TRACKS)
             .flatMap { File(dir, it).listFiles().orEmpty().asList() }
             .filter { it.name.startsWith(TEMPORARY_PREFIX) && it.name.endsWith(TEMPORARY_SUFFIX) }
-            .forEach { Files.delete(it.toPath()) }
+            .forEach { writing(it.name) { Files.delete(it.toPath()) } }
     }
 
     private companion object {
         const val STATE = "state.json"
         const val PENDING = "pending.json"
+        const val RECORDING = "recording.json"
         const val REGIONS = "regions"
         const val WAITING = "waiting"
         const val TRACKS = "tracks"

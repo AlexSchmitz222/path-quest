@@ -99,13 +99,13 @@ class RoadLoader(private val app: RouteQuestApp) {
 
     /** Loads what waiting points need, if the user turned that on. Never call it from a service. */
     fun automatic() {
-        if (!app.settings.autoRoads) return
+        if (!app.settings.autoRoads || app.recording.active) return
         app.scope.launch {
             val needed = app.read(emptySet()) {
                 if (app.library.host == app.agreedHost) app.book.needed() else emptySet()
             }
             // Checked after the reading: all of it may have changed meanwhile.
-            if (app.settings.autoRoads && !automaticFailed && queue.isEmpty() && needed.isNotEmpty()) {
+            if (app.settings.autoRoads && !app.recording.active && !automaticFailed && queue.isEmpty() && needed.isNotEmpty()) {
                 enqueue(needed.associateWith { Order(keep = false, automatic = true) })
             }
         }
@@ -153,9 +153,10 @@ class RoadLoader(private val app: RouteQuestApp) {
                 worker.ensureActive()
                 fail(e.problem)
             } catch (e: StorageException) {
-                app.report(e)
+                // A full storage is shown like one during the download, with a retry; anything else is reported.
+                if (!e.failedWrite) app.report(e)
                 worker.ensureActive()
-                fail(null)
+                fail(RoadProblem.NO_SPACE.takeIf { e.failedWrite })
             }
         }
     }

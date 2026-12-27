@@ -166,6 +166,16 @@ class DataStoreTest : StorageTest() {
         assertEquals(setOf("tracks/t1.json"), contents().keys)
     }
 
+    @Test fun `tracks can be read one after the other`() {
+        store.saveTrack(track("t2"))
+        store.saveTrack(track("t1"))
+        file("tracks/t3.json").writeText("{")
+        assertEquals(listOf("t1", "t2", "t3"), store.trackIds())
+        assertEquals(track("t1"), store.track("t1"))
+        assertNull(store.track("t3"))
+        assertNull(store.track("t4"))
+    }
+
     @Test fun `a waiting file of a newer app does not block recording`() {
         store.addWaiting(waiting("w1"))
         file("waiting/w2.json").writeText("""{"version":99}""")
@@ -299,5 +309,54 @@ class DataStoreTest : StorageTest() {
         assertEquals(listOf("09182"), store.regions())
         store.applyDeadlines(0, 0)
         assertEquals(setOf("regions/09182.json", "regions/x.tmp"), contents().keys)
+    }
+
+    @Test fun `a failed write is reported and leaves the old content`() {
+        store.addStickers(setOf("night-1"))
+        val before = contents()
+        dir.setWritable(false)
+        try {
+            val error = assertFailsWith<StorageException> { store.addStickers(setOf("night-2")) }
+            assertTrue(error.failedWrite)
+            assertEquals("state.json could not be written", error.message)
+        } finally {
+            dir.setWritable(true)
+        }
+        assertEquals(before, contents())
+    }
+
+    @Test fun `a folder that cannot be created is a failed write`() {
+        file("tracks").writeText("")
+        assertTrue(assertFailsWith<StorageException> { store.saveTrack(track()) }.failedWrite)
+    }
+
+    @Test fun `a failed delete is reported`() {
+        file("tracks/t1.json/inside").mkdirs()
+        assertTrue(assertFailsWith<StorageException> { store.deleteTrack("t1") }.failedWrite)
+        assertTrue(assertFailsWith<StorageException> { store.deleteAllTracks() }.failedWrite)
+    }
+
+    private fun open(track: List<Segment>?) = OpenRecording(
+        3, Movement.BIKE, 20812, 0, 10.0, 5, night = false, inside = true, outside = false, lines = emptyMap(), track = track,
+        countedUntil = 0, points = emptyList(),
+    )
+
+    @Test fun `without tracks the open recording keeps none either`() {
+        store.saveOpenRecording(open(track().segments))
+        store.dropOpenTrack()
+        assertEquals(open(null), store.openRecording())
+        store.saveOpenRecording(open(track().segments))
+        store.saveTrack(track())
+        store.deleteAllTracks()
+        assertEquals(open(null), store.openRecording())
+        assertTrue(store.trackIds().isEmpty())
+    }
+
+    @Test fun `a damaged open recording does not stop the deleting of tracks`() {
+        store.saveTrack(track())
+        file("recording.json").writeText("{")
+        store.deleteAllTracks()
+        assertTrue(store.trackIds().isEmpty())
+        assertTrue(file("recording.json").exists())
     }
 }

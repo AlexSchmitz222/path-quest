@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **8** (`docs/steps/08-map.md`) mit **Sonnet 5.6**, Effort high, neue Sitzung:
-„Setze das nächste Paket aus docs/STATUS.md um.“
+**Als Nächstes:** **Paket 11** (`docs/steps/11-record-page.md`) mit **Sonnet**, Effort medium, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -19,11 +18,14 @@
 | 6d | Gesammelte Wege und Strecken auf dem Gerät gepackt (Gzip) | fertig |
 | 7a | Wegedaten laden und verwalten, Zählen (`core/`) | fertig |
 | 7b | Seite „Regionen“, automatisch laden | fertig |
-| 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | **als Nächstes** |
-| 9 | Strecken, GPX-Import und -Export | offen |
-| 10 | Aufnahme (Effort high) | offen |
-| – | Review von 10 mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
-| 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | offen |
+| 8 | Karte mit Wegen, Lücken, Entfernen, Standort (Effort high) | fertig |
+| 9 | Strecken, GPX-Import und -Export | fertig |
+| 10 | Aufnahme (Effort high) | fertig |
+| – | Review von 10 mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben | fertig |
+| 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | **als Nächstes** |
+| 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | offen |
+| 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | offen |
+| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
 | 12b | Bild teilen, Widget | offen |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
@@ -33,14 +35,47 @@
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
+## Aufnahme: was nach dem Review gilt
+- **Bündelung:** Der Emulator liefert gebündelt keine Position (Android 14 und 17). `Batching` meldet deshalb nach 90 s Stille ohne
+  Bündelung neu an; der Wecker kam im Emulator erst nach 157 s. Kam schon ein Bündel an, bleibt es dabei. Auf einem Handy ungeprüft.
+- **Ende nach 2 h** zählt ab der letzten Position, die Bewegung zeigt; der Bewegungssensor weckt nur. Auch eine Fahrt ganz ohne
+  Empfang endet deshalb nach 2 h, obwohl `recording_ended` von fehlender Bewegung spricht.
+- **Ohne Bewegungssensor**, oder wenn er sich nicht einschalten lässt, gibt es keine Pause (nichts könnte sie beenden).
+- **Strecken speichern** nur über `app.saveTracks(on)` ändern: Ausschalten gilt sofort, Einschalten ab der nächsten Aufnahme.
+- **Für Paket 11:** `RecordingSession.start` ersetzt eine unterbrochene Aufnahme. Die Seite muss vorher Fortsetzen oder Beenden
+  anbieten. Eine beschädigte `recording.json` verhindert jeden Start, bis Paket 13 „Beiseitelegen“ bringt.
+
+## Für Opus zum Ansehen: Schreibfehler beim Speichern
+`DataStore` wirft dafür `StorageException(failedWrite = true)`; die App zeigt `road_no_space`.
+- Die Meldung nennt jede Ursache „voller Speicher“, auch andere Schreibfehler.
+- Lässt sich eine vorhandene Datei nicht lesen (`file.readBytes()` in `DataStore.read`), kommt weiter eine rohe
+  `IOException`, die niemand abfängt.
+- Schreibfehler mitten in einer Änderung aus mehreren Schritten (`keepPending`, `removeLines` mit `recount`,
+  `collectWaiting`, GPX-Import): nicht geprüft, ob der Stand danach stimmig bleibt. Beim GPX-Import fehlt die
+  betroffene Strecke im Ergebnis, auch wenn ihre Wege schon gesammelt sind.
+- Der Aufnahmedienst fängt Schreibfehler selbst ab; im Emulator beim Beenden mit schreibgeschütztem `tracks/` geprüft.
+- Nicht ausprobiert: wirklich voller Speicher; im Emulator GPX-Import, Weg entfernen und Wegedaten laden mit
+  Schreibfehler (nur Umbenennen und Löschen einer Strecke); frische Installation.
+
 ## Noch nicht geprüft
 - Wegedaten laden: im Emulator nur vom Rechner (`tools/emu.sh roads`), kein echter Server, keine Weiterleitung.
 - Seite „Regionen“: „Aktualisieren“ bei neuer Fassung, „Alle laden“, „Jetzt löschen“ der wartenden Punkte und TalkBack nicht
-  angesehen. Automatisches Laden nur mit einer von Hand angelegten Wartedatei; mit echten Fahrten in 9 und 10.
-- GPX lesen: nur mit dem Parser des JDK getestet, Androids Parser folgt in Paket 9.
+  angesehen. Automatisches Laden mit importierten, simulierten Fahrten geprüft; mit Aufnahmen in 10.
+- Strecken (9): TalkBack nicht angehört. Karte einer Strecke nur ohne Online-Karte (den Schalter bringt 13). Teilen nur bis
+  zum Auswahlfenster, keine Ziel-App. Liste mit Hunderten Strecken: Tempo nicht gemessen (sie liest nach jeder Änderung alle).
+- Voller Speicher: Schreibfehler des `DataStore` mit Tests in `core/`, aber nicht mit wirklich vollem Speicher.
 - Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
 - Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
-- Leuchten mit echten gesammelten Wegen: erst mit Paket 8; bisher nur die kleine Karte, `core` mit erfundenen Netzen.
+- Leuchten mit den Beispielwegen: läuft im Emulator, ruckelt dort aber (Debug-Build, Median 32 ms je Bild); Handy ungeprüft.
+- Karte (8): Zeit bis die Linien gezeichnet sind nicht gemessen (nur die Rechenzeit: München erstes Mal 1,5 s, danach unter
+  0,7 s), TalkBack nicht angehört, Zoomen nur per Tastatur, Ziehen und Fingergesten nicht ausprobiert. Kreisgrenze mitten im
+  Bild und Kreise mit sehr viel Gesammeltem (über 10 000 Linien) nicht angesehen.
+- Karte bei Zoom 12 und 13: Antippen trifft nur die Wege, die dort als fehlend gezeichnet werden; gesammelte Feld- und Fußwege
+  (bei 12 auch Nebenstraßen) lassen sich erst näher dran antippen und entfernen.
+- Android 17 (API 37): Der Debug-Build erreicht den Rechner (`tools/emu.sh roads`) nicht, weil die Berechtigung
+  `ACCESS_LOCAL_NETWORK` fehlt; geprüft wurde auf API 34.
 - GPS-Empfang im Zug und in Tunneln: nur simuliert.
 - Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
-- `tools/emu.sh gps`: Der Emulator nimmt die Punkte an; ob sie in der App ankommen, zeigt sich erst in Paket 10.
+- Aufnahme (10): Akkuverbrauch, echte Bündel und `requestFlush` damit, Bewegungssensor und Pause samt Titel danach (der Emulator hat
+  keinen Sensor), echter Empfang, Ende nach 2 h und 30 min ohne Empfang (nur Tests in `core/`), Benachrichtigung
+  `recording_ended`, Android 10, TalkBack, automatisches Laden nach einer Aufnahme. Android 17 ist im Emulator geprüft.

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.routequest
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,7 +28,9 @@ import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.expressions.value.LineCap
 import org.maplibre.compose.expressions.value.LineJoin
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.BackgroundLayer
+import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.FillLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.CameraConstraints
@@ -40,12 +45,16 @@ import org.maplibre.spatialk.geojson.Position
 
 /**
  * What is drawn, each as GeoJSON from [MapJson]. Districts have the property `state`, one of the three constants below; the
- * roads belong to the visible part of the map only.
+ * roads belong to the visible part of the map only. A stored [track] shows at every zoom level.
  */
 data class RoadMapContent(
     val districts: String = MapJson.EMPTY,
     val missing: String = MapJson.EMPTY,
     val collected: String = MapJson.EMPTY,
+    val gaps: String = MapJson.EMPTY,
+    val selected: String = MapJson.EMPTY,
+    val position: String = MapJson.EMPTY,
+    val track: String = MapJson.EMPTY,
 )
 
 const val DISTRICT_EMPTY = "empty"
@@ -66,15 +75,20 @@ fun rememberRoadMapState(content: RoadMapContent, online: Boolean, start: Camera
         // Without a base map the renderer would leave the map black.
         if (!online) BackgroundLayer("ground", color = const(colors.surface))
         DistrictLayers(content.districts, hatch, colors.primary, colors.outline, online, onDistrict)
-        RoadLayers(content, colors.primary, colors.outline)
+        RoadLayers(content, colors)
+        TrackLayer(content.track, colors.tertiary)
+        PositionLayer(content.position, colors.primary, colors.surface)
     }
 }
 
+/** [onTap]: a tap that no district took, with the place on the map. */
 @Composable
-fun RoadMap(state: MapState, modifier: Modifier = Modifier) {
+fun RoadMap(state: MapState, modifier: Modifier = Modifier, onTap: (Position) -> Unit = {}) {
+    val tapped by rememberUpdatedState(onTap)
     MaplibreMap(
         modifier, state,
         cameraConstraints = CameraConstraints { minZoom = 4.0; maxZoom = 18.0; maxPitch = 0.0 },
+        interactions = MapInteractions { callbacks { click { onUnhandled { event -> event.position?.let { tapped(it) }; ClickResult.Consume } } } },
         uiOptions = MapUiOptions { loadColor = Color.Transparent },
     ) {}
 }
@@ -104,16 +118,46 @@ private fun DistrictLayers(json: String, hatch: ImageBitmap, fill: Color, line: 
     )
 }
 
-/** Close up: never below [MapDetail.ROADS_FROM], whatever the source still holds. */
+/** Close up: never below [MapDetail.ROADS_FROM], whatever the source still holds. From the bottom up. */
 @Composable
-private fun RoadLayers(content: RoadMapContent, fill: Color, line: Color) {
+private fun RoadLayers(content: RoadMapContent, colors: ColorScheme) {
     val from = MapDetail.ROADS_FROM.toFloat()
     val missing = rememberGeoJsonSource(GeoJsonData.JsonString(content.missing))
+    val selected = rememberGeoJsonSource(GeoJsonData.JsonString(content.selected))
     val collected = rememberGeoJsonSource(GeoJsonData.JsonString(content.collected))
-    LineLayer("road-missing", missing, minZoom = from, color = const(line), width = const(MapSizes.missing))
+    val gaps = rememberGeoJsonSource(GeoJsonData.JsonString(content.gaps))
+    LineLayer("road-missing", missing, minZoom = from, color = const(colors.outline), width = const(MapSizes.missing))
     LineLayer(
-        "road-collected", collected, minZoom = from, color = const(fill), width = const(MapSizes.collected),
+        "road-selected", selected, minZoom = from, color = const(colors.tertiary.copy(alpha = 0.5f)),
+        width = const(MapSizes.selected), cap = const(LineCap.Round), join = const(LineJoin.Round),
+    )
+    LineLayer(
+        "road-collected", collected, minZoom = from, color = const(colors.primary), width = const(MapSizes.collected),
         cap = const(LineCap.Round), join = const(LineJoin.Round),
+    )
+    // Dashed, so that they differ from collected roads by more than the colour.
+    LineLayer(
+        "road-gaps", gaps, minZoom = from, color = const(colors.tertiary), width = const(MapSizes.gap),
+        dasharray = const(listOf(2f, 1.5f)),
+    )
+}
+
+@Composable
+private fun TrackLayer(json: String, color: Color) {
+    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    LineLayer(
+        "track", source, color = const(color), width = const(MapSizes.track),
+        cap = const(LineCap.Round), join = const(LineJoin.Round),
+    )
+}
+
+/** Where the user is, at every zoom level. */
+@Composable
+private fun PositionLayer(json: String, fill: Color, edge: Color) {
+    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    CircleLayer(
+        "position", source, radius = const(MapSizes.position), color = const(fill),
+        strokeColor = const(edge), strokeWidth = const(MapSizes.positionEdge),
     )
 }
 

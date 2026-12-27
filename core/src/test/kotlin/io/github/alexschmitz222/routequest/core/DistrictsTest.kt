@@ -43,6 +43,11 @@ class DistrictsTest {
         assertEquals(false, district.near(-0.010, 0.5, 1000.0)) // 1112 m outside
     }
 
+    @Test fun `finds the districts that show up in an area`() {
+        assertEquals(listOf("09162"), shipped.within(MapArea.of(48.135, 11.570, 48.140, 11.580)).map { it.id })
+        assertEquals(setOf("09162", "09184"), shipped.within(MapArea.of(48.105, 11.718, 48.115, 11.728)).map { it.id }.toSet())
+    }
+
     @Test fun `rejects other versions`() {
         assertFailsWith<JsonException> { Districts.parse("""{"version":2}""") }
         assertFailsWith<JsonException> { Districts.parse("[]") }

@@ -14,7 +14,7 @@ Texte unten sind schon angepasst, dort nicht nachschlagen.
 |---|---|---|
 | `LOOK` | vorhanden | unverändert |
 | `COLLECTING` | vorhanden | **neu oben:** `SectionTitle` `kinds_title`, vier Wegarten, Hardcore-Modus; dann Gamification und Tagesserie wie bisher |
-| `RECORDING` | `settings_recording`, `ic_record_circle_outline` | `SectionTitle` `movement_title` und `MovementChoice`; `SectionTitle` `accuracy_title`, `ChoiceGroup` der drei Stufen und ein Satz zur gewählten; Strecken speichern |
+| `RECORDING` | `settings_recording`, `ic_record_circle_outline` | `SectionTitle` `movement_title` und `MovementChoice`; `SectionTitle` `accuracy_title`, `ChoiceGroup` der drei Stufen und ein Satz zur gewählten; `AutoRecordToggle` (11c); Strecken speichern |
 | `ONLINE` | `settings_online`, `ic_map` | Wegedaten automatisch laden (derselbe Baustein wie auf „Regionen“), Online-Karten, nach Updates suchen, „Jetzt nach Updates suchen“ |
 | `EFFECTS` | vorhanden | unverändert |
 | `ABOUT` | vorhanden | `BACKUP`, `LICENCES`, `CHANGELOG`, (`GALLERY`), GitHub, Version |
@@ -33,8 +33,11 @@ Unter der Liste: `SectionTitle` „Rückmeldung“ mit „Problem melden“ (`ic
   jeder Änderung `book.settle()`.
 - **Hardcore-Modus** direkt darunter, nicht in der Einführung. Umschalten ändert nur, was als abgeschlossen gilt, kein Konfetti.
 - **Strecken speichern** ausschalten, wenn es welche gibt: Dialog „Behalten“, „Löschen“ (`deleteAllTracks`), „Abbrechen“.
-- **Während einer Aufnahme** gelten geänderte Wegarten, Genauigkeit und Speichern erst für die nächste: dann `next_recording` über
-  der Gruppe. Zurücksetzen der App ist gesperrt.
+  Immer über `app.saveTracks(on)`, nie über `settings.saveTracks`: Ausschalten verwirft auch die Strecke einer laufenden oder
+  unterbrochenen Aufnahme.
+- **Während einer Aufnahme** gelten geänderte Wegarten, Genauigkeit und das **Ein**schalten von „Strecken speichern“ erst für die
+  nächste: dann `next_recording` über der Gruppe. Ausschalten gilt sofort. Die Genauigkeit liest `RecordingService.listen` noch bei
+  jedem Phasenwechsel neu; dafür beim Start merken. Zurücksetzen der App ist gesperrt.
 - **Update-Prüfung:** einmal je App-Start in `opened()`, wenn eingeschaltet, sonst nur der Knopf. `app.availableUpdate: String?`
   bei `Versions.isNewer`. Anzeige auf der Karte als unterste der Karten unten (`UpdateCard`: „Auf GitHub ansehen“, „Ausblenden“
   bis zum nächsten Start). Scheitert die Prüfung beim Start, still; beim Knopf `update_failed`.
@@ -42,7 +45,7 @@ Unter der Liste: `SectionTitle` „Rückmeldung“ mit „Problem melden“ (`ic
   `Route Quest <Version>, Android <Version>, <Hersteller> <Modell>`, über `openLink`. Sonst nichts mitgeben.
 - **Einstellungen zurücksetzen:** `AppSettings.reset()` setzt alles auf Standard außer `introduced`, `shown_rank`, `roads_host`,
   `asked_notifications`, `widget_lines`. Dafür merkt sich jede `stored`-Eigenschaft beim Anlegen selbst (kein zweites Verzeichnis
-  der Schlüssel). Danach `showRankIcon()` und `recreate()`, wenn sich die Sprache ändert.
+  der Schlüssel). Danach `app.saveTracks(false)`, `showRankIcon()` und `recreate()`, wenn sich die Sprache ändert.
 - **App zurücksetzen:** erst `LauncherIcon.apply(app, null)`, dann `ActivityManager.clearApplicationUserData()`. Android löscht
   damit alles, auch Wegedaten, Zwischenspeicher und Rechte, und schließt die App. Kein eigenes Löschen Datei für Datei.
 

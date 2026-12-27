@@ -77,7 +77,27 @@ class Districts(val attribution: String, val all: List<District>) {
     /** Districts whose road data may be needed at this place. Empty outside Germany. */
     fun near(lat: Double, lon: Double, margin: Double = MARGIN): List<District> = all.filter { it.near(lat, lon, margin) }
 
+    /** The districts that show up in [area], found from 9 × 9 places in it. */
+    fun within(area: MapArea): List<District> {
+        val south = area.south / RoadFile.E5
+        val west = area.west / RoadFile.E5
+        val latStep = (area.north - area.south) / RoadFile.E5 / (PROBES - 1)
+        val lonStep = (area.east - area.west) / RoadFile.E5 / (PROBES - 1)
+        val spacing = maxOf(latStep, lonStep * cos(Math.toRadians(south))) * Geo.EARTH_RADIUS * Math.PI / 180
+        // Between two places there may be a corner of a district.
+        val margin = maxOf(MIN_MARGIN, PROBE_MARGIN * spacing)
+        return all.filter { district ->
+            (0 until PROBES).any { i ->
+                (0 until PROBES).any { j -> district.near(south + i * latStep, west + j * lonStep, margin) }
+            }
+        }
+    }
+
     companion object {
+        private const val PROBES = 9
+        private const val PROBE_MARGIN = 0.75
+        private const val MIN_MARGIN = 500.0
+
         /** Metres; more than the error of the outlines. */
         const val MARGIN = 1000.0
 

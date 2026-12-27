@@ -109,10 +109,7 @@ internal object UserDataJson {
         "id" to track.id,
         "movement" to track.movement.id,
         "name" to track.name,
-        "segments" to track.segments.map { segment ->
-            // Through the text of the Float, or 4.8 would be stored as 4.800000190734863.
-            segment.map { listOf(finite(it.lat), finite(it.lon), it.millis, it.accuracy?.let { a -> finite(a.toString().toDouble()) }) }
-        },
+        "segments" to track.segments.map { segment -> segment.map(::point) },
     )
 
     fun readTrack(value: Any?, file: String): Track {
@@ -121,9 +118,54 @@ internal object UserDataJson {
             id(map["id"], FILE_ID),
             movement(map["movement"]),
             map["name"]?.let(::string),
-            points(map["segments"]) { TrackPoint(number(it[0]), number(it[1]), it[2]?.let(::long), it[3]?.let(::number)?.toFloat()) },
+            points(map["segments"], ::readPoint),
         )
     }
+
+    fun openRecording(open: OpenRecording): Map<String, Any?> = mapOf(
+        "version" to VERSION,
+        "recording" to open.number,
+        "movement" to open.movement.id,
+        "day" to open.epochDay,
+        "savedMillis" to open.savedMillis,
+        "meters" to finite(open.meters),
+        "seconds" to open.seconds,
+        "night" to open.night,
+        "inside" to open.inside,
+        "outside" to open.outside,
+        "lines" to open.lines.toSortedMap().mapValues { lines(it.value) },
+        "track" to open.track?.map { segment -> segment.map(::point) },
+        "countedUntil" to open.countedUntil,
+        "points" to open.points.map(::point),
+    )
+
+    fun readOpenRecording(value: Any?, file: String): OpenRecording {
+        val map = versioned(value, file)
+        return OpenRecording(
+            long(map["recording"]),
+            movement(map["movement"]),
+            long(map["day"]),
+            long(map["savedMillis"]),
+            number(map["meters"]),
+            long(map["seconds"]),
+            boolean(map["night"]),
+            boolean(map["inside"]),
+            boolean(map["outside"]),
+            obj(map["lines"]).entries.associate { id(it.key, REGION_ID) to readLines(it.value) },
+            map["track"]?.let { points(it, ::readPoint) },
+            long(map["countedUntil"]),
+            segment(map["points"], ::readPoint),
+        )
+    }
+
+    private fun point(point: TrackPoint): List<Any?> = listOf(
+        finite(point.lat), finite(point.lon), point.millis,
+        // Through the text of the Float, or 4.8 would be stored as 4.800000190734863.
+        point.accuracy?.let { finite(it.toString().toDouble()) },
+    )
+
+    private fun readPoint(values: List<Any?>) =
+        TrackPoint(number(values[0]), number(values[1]), values[2]?.let(::long), values[3]?.let(::number)?.toFloat())
 
     /** The object if its version can be read; a newer one is not looked at any further. */
     fun versioned(value: Any?, file: String): Map<String, Any?> {
@@ -168,12 +210,12 @@ internal object UserDataJson {
         }
     }
 
-    private fun <T> points(value: Any?, point: (List<Any?>) -> T): List<List<T>> = list(value).map { segment ->
-        list(segment).map {
-            val values = list(it)
-            if (values.size != 4) fail()
-            point(values)
-        }
+    private fun <T> points(value: Any?, point: (List<Any?>) -> T): List<List<T>> = list(value).map { segment(it, point) }
+
+    private fun <T> segment(value: Any?, point: (List<Any?>) -> T): List<T> = list(value).map {
+        val values = list(it)
+        if (values.size != 4) fail()
+        point(values)
     }
 
     // Messages never repeat a value: it may be a position or a name.

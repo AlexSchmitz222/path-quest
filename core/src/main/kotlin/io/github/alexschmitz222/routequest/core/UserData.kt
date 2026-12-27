@@ -18,12 +18,30 @@ data class Waiting(
     val segments: List<List<WaitingPoint>>,
 )
 
+/**
+ * A recording that is running or was interrupted. The only file with times of day besides saved tracks; it is deleted when the
+ * recording ends. [inside], [outside]: see [Found].
+ */
+data class OpenRecording(
+    val number: Long, val movement: Movement, val epochDay: Long, val savedMillis: Long,
+    val meters: Double, val seconds: Long, val night: Boolean, val inside: Boolean, val outside: Boolean,
+    val lines: Map<String, Set<Line>>, val track: List<Segment>?, val countedUntil: Long, val points: List<TrackPoint>,
+)
+
 /** [seconds] since the start of the recording, never a time of day. */
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 
 /**
- * A stored file is damaged or from a newer app. It is never overwritten or deleted because of that. The message names the
- * file only, never its contents.
+ * A stored file is damaged or from a newer app; it is never overwritten or deleted because of that. Or, with [failedWrite],
+ * it could not be written or deleted, mostly because the storage is full. The message names the file or folder only, never
+ * its contents.
  */
-class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null) :
-    Exception(if (newer) "$file is from a newer version of the app" else "$file is damaged", cause)
+class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false) :
+    Exception(
+        when {
+            failedWrite -> "$file could not be written"
+            newer -> "$file is from a newer version of the app"
+            else -> "$file is damaged"
+        },
+        cause,
+    )

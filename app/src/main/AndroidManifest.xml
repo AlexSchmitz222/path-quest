@@ -3,6 +3,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for loading road data, the optional online map and the optional check for a newer release. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only while the map is open (to show the position) and while a recording runs. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- A recording goes on with the screen off as a foreground service; it starts only while the app is visible, so there is
+         no permission for the location in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".RouteQuestApp"
@@ -14,6 +23,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RouteQuest">
         <activity android:name=".AppActivity" android:exported="true" android:launchMode="singleTop" />
+
+        <!-- Runs only while a recording does; the recording begins only while the app is visible. -->
+        <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
 
         <!-- The launcher entry: MainActivity normally, with "Rank as app icon" exactly one of IconRank0..6. Never rename them, or
              the icon vanishes from home screens. Intents inside the app go to AppActivity, an alias may be switched off. -->
@@ -65,5 +77,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Hands a shared track to the app the user picks, and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

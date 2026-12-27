@@ -26,6 +26,31 @@ class UserDataJsonTest : StorageTest() {
         roundTrip(track().copy(name = null), UserDataJson::track, UserDataJson::readTrack)
     }
 
+    @Test fun `a stored open recording of version 1 is still read`() {
+        file("recording.json").writeText(
+            """{"version":1,"recording":9,"movement":"walk","day":20813,"savedMillis":1798362300000,"meters":420.5,""" +
+                """"seconds":300,"night":false,"inside":true,"outside":false,""" +
+                """"lines":{"09182":{"street":[[4778100,1183400,4778140,1183420]],"track":[],"path":[],"rail":[]}},""" +
+                """"track":[[[47.781,11.834,1798362000000,4.8],[47.7814,11.8342,1798362005000,null]]],""" +
+                """"countedUntil":1798362300000,"points":[[47.7815,11.8343,1798362290000,5]]}""",
+        )
+        assertEquals(
+            OpenRecording(
+                9, Movement.WALK, 20813, 1_798_362_300_000, 420.5, 300, night = false, inside = true, outside = false,
+                mapOf("09182" to setOf(Line(RoadKind.STREET, listOf(4778100, 1183400, 4778140, 1183420)))),
+                listOf(
+                    listOf(
+                        TrackPoint(47.781, 11.834, 1_798_362_000_000, 4.8f),
+                        TrackPoint(47.7814, 11.8342, 1_798_362_005_000, null),
+                    ),
+                ),
+                1_798_362_300_000, listOf(TrackPoint(47.7815, 11.8343, 1_798_362_290_000, 5f)),
+            ),
+            store.openRecording(),
+        )
+        assertEquals(10, store.nextRecording())
+    }
+
     @Test fun `stored files carry no time`() {
         store.addLines("09182", setOf(line(0)))
         store.addWaiting(waiting())

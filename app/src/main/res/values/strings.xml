@@ -143,4 +143,92 @@
     <string name="state_14">Saxony</string>
     <string name="state_15">Saxony-Anhalt</string>
     <string name="state_16">Thuringia</string>
+    <string name="kind_street">Streets</string>
+    <string name="kind_track">Field and forest tracks</string>
+    <string name="kind_path">Footpaths, cycleways and hiking trails</string>
+    <string name="kind_rail">Railways</string>
+    <string name="map_my_position">Show my position</string>
+    <string name="map_gaps">Show gaps</string>
+    <string name="map_gaps_none">No gaps here: they appear for streets you have nearly finished.</string>
+    <string name="map_zoom_in">Zoom in to see roads.</string>
+    <string name="area_empty">Nothing collected yet</string>
+    <string name="area_started">Started</string>
+    <string name="area_complete">Complete</string>
+    <string name="percent">%1$d%%</string>
+    <string name="map_no_numbers">The shares appear once you have loaded road data.</string>
+    <string name="map_view">View</string>
+    <string name="road_collected">Collected</string>
+    <string name="road_missing">Not collected yet</string>
+    <string name="road_remove">Remove</string>
+    <string name="road_removed">Removed from your collection.</string>
+    <string name="undo">Undo</string>
+    <string name="map_no_roads">No roads are loaded for %1$s.</string>
+    <string name="location_needed_title">Precise location needed</string>
+    <string name="location_needed_text">Route Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device.</string>
+    <string name="location_off_title">Location is switched off</string>
+    <string name="location_off_text">Switch on location in the settings of Android.</string>
+    <string name="open_settings">Open settings</string>
+
+    <string name="movement_car">Car</string>
+    <string name="movement_bike">Bicycle</string>
+    <string name="movement_walk">On foot</string>
+    <string name="movement_train">Train</string>
+    <string name="movement_train_short">Trains, suburban trains and trams, no underground</string>
+    <string name="movement_title">How did you travel?</string>
+
+    <string name="tracks_empty">No tracks yet. New recordings appear here.</string>
+    <string name="tracks_off">Tracks are not saved. You can change that in the settings under Recording.</string>
+    <plurals name="tracks_unreadable">
+        <item quantity="one">%d track is damaged and cannot be shown</item>
+        <item quantity="other">%d tracks are damaged and cannot be shown</item>
+    </plurals>
+    <plurals name="tracks_newer">
+        <item quantity="one">%d track is from a newer version of the app</item>
+        <item quantity="other">%d tracks are from a newer version of the app</item>
+    </plurals>
+    <string name="tracks_unreadable_delete">Delete damaged tracks?</string>
+    <string name="track_map">Map of the track, %1$s long</string>
+    <string name="track_length">Length: %1$s</string>
+    <string name="track_duration">Duration: %1$s</string>
+    <string name="track_speed">Average: %1$s</string>
+    <string name="track_rename">Rename</string>
+    <string name="track_name">Name</string>
+    <string name="save">Save</string>
+    <string name="track_deleted">Track deleted.</string>
+    <string name="track_share">Share as GPX</string>
+    <string name="share">Share</string>
+    <string name="track_trim">Shorten start and end</string>
+    <string name="track_trim_short">Hides 200 m around both, such as your home</string>
+    <string name="track_too_short">Nothing would be left of this track.</string>
+
+    <string name="gpx_title">Import GPX</string>
+    <string name="gpx_text">Collect the roads of a track from another device or app. The distance does not count towards your totals.</string>
+    <string name="gpx_choose">Choose files</string>
+    <string name="gpx_running">Importing track %1$d of %2$d</string>
+    <string name="gpx_result">%1$s of new roads on %2$s of track.</string>
+    <plurals name="gpx_waiting">
+        <item quantity="one">Road data of %d district is missing. The rest follows once it is loaded.</item>
+        <item quantity="other">Road data of %d districts is missing. The rest follows once it is loaded.</item>
+    </plurals>
+    <plurals name="gpx_skipped">
+        <item quantity="one">%d unusable point was left out</item>
+        <item quantity="other">%d unusable points were left out</item>
+    </plurals>
+    <string name="gpx_routes">Planned routes in the file were left out: they were not travelled.</string>
+    <string name="gpx_not_xml">%1$s is damaged or not a GPX file.</string>
+    <string name="gpx_not_gpx">%1$s is not a GPX file.</string>
+    <string name="gpx_no_track">There is no track in %1$s.</string>
+    <string name="gpx_too_large">%1$s is larger than 50 MB.</string>
+
+    <string name="no_app_for_link">No app on this device can open the link.</string>
+    <string name="no_app_for_action">No app on this device can do this.</string>
+
+    <string name="recording_channel">Running recording</string>
+    <string name="recording_running">Recording</string>
+    <string name="recording_resting">Recording, standing still</string>
+    <string name="recording_paused">Paused until you move on</string>
+    <string name="recording_no_location">Location is switched off</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_ended">Recording ended, because you did not move for 2 hours.</string>
+    <string name="recording_done">Recording finished. Tap to see what is new.</string>
 </resources>

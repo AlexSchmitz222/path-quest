@@ -38,6 +38,12 @@ object MapJson {
         append("]}}")
     }
 
+    /** One point, such as where the user is. */
+    fun point(lat: Double, lon: Double): String = collection(listOf(Unit)) {
+        append("""{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[""")
+        append(lon).append(',').append(lat).append("]}}")
+    }
+
     private fun <T> collection(items: List<T>, write: StringBuilder.(T) -> Unit): String = buildString {
         append("""{"type":"FeatureCollection","features":[""")
         items.forEachIndexed { i, item ->

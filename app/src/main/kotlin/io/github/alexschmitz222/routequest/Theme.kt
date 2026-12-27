@@ -127,6 +127,13 @@ object MapSizes {
     val startedOutline = 1.5.dp
     val hatchGap = 8.dp
     val hatchLine = 1.5.dp
+    val selected = 10.dp
+    val gap = 3.dp
+    val position = 8.dp
+    val positionEdge = 3.dp
+    val track = 4.dp
+    /** How high the map of one stored track is. */
+    val trackMap = 280.dp
 }
 
 /** The colours of the growing map by their names in rank_map.tsv: fixed, not taken from the system's colours. */

@@ -46,16 +46,19 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private val can
 **Stillstand**
 - `anchor`: der Punkt, von dem aus zuletzt Bewegung erkannt wurde, `movedAt` seine Zeit. Ein neuer Punkt, der mehr als
   `max(40 m, seine Ungenauigkeit)` entfernt ist, wird neuer Anker. Punkte mit einer Ungenauigkeit über 50 m zählen hier und in den
-  Blöcken nicht, gelten aber als Empfang (`heardAt`).
+  Blöcken nicht, gelten aber als Empfang (`heardAt`). Bis 200 m Ungenauigkeit bestätigen sie Stillstand, wenn der Anker innerhalb
+  ihrer Ungenauigkeit liegt; sonst liefe der Empfänger in Gebäuden 2 h lang voll.
 - `still = Zeit des Punkts − movedAt`. Ab 2 min `RESTING`, ab 20 min `PAUSED` (ohne Bewegungssensor, `canWake = false`, bleibt es
   bei `RESTING`). Bewegung: sofort `RUNNING`.
 - **Kein Empfang ist kein Stillstand:** Ohne Punkte ändert sich die Phase nicht. Erst nach **30 min ohne jeden Punkt**
   (Tiefgarage) wird es `PAUSED`; der längste S-Bahn-Tunnel liegt bei 12 min, und bei der Bahn füllt der Abgleich höchstens 20 min.
-  In Bewegung weckt der Sensor die Aufnahme ohnehin wieder.
-- **Ende:** 2 h ohne Bewegung (`now − movedAt`), egal ob mit oder ohne Empfang. `moved(now)` zählt als Bewegung: `RUNNING`,
-  `movedAt = now`, `heardAt = now`.
-- `check(now)` prüft beide Fristen. `nextCheck()` = die frühere von `heardAt + 30 min` (nur, solange nicht `PAUSED`) und
-  `movedAt + 2 h`.
+  In Bewegung weckt der Sensor die Aufnahme ohnehin wieder. **Nach dem Wecken** sind es nur 5 min, bis der erste Punkt kommt.
+- **Ende:** 2 h ohne einen Punkt, der Bewegung zeigt (`now − travelledAt`), egal ob mit oder ohne Empfang. `moved(now)` weckt nur:
+  `RUNNING`, `movedAt = now`, `heardAt = now`. Das Ende verschiebt es nicht, sonst hielten ein paar Schritte zu Hause eine
+  vergessene Aufnahme für immer am Leben. Folge: Auch eine Fahrt ganz ohne Empfang endet nach 2 h.
+- `check(now)` prüft beide Fristen. `nextCheck()` = die frühere von `heardAt + 30 min` (5 min, siehe oben; nur, solange nicht
+  `PAUSED`) und `travelledAt + 2 h`.
+- `cannotWake()`: Der Sensor ließ sich nicht einschalten, aus `PAUSED` wird `RESTING`.
 
 **Ruhepunkte:** In `RESTING` kommen Punkte nicht in den Block, sonst sammelt das Zittern beim Kaffeetrinken Wege daneben. Der
 jeweils letzte wird gehalten und beim Losfahren **vor** dem ersten bewegten Punkt eingefügt. Nach `PAUSED` bekommt er die Zeit aus
@@ -138,7 +141,8 @@ class RecordingSession private constructor(…) {
 - **Empfang:** `LocationManagerCompat.requestLocationUpdates` mit `GPS_PROVIDER`. Abstand: `RUNNING`
   `settings.accuracy.seconds(movement)`, `RESTING` 60 s, `PAUSED` abgemeldet. `setMaxUpdateDelayMillis`: 0, solange die Seite
   „Aufnehmen“ sichtbar ist (`RecordingState.watched`), sonst 30 s; bei Änderung neu anmelden. Ab Android 12 darf das Gerät dann
-  bündeln und dazwischen schlafen.
+  bündeln und dazwischen schlafen. Manche Geräte liefern dabei gar nichts: `Batching` (`core/`) beendet das Bündeln nach 90 s
+  Stille für den Rest der Aufnahme, außer es kam schon einmal ein Bündel an. Vor „Stopp“ holt `requestFlush` das letzte Bündel.
 - **Sensor:** `TYPE_SIGNIFICANT_MOTION`, `requestTriggerSensor`, nach jedem Auslösen neu anfordern, nur in `PAUSED` aktiv. Fehlt
   er, `canWake = false`.
 - **Wecker:** `AlarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, …)` auf `nextCheck()`, erst nach dem Auslösen neu

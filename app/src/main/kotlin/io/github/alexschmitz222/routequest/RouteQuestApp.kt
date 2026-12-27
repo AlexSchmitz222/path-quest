@@ -35,6 +35,11 @@ class RouteQuestApp : Application() {
 
     val celebrations = Celebrations()
 
+    val recording = RecordingState()
+
+    /** Whether the app is on the screen; [AppActivity] says so. */
+    var visible = false
+
     /** For work that goes on when the page changes. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -45,14 +50,18 @@ class RouteQuestApp : Application() {
         RoadBook(store, districts, library, { settings.kinds }, { settings.hardcore }) { scope.launch { changes++ } }
     }
     val loader by lazy { RoadLoader(this) }
+    val gpxImport by lazy { GpxImport(this) }
 
     /** Grows with every change of the collected roads or the road files; a key for what pages compute. */
     var changes by mutableIntStateOf(0)
         internal set
 
-    /** The last stored file that could not be read or written; package 13 shows it. */
+    /** The last stored file that could not be read; package 13 shows it. */
     var damaged: StorageException? by mutableStateOf(null)
         private set
+
+    /** A change could not be stored; [MainScreen] says so until the user closes the message. */
+    var writeFailed by mutableStateOf(false)
 
     /** Where the road data may be loaded from without asking again. */
     val agreedHost: String get() = settings.roadsHost ?: URI(BuildConfig.ROADS_URL).host
@@ -67,13 +76,24 @@ class RouteQuestApp : Application() {
 
     fun report(e: StorageException) {
         Log.w("RouteQuest", e.javaClass.simpleName)
-        damaged = e
+        if (e.failedWrite) writeFailed = true else damaged = e
     }
 
-    /** Every time the app comes to the front. */
+    /** The only way to change the setting: off holds at once, also for a running or interrupted recording; on from the next one. */
+    fun saveTracks(on: Boolean) {
+        settings.saveTracks = on
+        if (on) return
+        recording.onTracksOff()
+        scope.launch { read(Unit) { store.dropOpenTrack() } }
+    }
+
+    /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
         scope.launch {
-            celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
+            // Not during a recording: its waiting points must not be assigned before it is finished.
+            if (!recording.active) {
+                celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
+            }
             loader.automatic()
         }
     }
@@ -90,9 +110,11 @@ class RouteQuestApp : Application() {
     @OptIn(ExperimentalMaplibreComposeApi::class)
     override fun onCreate() {
         super.onCreate()
+        scope.launch(Dispatchers.IO) { clearShared() }
         // Map tiles on the storage would tell which places were looked at. There is no switch for it, but MapLibre keeps the
         // tiles in memory when it cannot open the file, so it gets one that cannot exist (and logs a warning once).
         DefaultMapRuntime.configure { cacheFile = Path("/dev/null/tiles.db") }
+        celebrations.roads = { read(emptyList()) { book.regions().flatMap { book.lines(it).all } } }
     }
 }
 

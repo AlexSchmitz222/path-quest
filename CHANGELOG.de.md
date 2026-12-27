@@ -16,3 +16,12 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Zeigt das App-Symbol den Rang, tragen die Punkte der Ränge die Farben des Symbols.
 - Seite „Regionen“: Wegedaten je Kreis laden, behalten, aktualisieren und löschen, mit Suche, Fortschritt und Abbrechen. Auf
   Wunsch lädt die App selbst, was einer Fahrt noch fehlt.
+- Karte aus der Nähe mit gesammelten und fehlenden Wegen. Kreise und Wege lassen sich antippen, falsch Gesammeltes lässt sich
+  entfernen (mit „Rückgängig“). Dazu Lücken in fast fertigen Straßen, der eigene Standort und „Wege laden“ direkt auf der Karte.
+- GPX-Dateien importieren: Ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
+- Seite „Strecken“: gespeicherte Strecken auf der Karte ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen,
+  auf Wunsch ohne die 200 m um Start und Ziel (vorausgewählt).
+- Lässt sich etwas nicht speichern, weil der Speicher voll ist, sagt die App das, statt abzustürzen.
+- Aufnahme: sammelt auch bei ausgeschaltetem Bildschirm, spart im Stillstand Akku, endet nach 2 Stunden ohne Bewegung von selbst
+  und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft. Die Seite zum Starten folgt.
+- Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.

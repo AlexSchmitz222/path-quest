@@ -2,6 +2,7 @@
 package io.github.alexschmitz222.routequest
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,13 +20,17 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import io.github.alexschmitz222.routequest.core.Dates
 import io.github.alexschmitz222.routequest.core.District
 import io.github.alexschmitz222.routequest.core.DistrictType
+import io.github.alexschmitz222.routequest.core.Movement
+import io.github.alexschmitz222.routequest.core.RoadKind
 
 /** From this font size on, rows leave out pictures and stack their controls. */
 internal const val MAX_THUMB_FONT_SCALE = 1.15f
@@ -153,6 +161,51 @@ fun AppCard(
 /** A date as the app writes it everywhere, in the app's language. */
 @Composable
 fun formatDate(millis: Long): String = Dates.date(millis, LocalConfiguration.current.locales[0])
+
+/** What a kind of road is called. */
+@StringRes
+fun kindName(kind: RoadKind): Int = when (kind) {
+    RoadKind.STREET -> R.string.kind_street
+    RoadKind.TRACK -> R.string.kind_track
+    RoadKind.PATH -> R.string.kind_path
+    RoadKind.RAIL -> R.string.kind_rail
+}
+
+@StringRes
+fun movementName(movement: Movement): Int = when (movement) {
+    Movement.CAR -> R.string.movement_car
+    Movement.BIKE -> R.string.movement_bike
+    Movement.WALK -> R.string.movement_walk
+    Movement.TRAIN -> R.string.movement_train
+}
+
+@DrawableRes
+fun movementIcon(movement: Movement): Int = when (movement) {
+    Movement.CAR -> R.drawable.ic_car
+    Movement.BIKE -> R.drawable.ic_bike
+    Movement.WALK -> R.drawable.ic_walk
+    Movement.TRAIN -> R.drawable.ic_train
+}
+
+/** How a journey was travelled: four rows, one under the other. */
+@Composable
+fun MovementChoice(selected: Movement, onSelect: (Movement) -> Unit) {
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
+        for (movement in Movement.entries) {
+            FilledRow(Modifier.selectable(movement == selected, role = Role.RadioButton) { onSelect(movement) }) {
+                ListItem(
+                    headlineContent = { Text(stringResource(movementName(movement))) },
+                    supportingContent = if (movement != Movement.TRAIN) null else {
+                        { Text(stringResource(R.string.movement_train_short)) }
+                    },
+                    leadingContent = { SymbolIcon(movementIcon(movement), null) },
+                    trailingContent = { RadioButton(movement == selected, null) },
+                    colors = rowColors(),
+                )
+            }
+        }
+    }
+}
 
 /** The name of a district as it is shown everywhere: "Munich (city)" where a county has the same name. */
 @Composable

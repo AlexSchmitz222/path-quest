@@ -225,24 +225,23 @@ private fun LoadingCard(name: String) {
 private fun ProblemCard(problem: RoadProblem) {
     val loader = LocalContext.current.app.loader
     CardColumn {
-        InfoRow(
-            R.drawable.ic_alert_outline,
-            stringResource(
-                when (problem) {
-                    RoadProblem.OFFLINE -> R.string.road_offline
-                    RoadProblem.NO_DATA -> R.string.road_no_data
-                    RoadProblem.APP_TOO_OLD -> R.string.road_app_too_old
-                    RoadProblem.DAMAGED -> R.string.road_damaged
-                    RoadProblem.NO_SPACE -> R.string.road_no_space
-                },
-            ),
-        )
+        InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(problem)))
         // Trying again would not change these two.
         if (problem != RoadProblem.NO_DATA && problem != RoadProblem.APP_TOO_OLD) {
             PillButton(stringResource(R.string.retry), loader::retry)
         }
         PillButton(stringResource(R.string.close), loader::dismiss)
     }
+}
+
+/** Why road data could not be loaded. */
+@StringRes
+internal fun problemText(problem: RoadProblem): Int = when (problem) {
+    RoadProblem.OFFLINE -> R.string.road_offline
+    RoadProblem.NO_DATA -> R.string.road_no_data
+    RoadProblem.APP_TOO_OLD -> R.string.road_app_too_old
+    RoadProblem.DAMAGED -> R.string.road_damaged
+    RoadProblem.NO_SPACE -> R.string.road_no_space
 }
 
 @Composable

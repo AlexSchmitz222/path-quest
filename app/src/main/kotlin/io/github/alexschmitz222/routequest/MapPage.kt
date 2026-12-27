@@ -1,40 +1,232 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.routequest
 
+import android.location.Location
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.alexschmitz222.routequest.core.District
+import io.github.alexschmitz222.routequest.core.MapDetail
 import io.github.alexschmitz222.routequest.core.MapJson
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.map.MapState
+import org.maplibre.spatialk.geojson.BoundingBox
+import org.maplibre.spatialk.geojson.Position
 
-/** The start page. Package 8 adds the roads, the real state of the districts and what a tap shows. */
+private const val POSITION_SECONDS = 5
+private const val POSITION_ZOOM = 15.0
+
+/** The start page: the map with what was collected and what is missing. */
 @Composable
 fun MapPage(open: (Page) -> Unit) {
-    val app = LocalContext.current.app
-    val content by produceState(RoadMapContent()) {
-        value = withContext(Dispatchers.Default) { RoadMapContent(districts = MapJson.districts(app.districts.all) { DISTRICT_EMPTY }) }
+    val context = LocalContext.current
+    val app = context.app
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    fun hint(text: Int) {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(resources.getString(text))
+        }
     }
+
+    // Latitude, longitude, zoom: kept while another page is open, never stored.
+    val camera = rememberSaveable { doubleArrayOf(GERMANY.center.latitude, GERMANY.center.longitude, GERMANY.zoom) }
+    val roads = remember { VisibleRoads(app) }
+    var showGaps by rememberSaveable { mutableStateOf(false) }
+    var tappedDistrict by remember { mutableStateOf<District?>(null) }
+    var tappedRoad by remember { mutableStateOf<TappedRoad?>(null) }
+    var dismissed by remember { mutableStateOf<String?>(null) }
+    var locating by remember { mutableStateOf(false) }
+    var position by remember { mutableStateOf<Location?>(null) }
+    // Null: no dialog; else whether it is about the receiver being off.
+    var dialog by remember { mutableStateOf<Boolean?>(null) }
+
     val online = app.settings.onlineMap
+    val content = roads.content.copy(
+        selected = tappedRoad?.json ?: MapJson.EMPTY,
+        position = position?.let { MapJson.point(it.latitude, it.longitude) } ?: MapJson.EMPTY,
+    )
+    val state = rememberRoadMapState(
+        content, online,
+        start = remember { CameraPosition(center = Position(camera[1], camera[0]), zoom = camera[2]) },
+    ) { id ->
+        tappedRoad = null
+        tappedDistrict = app.districts.of(id)
+    }
+    LaunchedEffect(state) { roads.follow(state) { showGaps } }
+    LaunchedEffect(state) {
+        snapshotFlow { state.cameraPosition }.collect {
+            camera[0] = it.center.latitude
+            camera[1] = it.center.longitude
+            camera[2] = it.zoom
+        }
+    }
+    // What the card says about a road is no longer true after a change.
+    LaunchedEffect(app.changes) { tappedRoad = null }
+    LaunchedEffect(showGaps) {
+        if (showGaps && state.cameraPosition.zoom >= MapDetail.MAJOR_STREETS.from) {
+            if (!snapshotFlow { roads.gapsFound }.filterNotNull().first()) hint(R.string.map_gaps_none)
+        }
+    }
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(locating) {
+        if (!locating) return@LaunchedEffect
+        var first = true
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            context.positions(POSITION_SECONDS).collect {
+                position = it
+                if (first) {
+                    first = false
+                    state.animateCamera(
+                        CameraUpdate(Position(it.longitude, it.latitude), zoom = maxOf(state.cameraPosition.zoom, POSITION_ZOOM)),
+                    )
+                }
+            }
+        }
+    }
+    fun locate() {
+        if (context.receiverOn()) locating = true else dialog = true
+    }
+    val ask = rememberLocationRequest { if (it == LocationAccess.PRECISE) locate() else dialog = false }
+
+    fun tap(place: Position) {
+        val zoom = state.cameraPosition.zoom
+        tappedDistrict = null
+        tappedRoad = null
+        if (zoom < MapDetail.ROADS_FROM) return
+        if (zoom < MapDetail.MAJOR_STREETS.from) return hint(R.string.map_zoom_in)
+        scope.launch { tappedRoad = app.read(null) { app.roadAt(place.latitude, place.longitude, zoom) } }
+    }
+
+    fun remove(road: TappedRoad) {
+        tappedRoad = null
+        scope.launch {
+            val removed = app.read(null) { app.book.remove(road.district, road.lines) } ?: return@launch
+            snackbar.currentSnackbarData?.dismiss()
+            val answer = snackbar.showSnackbar(
+                resources.getString(R.string.road_removed), resources.getString(R.string.undo), duration = SnackbarDuration.Long,
+            )
+            if (answer == SnackbarResult.ActionPerformed) app.read(Unit) { app.book.undo(removed) }
+        }
+    }
+
+    // One card at a time: what was tapped comes before the hint about missing roads.
+    val road = tappedRoad
+    val district = tappedDistrict
+    val unloaded = roads.withoutRoads?.takeIf { it.id != dismissed }
+    val card: (@Composable () -> Unit)? = when {
+        road != null -> { { RoadCard(road, { remove(road) }) { tappedRoad = null } } }
+        district != null -> { {
+            DistrictCard(
+                district,
+                onView = {
+                    tappedDistrict = null
+                    scope.launch { view(state, district) }
+                },
+            ) { tappedDistrict = null }
+        } }
+        unloaded != null -> { { NoRoadsCard(unloaded) { dismissed = unloaded.id } } }
+        else -> null
+    }
+    BackHandler(card != null) {
+        if (road != null || district != null) {
+            tappedRoad = null
+            tappedDistrict = null
+        } else {
+            dismissed = unloaded?.id
+        }
+    }
+    // Kept, so that the card can fold away after what it showed is gone.
+    val lastCard = remember { arrayOfNulls<@Composable () -> Unit>(1) }
+    if (card != null) lastCard[0] = card
+    val shownCard = card ?: lastCard[0]
+
     val description = stringResource(R.string.map_description)
     Box(Modifier.fillMaxSize()) {
-        RoadMap(rememberRoadMapState(content, online) {}, Modifier.semantics { contentDescription = description })
-        Column(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-            ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
-            ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
+        RoadMap(state, Modifier.semantics { contentDescription = description }, ::tap)
+        // One column, so that a tall card (large font) scrolls below the buttons instead of covering them.
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.align(Alignment.End).statusBarsPadding().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
+                ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
+                ToolButton(
+                    R.drawable.ic_crosshairs_gps, stringResource(R.string.map_my_position),
+                    {
+                        when {
+                            locating -> {
+                                locating = false
+                                position = null
+                            }
+                            context.locationAccess() == LocationAccess.PRECISE -> locate()
+                            else -> ask()
+                        }
+                    },
+                    active = locating,
+                )
+                ToolButton(
+                    R.drawable.ic_vector_line, stringResource(R.string.map_gaps),
+                    {
+                        showGaps = !showGaps
+                        if (showGaps && state.cameraPosition.zoom < MapDetail.MAJOR_STREETS.from) hint(R.string.map_zoom_in)
+                    },
+                    active = showGaps,
+                )
+            }
+            Column(Modifier.weight(1f).fillMaxWidth().padding(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.Bottom)) {
+                SnackbarHost(snackbar)
+                MapAttribution(online)
+                Box(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+                    Reveal(card != null) { shownCard?.invoke() }
+                }
+            }
         }
-        MapAttribution(online, Modifier.align(Alignment.BottomStart).padding(Spacing.small))
     }
+    dialog?.let { off -> LocationDialog(off) { dialog = null } }
+}
+
+/** Moves the map to a district, close enough to see roads. */
+private suspend fun view(state: MapState, district: District) {
+    val outer = district.polygons.map { it.first() }
+    state.animateCameraToBounds(
+        BoundingBox(
+            Position(outer.minOf { it.lon.min() }, outer.minOf { it.lat.min() }),
+            Position(outer.maxOf { it.lon.max() }, outer.maxOf { it.lat.max() }),
+        ),
+    )
+    if (state.cameraPosition.zoom < MapDetail.ROADS_FROM) state.animateCamera(CameraUpdate(zoom = MapDetail.ROADS_FROM.toDouble()))
 }

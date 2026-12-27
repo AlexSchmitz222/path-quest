@@ -264,6 +264,61 @@ class RoadBookTest : StorageTest() {
         assertEquals(1, gain.streets)
     }
 
+    private fun import(segment: Segment) = book.importTrack(listOf(segment), Movement.WALK, 20812)
+
+    private val alongStreet = RoadFixture.walk(0 to 0, 1000 to 0)
+
+    @Test fun `an imported track collects its roads and leaves the totals alone`() {
+        publishAndLoad()
+        val before = book.overview().totals
+        val result = import(alongStreet)
+        assertNear(1000.0, result.gain.meters)
+        assertNear(1000.0, result.meters)
+        assertEquals(1, result.gain.streets)
+        assertEquals(street, store.region(A).lines)
+        assertEquals(before, book.overview().totals)
+        assertEquals(0, book.overview().totals.recordings)
+        assertTrue(result.waiting.isEmpty())
+    }
+
+    @Test fun `importing a track again brings nothing`() {
+        publishAndLoad()
+        val first = import(alongStreet)
+        val second = import(alongStreet)
+        assertTrue(second.gain.empty)
+        assertEquals(first.meters, second.meters)
+    }
+
+    @Test fun `a track without times is collected like one with times`() {
+        publishAndLoad()
+        import(alongStreet.map { it.copy(millis = null) })
+        assertEquals(street, store.region(A).lines)
+    }
+
+    @Test fun `an imported track into a district without roads waits, without a time of day`() {
+        server.publish(west().bytes(), east.bytes())
+        load(A)
+        val morning = 1_798_300_000_000
+        val result = import(RoadFixture.walk(0 to 0, 3000 to 0).map { it.copy(millis = it.millis!! + morning) })
+        assertEquals(setOf(B), result.waiting)
+        val part = store.waiting().single()
+        assertEquals(B, part.region)
+        assertEquals(0L, part.recording)
+        assertEquals(20812L, part.epochDay)
+        assertTrue(part.segments.all { segment -> segment.all { it.seconds in 0..10_000 } })
+    }
+
+    @Test fun `a track outside of all districts or of a single point stores nothing`() {
+        publishAndLoad()
+        val outside = import(RoadFixture.walk(20_000 to 0, 21_000 to 0))
+        assertTrue(outside.outside)
+        assertTrue(outside.gain.empty)
+        val point = import(alongStreet.take(1))
+        assertEquals(0.0, point.meters)
+        assertTrue(store.regions().isEmpty())
+        assertTrue(store.waiting().isEmpty())
+    }
+
     @Test fun `regions of other countries`() {
         val austria = RoadFixture("AT-704", listOf("AT-70416")).apply { road(*(0..1000 step 50).map { it to 0 }.toTypedArray()) }
         val abroad = Districts("", listOf(district("AT-704", -8000, 8000)))
