@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** den Projektordner umbenennen, dann Paket **11b** (`docs/steps/11b-automatic-core.md`) mit **Opus**, Effort high, neue Sitzung.
+**Als Nächstes:** Paket **11b** (`docs/steps/11b-automatic-core.md`) mit **Opus**, Effort high, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -23,7 +23,7 @@
 | 10 | Aufnahme (Effort high) | fertig |
 | – | Review von 10 mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben | fertig |
 | 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | fertig |
-| 11a | Umbenannt in „Path Quest“; den Projektordner benennt der Inhaber selbst um | fertig |
+| 11a | Umbenannt in „Path Quest“, auch der Projektordner; `route-quest` und `route-atlas` sind nur noch Links darauf | fertig |
 | – | Offene Punkte aus 11 und Speicherfehler, mit **Opus**; Ergebnis im Abschnitt unten | fertig |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | **als Nächstes** |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | offen |
@@ -57,8 +57,8 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   Versuch und dem nächsten Öffnen stimmt alles. Ausnahme: Scheitert „Behalten“ und wählt man danach „Verwerfen“, bleiben die schon
   übernommenen Wege gesammelt.
 
-**Entscheidung des Inhabers offen:** Ein Absturz in den ersten 5 Minuten verliert die ganze Aufnahme, später die letzten 5 Minuten
-(so in `docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Empfehlung: so lassen.
+**Vom Inhaber so entschieden (27.12.2026):** Ein Absturz in den ersten 5 Minuten verliert die ganze Aufnahme, später höchstens die
+letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Das bleibt so.
 
 ## Noch nicht geprüft
 - Seite „Aufnehmen“ (11): TalkBack nicht angehört, Vibration und Konfetti nicht wahrgenommen, Android 10 und 17, nur ungefährer

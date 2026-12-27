@@ -19,7 +19,7 @@ sein.
 |---|---|
 | Name | Deutsch **Streckensammler**, Englisch **Path Quest** (entschieden am 27.12.2026; früher „Route Quest“) |
 | Application ID | `io.github.alexschmitz222.pathquest` |
-| Ordner | `~/Documents/Projects/Android/route-quest` (`route-atlas` ist nur noch ein Link darauf) |
+| Ordner | `~/Documents/Projects/Android/path-quest` (`route-quest` und `route-atlas` sind nur noch Links darauf) |
 | Repos | `path-quest` (App) und `path-quest-roads` (nur Wegedaten, ODbL) |
 | Logo | Kachel Braun `#865e3c`, weißes MDI-Icon `map-marker-path` |
 | Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß, Bahn (Zug, S-Bahn, Tram) |
