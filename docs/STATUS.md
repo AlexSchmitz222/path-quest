@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **12b** (`docs/steps/12b-share-widget.md`), neue Sitzung.
+**Als Nächstes:** Prüfung von 12 mit **Opus** (`docs/steps/12-review.md`), neue Sitzung; danach Paket 12b.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -29,7 +29,8 @@
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | fertig |
 | – | Review von 11c mit **Opus**: Dienst, Rechte, Datenschutz, Akku, offene Punkte aus 11b; Ergebnis in den Abschnitten unten | fertig |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | fertig |
-| 12b | Bild teilen, Widget | **als Nächstes** |
+| – | Prüfung von 12 mit **Opus**, Effort xhigh: Abweichungen, offene und ungeprüfte Punkte (`docs/steps/12-review.md`) | **als Nächstes** |
+| 12b | Bild teilen, Widget | offen |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
 | 13b | Absturzberichte | offen |
 | 13c | Einführung, „Neu in dieser Version“ | offen |
