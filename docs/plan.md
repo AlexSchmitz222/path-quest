@@ -34,12 +34,12 @@ sein.
 | GPS-Genauigkeit | Schieberegler: **Sparsam (Standard)**, Ausgewogen, Genau |
 | Hardcore-Modus | Schalter, **standardmäßig aus**: Kreise und Gemeinden gelten erst bei 100 % als abgeschlossen |
 | Karte weit weg | unter Zoom 10 keine Straßen mehr, nur noch Kreise: leer, schraffiert, farbig |
-| Stillstand | nach 20 Minuten pausieren, erst nach 2 Stunden beenden |
+| Stillstand | nach 20 Minuten pausieren, erst nach 2 Stunden beenden; automatische Aufnahmen enden schon nach 20 Minuten |
+| Automatisch aufnehmen | startet von selbst, auch bei geschlossener App, mit Benachrichtigung; **abschaltbar**, in der Einführung auf „An“ vorausgewählt |
 | „Nebel“ (abgedunkelte Karte) | entfällt, die eingefärbten Wege zeigen, wo man war |
 
 **Nicht in Version 1:** andere Länder, Routenplanung, Android Auto, Cloud oder Konto, Teilen von Karten oder
-Strecken mit anderen, automatischer Start der Aufnahme (bräuchte Standort im Hintergrund), Austausch mit dem
-Kennzeichenatlas, Import aus anderen Apps (außer GPX).
+Strecken mit anderen, Austausch mit dem Kennzeichenatlas, Import aus anderen Apps (außer GPX).
 
 **Langfristig: Europa, dann weltweit.** Version 1 bleibt bei Deutschland, soll aber nichts verbauen:
 - **Schon offen:** Koordinaten, Abgleich, Wegarten, gesammelte Linien und das Dateiformat gelten überall.
@@ -67,9 +67,11 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
 - **Nur gewählte Wegarten** werden gespeichert. Wer eine Art später einschaltet, fängt dort bei null an. Beim
   Abwählen fragt die App, ob das bisher Gesammelte dieser Art gelöscht wird.
 - **Vorgemerkte Stücke** der letzten Aufnahme (siehe 4.3) gelten nach 24 Stunden als behalten. Fristen werden beim
-  Öffnen der App und beim Start einer Aufnahme geprüft, es läuft nichts im Hintergrund.
+  Öffnen der App und beim Start einer Aufnahme geprüft, auch beim automatischen.
 - **Summen für Plaketten:** Kilometer, Zahl der Aufnahmen, längste Aufnahme, Zahl der Aktivtage, aktuelle und längste
   Serie, letzter Aktivtag. Keine Liste der Tage.
+- **Automatisch aufnehmen:** In Bereitschaft ist der Standort aus, nur der Bewegungssensor ist gestellt. Punkte der kurzen Suche danach
+  liegen im Arbeitsspeicher und verschwinden, wenn niemand unterwegs ist. Nie ohne Benachrichtigung.
 - **Strecken speichern** (aus): Eingeschaltet gibt es zusätzlich Streckenliste, Detail und GPX-Export. Beim
   Ausschalten fragt die App, ob vorhandene Strecken gelöscht werden.
 - Weder Cloud-Backup noch Übertragung auf ein neues Gerät durch Android: `allowBackup=false` **und**
@@ -249,10 +251,25 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - **Schnellstart:** Kachel in den Schnelleinstellungen (`TileService`). Sie öffnet die App und startet dort die
   Aufnahme, ohne Standortrecht im Hintergrund.
 - Rechte im Manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (muss mit angefragt werden),
-  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`. **Kein**
-  `ACCESS_BACKGROUND_LOCATION`: Die Aufnahme beginnt bei sichtbarer App und läuft mit Bildschirm aus weiter.
+  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`. Nur für das automatische Aufnehmen:
+  `ACCESS_BACKGROUND_LOCATION` und `RECEIVE_BOOT_COMPLETED`. Von Hand braucht es beide nicht: Die Aufnahme beginnt bei sichtbarer App und
+  läuft mit Bildschirm aus weiter.
 - **Pflicht ist nur der genaue Standort.** Fehlt er oder wurde nur der ungefähre erlaubt, bleibt die Aufnahme aus, mit
   einem Satz Begründung. Ohne Benachrichtigungsrecht läuft sie trotzdem; die App weist einmal darauf hin.
+
+**Automatisch aufnehmen** (entschieden am 27.12.2026, Pakete 11b und 11c):
+- **Ablauf:** Bereitschaft (Standort aus) → der Bewegungssensor meldet → kurze Suche mit GPS → wer sich wirklich entfernt, wird
+  aufgenommen, und eine Benachrichtigung sagt es, mit „Stopp“ und „Verwerfen“ → Ende nach 20 Minuten Stillstand → Bereitschaft.
+- **Auch bei geschlossener App** und nach einem Neustart des Handys. Dafür verlangt Android den Standort „Immer zulassen“.
+- **Preis:** Solange die App bereit ist, zeigt Android eine leise Dauerbenachrichtigung. Ohne sie gäbe es nur wenige Positionen je Stunde,
+  und die meisten Fahrten begännen zu spät oder gar nicht. Google-Dienste, die es anders könnten, nutzt die App nicht.
+- **Schalter** auf „Aufnehmen“, in den Einstellungen und in der Einführung, dazu „Ausschalten“ in der leisen Benachrichtigung. Aus heißt: kein
+  Dienst, kein Sensor. Nach „Stopp“ von Hand beginnt während derselben Fahrt keine neue Aufnahme.
+- **Fortbewegungsart** erkennt die App selbst, am Tempo und daran, ob die Punkte besser zu Schienen oder Straßen passen. Güte noch zu messen
+  (11b).
+- **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind. Handys ohne passenden Sensor können es nicht.
+  Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
+- **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, gilt die vorige als behalten, wie bisher.
 
 ### 5.3 Speicher
 Alles liegt im privaten Speicher der App und wird atomar geschrieben. Format und Regeln: `docs/steps/06-storage.md`.
@@ -260,21 +277,21 @@ Alte Dateien bleiben nach jedem Update lesbar.
 
 ### 5.4 Seiten
 - **Karte** (Startseite): siehe 4.4.
-- **Aufnehmen:** Start, Fortbewegungsart, Länge, Dauer, Tempo, Stopp. Danach die **Zusammenfassung**: neue Kilometer,
+- **Aufnehmen:** Start, Schalter „Automatisch aufnehmen“, Fortbewegungsart, Länge, Dauer, Tempo, Stopp. Danach die **Zusammenfassung**: neue Kilometer,
   fertig gewordene Straßen, neue Plaketten, „behalten“ oder „verwerfen“.
 - **Strecken** (nur bei eingeschaltetem Speichern): Liste und Detail (Karte, Zahlen, umbenennen, als GPX teilen,
   löschen mit „Rückgängig“).
 - **Fortschritt:** Kilometer, Anteile je Gemeinde, Kreis, Land, fertige Straßen, Plaketten, Rang. **Teilen** als Bild
   nur mit Prozenten, Rang und Plaketten: keine Karte, keine Ortsnamen unterhalb des Landes.
 - **Regionen:** laden, behalten, aktualisieren, löschen, Größe und Stand, wartende Punkte.
-- **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, Strecken speichern, Genauigkeit,
+- **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, automatisch aufnehmen, Strecken speichern, Genauigkeit,
   Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API je Start, Karte mit Link,
   kein Download). Aufgeteilt in Unterseiten wie in Plate Quest: Die Seite selbst ist nur eine kurze Liste von Gruppen (Darstellung und
   Sprache · Sammeln · Aufnahme · Karten und Updates · Töne und Effekte · Daten und Info), jede öffnet ihre eigene Seite. Gruppen,
   Schreibweisen und Texte sind dieselben wie dort. Unter der Liste: Rückmeldung, Einführung, Zurücksetzen.
 - **Einführung:** Begrüßung, was aufgezeichnet wird und dass es auf dem Gerät bleibt, **Wegarten** (alle vier
   vorgewählt, mindestens eine; mit dem Hinweis „Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst“),
-  Standortrecht, Wegedaten automatisch laden, Online-Karte, Update-Prüfung.
+  Standortrecht, automatisch aufnehmen, Wegedaten automatisch laden, Online-Karte, Update-Prüfung.
 
 **GPX-Import** sammelt nur Wege und ändert keine Summen, sonst zählte eine zweimal importierte Datei doppelt. Die
 Fortbewegungsart wählt der Nutzer. Die Strecke wird nur bei eingeschaltetem Speichern behalten.
@@ -430,6 +447,8 @@ gemessen und getestet. Straßen und Wege blieben dabei in allen 23 Kreisen unver
 | 9 | Sonnet, medium | Streckenliste und Detail, GPX-Import/-Export | Emulator | fertig |
 | 10 | Sonnet, high | Aufnahme-Dienst, Abgleich in Blöcken, Stillstand | GPX-Wiedergabe im Emulator | fertig |
 | 11 | Sonnet, medium | Seite „Aufnehmen“, Zusammenfassung, Kachel, Wiederaufnahme | Emulator | fertig |
+| 11b | Opus, high | Automatisch aufnehmen: Beginn, Ende, Fortbewegungsart (`core/`) | Kerntests grün, Güte gemessen | fertig |
+| 11c | Sonnet, high | Automatisch aufnehmen: Bereitschaft, Rechte, Schalter, Benachrichtigungen | Emulator, auch nach Neustart | fertig |
 | 12 | Sonnet, medium | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | Emulator | fertig |
 | 12b | Sonnet, medium | Bild teilen, Widget | Emulator | fertig |
 | 13 | Sonnet, medium | Einstellungen, Import & Export, Update-Prüfung, Lizenzen | Emulator | fertig |
@@ -438,7 +457,7 @@ gemessen und getestet. Straßen und Wege blieben dabei in allen 23 Kreisen unver
 | 14 | Sonnet, medium | Abschlussprüfung: Update, Schrift 200 %, hell/dunkel, de/en, TalkBack | Liste abgehakt | fertig |
 
 Jeder sichtbare Text kommt schon im jeweiligen Paket auf Englisch und Deutsch. Kartentempo, Akkuverbrauch und eine echte
-Fahrt bleiben ungeprüft, bis der Inhaber die App selbst benutzt; das steht so im README. Nach Paket 10 und vor einem
+Fahrt bleiben ungeprüft, bis der Inhaber die App selbst benutzt; das steht so im README. Nach den Paketen 10 und 11c und vor einem
 Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
 
 ## 10. Umgebung

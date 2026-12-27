@@ -51,6 +51,9 @@ Fuß. Automatisch laden an. Prüfen: neue Wege plausibel, nichts doppelt gefragt
 nichts zurück (`run-as … ls -R files cache`), `tools/emu.sh log` leer. Flugmodus: Alles außer Laden, Online-Karte und Update-Suche
 geht.
 
+Automatisch aufnehmen (11c): dieselbe Fahrt bei geschlossener App und nach einem Neustart; danach ausschalten: kein Dienst, kein Recht mehr
+nötig, von Hand geht alles weiter.
+
 ## Teil 6: Texte des Projekts
 - README: „in development“ durch eine kurze Einleitung ersetzen, Funktionen, „Planned“ streichen, Grenzen aktualisieren. **Es
   bleibt stehen**, dass Akkuverbrauch, Kartentempo auf einem Handy und eine echte Fahrt ungemessen sind.

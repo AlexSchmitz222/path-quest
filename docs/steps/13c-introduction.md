@@ -39,6 +39,7 @@ was ins Netz geht.** Nach einem Update zeigt sie nur, was neu ist.
 | `WELCOME` | App-Symbol | `welcome_text`, darunter **sichtbar** (nicht hinter „Mehr dazu“) `onboarding_welcome_privacy`, Sprache |
 | `KINDS` | `ic_road_variant` | vier Wegarten, alle an, mindestens eine; `onboarding_kinds_size`. Hardcore-Modus hier **nicht** erwähnen |
 | `LOCATION` | `ic_crosshairs_gps` | was aufgezeichnet wird; `PillButton` „Standort erlauben“ (`rememberLocationRequest`), nach der Zusage stattdessen `onboarding_location_ok` mit `ic_check_circle`. Ablehnen ist in Ordnung |
+| `AUTO` | `ic_record_circle_outline` | Schalter „Automatisch aufnehmen“, siehe unten; fehlt auf Geräten ohne Bewegungssensor |
 | `ROADS` | `ic_download` | Schalter „Wegedaten automatisch laden“, siehe unten |
 | `MAPS` | `ic_map` | `OnlineMapToggle`, aus |
 | `UPDATES` | `ic_update` | `UpdateToggle`, aus |
@@ -47,6 +48,11 @@ was ins Netz geht.** Nach einem Update zeigt sie nur, was neu ist.
 | `IMPORT` | `ic_import` | Import eines Backups (Karte 2 aus `BackupPage`) und `GpxImportCard`; nur, wenn noch nichts gesammelt ist (beim Öffnen einmal feststellen, damit der Schritt nach dem Import nicht verschwindet) |
 | `TIPS` | `ic_information_outline` | vier Tipps |
 | `DONE` | `ic_flag_outline` | `onboarding_done_text`, Zusammenfassung; jede Zeile führt zu ihrem Schritt |
+
+**`AUTO`:** Der Schalter steht bei `First` auf „An“, sonst auf `settings.autoRecord`, und ist wie bei `ROADS` nur ein Vorschlag. „Weiter“ mit
+„An“ fragt nach den Rechten (Ablauf aus 11c) und schaltet erst ein, wenn alle da sind; bei einem Nein bleibt es aus, und es geht trotzdem
+weiter. Wischen auf eine spätere Seite und „Überspringen“ fragen nichts und lassen die Einstellung unverändert. Die Bereitschaft beginnt erst
+nach der Einführung.
 
 **`ROADS`:** Der Schalter steht bei `First` auf „An“, sonst auf `settings.autoRoads`. Er ist nur ein Vorschlag im Zustand der
 Seite (`rememberSaveable`); gespeichert wird erst, wenn man **weitergeht** (Knopf oder Wischen auf eine spätere Seite).
@@ -74,9 +80,11 @@ sichtbar im Text.
 | `onboarding_kinds_size` | For each district you load about 1 MB once, whatever you choose. | Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst. |
 | `onboarding_location_title` | Your location | Dein Standort |
 | `onboarding_location_text` | The app only uses it while you record or look at your position on the map. It compares the recording with the map and keeps which roads you travelled, without time or order. | Die App nutzt ihn nur, solange du aufnimmst oder auf der Karte deinen Standort ansiehst. Sie vergleicht die Aufnahme mit der Karte und merkt sich, welche Wege du genommen hast, ohne Zeit und Reihenfolge. |
-| `onboarding_location_details` | Recording needs the precise location; Android asks for it. The app does not ask for the location in the background: a recording always starts with the app open and shows a notification until it ends. If road data is missing, points wait without their time of day until it is loaded, at most 30 days. Complete tracks are only kept if you switch that on in the settings. | Zum Aufnehmen braucht die App den genauen Standort; Android fragt danach. Den Standort im Hintergrund verlangt sie nicht: Eine Aufnahme beginnt immer bei offener App und zeigt eine Benachrichtigung, bis sie endet. Fehlen Wegedaten, warten Punkte ohne Uhrzeit, bis sie geladen sind, höchstens 30 Tage. Ganze Strecken bewahrt die App nur auf, wenn du das in den Einstellungen einschaltest. |
+| `onboarding_location_details` | Recording needs the precise location; Android asks for it. A running recording always shows a notification. The app only needs the location in the background if you choose automatic recording on the next page. If road data is missing, points wait without their time of day until it is loaded, at most 30 days. Complete tracks are only kept if you switch that on in the settings. | Zum Aufnehmen braucht die App den genauen Standort; Android fragt danach. Eine laufende Aufnahme zeigt immer eine Benachrichtigung. Den Standort im Hintergrund braucht die App nur, wenn du auf der nächsten Seite das automatische Aufnehmen wählst. Fehlen Wegedaten, warten Punkte ohne Uhrzeit, bis sie geladen sind, höchstens 30 Tage. Ganze Strecken bewahrt die App nur auf, wenn du das in den Einstellungen einschaltest. |
 | `onboarding_location_allow` | Allow location | Standort erlauben |
 | `onboarding_location_ok` | Location is allowed | Standort ist erlaubt |
+| `onboarding_auto_title` | Record automatically? | Automatisch aufnehmen? |
+| `onboarding_auto_text` | The app can start by itself when you set off, even when it is closed. A notification tells you every time. Android then asks for the location “all the time” and shows a quiet notification while the app waits. | Die App kann von selbst starten, wenn du aufbrichst, auch wenn sie geschlossen ist. Eine Benachrichtigung sagt es dir jedes Mal. Android fragt dafür nach dem Standort „immer“ und zeigt eine leise Benachrichtigung, solange die App wartet. |
 | `onboarding_roads_title` | Load road data? | Wegedaten laden? |
 | `onboarding_roads_text` | To know which roads you travelled, the app needs the road data of the district, about 1 MB each. If you like, it loads it by itself after a recording. GitHub then sees your IP address and which districts you load. Otherwise you load it yourself under “Regions”. | Um zu wissen, welche Wege du genommen hast, braucht die App die Wegedaten des Kreises, je etwa 1 MB. Auf Wunsch lädt sie sie nach einer Aufnahme selbst. GitHub sieht dann deine IP-Adresse und welche Kreise du lädst. Sonst lädst du sie selbst unter „Regionen“. |
 | `onboarding_maps_title` | Online maps? | Online-Karten? |
@@ -106,6 +114,8 @@ sichtbar im Text.
 | `sum_kinds` | You collect «%1$s». | Du sammelst «%1$s». |
 | `sum_location_on` | The location is «allowed». | Der Standort ist «erlaubt». |
 | `sum_location_off` | The location is «not allowed yet». Android asks when you record. | Der Standort ist «noch nicht erlaubt». Android fragt beim Aufnehmen. |
+| `sum_auto_on` | Recordings start «automatically». | Aufnahmen starten «automatisch». |
+| `sum_auto_off` | You start recordings «yourself». | Aufnahmen startest du «selbst». |
 | `sum_roads_on` | Road data is loaded «automatically». | Wegedaten werden «automatisch» geladen. |
 | `sum_roads_off` | You load road data «yourself». | Wegedaten lädst du «selbst». |
 | `sum_maps_on` / `sum_maps_off` | Online maps are «on». / Online maps are «off». | Online-Karten sind «an». / Online-Karten sind «aus». |
@@ -125,7 +135,7 @@ Sprache. „%1$s“ in `tip_shortcut` ist `shortcut_record_short` (11).
 
 ## Im Emulator ansehen
 1. **Frisch** (`tools/emu.sh fresh`): alles auf „Weiter“; danach in den Einstellungen prüfen: automatisch laden an, Karte und
-   Updates aus. Noch einmal frisch, sofort „Überspringen“: alle drei aus. Noch einmal frisch, bei `ROADS` ausschalten.
+   Updates aus. Noch einmal frisch, sofort „Überspringen“: alle aus, auch das automatische Aufnehmen. Noch einmal frisch, bei `ROADS` ausschalten.
 2. **Ohne Netz vor der Antwort:** frisch starten, `tools/emu.sh roads` laufen lassen und bis `ROADS` blättern: Der Rechner darf
    keine Anfrage sehen.
 3. **Update:** `versionName` und `CHANGELOG*.md` nur vorübergehend auf 0.2.0 mit einem erfundenen Abschnitt, darüber installieren
