@@ -11,6 +11,9 @@ import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.routequest.core.DataStore
 import io.github.alexschmitz222.routequest.core.Districts
 import io.github.alexschmitz222.routequest.core.Gain
+import io.github.alexschmitz222.routequest.core.MapArea
+import io.github.alexschmitz222.routequest.core.RecordingResult
+import io.github.alexschmitz222.routequest.core.RecordingSession
 import io.github.alexschmitz222.routequest.core.RoadBook
 import io.github.alexschmitz222.routequest.core.RoadLibrary
 import io.github.alexschmitz222.routequest.core.StorageException
@@ -23,8 +26,12 @@ import kotlinx.io.files.Path
 import org.maplibre.compose.map.DefaultMapRuntime
 import org.maplibre.compose.util.ExperimentalMaplibreComposeApi
 import java.io.File
+import java.io.IOException
 import java.net.URI
 import java.time.LocalDate
+import java.time.ZoneId
+
+private const val INTERRUPTED_MILLIS = 24 * 60 * 60_000L
 
 /** Holds what the pages and the recording service share. */
 class RouteQuestApp : Application() {
@@ -63,6 +70,16 @@ class RouteQuestApp : Application() {
     /** A change could not be stored; [MainScreen] says so until the user closes the message. */
     var writeFailed by mutableStateOf(false)
 
+    /** The tile or the shortcut asked to start a recording; the page "Record" takes it. */
+    var request by mutableStateOf(false)
+
+    /** Where the map is to move once. */
+    var mapTarget: MapArea? by mutableStateOf(null)
+
+    /** An interrupted recording is being finished; until then it cannot be resumed. */
+    var finishing by mutableStateOf(false)
+        private set
+
     /** Where the road data may be loaded from without asking again. */
     val agreedHost: String get() = settings.roadsHost ?: URI(BuildConfig.ROADS_URL).host
 
@@ -92,16 +109,47 @@ class RouteQuestApp : Application() {
         scope.launch {
             // Not during a recording: its waiting points must not be assigned before it is finished.
             if (!recording.active) {
+                finishInterrupted(savedBefore = System.currentTimeMillis() - INTERRUPTED_MILLIS)
                 celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
             }
             loader.automatic()
         }
     }
 
-    /** Confetti for what a change brought; package 12 adds the dialog. */
-    fun celebrate(gain: Gain) {
+    /**
+     * Finishes the interrupted recording if it was last saved before [savedBefore], as its own stop would have; null if there
+     * was none or it failed. On the main thread.
+     */
+    suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult? {
+        if (finishing) return null
+        finishing = true
+        try {
+            val open = read(null) { store.openRecording() } ?: return null
+            // Asked after the reading: a recording that has just started is not an interrupted one.
+            if (recording.active || open.savedMillis >= savedBefore) return null
+            val result = read(null) {
+                try {
+                    // It takes no more points, so it needs nothing that could wake it.
+                    RecordingSession.resume(
+                        store, book, districts, library, settings.kinds, settings.saveTracks, ZoneId.systemDefault(),
+                        canWake = false,
+                    )?.finish(System.currentTimeMillis())
+                } catch (e: IOException) {
+                    Log.w("RouteQuest", e.javaClass.simpleName)
+                    null
+                }
+            }
+            changes++
+            return result
+        } finally {
+            finishing = false
+        }
+    }
+
+    /** Confetti for what a change brought, a little also for a [kept] recording without that; package 12 adds the dialog. */
+    fun celebrate(gain: Gain, kept: Boolean = false) {
         if (gain.stickers.isNotEmpty() || gain.rank != null || gain.districts.isNotEmpty()) celebrations.big()
-        else if (gain.streets > 0) celebrations.small()
+        else if (gain.streets > 0 || kept) celebrations.small()
     }
 
     /** Package 12 passes the real rank; until then everyone is at the start. */

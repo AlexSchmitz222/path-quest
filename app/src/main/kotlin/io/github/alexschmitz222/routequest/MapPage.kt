@@ -34,8 +34,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.alexschmitz222.routequest.core.District
+import io.github.alexschmitz222.routequest.core.MapArea
 import io.github.alexschmitz222.routequest.core.MapDetail
 import io.github.alexschmitz222.routequest.core.MapJson
+import io.github.alexschmitz222.routequest.core.RoadFile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -47,6 +49,7 @@ import org.maplibre.spatialk.geojson.Position
 
 private const val POSITION_SECONDS = 5
 private const val POSITION_ZOOM = 15.0
+private const val TARGET_MARGIN = 0.1
 
 /** The start page: the map with what was collected and what is missing. */
 @Composable
@@ -93,6 +96,13 @@ fun MapPage(open: (Page) -> Unit) {
             camera[0] = it.center.latitude
             camera[1] = it.center.longitude
             camera[2] = it.zoom
+        }
+    }
+    val target = app.mapTarget
+    LaunchedEffect(state, target) {
+        if (target != null) {
+            view(state, target)
+            app.mapTarget = null
         }
     }
     // What the card says about a road is no longer true after a change.
@@ -229,4 +239,18 @@ private suspend fun view(state: MapState, district: District) {
         ),
     )
     if (state.cameraPosition.zoom < MapDetail.ROADS_FROM) state.animateCamera(CameraUpdate(zoom = MapDetail.ROADS_FROM.toDouble()))
+}
+
+/** Moves the map to [area], close enough to see its roads, but not closer than to the own position. */
+private suspend fun view(state: MapState, area: MapArea) {
+    val wide = area.wider(TARGET_MARGIN)
+    state.animateCameraToBounds(
+        BoundingBox(
+            Position(wide.west / RoadFile.E5, wide.south / RoadFile.E5),
+            Position(wide.east / RoadFile.E5, wide.north / RoadFile.E5),
+        ),
+    )
+    val zoom = state.cameraPosition.zoom
+    val limited = zoom.coerceIn(MapDetail.ROADS_FROM.toDouble(), POSITION_ZOOM)
+    if (limited != zoom) state.animateCamera(CameraUpdate(zoom = limited))
 }

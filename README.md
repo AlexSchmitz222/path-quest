@@ -7,17 +7,20 @@
 *German name: Streckensammler.* An Android app that collects the roads and paths you have travelled, by car, by train, by bicycle
 or on foot, and colours them on a map. Everything stays on the phone.
 
-**Status: in development, not usable yet.** The app starts and shows the map of the districts; loading road data, recording and
-progress are being built.
+**Status: in development, not released.** Loading road data, the map, recording and GPX work in the emulator; the progress
+page and the settings for recording are being built, and nothing has been tried on a phone yet.
 
 ## Features
 
 - Map of Germany: from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer
   the roads themselves.
+- Records your way with the screen off, saving battery while you stand still; afterwards you keep or discard what is new.
+  Quick start from the quick settings and the app icon.
+- Imports GPX files and shares stored tracks as GPX.
 - Works offline with the road network alone; an online map below it is optional.
 - Light, dark or in the colours of the system, in English and German. Confetti, sounds and vibration can each be turned off.
 
-Planned: recording with little battery use, progress by municipality, district and state, stickers and ranks, GPX.
+Planned: automatic recording, progress by municipality, district and state, stickers and ranks.
 
 ## Data and privacy
 

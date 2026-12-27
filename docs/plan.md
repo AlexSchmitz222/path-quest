@@ -17,7 +17,7 @@ sein.
 
 | Thema | Entscheidung |
 |---|---|
-| Name | Deutsch **Streckensammler**, Englisch **Route Quest** |
+| Name | Deutsch **Streckensammler**, Englisch **Path Quest** (entschieden am 27.12.2026; bis Paket 11a heißt noch alles „Route Quest“) |
 | Application ID | `io.github.alexschmitz222.routequest` |
 | Ordner | `~/Documents/Projects/Android/route-quest` (`route-atlas` ist nur noch ein Link darauf) |
 | Repos | `route-quest` (App) und `route-quest-roads` (nur Wegedaten, ODbL) |
@@ -447,6 +447,7 @@ gemessen und getestet. Straßen und Wege blieben dabei in allen 23 Kreisen unver
 | 9 | Sonnet, medium | Streckenliste und Detail, GPX-Import/-Export | Emulator | fertig |
 | 10 | Sonnet, high | Aufnahme-Dienst, Abgleich in Blöcken, Stillstand | GPX-Wiedergabe im Emulator | fertig |
 | 11 | Sonnet, medium | Seite „Aufnehmen“, Zusammenfassung, Kachel, Wiederaufnahme | Emulator | fertig |
+| 11a | Sonnet, medium | Umbenennen in „Path Quest“: App-ID, Pakete, Texte, Repo, Ordner | Tests und Emulator, kein alter Name mehr | fertig |
 | 11b | Opus, high | Automatisch aufnehmen: Beginn, Ende, Fortbewegungsart (`core/`) | Kerntests grün, Güte gemessen | fertig |
 | 11c | Sonnet, high | Automatisch aufnehmen: Bereitschaft, Rechte, Schalter, Benachrichtigungen | Emulator, auch nach Neustart | fertig |
 | 12 | Sonnet, medium | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | Emulator | fertig |
@@ -475,5 +476,6 @@ Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
 
 ## 11. Vor dem ersten Release
 
-- Name „Route Quest“ gründlich prüfen. Eine kurze Suche am 2026-12-25 fand keinen gleichnamigen Eintrag im Play Store.
+- Name „Path Quest“ gründlich prüfen, auch in den Markenregistern (noch nicht geschehen). Eine kurze Suche am 2026-12-27 fand keine
+  gleichnamige Android-App, nur ein kleines Browser- und Mac-Spiel „Path Quest“ auf itch.io und ähnlich benannte Spiele.
 - Kein Commit, Tag, Push, GitHub-Repo oder Release ohne ausdrückliche Bitte des Inhabers.

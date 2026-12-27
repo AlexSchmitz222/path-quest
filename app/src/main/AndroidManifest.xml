@@ -27,6 +27,18 @@
         <!-- Runs only while a recording does; the recording begins only while the app is visible. -->
         <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
 
+        <!-- In the quick settings; it only opens the app. Exported for the system alone, which holds the permission. -->
+        <service
+            android:name=".RecordingTile"
+            android:exported="true"
+            android:icon="@drawable/ic_map_marker_path"
+            android:label="@string/tile_record"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- The launcher entry: MainActivity normally, with "Rank as app icon" exactly one of IconRank0..6. Never rename them, or
              the icon vanishes from home screens. Intents inside the app go to AppActivity, an alias may be switched off. -->
         <activity-alias android:name=".MainActivity" android:targetActivity=".AppActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/ic_launcher">
@@ -34,48 +46,56 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank0" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank0">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank1" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank1">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank2" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank2">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank3" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank3">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank4" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank4">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank5" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank5">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias android:name=".IconRank6" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_rank6">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
 
         <!-- Hands a shared track to the app the user picks, and nothing else. -->

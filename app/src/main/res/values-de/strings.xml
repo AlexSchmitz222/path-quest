@@ -231,4 +231,38 @@
     <string name="recording_stop">Stopp</string>
     <string name="recording_ended">Aufnahme beendet, weil du 2 Stunden nicht unterwegs warst.</string>
     <string name="recording_done">Aufnahme fertig. Tippe, um zu sehen, was neu ist.</string>
+
+    <string name="record_start">Aufnahme starten</string>
+    <string name="record_time">Dauer</string>
+    <string name="record_speed">Tempo</string>
+    <string name="record_no_reception">Warte auf Empfang. Tunnel werden nachträglich ergänzt.</string>
+    <string name="record_train_tip">Am Fenster ist der Empfang besser.</string>
+    <string name="record_interrupted">Eine Aufnahme wurde unterbrochen.</string>
+    <string name="record_resume">Fortsetzen</string>
+    <string name="record_finish">Beenden</string>
+    <string name="record_too_short">Zu kurz, es wurde nichts gesammelt.</string>
+    <string name="record_no_notifications">Ohne Benachrichtigungen kannst du die Aufnahme nur in der App stoppen.</string>
+    <string name="record_failed">Die Aufnahme konnte nicht gestartet werden.</string>
+    <string name="summary_title">Deine letzte Aufnahme</string>
+    <string name="summary_travelled">%1$s unterwegs</string>
+    <string name="summary_new">%1$s neue Wege</string>
+    <string name="summary_nothing_new">Diesmal keine neuen Wege.</string>
+    <plurals name="summary_streets">
+        <item quantity="one">%d Straße fertig</item>
+        <item quantity="other">%d Straßen fertig</item>
+    </plurals>
+    <string name="summary_district">%1$s ist abgeschlossen</string>
+    <plurals name="summary_stickers">
+        <item quantity="one">%d neue Plakette</item>
+        <item quantity="other">%d neue Plaketten</item>
+    </plurals>
+    <string name="rank_reached">Neuer Rang: %1$s</string>
+    <string name="summary_keep">Behalten</string>
+    <string name="summary_map">Auf der Karte ansehen</string>
+    <string name="summary_discard">Verwerfen</string>
+    <string name="summary_discard_title">Aufnahme verwerfen?</string>
+    <string name="summary_discard_text">Ihre neuen Wege und ihre Strecke werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="summary_auto_keep">Nach 24 Stunden oder mit der nächsten Aufnahme wird sie von selbst behalten.</string>
+    <string name="shortcut_record_short">Aufnahme starten</string>
+    <string name="tile_record">Aufnahme</string>
 </resources>

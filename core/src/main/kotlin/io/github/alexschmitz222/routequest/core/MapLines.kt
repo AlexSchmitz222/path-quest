@@ -31,6 +31,15 @@ data class MapArea(val south: Int, val west: Int, val north: Int, val east: Int)
             floor(south * RoadFile.E5).toInt(), floor(west * RoadFile.E5).toInt(),
             ceil(north * RoadFile.E5).toInt(), ceil(east * RoadFile.E5).toInt(),
         )
+
+        /** The smallest part with all of [lines]; null without any. */
+        fun around(lines: Collection<Line>): MapArea? {
+            val points = lines.flatMap { it.e5.chunked(2) }
+            if (points.isEmpty()) return null
+            return MapArea(
+                points.minOf { it[0] }, points.minOf { it[1] }, points.maxOf { it[0] }, points.maxOf { it[1] },
+            )
+        }
     }
 }
 

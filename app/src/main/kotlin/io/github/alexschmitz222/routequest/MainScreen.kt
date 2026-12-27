@@ -53,6 +53,7 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     val app = LocalContext.current.app
     val tick = rememberTick()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { app.opened() }
+    // The page "Record" takes [RouteQuestApp.request]; it must be open for that.
     LaunchedEffect(requested) {
         if (requested != null) {
             open(requested)
@@ -82,7 +83,8 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                         Page.SETTINGS -> SettingsPage(back)
                         Page.REGIONS -> RegionsPage(back)
                         Page.TRACKS -> TracksPage(back)
-                        // Filled by the packages 11 and 12.
+                        Page.RECORD -> RecordPage(open)
+                        // Filled by package 12.
                         else -> SubPage(
                             stringResource(page.title), back.takeIf { !page.tab },
                             actions = {

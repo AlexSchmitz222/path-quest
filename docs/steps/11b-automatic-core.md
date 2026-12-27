@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Paket 11b: Automatisch aufnehmen, die Regeln (`core/`)
 
-**Modell:** Opus 5.6, Effort high. **Vorher nötig:** 11. **Danach:** 11c (Dienst, Rechte, Oberfläche). **Lies nur** diese Datei,
+**Modell:** Opus 5.6, Effort high. **Vorher nötig:** 11a. **Danach:** 11c (Dienst, Rechte, Oberfläche). **Lies nur** diese Datei,
 `CLAUDE.md`, `docs/api.md`, `Recorder.kt`, `RecordingSession.kt`, `Collector.kt`, `Matcher.kt`, `Tracks.kt`, `UserData.kt`,
 `UserDataJson.kt`, `RoadBook.kt` (nur `wait` und das Abgleichen wartender Teile), `MatchReport.kt` und die Tests dazu.
 

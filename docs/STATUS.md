@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** **Paket 11** (`docs/steps/11-record-page.md`) mit **Sonnet**, Effort medium, neue Sitzung.
+**Als Nächstes:** Paket 11 committen, dann **Paket 11a** (`docs/steps/11a-rename.md`) mit **Sonnet**, Effort medium, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -22,7 +22,8 @@
 | 9 | Strecken, GPX-Import und -Export | fertig |
 | 10 | Aufnahme (Effort high) | fertig |
 | – | Review von 10 mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben | fertig |
-| 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | **als Nächstes** |
+| 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | fertig |
+| 11a | Umbenennen in „Path Quest“ (`docs/steps/11a-rename.md`), Sonnet, Effort medium; erst wenn 11 committet ist | **als Nächstes** |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | offen |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | offen |
 | – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
@@ -42,8 +43,17 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   Empfang endet deshalb nach 2 h, obwohl `recording_ended` von fehlender Bewegung spricht.
 - **Ohne Bewegungssensor**, oder wenn er sich nicht einschalten lässt, gibt es keine Pause (nichts könnte sie beenden).
 - **Strecken speichern** nur über `app.saveTracks(on)` ändern: Ausschalten gilt sofort, Einschalten ab der nächsten Aufnahme.
-- **Für Paket 11:** `RecordingSession.start` ersetzt eine unterbrochene Aufnahme. Die Seite muss vorher Fortsetzen oder Beenden
-  anbieten. Eine beschädigte `recording.json` verhindert jeden Start, bis Paket 13 „Beiseitelegen“ bringt.
+
+## Seite „Aufnehmen“ (11): offen für den Inhaber oder ein Review
+- **Fremde Apps können eine Aufnahme starten:** `AppActivity` ist exportiert, `ACTION_RECORD` nimmt sie von jedem an. Sichtbar (App
+  vorne, Benachrichtigung) und nur mit erteilten Rechten. Abhilfe wäre ein nicht exportierter Alias als Ziel für Kachel und
+  Verknüpfung; nicht umgesetzt, weil das Paket `AppActivity` als Ziel nennt.
+- **Karte bei langen Fahrten:** „Auf der Karte ansehen“ geht nicht unter Zoom 10 (darunter gibt es keine Wege). Ist die Fahrt
+  größer als der Bildschirm dort (etwa 20 × 45 km), sieht man nur die Mitte; bei Rundfahrten kann sie leer sein.
+- **Ein einzelner Punkt ohne Wegedaten** gilt nicht als „zu kurz“: Er wartet, und es erscheint eine Zusammenfassung (`core/`, 10).
+- Ein Absturz in den ersten 5 Minuten, ohne Stillstand, verliert die ganze Aufnahme (so in 10 festgelegt).
+- `RecordingService` setzt `problem` nicht mehr, wenn das Beenden scheitert: Die Seite hätte „konnte nicht gestartet werden“ gesagt.
+- Bei 200 % Schrift trennt die untere Leiste „Aufneh-men“ (bestand schon vorher, für 14).
 
 ## Für Opus zum Ansehen: Schreibfehler beim Speichern
 `DataStore` wirft dafür `StorageException(failedWrite = true)`; die App zeigt `road_no_space`.
@@ -58,6 +68,8 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   Schreibfehler (nur Umbenennen und Löschen einer Strecke); frische Installation.
 
 ## Noch nicht geprüft
+- Seite „Aufnehmen“ (11): TalkBack nicht angehört, Vibration und Konfetti nicht wahrgenommen, Android 10 und 17, nur ungefährer
+  Standort, Verknüpfung nur per Intent und `dumpsys` (nicht über das lange Drücken am Symbol), Kachel bei gesperrtem Bildschirm.
 - Wegedaten laden: im Emulator nur vom Rechner (`tools/emu.sh roads`), kein echter Server, keine Weiterleitung.
 - Seite „Regionen“: „Aktualisieren“ bei neuer Fassung, „Alle laden“, „Jetzt löschen“ der wartenden Punkte und TalkBack nicht
   angesehen. Automatisches Laden mit importierten, simulierten Fahrten geprüft; mit Aufnahmen in 10.

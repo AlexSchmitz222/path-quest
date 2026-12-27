@@ -45,6 +45,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** Load road data by itself when waiting points need it. */
     var autoRoads: Boolean by flag("auto_roads")
 
+    /** Notifications are asked for once, before the first recording. */
+    var askedNotifications: Boolean by flag("asked_notifications")
+
     /** The host of the road data the user last agreed to; null is the one the app was built with. */
     var roadsHost: String? by stored("roads_host", null, { it.ifEmpty { null } }, { it.orEmpty() })
 

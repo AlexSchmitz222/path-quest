@@ -231,4 +231,38 @@
     <string name="recording_stop">Stop</string>
     <string name="recording_ended">Recording ended, because you did not move for 2 hours.</string>
     <string name="recording_done">Recording finished. Tap to see what is new.</string>
+
+    <string name="record_start">Start recording</string>
+    <string name="record_time">Duration</string>
+    <string name="record_speed">Speed</string>
+    <string name="record_no_reception">Waiting for reception. Tunnels are filled in later.</string>
+    <string name="record_train_tip">Reception is better at the window.</string>
+    <string name="record_interrupted">A recording was interrupted.</string>
+    <string name="record_resume">Continue</string>
+    <string name="record_finish">Finish</string>
+    <string name="record_too_short">Too short, nothing was collected.</string>
+    <string name="record_no_notifications">Without notifications you cannot stop the recording from outside the app.</string>
+    <string name="record_failed">The recording could not be started.</string>
+    <string name="summary_title">Your last recording</string>
+    <string name="summary_travelled">%1$s travelled</string>
+    <string name="summary_new">%1$s of new roads</string>
+    <string name="summary_nothing_new">No new roads this time.</string>
+    <plurals name="summary_streets">
+        <item quantity="one">%d street finished</item>
+        <item quantity="other">%d streets finished</item>
+    </plurals>
+    <string name="summary_district">%1$s is complete</string>
+    <plurals name="summary_stickers">
+        <item quantity="one">%d new sticker</item>
+        <item quantity="other">%d new stickers</item>
+    </plurals>
+    <string name="rank_reached">New rank: %1$s</string>
+    <string name="summary_keep">Keep</string>
+    <string name="summary_map">View on the map</string>
+    <string name="summary_discard">Discard</string>
+    <string name="summary_discard_title">Discard this recording?</string>
+    <string name="summary_discard_text">Its new roads and its track are deleted. This cannot be undone.</string>
+    <string name="summary_auto_keep">It is kept by itself after 24 hours or with the next recording.</string>
+    <string name="shortcut_record_short">Start recording</string>
+    <string name="tile_record">Recording</string>
 </resources>

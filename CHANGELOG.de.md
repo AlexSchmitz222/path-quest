@@ -23,5 +23,9 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   auf Wunsch ohne die 200 m um Start und Ziel (vorausgewählt).
 - Lässt sich etwas nicht speichern, weil der Speicher voll ist, sagt die App das, statt abzustürzen.
 - Aufnahme: sammelt auch bei ausgeschaltetem Bildschirm, spart im Stillstand Akku, endet nach 2 Stunden ohne Bewegung von selbst
-  und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft. Die Seite zum Starten folgt.
+  und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
+- Seite „Aufnehmen“: Fortbewegungsart wählen, starten, Länge, Dauer und Tempo verfolgen, stoppen. Danach zeigt eine
+  Zusammenfassung, was neu ist: behalten, auf der Karte ansehen oder verwerfen. Eine unterbrochene Aufnahme lässt sich
+  fortsetzen oder beenden.
+- Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol.
 - Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.

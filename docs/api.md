@@ -152,7 +152,7 @@ enum class MapDetail(val from: Int) { DISTRICTS, COLLECTED, MAJOR_STREETS, STREE
 object MapJson { const val EMPTY; fun districts(districts, state: (District) -> String): String; fun lines(lines: List<List<Int>>): String; fun point(lat, lon): String }
 
 // MapLines.kt: what the map draws close up; lines are like Line.e5
-data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double) } }
+data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double); fun around(lines: Collection<Line>): MapArea? } }
 object MapLines {
     const val MARGIN, MAX_LINES
     fun metersPerDp(zoom, lat): Double;  fun tolerance(zoom, lat): Double   // metres
@@ -232,7 +232,9 @@ class RouteQuestApp : Application {   // context.app
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var writeFailed: Boolean; val agreedHost: String
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or writeFailed
-    fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain)
+    fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
+    var request: Boolean; var mapTarget: MapArea?   // tile or shortcut asked to record; the map moves there once
+    val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread
 }
 object RoadServerHttp : RoadServer
 class RoadLoader(app) {   // main thread; queue, progress, problem, failed and searching are Compose state
@@ -241,9 +243,10 @@ class RoadLoader(app) {   // main thread; queue, progress, problem, failed and s
     fun refreshIndex();  fun automatic();  fun keep(district: String);  fun delete(district: String)
 }
 RegionsPage(onBack);  problemText(problem: RoadProblem): Int
+RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost }
+    autoRoads, roadsHost, askedNotifications }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; fun latestTag(): String? }   // blocks
@@ -276,18 +279,20 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 // TracksPage.kt, TrackPage.kt, GpxImport.kt
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
 GpxImportCard()   // all of the import; package 13 shows it again
+MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
 class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement); fun cancel() }
 
 // ShareFile.kt, SafeStart.kt
 fun Context.shareIntent(name, type, text): Intent   // file in cacheDir/share; throws IOException
 fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(intent);  ActivityResultLauncher<I>.launchSafely(context, input)
 
-// RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page
+// RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.ACTION_RECORD
+// starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications)
 class RecordingService { companion object { fun start(context, resume: Boolean = false);  fun stop(context) } }   // start: app visible
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
     val active; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
-    val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set
+    val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start
     var watched: Boolean   // the page "Record" is visible: no batching
 }
 MainScreen(requested: Page?, onRequested: () -> Unit)

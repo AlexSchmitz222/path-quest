@@ -28,7 +28,7 @@ class AppActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) requested = pageOf(intent)
+        if (savedInstanceState == null) receive(intent)
         setContent {
             val settings = app.settings
             // The clock and the other symbols of the system follow the theme of the app, not the one of the system.
@@ -43,7 +43,7 @@ class AppActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        requested = pageOf(intent)
+        receive(intent)
     }
 
     override fun onStart() {
@@ -56,11 +56,27 @@ class AppActivity : ComponentActivity() {
         super.onStop()
     }
 
-    // The activity is exported: anything but the name of a page is ignored.
-    private fun pageOf(intent: Intent): Page? =
-        intent.getStringExtra(EXTRA_PAGE)?.let { name -> Page.entries.firstOrNull { it.name == name } }
+    private fun receive(intent: Intent) {
+        requested = pageOf(intent)
+        // The list of recent apps sends the old intent again: that must not start a recording.
+        if (intent.action == ACTION_RECORD && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            app.request = true
+        }
+    }
+
+    // The activity is exported: anything but these actions and the name of a page is ignored.
+    private fun pageOf(intent: Intent): Page? = when (intent.action) {
+        ACTION_RECORD, ACTION_SHOW_RECORDING -> Page.RECORD
+        else -> intent.getStringExtra(EXTRA_PAGE)?.let { name -> Page.entries.firstOrNull { it.name == name } }
+    }
 
     companion object {
         const val EXTRA_PAGE = "page"
+
+        /** Opens the page "Record" and starts a recording; res/xml/shortcuts.xml names it too. */
+        const val ACTION_RECORD = "io.github.alexschmitz222.routequest.action.RECORD"
+
+        /** Only opens the page. */
+        const val ACTION_SHOW_RECORDING = "io.github.alexschmitz222.routequest.action.SHOW_RECORDING"
     }
 }

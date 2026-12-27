@@ -39,21 +39,6 @@ internal fun DesignGallery() {
         RankView(rank, share, "140 km collected", "120 km to go".takeIf { rank < 6 }, shown, { shown = it })
         // Until the recording settings exist.
         PillButton("Save tracks: ${app.settings.saveTracks}", { app.saveTracks(!app.settings.saveTracks) })
-        // Until the page "Record" exists (package 11).
-        val context = LocalContext.current
-        val recording = app.recording
-        PillButton("Start recording", {
-            scope.launch {
-                // An interrupted one is resumed, so that this can be tried too.
-                val interrupted = app.read(null) { app.store.openRecording() } != null
-                RecordingService.start(context, resume = interrupted)
-            }
-        })
-        PillButton("Stop recording", { RecordingService.stop(context) })
-        Text(
-            "active ${recording.active}, ${recording.phase}, ${recording.meters.toInt()} m, ${recording.seconds} s, " +
-                "reception ${recording.reception}, problem ${recording.problem}, result ${recording.result}",
-        )
         // Something to look at on the map; needs the roads of Miesbach (09182) and Munich (09162).
         PillButton("Collect a sample", {
             scope.launch {

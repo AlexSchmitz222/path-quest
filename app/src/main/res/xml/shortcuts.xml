@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- At the app icon. Every launcher entry of the manifest names this file. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="record"
+        android:icon="@drawable/ic_record_circle_outline"
+        android:shortcutShortLabel="@string/shortcut_record_short">
+        <intent
+            android:action="io.github.alexschmitz222.routequest.action.RECORD"
+            android:targetClass="io.github.alexschmitz222.routequest.AppActivity"
+            android:targetPackage="io.github.alexschmitz222.routequest" />
+    </shortcut>
+</shortcuts>

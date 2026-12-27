@@ -32,6 +32,14 @@ class MapLinesTest {
         assertTrue(area.wider(0.25) !in area)
     }
 
+    @Test fun `the area around lines`() {
+        assertEquals(null, MapArea.around(emptyList()))
+        assertEquals(
+            MapArea(10, -5, 40, 30),
+            MapArea.around(listOf(Line(RoadKind.STREET, listOf(10, 30, 20, 0)), Line(RoadKind.PATH, listOf(40, -5)))),
+        )
+    }
+
     @Test fun `a straight road is one line`() {
         assertEquals(1, MapLines.collected(straight(20), everywhere, 5.0).size)
     }

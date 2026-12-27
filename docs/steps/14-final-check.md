@@ -67,7 +67,7 @@ nötig, von Hand geht alles weiter.
 Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
 1. Review mit Opus, Effort xhigh: Dienst, Rechte, Datenschutz, Speicher.
 2. Eine echte Fahrt, dabei Akku und Kartentempo auf einem Handy ansehen.
-3. Name „Route Quest“ gründlich prüfen (Plan, Abschnitt 11).
+3. Name „Path Quest“ gründlich prüfen (Plan, Abschnitt 11).
 4. Repo `route-quest-roads` mit Index und allen Kreisen veröffentlichen: ohne es lädt der Release-Bau keine Wegedaten.
 5. Repo `route-quest`, Version 0.1.0, Tag, Release.
 

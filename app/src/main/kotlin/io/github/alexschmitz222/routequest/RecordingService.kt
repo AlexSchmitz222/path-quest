@@ -410,8 +410,8 @@ class RecordingService : Service() {
         val result = guarded { open.finish(now()) }
         main.post {
             app.recording.result = result
-            // The open recording stays as far as it was saved, to be resumed.
-            if (result == null) app.recording.problem = RecordingProblem.FAILED else app.changes++
+            // Without a result the open recording stays as far as it was saved, to be resumed; [problem] is about starting.
+            if (result != null) app.changes++
             if (why == End.UNMOVED) {
                 finished(R.string.recording_ended)
             } else if (why == End.NOTIFICATION && !app.visible && result == RecordingResult.PENDING) {
@@ -473,7 +473,7 @@ class RecordingService : Service() {
             .setSmallIcon(R.drawable.ic_map_marker_path)
             .setContentTitle(localized.getString(title))
             .setContentText(localized.getString(movementName(movement)))
-            .setContentIntent(openApp(0, page = null))
+            .setContentIntent(openApp(0))
             .addAction(R.drawable.ic_stop, localized.getString(R.string.recording_stop), stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -492,16 +492,16 @@ class RecordingService : Service() {
             .setContentTitle(localized.getString(R.string.app_name))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setContentIntent(openApp(1, Page.RECORD))
+            .setContentIntent(openApp(1))
             .setAutoCancel(true)
             .build()
         notifications.notify(NOTIFICATION_FINISHED, notification)
     }
 
-    private fun openApp(request: Int, page: Page?): PendingIntent {
+    private fun openApp(request: Int): PendingIntent {
         val intent = Intent(this, AppActivity::class.java)
+            .setAction(AppActivity.ACTION_SHOW_RECORDING)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        if (page != null) intent.putExtra(AppActivity.EXTRA_PAGE, page.name)
         return PendingIntent.getActivity(this, request, intent, FLAGS)
     }
 

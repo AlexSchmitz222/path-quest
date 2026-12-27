@@ -275,15 +275,15 @@ private fun Report(report: ImportReport) {
             R.string.gpx_result, Measures.length(result.gain.meters, locale), Measures.length(result.meters, locale),
         ),
     )
-    Waiting(result.waiting)
+    MissingRoads(result.waiting)
     val skipped = report.notes.skippedPoints
     if (skipped > 0) InfoRow(R.drawable.ic_information_outline, pluralStringResource(R.plurals.gpx_skipped, skipped, skipped))
     if (report.notes.routes > 0) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.gpx_routes))
 }
 
-/** The districts of this import whose road data is still missing, with a button that loads them. */
+/** Those of [districts] whose road data is still missing, with a button that loads them. */
 @Composable
-private fun Waiting(districts: Set<String>) {
+internal fun MissingRoads(districts: Set<String>) {
     val app = LocalContext.current.app
     val missing by produceState(emptySet<String>(), districts, app.changes) {
         value = app.read(value) { app.book.needed().intersect(districts) }
