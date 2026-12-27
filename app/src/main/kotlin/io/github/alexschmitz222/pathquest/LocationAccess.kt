@@ -6,6 +6,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationManager
 import android.net.Uri
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
@@ -31,14 +34,41 @@ import kotlinx.coroutines.flow.callbackFlow
 
 enum class LocationAccess { PRECISE, APPROXIMATE, NONE }
 
-fun Context.locationAccess(): LocationAccess {
-    fun granted(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
-    return when {
-        granted(Manifest.permission.ACCESS_FINE_LOCATION) -> LocationAccess.PRECISE
-        granted(Manifest.permission.ACCESS_COARSE_LOCATION) -> LocationAccess.APPROXIMATE
-        else -> LocationAccess.NONE
-    }
+fun Context.locationAccess(): LocationAccess = when {
+    granted(Manifest.permission.ACCESS_FINE_LOCATION) -> LocationAccess.PRECISE
+    granted(Manifest.permission.ACCESS_COARSE_LOCATION) -> LocationAccess.APPROXIMATE
+    else -> LocationAccess.NONE
 }
+
+private fun Context.granted(permission: String) =
+    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+/** The debug build pretends to have one: the emulator has none. */
+fun Context.hasMotionSensor(): Boolean = BuildConfig.DEBUG ||
+    getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) != null
+
+/** Whether the app may tell that a recording began by itself. */
+private fun Context.canTellStart(): Boolean {
+    val notifications = NotificationManagerCompat.from(this)
+    // Unknown before the service has run once: then only the app as a whole can be blocked.
+    val channel = notifications.getNotificationChannelCompat(STARTED_CHANNEL)
+    return notifications.areNotificationsEnabled() && channel?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+}
+
+/** What automatic recording lacks, in the order it is asked for. */
+enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS }
+
+/** The first thing missing for automatic recording; null if nothing is. */
+fun Context.autoNeed(): AutoNeed? = when {
+    !hasMotionSensor() -> AutoNeed.SENSOR
+    locationAccess() != LocationAccess.PRECISE -> AutoNeed.LOCATION
+    !canTellStart() -> AutoNeed.NOTIFICATIONS
+    !granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION) -> AutoNeed.ALWAYS
+    else -> null
+}
+
+/** Switched on and nothing missing. */
+fun Context.autoAllowed(): Boolean = app.settings.autoRecord && autoNeed() == null
 
 /** Whether the satellite receiver is switched on. */
 fun Context.receiverOn(): Boolean =

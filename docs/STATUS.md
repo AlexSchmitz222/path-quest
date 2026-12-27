@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **11c** (`docs/steps/11c-automatic-app.md`) mit **Sonnet**, Effort high, neue Sitzung.
+**Als Nächstes:** das **Review von 11c** (`docs/steps/11c-review.md`) mit **Opus**, Effort xhigh, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -26,8 +26,8 @@
 | 11a | Umbenannt in „Path Quest“, auch der Projektordner; `route-quest` und `route-atlas` sind nur noch Links darauf | fertig |
 | – | Offene Punkte aus 11 und Speicherfehler, mit **Opus**; Ergebnis im Abschnitt unten | fertig |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | fertig |
-| 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | **als Nächstes** |
-| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku; dazu die offenen Punkte aus 11b (`docs/steps/11c-review.md`) | offen |
+| 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | fertig |
+| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku; dazu die offenen Punkte aus 11b (`docs/steps/11c-review.md`) | **als Nächstes** |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
 | 12b | Bild teilen, Widget | offen |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
@@ -45,17 +45,19 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Ohne Bewegungssensor**, oder wenn er sich nicht einschalten lässt, gibt es keine Pause (nichts könnte sie beenden).
 - **Strecken speichern** nur über `app.saveTracks(on)` ändern: Ausschalten gilt sofort, Einschalten ab der nächsten Aufnahme.
 
-## Automatisch aufnehmen: was 11c wissen muss
-- **Art wechselt:** `recorder.movement` kann sich bei einer automatischen Aufnahme mit jedem Punkt ändern. Der Dienst muss dann den Abstand
-  der Messungen neu anfordern (`Accuracy.seconds`).
-- **Ende:** Automatisch gibt es kein `PAUSED`, sondern gleich `ENDED`; `recorder.moved` bewirkt nichts mehr, sobald ein Punkt da war.
-- **`AutoStart`:** Empfänger nur in `PROBING` an. In `WAITING` ist kein Wecker nötig: Meldungen des Sensors während der Ruhe werden
-  verschluckt, der Sensor darf sofort wieder gestellt werden. Punkte von vor der Suche zählen nicht. `add` verlangt 200 m Abstand zu den ersten
-  **zwei** Punkten, weil auch der erste der Ausreißer sein kann.
-- **`OpenRecording`** hat neben `automatic` auch `metersBy` (Meter je Art), sonst wüsste eine Strecke nach einem Absturz ihre Hauptart nicht.
-- **Offene Art:** Ohne Wegedaten bleibt sie bei schnellen Teilen offen (`Waiting.movement` = `null`). Die gespeicherte Strecke trägt dann „Auto“,
-  auch wenn der spätere Abgleich „Bahn“ ergibt.
-- **Umstieg:** Das Wegstück, auf dem jemand ein- oder aussteigt, kann fehlen (rund 50 m).
+## Automatisch aufnehmen: was gilt (11c)
+- **Ein Dienst** für Bereitschaft, Suche und Aufnahme (`RecordingService`). Alles läuft über `stand()`: Schalter an und nichts fehlt
+  (`autoAllowed`) → Bereitschaft, sonst kein Dienst. Gestellt beim Einschalten, beim Öffnen der App, nach Neustart, Update und
+  wenn Android den Dienst neu startet.
+- **Ausschalten** beendet eine laufende automatische Aufnahme sofort (sie bleibt als „letzte Aufnahme“); eine von Hand läuft weiter.
+- **Unterbrochene automatische** Aufnahmen beendet `finishInterrupted` immer, auch beim Öffnen der App.
+- **Wegedaten** lädt die App nur noch, wenn sie nach einer Aufnahme sichtbar ist (`MainScreen`), auch nach einer von Hand.
+- **Gesperrter Kanal** `recording_started`: Die Bereitschaft endet erst beim nächsten Auslösen oder Öffnen.
+- **Offene Art:** Ohne Wegedaten bleibt sie bei schnellen Teilen offen; die gespeicherte Strecke trägt dann „Auto“, auch wenn der
+  spätere Abgleich „Bahn“ ergibt. Das Wegstück beim Umsteigen kann fehlen (rund 50 m).
+- **13c:** Während der Einführung darf keine Bereitschaft laufen; noch gibt es dafür keine Abfrage.
+- **Emulator:** kein Bewegungssensor. Der Debug-Build tut so (`hasMotionSensor`); auslösen mit `tools/emu.sh move` oder
+  „Pretend to move“ in der Design-Galerie.
 
 ## Was seit dem Ansehen von 11 gilt
 - **Start von außen:** Nur der nicht exportierte `activity-alias` `.StartRecording` startet eine Aufnahme (Kachel, Verknüpfung);
@@ -73,7 +75,11 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Das bleibt so.
 
 ## Noch nicht geprüft
-- Automatisch aufnehmen (11b): nur Tests und simulierte Fahrten. Alle Schwellen in `AutoStart` und `MovementGuess` sind geschätzt oder
+- Offene und zu klärende Punkte aus 11c für das Review: `docs/steps/11c-review.md`, Abschnitt „11c: ansehen“.
+- Automatisch aufnehmen (11c): kein Handy. Akku in Bereitschaft, wie schnell der echte Bewegungssensor meldet, ob das Gerät nach
+  seinem Signal lange genug wach bleibt, Handys, deren Hersteller Dienste beenden, Android 10, TalkBack, Sperrbildschirm.
+  Das Konfetti für die von selbst behaltene Aufnahme beim nächsten Öffnen nicht wahrgenommen.
+- Automatisch aufnehmen (11b): nur Tests, simulierte Fahrten und der Emulator. Alle Schwellen in `AutoStart` und `MovementGuess` sind geschätzt oder
   an der Simulation eingestellt; echte Fahrten, Straßenbahnen im Straßenverkehr und Rechenzeit auf einem Handy fehlen. Im Speicher liegen bis zu
   drei Wegenetze gleichzeitig (München zusammen rund 60 MB, vorher höchstens 33).
 - Seite „Aufnehmen“ (11): TalkBack nicht angehört, Vibration und Konfetti nicht wahrgenommen, Android 10 und 17, nur ungefährer

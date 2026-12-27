@@ -19,6 +19,7 @@ Usage: tools/emu.sh COMMAND
   log              crashes and errors of the app since the last "log"
   roads            serve ~/.cache/path-quest/oby as road data for the debug app (runs until Ctrl+C)
   gps FILE [SPEED] play the points of a GPX file as the position, SPEED times faster (default 1)
+  move             pretend that the motion sensor noticed movement (debug build; the emulator has no sensor)
   adb ARGS         anything else
 TEXT
 }
@@ -30,7 +31,7 @@ pidfile=build/emulator.pid
 adb() { "$sdk/platform-tools/adb" -s "emulator-$port" "$@"; }
 
 case "${1:-}" in
-    install | fresh | open | shot | ui | tap | back | log | gps | adb)
+    install | fresh | open | shot | ui | tap | back | log | gps | move | adb)
         # Some adb commands would wait for a missing device forever.
         [ "$(adb get-state 2>/dev/null)" = device ] || { echo "no emulator: run tools/emu.sh start" >&2; exit 1; } ;;
 esac
@@ -83,6 +84,7 @@ PY
         adb logcat -c ;;
     roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/path-quest/oby" ;;
     gps) python3 tools/play_gpx.py "$port" "${2:?GPX file}" "${3:-1}" ;;
+    move) adb shell am broadcast -n "$app/.PretendMoveReceiver" | grep -E 'completed|Error' ;;
     adb) shift; adb "$@" ;;
     *) usage; exit 2 ;;
 esac

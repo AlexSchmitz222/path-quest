@@ -16,6 +16,9 @@ enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {
     var active by mutableStateOf(false)
         internal set
+    /** It began by itself. */
+    var automatic by mutableStateOf(false)
+        internal set
     var phase by mutableStateOf(RecordingPhase.RUNNING)
         internal set
     var movement: Movement? by mutableStateOf(null)

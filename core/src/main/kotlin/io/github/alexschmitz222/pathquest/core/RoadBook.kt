@@ -9,6 +9,12 @@ data class Gain(
     val stickers: List<Sticker> = emptyList(), val rank: Int? = null,
 ) {
     val empty: Boolean get() = meters <= 0 && streets == 0 && districts.isEmpty() && stickers.isEmpty() && rank == null
+
+    /** Both together, [other] being the later one. */
+    operator fun plus(other: Gain) = Gain(
+        meters + other.meters, streets + other.streets, districts + other.districts, stickers + other.stickers,
+        other.rank ?: rank,
+    )
 }
 
 /** [meters]: length of the track after filtering. [waiting]: districts whose road data is missing. */

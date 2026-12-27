@@ -63,8 +63,11 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
             onRequested()
         }
     }
-    // What a recording left waiting is matched or loaded once it is over; at the start ON_START does it.
-    LaunchedEffect(app) { snapshotFlow { app.recording.active }.drop(1).collect { active -> if (!active) app.opened() } }
+    // What a recording left waiting is matched or loaded once it is over; at the start ON_START does it. Not in the
+    // background: road data is only loaded while the app is on the screen.
+    LaunchedEffect(app) {
+        snapshotFlow { app.recording.active }.drop(1).collect { active -> if (!active && app.visible) app.opened() }
+    }
     // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
     Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
         Scaffold(

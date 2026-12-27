@@ -204,7 +204,7 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
 }   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
-data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean }
+data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean; operator fun plus(later: Gain): Gain }
 data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<String>, val outside: Boolean)
 class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf) }
 class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
@@ -257,8 +257,9 @@ class PathQuestApp : Application {   // context.app
     val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
+    fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
     var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
-    val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread
+    val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
 }
 object RoadServerHttp : RoadServer
 class RoadLoader(app) {   // main thread; queue, progress, problem, failed and searching are Compose state
@@ -270,7 +271,7 @@ RegionsPage(onBack);  problemText(problem: RoadProblem): Int
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications }
+    autoRoads, roadsHost, askedNotifications, autoRecord }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; fun latestTag(): String? }   // blocks
@@ -312,10 +313,15 @@ fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(
 
 // RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.RECORD_ENTRY (the
 // activity-alias .StartRecording, not exported) starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications)
-class RecordingService { companion object { fun start(context, resume: Boolean = false);  fun stop(context) } }   // start: app visible
+class RecordingService { companion object {
+    fun start(context, resume: Boolean = false);  fun stop(context)   // start: app visible
+    fun refresh(context)   // standby follows settings.autoRecord; app visible
+    fun standByInBackground(context);  fun pretendMove(context)   // after a restart; motion sensor of the debug build
+} }
+class StandbyReceiver : BroadcastReceiver   // boot and update; debug builds also PretendMoveReceiver (tools/emu.sh move)
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
-    val active; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
+    val active; val automatic: Boolean; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
     val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start
     var watched: Boolean   // the page "Record" is visible: no batching
 }
@@ -331,4 +337,9 @@ enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationA
 rememberLocationRequest(onResult: (LocationAccess) -> Unit): () -> Unit
 fun Context.positions(seconds: Int): Flow<Location>   // needs PRECISE
 LocationDialog(off: Boolean, onClose)
+fun Context.hasMotionSensor(): Boolean   // the debug build always says yes
+enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.autoNeed(): AutoNeed?;  fun Context.autoAllowed(): Boolean
+
+// AutoRecordToggle.kt: the switch with all permissions; settings (13) and introduction (13c) use it too
+AutoRecordToggle()
 ```

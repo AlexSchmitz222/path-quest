@@ -2,5 +2,8 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only the debug build may load road data without encryption, from this computer (tools/emu.sh roads). -->
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <!-- The motion sensor of the emulator (tools/emu.sh move); only the shell and the system hold the permission. -->
+        <receiver android:name=".PretendMoveReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
 </manifest>

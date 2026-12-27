@@ -271,4 +271,22 @@
     <string name="summary_auto_keep">Nach 24 Stunden oder mit der nächsten Aufnahme wird sie von selbst behalten.</string>
     <string name="shortcut_record_short">Aufnahme starten</string>
     <string name="tile_record">Aufnahme</string>
+
+    <string name="auto_record">Automatisch aufnehmen</string>
+    <string name="auto_record_short">Startet, wenn du losfährst oder losgehst, auch bei geschlossener App</string>
+    <string name="auto_record_hint">Der Bewegungssensor merkt, wenn du aufbrichst. Erst dann sucht die App deinen Standort, und wenn du wirklich unterwegs bist, startet eine Aufnahme und eine Benachrichtigung sagt es dir. Sie endet nach 20 Minuten ohne Bewegung. Die ersten paar Hundert Meter können fehlen. Solange die App wartet, zeigt Android eine leise Benachrichtigung. Nichts verlässt dein Gerät.</string>
+    <string name="auto_needs_location">Um von selbst zu starten, braucht die App deinen genauen Standort.</string>
+    <string name="auto_needs_notifications">Nichts beginnt unbemerkt: Jedes Mal sagt es dir eine Benachrichtigung, deshalb muss die App Benachrichtigungen senden dürfen.</string>
+    <string name="auto_always_title">Standort immer zulassen?</string>
+    <string name="auto_always_text">Um bei geschlossener App zu starten, verlangt Android „Immer zulassen“. Die App nutzt deinen Standort trotzdem nur, nachdem der Sensor Bewegung bemerkt hat, und während einer Aufnahme.</string>
+    <string name="auto_always_open">Weiter</string>
+    <string name="auto_blocked">Automatisches Aufnehmen wartet auf eine Berechtigung.</string>
+    <string name="auto_fix">Beheben</string>
+    <string name="auto_no_sensor">Dieses Gerät hat keinen passenden Bewegungssensor.</string>
+    <string name="auto_running">Automatisch gestartet</string>
+    <string name="auto_started">Du bist unterwegs: Aufnahme gestartet</string>
+    <string name="auto_started_channel">Aufnahme automatisch gestartet</string>
+    <string name="standby_channel">Bereit zum Aufnehmen</string>
+    <string name="standby_title">Bereit, startet, wenn du aufbrichst</string>
+    <string name="standby_off">Ausschalten</string>
 </resources>

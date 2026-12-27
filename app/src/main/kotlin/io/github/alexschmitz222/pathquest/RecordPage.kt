@@ -189,6 +189,7 @@ fun RecordPage(open: (Page) -> Unit) {
                         kind = if (known.summary == null) PillKind.Primary else PillKind.Tonal,
                         icon = R.drawable.ic_record_circle_outline,
                     )
+                    AutoRecordToggle()
                 }
             }
         }
@@ -235,6 +236,7 @@ private fun Running() {
                 SymbolIcon(movementIcon(movement), null)
                 Text(stringResource(movementName(movement)), style = MaterialTheme.typography.titleMedium)
             }
+            if (recording.automatic) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.auto_running))
             Text(
                 stringResource(state), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.bodyLarge,

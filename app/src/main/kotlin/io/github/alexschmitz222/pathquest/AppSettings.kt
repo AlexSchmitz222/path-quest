@@ -37,6 +37,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     var accuracy: Accuracy by stored("accuracy", Accuracy.DEFAULT, Accuracy::of, Accuracy::id)
     var saveTracks: Boolean by flag("save_tracks")
 
+    /** Off until the user chooses it: it needs the location in the background. */
+    var autoRecord: Boolean by flag("auto_record")
+
     /** The two switches that go online stay off until the introduction asked. */
     var onlineMap: Boolean by flag("online_map")
     var updateCheck: Boolean by flag("update_check")

@@ -3,11 +3,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for loading road data, the optional online map and the optional check for a newer release. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Only while the map is open (to show the position) and while a recording runs. -->
+    <!-- Only while the map is open (to show the position), while a recording runs and, with automatic recording, for a short
+         search after the motion sensor noticed movement. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- A recording goes on with the screen off as a foreground service; it starts only while the app is visible, so there is
-         no permission for the location in the background. -->
+    <!-- A recording goes on with the screen off as a foreground service. The location in the background is asked for only
+         when the user switches automatic recording on: the service then has to start after a restart too. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -27,8 +30,16 @@
         <!-- The only way to start a recording from outside the page: for the tile and the shortcut, closed to other apps. -->
         <activity-alias android:name=".StartRecording" android:targetActivity=".AppActivity" android:exported="false" />
 
-        <!-- Runs only while a recording does; the recording begins only while the app is visible. -->
+        <!-- Runs while a recording does and, with automatic recording, in standby between them. -->
         <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
+
+        <!-- Brings the standby back after a restart of the device and after an update; only the system reaches it. -->
+        <receiver android:name=".StandbyReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- In the quick settings; it only opens the app. Exported for the system alone, which holds the permission. -->
         <service

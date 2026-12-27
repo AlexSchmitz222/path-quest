@@ -75,6 +75,13 @@ class PathQuestApp : Application() {
     /** Where the map is to move once. */
     var mapTarget: MapTarget? by mutableStateOf(null)
 
+    /** What the recording service kept by itself and nobody has seen yet. Lost with the process: only the confetti. */
+    private var unseen: Gain? = null
+
+    fun keptUnseen(gain: Gain) {
+        unseen = unseen?.plus(gain) ?: gain
+    }
+
     /** An interrupted recording is being finished; until then it cannot be resumed. */
     var finishing by mutableStateOf(false)
         private set
@@ -106,6 +113,12 @@ class PathQuestApp : Application() {
 
     /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
+        unseen?.let {
+            unseen = null
+            celebrate(it, kept = true)
+        }
+        // Android may have ended the standby, or a permission came back.
+        if (settings.autoRecord) RecordingService.refresh(this)
         scope.launch {
             // Not during a recording: its waiting points must not be assigned before it is finished.
             if (!recording.active) {
@@ -117,8 +130,8 @@ class PathQuestApp : Application() {
     }
 
     /**
-     * Finishes the interrupted recording if it was last saved before [savedBefore], as its own stop would have; null if there
-     * was none or it failed. On the main thread.
+     * Finishes the interrupted recording if it began by itself or was last saved before [savedBefore], as its own stop would
+     * have; null if there was none or it failed. On the main thread.
      */
     suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult? {
         if (finishing) return null
@@ -126,7 +139,7 @@ class PathQuestApp : Application() {
         try {
             val open = read(null) { store.openRecording() } ?: return null
             // Asked after the reading: a recording that has just started is not an interrupted one.
-            if (recording.active || open.savedMillis >= savedBefore) return null
+            if (recording.active || (!open.automatic && open.savedMillis >= savedBefore)) return null
             val result = read(null) {
                 // It takes no more points, so it needs nothing that could wake it.
                 RecordingSession.resume(

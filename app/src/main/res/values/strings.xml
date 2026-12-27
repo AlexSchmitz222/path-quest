@@ -271,4 +271,22 @@
     <string name="summary_auto_keep">It is kept by itself after 24 hours or with the next recording.</string>
     <string name="shortcut_record_short">Start recording</string>
     <string name="tile_record">Recording</string>
+
+    <string name="auto_record">Record automatically</string>
+    <string name="auto_record_short">Starts when you set off, even with the app closed</string>
+    <string name="auto_record_hint">The motion sensor notices when you set off. Only then does the app look for your position, and if you really travel, a recording starts and a notification tells you. It ends after 20 minutes without movement. The first few hundred metres can be missing. Android shows a quiet notification while the app waits. Nothing leaves your device.</string>
+    <string name="auto_needs_location">To start on its own, the app needs your precise location.</string>
+    <string name="auto_needs_notifications">Nothing starts unnoticed: a notification tells you every time, so the app needs to send notifications.</string>
+    <string name="auto_always_title">Allow the location all the time?</string>
+    <string name="auto_always_text">To start with the app closed, Android asks for “Allow all the time”. The app still uses your location only after the motion sensor noticed movement and while it records.</string>
+    <string name="auto_always_open">Continue</string>
+    <string name="auto_blocked">Automatic recording is waiting for a permission.</string>
+    <string name="auto_fix">Fix</string>
+    <string name="auto_no_sensor">This device has no suitable motion sensor.</string>
+    <string name="auto_running">Started automatically</string>
+    <string name="auto_started">You are on your way: recording started</string>
+    <string name="auto_started_channel">Recording started automatically</string>
+    <string name="standby_channel">Ready to record</string>
+    <string name="standby_title">Ready, starts when you set off</string>
+    <string name="standby_off">Turn off</string>
 </resources>

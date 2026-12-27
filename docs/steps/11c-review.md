@@ -1,10 +1,55 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Review nach 11c: offene Punkte aus 11b
+# Review nach 11c: Dienst und Schalter, offene Punkte aus 11b
 
 **Modell:** Opus, Effort xhigh, zusammen mit dem Review von 11c (Dienst, Rechte, Datenschutz, Akku).
-**Stand:** Commit `781fe80`. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
+**Stand:** 11b ist Commit `781fe80`, 11c der Commit „Add automatic recording“. Jeden Punkt (A bis N, 1 bis 11) bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
 **Lies dazu** `MovementGuess.kt`, `AutoStart.kt`, `Recorder.kt`, `RecordingSession.kt`, `RoadBook.kt` (`match`, `collectWaiting`),
 `GuessReport.kt` und die Messwerte in `docs/plan.md` 5.2.
+
+## 11c: ansehen
+Dienst, Rechte, Datenschutz, Akku. Dateien: `RecordingService.kt`, `AutoRecordToggle.kt`, `LocationAccess.kt`, `StandbyReceiver.kt`,
+`PathQuestApp.kt`, `MainScreen.kt` und das Manifest; alles Weitere zeigt der Diff zu `b03babe`.
+
+### Mit dem Inhaber zu klären
+Dem Inhaber genannt, von ihm noch nicht entschieden.
+
+- **A. „Eine laufende Aufnahme geht zu Ende“** ist so gelesen: Ausschalten beendet eine automatische sofort, eine von Hand läuft weiter.
+  Gemeint sein könnte auch: Die automatische läuft noch bis zu ihrem Ende.
+- **B. Zwei Texte mehr:** `auto_needs_location` und `auto_needs_notifications` (der Satz vor der Frage stand nicht in der Tabelle).
+- **C. `location_needed_text`** sagt noch „only used while the map is open or a recording runs“. Die Suche ist beides nicht.
+- **D. Wegedaten:** `MainScreen` ruft nach einer Aufnahme `app.opened()` nur noch, wenn die App sichtbar ist. Das ändert auch die
+  Aufnahme von Hand: Wird sie im Hintergrund gestoppt, lädt und ordnet die App erst beim nächsten Öffnen.
+- **E. Zusätzlich:** `PretendMoveReceiver` (nur Debug, nur für die Shell) und `tools/emu.sh move`, weil sich sonst nach einem Neustart
+  nichts auslösen lässt.
+
+### Mögliche Schwächen
+- **F. „Verwerfen“ bei Speicherfehler:** Scheitert `finish`, bleibt die offene Aufnahme liegen und wird später beendet, also behalten
+  statt verworfen.
+- **G. Fehlermeldung ohne Anlass:** `fail()` setzt `problem = FAILED` auch bei einem automatischen Start; die Seite sagt dann beim
+  nächsten Öffnen, die Aufnahme habe nicht gestartet werden können.
+- **H. Ohne Wakelock:** `onTrigger` gibt die Arbeit an den Faden des Dienstes. Schläft das Gerät dazwischen ein, beginnt die Suche spät.
+- **I. `hold` nur im Speicher:** Beendet Android den Dienst nach „Stopp“ (oder wird aus- und eingeschaltet), kann dieselbe Fahrt
+  gleich die nächste Aufnahme beginnen.
+- **J. Liegengebliebene automatische Aufnahme:** Findet die Suche eine, beginnt diesmal nichts; die Bereitschaft beendet sie erst dann.
+- **K. Von Hand unterbrochen und nie geöffnet:** Es startet nichts mehr von selbst, bis die App wieder offen war (so verlangt, aber
+  niemand merkt es).
+- **L. Gesperrter Kanal** `recording_started`: Die Bereitschaft und ihre Benachrichtigung bleiben bis zum nächsten Auslösen oder Öffnen.
+- **M. Kanal `standby`:** `MIN` angefragt, Android macht daraus `LOW` (Vordergrunddienst).
+- **N. Jeder Eintritt in die Bereitschaft** versucht eine liegengebliebene automatische Aufnahme zu beenden, bei einem Speicherfehler
+  also immer wieder mit Meldung.
+
+### Im Emulator nicht ausprobiert
+- Ausschalten **während** einer automatischen Aufnahme: Noch führt kein Bedienelement dorthin (der Schalter ist dann verdeckt, die
+  Benachrichtigung der Bereitschaft ersetzt). Erst die Einstellungen (13) zeigen ihn.
+- Ende nach 20 min **Stillstand** im Dienst: nur `RecorderTest`. Im Emulator (Android 17) liefert die gebündelte Anfrage im
+  Hintergrund keine Positionen (6 Punkte, danach nichts, `Batching` blieb beim Bündeln), so dass kein Stillstand gesehen wird. Die
+  Aufnahme endete erst nach rund 32 min über „30 min ohne Punkt“: `pending` gespeichert, „Aufnahme fertig“, zurück in die
+  Bereitschaft, Empfänger aus. Dieser Weg im Dienst ist damit gesehen. Zu prüfen: Was passiert so auf einem Handy?
+- Von Hand unterbrochene Aufnahme, während Bewegung gemeldet wird; Start von Hand während einer Suche; Benachrichtigungen der ganzen
+  App gesperrt; Rechte über die Systemeinstellungen entzogen (nur `pm revoke`).
+- Hartes Beenden und Darüber-Installieren nur auf Android 14.
+- Die letzte Änderung (`publish` setzt `automatic`, für „Fortsetzen“ einer automatischen) ist nur gebaut und getestet.
+- Logs: Angesehen wurden nur Fehler (`tools/emu.sh log`); dass Warnungen keine Orte enthalten, ist nur am Code geprüft.
 
 ## Abweichungen vom Paket 11b
 Alle umgesetzt und dem Inhaber genannt, aber nicht einzeln von ihm entschieden.

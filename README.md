@@ -16,15 +16,17 @@ page and the settings for recording are being built, and nothing has been tried 
   the roads themselves.
 - Records your way with the screen off, saving battery while you stand still; afterwards you keep or discard what is new.
   Quick start from the quick settings and the app icon.
+- Records automatically if you want: the motion sensor notices that you set off, and a notification tells you that a
+  recording started. Off until you switch it on.
 - Imports GPX files and shares stored tracks as GPX.
 - Works offline with the road network alone; an online map below it is optional.
 - Light, dark or in the colours of the system, in English and German. Confetti, sounds and vibration can each be turned off.
 
-Planned: automatic recording, progress by municipality, district and state, stickers and ranks.
+Planned: progress by municipality, district and state, stickers and ranks.
 
 ## Data and privacy
 
-- No account, no analytics, no cloud backup, no location in the background.
+- No account, no analytics, no cloud backup. The location in the background only if you turn on automatic recording.
 - The app will store which roads were collected, without time, order or means of travel. Tracks are only kept if switched on.
 - It goes online only for road data (GitHub sees roughly which area), the optional online map (its server sees the visible
   part) and the optional check for a new version.
@@ -36,6 +38,8 @@ Planned: automatic recording, progress by municipality, district and state, stic
   on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. It has not been compared with a real journey yet.
 - Undergrounds are not collected: there is no reception in the tunnels. How well it works inside a train has not been tested.
 - Battery use and the speed of the map have not been measured on a phone.
+- Automatic recording needs a motion sensor and “Allow all the time”. The first few hundred metres can be missing, and
+  some makers of phones end background services: then it only waits again after the app was opened. Not tried on a phone.
 
 ## Development
 
