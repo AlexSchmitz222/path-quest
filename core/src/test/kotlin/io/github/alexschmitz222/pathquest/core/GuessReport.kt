@@ -10,7 +10,7 @@ private class Part(val movement: Movement, val points: List<TrackPoint>, val tru
 
 private class Result(val lines: Set<Line>, val seconds: Map<Movement, Long>)
 
-private class GuessReport(private val files: List<RoadFile>, private val districts: Districts) {
+private class GuessReport(private val files: List<RoadFile>, private val districts: Districts, private val slowestBike: Double) {
     private val networks = Movement.entries.associateWith { RoadNetwork(files, it) }
     private val source = object : RoadSource {
         private val byId = files.associateBy { it.district }
@@ -24,7 +24,7 @@ private class GuessReport(private val files: List<RoadFile>, private val distric
         val main = kinds.indexOfFirst { it != Movement.WALK }.coerceAtLeast(0)
         fun drive(i: Int, near: TrackPoint?): Pair<List<TrackPoint>, Set<Line>>? {
             val network = networks.getValue(kinds[i])
-            val journey = Simulator(network, random.nextLong()).journey(METERS.getValue(kinds[i]), reception, near) ?: return null
+            val journey = Simulator(network, random.nextLong(), slowestBike).journey(METERS.getValue(kinds[i]), reception, near) ?: return null
             if (journey.everySecond.size < 100) return null
             val truth = Matcher(network).collected(journey.stretches)
                 .flatMapTo(HashSet()) { (file, pieces) -> pieces.map(files[file]::line) }
@@ -147,14 +147,15 @@ private class GuessReport(private val files: List<RoadFile>, private val distric
 }
 
 /**
- * Arguments: directory with road files, districts (09162+09184), journeys, optionally the kinds of journeys (walk+train+walk,car)
- * and the first random seed. Prints what is found and wrong with the movement chosen by hand, with the guessed one, and if the road
- * data came only after the journey; then the share of time of every guess.
+ * Arguments: directory with road files, districts (09162+09184), journeys, optionally the kinds of journeys (walk+train+walk,car),
+ * the first random seed and the speed of the slowest bicycle in metres per second (8 for racing bicycles). Prints what is found
+ * and wrong with the movement chosen by hand, with the guessed one, and if the road data came only after the journey; then the
+ * share of time of every guess.
  */
 fun main(args: Array<String>) {
     val files = args[1].split("+").map { id -> File(args[0], "$id.roads.gz").inputStream().use { RoadFile.read(it) } }
     val districts = Districts.parse(File("../app/src/main/assets/districts.json").readText())
-    val report = GuessReport(files, districts)
+    val report = GuessReport(files, districts, args.getOrNull(5)?.toDouble() ?: 3.5)
     val first = args.getOrNull(4)?.toLong() ?: 1
     val seeds = first until first + args[2].toInt()
     val kinds = (args.getOrNull(3)?.split(",") ?: listOf("car", "bike", "walk", "train", "walk+train+walk", "walk+car", "car+walk"))

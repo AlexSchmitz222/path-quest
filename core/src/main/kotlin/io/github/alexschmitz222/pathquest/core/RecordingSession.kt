@@ -83,8 +83,7 @@ class RecordingSession private constructor(
         recorder.finish()?.let(::collect)
         storeWaiting()
         if (recorder.meters < MIN_METERS && found.lines.isEmpty() && !waitingMoved()) {
-            store.waiting().filter { it.recording == number }.forEach { store.removeWaiting(it.id) }
-            store.deleteOpenRecording()
+            discard()
             return RecordingResult.TOO_SHORT
         }
         val saved = track?.takeIf { it.isNotEmpty() }
@@ -101,6 +100,13 @@ class RecordingSession private constructor(
         // Last, so that a crash loses nothing; [resume] knows it from the number.
         store.deleteOpenRecording()
         return RecordingResult.PENDING
+    }
+
+    /** Ends it and leaves nothing behind. Only deletes, so that it also works when the storage is full. */
+    fun discard() {
+        // The open one last: as long as it is there, nothing of what waits is matched and collected.
+        store.waiting().filter { it.recording == number }.forEach { store.removeWaiting(it.id) }
+        store.deleteOpenRecording()
     }
 
     /** Whether something waits for road data that is more than the trembling of a position while standing still. */

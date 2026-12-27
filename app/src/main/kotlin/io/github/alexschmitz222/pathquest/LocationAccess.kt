@@ -15,12 +15,15 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationManagerCompat
@@ -106,7 +109,12 @@ fun LocationDialog(off: Boolean, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(if (off) R.string.location_off_title else R.string.location_needed_title)) },
-        text = { Text(stringResource(if (off) R.string.location_off_text else R.string.location_needed_text)) },
+        text = {
+            Text(
+                stringResource(if (off) R.string.location_off_text else R.string.location_needed_text),
+                Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
         confirmButton = {
             TextButton({
                 onClose()

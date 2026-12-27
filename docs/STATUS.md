@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** das **Review von 11c** (`docs/steps/11c-review.md`) mit **Opus**, Effort xhigh, neue Sitzung.
+**Als Nächstes:** Paket **12** (`docs/steps/12-progress-page.md`), neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -27,8 +27,8 @@
 | – | Offene Punkte aus 11 und Speicherfehler, mit **Opus**; Ergebnis im Abschnitt unten | fertig |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | fertig |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | fertig |
-| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku; dazu die offenen Punkte aus 11b (`docs/steps/11c-review.md`) | **als Nächstes** |
-| 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
+| – | Review von 11c mit **Opus**: Dienst, Rechte, Datenschutz, Akku, offene Punkte aus 11b; Ergebnis in den Abschnitten unten | fertig |
+| 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | **als Nächstes** |
 | 12b | Bild teilen, Widget | offen |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
 | 13b | Absturzberichte | offen |
@@ -38,8 +38,10 @@
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
 ## Aufnahme: was nach dem Review gilt
-- **Bündelung:** Der Emulator liefert gebündelt keine Position (Android 14 und 17). `Batching` meldet deshalb nach 90 s Stille ohne
-  Bündelung neu an; der Wecker kam im Emulator erst nach 157 s. Kam schon ein Bündel an, bleibt es dabei. Auf einem Handy ungeprüft.
+- **Bündelung:** Der Emulator liefert gebündelt keine Position oder nur ein erstes Bündel (Android 14 und 17). `Batching` meldet deshalb
+  nach 90 s Stille ohne Bündelung neu an, nach einem ersten Bündel nach 5 min, und zwar für den Rest der Aufnahme. Der Wecker kommt
+  später als bestellt (im Emulator nach 157 statt 90 s). Der Wechsel nach 5 min ist im Emulator gesehen (Android 14), auf einem Handy
+  nicht.
 - **Ende nach 2 h** zählt ab der letzten Position, die Bewegung zeigt; der Bewegungssensor weckt nur. Auch eine Fahrt ganz ohne
   Empfang endet deshalb nach 2 h, obwohl `recording_ended` von fehlender Bewegung spricht.
 - **Ohne Bewegungssensor**, oder wenn er sich nicht einschalten lässt, gibt es keine Pause (nichts könnte sie beenden).
@@ -53,6 +55,17 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Unterbrochene automatische** Aufnahmen beendet `finishInterrupted` immer, auch beim Öffnen der App.
 - **Wegedaten** lädt die App nur noch, wenn sie nach einer Aufnahme sichtbar ist (`MainScreen`), auch nach einer von Hand.
 - **Gesperrter Kanal** `recording_started`: Die Bereitschaft endet erst beim nächsten Auslösen oder Öffnen.
+- **Leise Benachrichtigung** (`Standby` im Dienst): „Bereit“, nach „Stopp“ oder „Verwerfen“ `standby_held`, und `record_interrupted`, solange
+  eine unterbrochene Aufnahme von Hand wartet. Nach 20 min Ruhe wechselt sie erst beim nächsten Auslösen oder Öffnen, denn in Bereitschaft
+  gibt es keinen Wecker; der Text stimmt trotzdem.
+- **„Verwerfen“** in der Benachrichtigung löscht direkt (`RecordingSession.discard`), ohne vorher abzuschließen.
+- **Bewegungssensor:** neu gestellt schon in `onTrigger` und in `finish`, nicht erst im Faden des Dienstes; das Gerät könnte dazwischen
+  einschlafen. Kein `WAKE_LOCK`.
+- **Suche:** Auch ein Auslösen kann sie beenden, wenn der Wecker zu spät kommt; dann muss der Empfänger aus (`moved`).
+- **Meldungen auf der Seite** gibt es für automatische Aufnahmen nur, wenn man sie in der App stoppt.
+- **Im Review so belassen** und dem Inhaber genannt: Ausschalten beendet eine automatische Aufnahme sofort; die Sperre nach „Stopp“ steht nur im
+  Speicher; Speicherfehler melden sich bei jedem Versuch wieder; ein Auto genau auf Straßenbahngleisen gilt als Bahn; beim Umstieg
+  fehlen rund 50 m; die Art einer gespeicherten Strecke lässt sich (noch) nicht ändern.
 - **Offene Art:** Ohne Wegedaten bleibt sie bei schnellen Teilen offen; die gespeicherte Strecke trägt dann „Auto“, auch wenn der
   spätere Abgleich „Bahn“ ergibt. Das Wegstück beim Umsteigen kann fehlen (rund 50 m).
 - **13c:** Während der Einführung darf keine Bereitschaft laufen; noch gibt es dafür keine Abfrage.
@@ -75,7 +88,11 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Das bleibt so.
 
 ## Noch nicht geprüft
-- Offene und zu klärende Punkte aus 11c für das Review: `docs/steps/11c-review.md`, Abschnitt „11c: ansehen“.
+- Automatisch aufnehmen, für die ersten echten Fahrten: Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang
+  kann fehlen. Nach „Stopp“ verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
+- Automatisch aufnehmen, im Emulator nicht ausprobiert: Ausschalten während einer automatischen Aufnahme (dorthin führt erst 13),
+  Ende nach 20 min Stillstand im Dienst (nur `RecorderTest`), Start von Hand während einer Suche, Rechte über die Systemeinstellungen
+  entzogen (nur `pm revoke`).
 - Automatisch aufnehmen (11c): kein Handy. Akku in Bereitschaft, wie schnell der echte Bewegungssensor meldet, ob das Gerät nach
   seinem Signal lange genug wach bleibt, Handys, deren Hersteller Dienste beenden, Android 10, TalkBack, Sperrbildschirm.
   Das Konfetti für die von selbst behaltene Aufnahme beim nächsten Öffnen nicht wahrgenommen.

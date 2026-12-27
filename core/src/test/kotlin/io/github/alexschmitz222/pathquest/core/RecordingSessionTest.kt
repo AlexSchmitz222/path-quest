@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest.core
 
+import java.io.IOException
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -183,6 +184,50 @@ class RecordingSessionTest : StorageTest() {
         session.add(way(7000 to 0, 9500 to 0))
         session.finish(NOW)
         assertTrue(store.pending()!!.summary.border)
+    }
+
+    /** Half of it matched, half of it waiting for the road data of B, and points that are neither yet. */
+    private fun halfway(): RecordingSession = start(saveTrack = true).also { it.add(way(1000 to 0, 3000 to 0)) }
+
+    @Test fun `discarding leaves nothing of a running recording, but what was there before`() {
+        start().apply { add(walk) }.finish(NOW)
+        book.keep()
+        val before = contents()
+        val session = halfway()
+        assertTrue(store.openRecording()!!.lines.isNotEmpty())
+        assertTrue(store.waiting().isNotEmpty())
+        session.discard()
+        assertEquals(before, contents())
+        load(B)
+        assertTrue(book.settle().empty)
+        assertNull(resume())
+    }
+
+    /** Finishing first would fail with a full storage, and the recording would be kept later by itself. */
+    @Test fun `discarding only deletes, also after finishing failed`() {
+        val session = halfway()
+        file("tracks").writeText("")
+        assertFailsWith<StorageException> { session.finish(NOW) }
+        val touched = ArrayList<String>()
+        store.beforeWrite = touched::add
+        session.discard()
+        store.beforeWrite = {}
+        assertTrue(touched.size > 1 && touched.none { file(it).exists() }, "$touched")
+        assertNull(store.openRecording())
+        assertNull(store.pending())
+        assertTrue(store.waiting().isEmpty())
+    }
+
+    @Test fun `if discarding fails half way nothing of it is collected, and a second try works`() {
+        val session = halfway()
+        load(B)
+        store.beforeWrite = { if (it == "recording.json") throw IOException("busy") }
+        assertFailsWith<StorageException> { session.discard() }
+        store.beforeWrite = {}
+        book.settle()
+        assertTrue(store.region(B).lines.isEmpty())
+        session.discard()
+        assertNull(store.openRecording())
     }
 
     @Test fun `without saving tracks no point stays`() {

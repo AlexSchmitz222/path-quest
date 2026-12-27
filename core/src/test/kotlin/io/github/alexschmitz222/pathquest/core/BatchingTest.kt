@@ -19,16 +19,30 @@ class BatchingTest {
         assertEquals(Long.MAX_VALUE, batching.nextCheck())
     }
 
-    @Test fun `after a real batch silence is missing reception`() {
+    @Test fun `after a real batch a short silence is missing reception`() {
         batching.requested(batched = true, now = 0)
         for (second in listOf(10L, 20, 30)) batching.heard(second * 1000, now = 30_500)
-        assertEquals(Long.MAX_VALUE, batching.nextCheck())
-        batching.check(3_600_000)
+        assertEquals(330_500, batching.nextCheck())
+        batching.check(330_499)
         assertTrue(batching.allowed)
+        // The next batch in time: everything is fine.
+        batching.heard(320_000, now = 330_499)
+        batching.check(330_500)
+        assertTrue(batching.allowed)
+        assertEquals(630_499, batching.nextCheck())
         // Also after the page was open in between.
         batching.requested(batched = false, now = 3_600_000)
-        batching.requested(batched = true, now = 3_700_000)
         assertEquals(Long.MAX_VALUE, batching.nextCheck())
+        batching.requested(batched = true, now = 3_700_000)
+        assertEquals(4_000_000, batching.nextCheck())
+    }
+
+    /** The emulator with Android 17: six positions in one batch, then nothing for the rest of the way. */
+    @Test fun `if nothing comes after the first batch the positions come one by one again`() {
+        batching.requested(batched = true, now = 0)
+        for (second in 5L..30 step 5) batching.heard(second * 1000, now = 30_500)
+        batching.check(330_500)
+        assertTrue(!batching.allowed)
     }
 
     @Test fun `positions in time prove nothing, another app may ask for them`() {

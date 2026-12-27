@@ -169,7 +169,7 @@
     <string name="undo">Undo</string>
     <string name="map_no_roads">No roads are loaded for %1$s.</string>
     <string name="location_needed_title">Precise location needed</string>
-    <string name="location_needed_text">Path Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device.</string>
+    <string name="location_needed_text">Path Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and with automatic recording also briefly after the device moved. It never leaves this device.</string>
     <string name="location_off_title">Location is switched off</string>
     <string name="location_off_text">Switch on location in the settings of Android.</string>
     <string name="open_settings">Open settings</string>
@@ -288,5 +288,8 @@
     <string name="auto_started_channel">Recording started automatically</string>
     <string name="standby_channel">Ready to record</string>
     <string name="standby_title">Ready, starts when you set off</string>
+    <string name="standby_held">Starts again after a rest</string>
+    <string name="standby_held_text">You ended a recording. The next one starts by itself once you have been still for 20 minutes and then set off.</string>
+    <string name="standby_interrupted">Until you resume or finish it, nothing starts by itself. Tap to open.</string>
     <string name="standby_off">Turn off</string>
 </resources>

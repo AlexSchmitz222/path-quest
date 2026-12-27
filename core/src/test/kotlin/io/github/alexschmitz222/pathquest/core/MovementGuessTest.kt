@@ -8,14 +8,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Places in metres as in [RoadFixture]. A street, 25 m north of it a railway, both 12 km long, and a footpath of 500 m that
- * leads away from the street at 6000 m.
+ * Places in metres as in [RoadFixture]. A street, 25 m north of it a railway and 300 m north a cycleway, all 12 km long, and a
+ * footpath of 500 m that leads away from the street at 6000 m.
  */
 class MovementGuessTest {
     private val file = RoadFixture().apply {
         road(*(0..12_000 step 50).map { it to 0 }.toTypedArray())
         road(*(0..12_000 step 50).map { it to 25 }.toTypedArray(), kind = RoadKind.RAIL)
         road(*(0..500 step 50).map { 6000 to -it }.toTypedArray(), kind = RoadKind.PATH, modes = 4)
+        road(*(0..12_000 step 50).map { it to 300 }.toTypedArray(), kind = RoadKind.PATH, modes = 6)
     }.file()
 
     private val square = District(
@@ -86,6 +87,36 @@ class MovementGuessTest {
         }
         assertEquals(listOf(Movement.CAR), street.legs(fast, null).movements())
         assertEquals(listOf(Movement.CAR), both.rough(fast, null).movements())
+    }
+
+    @Test fun `a racing bicycle on a cycleway is no car`() {
+        for (kmh in listOf(28.0, 36.0, 44.0)) {
+            val legs = record(way(100 to 300, 9000 to 300, kmh = kmh))
+            assertEquals(setOf(Movement.BIKE), legs.movements().toSet(), "$kmh km/h")
+            assertTrue(legs.all { it.known })
+            assertEquals(setOf(RoadKind.PATH), lines(legs).map { it.kind }.toSet())
+            assertEquals(setOf(Movement.CAR), record(way(100 to 0, 9000 to 0, kmh = kmh)).movements().toSet(), "$kmh km/h")
+        }
+    }
+
+    @Test fun `a cycleway beside the road makes no bicycle of a fast car`() {
+        /** The movement if the cycleway is [closer] metres nearer to the points than the road. */
+        fun guess(closer: Double, kmh: Double, before: Leg? = null) = MovementGuess { movement, segments ->
+            val meters = when (movement) {
+                Movement.CAR -> 3.0 + closer
+                Movement.BIKE -> 3.0
+                else -> 100.0
+            }
+            Fit(meters, segments.sumOf { it.size }, segments.sumOf { it.size })
+        }.legs(way(0 to 0, 4000 to 0, kmh = kmh), before).single().movement
+        assertEquals(Movement.CAR, guess(closer = 2.0, kmh = 38.0))
+        assertEquals(Movement.BIKE, guess(closer = 4.0, kmh = 38.0))
+        assertEquals(Movement.BIKE, guess(closer = 2.0, kmh = 28.0))
+        // Who is known to cycle does not change to a car on the way.
+        assertEquals(Movement.BIKE, guess(closer = 0.0, kmh = 38.0, before = known(Movement.BIKE)))
+        assertEquals(Movement.CAR, guess(closer = 4.0, kmh = 38.0, before = known(Movement.CAR)))
+        // Too fast for a bicycle, wherever it is.
+        assertEquals(Movement.CAR, guess(closer = 50.0, kmh = 50.0))
     }
 
     @Test fun `a traffic jam of five minutes is still a car`() {

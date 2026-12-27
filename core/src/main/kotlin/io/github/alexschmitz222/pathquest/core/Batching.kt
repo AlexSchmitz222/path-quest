@@ -3,8 +3,8 @@ package io.github.alexschmitz222.pathquest.core
 
 /**
  * Whether the receiver may collect positions and hand them over late, so that the device can sleep in between. Some devices then
- * hand over nothing at all, and Android does not tell; so silence ends it for the rest of the recording, unless a batch has
- * come before: then there is just no reception. Times as in [Recorder].
+ * hand over nothing at all, or nothing more after the first batch, and Android does not tell; so silence ends it for the rest of
+ * the recording. After a batch it is more likely that there is just no reception, so it takes longer. Times as in [Recorder].
  */
 class Batching {
     var allowed = true
@@ -36,11 +36,14 @@ class Batching {
     /** [Long.MAX_VALUE] if there is nothing to check. */
     fun nextCheck(): Long {
         val since = silentSince
-        return if (since == null || proven) Long.MAX_VALUE else since + SILENCE_MILLIS
+        return if (since == null) Long.MAX_VALUE else since + if (proven) PROVEN_SILENCE_MILLIS else SILENCE_MILLIS
     }
 
     private companion object {
         const val SILENCE_MILLIS = 90_000L
+
+        /** Longer than most tunnels: without batches the battery pays for the rest of the way. */
+        const val PROVEN_SILENCE_MILLIS = 5 * 60_000L
         const val LATE_MILLIS = 10_000L
     }
 }

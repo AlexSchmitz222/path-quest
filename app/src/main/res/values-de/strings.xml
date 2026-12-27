@@ -169,7 +169,7 @@
     <string name="undo">Rückgängig</string>
     <string name="map_no_roads">Für %1$s sind keine Wege geladen.</string>
     <string name="location_needed_title">Genauer Standort nötig</string>
-    <string name="location_needed_text">Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie.</string>
+    <string name="location_needed_text">Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt, beim automatischen Aufnehmen auch kurz, nachdem sich das Gerät bewegt hat. Er verlässt dieses Gerät nie.</string>
     <string name="location_off_title">Standort ist ausgeschaltet</string>
     <string name="location_off_text">Schalte den Standort in den Einstellungen von Android ein.</string>
     <string name="open_settings">Einstellungen öffnen</string>
@@ -288,5 +288,8 @@
     <string name="auto_started_channel">Aufnahme automatisch gestartet</string>
     <string name="standby_channel">Bereit zum Aufnehmen</string>
     <string name="standby_title">Bereit, startet, wenn du aufbrichst</string>
+    <string name="standby_held">Startet nach einer Ruhepause wieder</string>
+    <string name="standby_held_text">Du hast eine Aufnahme beendet. Die nächste startet von selbst, sobald du 20 Minuten still warst und dann aufbrichst.</string>
+    <string name="standby_interrupted">Bis du sie fortsetzt oder beendest, startet nichts von selbst. Tippe zum Öffnen.</string>
     <string name="standby_off">Ausschalten</string>
 </resources>

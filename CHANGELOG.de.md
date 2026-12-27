@@ -31,7 +31,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Automatisch aufnehmen (aus, bis du es einschaltest): Die App merkt, dass du losfährst oder losgehst, und nimmt auf, auch
   bei geschlossener App und nach einem Neustart. Jeden Start meldet eine Benachrichtigung mit „Stopp“ und „Verwerfen“.
   Sie endet nach 20 Minuten ohne Bewegung und erkennt, ob du zu Fuß, mit dem Rad, im Auto oder mit der Bahn unterwegs warst.
-  Dafür braucht es „Standort immer zulassen“ und Benachrichtigungen.
+  Dafür braucht es „Standort immer zulassen“ und Benachrichtigungen. Nach „Stopp“ startet die nächste erst, wenn du 20 Minuten
+  still warst; die leise Benachrichtigung sagt es.
 - Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme
   starten.
 - Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.

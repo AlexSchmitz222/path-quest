@@ -122,7 +122,9 @@ class PathQuestApp : Application() {
         scope.launch {
             // Not during a recording: its waiting points must not be assigned before it is finished.
             if (!recording.active) {
-                finishInterrupted(savedBefore = System.currentTimeMillis() - INTERRUPTED_MILLIS)
+                val finished = finishInterrupted(savedBefore = System.currentTimeMillis() - INTERRUPTED_MILLIS)
+                // Standby has seen it above and says that it waits for it.
+                if (finished != null && settings.autoRecord) RecordingService.refresh(this@PathQuestApp)
                 celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
             }
             loader.automatic()

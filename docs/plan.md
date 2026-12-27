@@ -266,25 +266,34 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - **Schalter** auf „Aufnehmen“, in den Einstellungen und in der Einführung, dazu „Ausschalten“ in der leisen Benachrichtigung. Aus heißt: kein
   Dienst, kein Sensor. Nach „Stopp“ von Hand beginnt während derselben Fahrt keine neue Aufnahme.
 - **Fortbewegungsart** erkennt die App selbst, je Block von 5 Minuten: am Tempo (oberes Viertel über mindestens 30 s) und, wo das nicht
-  reicht, daran, welches Netz besser zu den Punkten passt. Bis 9 km/h zu Fuß, bis 24 Fahrrad oder Bahn, bis 31 Auto, Fahrrad oder Bahn,
-  darüber Auto oder Bahn. Straßen müssen 5 m besser passen als Schienen, weil neben Schienen fast immer irgendeine Straße liegt. Wechsel
-  nur mit einem Fußweg dazwischen oder wenn ein anderes Netz klar besser passt. Startwert 32 km/h fürs Fahrrad verworfen: Autos in der Stadt
-  und Straßenbahnen liegen oft darunter.
-- **Gemessen** (11b) mit simulierten Fahrten, Stufe „Sparsam“, 100 bis 150 je Zeile, jeweils von Hand gewählt → automatisch:
+  reicht, daran, welches Netz besser zu den Punkten passt. Bis 9 km/h zu Fuß, bis 24 Fahrrad oder Bahn, bis 45 Auto, Fahrrad oder Bahn,
+  darüber Auto oder Bahn. Straßen müssen 5 m besser passen als Schienen, weil neben Schienen fast immer irgendeine Straße liegt. Über
+  31 km/h muss das Fahrrad 3 m besser passen als das Auto, weil es auch den Radweg daneben nehmen darf. Wechsel nur mit einem Fußweg
+  dazwischen oder wenn ein anderes Netz klar besser passt. Startwert 32 km/h fürs Fahrrad verworfen: Autos in der Stadt und Straßenbahnen
+  liegen oft darunter.
+- **Gemessen** (nach dem Review von 11c, 27.12.2026) mit simulierten Fahrten, Stufe „Sparsam“, 100 je Zeile, jeweils von Hand gewählt →
+  automatisch:
 
   | | Stadt (München) gefunden | falsch | Land (Miesbach) gefunden | falsch |
   |---|---|---|---|---|
-  | Auto | 98,0 → 98,1 % | 0,6 → 0,7 % | 99,0 → 98,9 % | 0,2 → 0,2 % |
-  | Fahrrad | 98,7 → 98,7 % | 0,7 → 0,8 % | 99,4 → 99,3 % | 0,2 → 0,2 % |
-  | zu Fuß | 97,4 → 97,4 % | 2,9 → 2,9 % | 98,8 → 98,8 % | 0,5 → 0,5 % |
-  | Bahn | 99,0 → 98,8 % | 0,4 → 0,6 % | 99,1 → 99,4 % | 0,0 → 0,0 % |
-  | zu Fuß, Bahn, zu Fuß | 99,2 → 98,7 % | 0,7 → 1,4 % | 99,7 → 99,8 % | 0,1 → 0,7 % |
-  | zu Fuß, Auto | 98,3 → 97,9 % | 0,9 → 1,2 % | 99,1 → 99,1 % | 0,2 → 0,3 % |
+  | Auto | 98,9 → 98,5 % | 0,4 → 0,9 % | 98,5 → 98,3 % | 0,3 → 0,2 % |
+  | Fahrrad, 13 bis 25 km/h | 98,7 → 98,7 % | 0,8 → 0,7 % | 99,4 → 99,4 % | 0,1 → 0,1 % |
+  | Fahrrad, 23 bis 36 km/h | 98,4 → 97,9 % | 0,8 → 1,3 % | 99,1 → 99,1 % | 0,1 → 0,1 % |
+  | Fahrrad, 29 bis 41 km/h | 98,1 → 96,7 % | 0,7 → 2,4 % | 98,7 → 98,5 % | 0,2 → 0,9 % |
+  | zu Fuß | 97,3 → 97,3 % | 2,8 → 2,8 % | 99,2 → 99,2 % | 0,4 → 0,4 % |
+  | Bahn | 98,9 → 98,9 % | 0,3 → 0,3 % | 99,2 → 99,1 % | 0,0 → 0,0 % |
+  | zu Fuß, Bahn, zu Fuß | 98,9 → 98,7 % | 0,8 → 1,3 % | 99,7 → 99,2 % | 0,1 → 0,2 % |
+  | zu Fuß, Auto | 99,0 → 97,9 % | 0,8 → 1,4 % | 98,5 → 98,3 % | 0,3 → 0,3 % |
 
-  Bei schlechtem Empfang höchstens 0,8 Prozentpunkte weniger gefunden und 0,8 mehr falsch. Kommen die Wegedaten erst nach der Fahrt, sind
-  es höchstens 1,6 weniger gefunden und 0,8 mehr falsch. Das Ziel (höchstens 3 weniger, höchstens 1 mehr falsch) ist überall
-  erreicht. In kleineren Stichproben kann eine einzige falsch erkannte Fahrt es verfehlen. Eine echte Fahrt fehlt noch.
-  Wiederholen: `./gradlew -q :core:guessReport -PreportArgs="ORDNER 09162 100"`.
+  Ziel: höchstens 3 Prozentpunkte weniger gefunden, höchstens 1 mehr falsch. **Verfehlt** bei Rennrädern (29 bis 41 km/h) in der Stadt:
+  1,7 mehr falsch, bei schlechtem Empfang 2,9. Vor dem Review waren es dort gut 20 mehr falsch und 25 weniger gefunden, weil das Fahrrad
+  über 31 km/h gar nicht in Frage kam. Bei schlechtem Empfang schwanken die Stichproben von 100 Fahrten um das Ziel: Auto in der Stadt 1,3
+  mehr falsch, in 250 anderen Fahrten 0,2; „zu Fuß, Bahn, zu Fuß“ 0,6, in einer anderen Stichprobe 1,0. Kommen die Wegedaten erst nach der
+  Fahrt, sind es bis 1,7 mehr falsch (schlechter Empfang, Stadt), bei Rennrädern 2,5. Bahnen mit Halten alle 1200 m bleiben im Ziel, mit
+  Halten alle 600 m verfehlen sie es teils knapp (bis 1,9 mehr falsch bei schlechtem Empfang; mit den Regeln vor dem Review gemessen). Eine
+  echte Fahrt fehlt noch.
+  Wiederholen: `./gradlew -q :core:guessReport -PreportArgs="ORDNER 09162 100 bike 12001 8"`; die letzten drei Werte (Arten, erste
+  Zufallszahl, langsamstes Fahrrad in m/s) dürfen fehlen.
 - **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind. Handys ohne passenden Sensor können es nicht.
   Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
 - **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, gilt die vorige als behalten, wie bisher.

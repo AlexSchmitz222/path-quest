@@ -47,10 +47,11 @@ class Recorder(chosen: Movement?, zone: ZoneId, canWake: Boolean, guess: Movemen
     fun restore(meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>, metersBy = emptyMap())
 }
 enum class RecordingResult { PENDING, TOO_SHORT }
-class Batching { val allowed: Boolean; fun requested(batched, now); fun heard(millis, now); fun check(now); fun nextCheck(): Long }   // false once batches stay away
+class Batching { val allowed: Boolean; fun requested(batched, now); fun heard(millis, now); fun check(now); fun nextCheck(): Long }   // false once batches stay away: 90 s, after a first batch 5 min
 class RecordingSession {   // one thread, not the main one; calls may throw a StorageException
     val recorder: Recorder
     fun add(point);  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun finish(nowMillis): RecordingResult
+    fun discard()   // instead of finish: leaves nothing, only deletes
     companion object {
         fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, today,
             points: List<TrackPoint> = emptyList()): RecordingSession   // movement null: automatic, points from AutoStart.add
@@ -62,7 +63,7 @@ class RecordingSession {   // one thread, not the main one; calls may throw a St
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
 class AutoStart {
     val phase: StandbyPhase
-    fun moved(now);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again
+    fun moved(now);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
     fun check(now);  fun nextCheck(): Long;  fun hold(now)   // hold: after stopping or discarding by hand
 }
 
@@ -322,7 +323,7 @@ class StandbyReceiver : BroadcastReceiver   // boot and update; debug builds als
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
     val active; val automatic: Boolean; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
-    val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start
+    val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start by hand; result: of one by hand or stopped in the app
     var watched: Boolean   // the page "Record" is visible: no batching
 }
 MainScreen(requested: Page?, onRequested: () -> Unit)

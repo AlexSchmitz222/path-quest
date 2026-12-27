@@ -90,6 +90,9 @@ private const val CLOCK_DRIFT_MILLIS = 60_000L
 class RecordingService : Service() {
     private enum class End { ASKED, NOTIFICATION, UNMOVED, DISCARDED }
 
+    /** What standby can do. HELD: not on the journey that was just stopped. INTERRUPTED: one by hand waits to be resumed. */
+    private enum class Standby { READY, HELD, INTERRUPTED }
+
     private val main = Handler(Looper.getMainLooper())
 
     /** The thread of the session; also the positions arrive on it. */
@@ -120,6 +123,13 @@ class RecordingService : Service() {
     /** Why the recording ends, while the last batch is on its way. */
     private var ending: End? = null
 
+    // These two only the main thread reads and writes.
+    /** What the notification of standby says. */
+    private var standby = Standby.READY
+
+    /** Standby is what the service does now. */
+    private var standing = false
+
     private val locations by lazy { getSystemService(LocationManager::class.java) }
     private val sensors by lazy { getSystemService(SensorManager::class.java) }
     private val alarms by lazy { getSystemService(AlarmManager::class.java) }
@@ -134,7 +144,12 @@ class RecordingService : Service() {
     }
 
     private val motion = object : TriggerEventListener() {
-        override fun onTrigger(event: TriggerEvent?) = onWorker(::moved)
+        override fun onTrigger(event: TriggerEvent?) {
+            // It reports once only. Set again right here, because the device stays awake just for this call: if it falls asleep
+            // before the worker is done, the next movement wakes it again.
+            if (standing) awaitMotion()
+            onWorker(::moved)
+        }
     }
 
     private val receptionLost = Runnable { app.recording.reception = false }
@@ -196,6 +211,7 @@ class RecordingService : Service() {
         }
         worker.shutdown()
         main.removeCallbacks(receptionLost)
+        standing = false
         app.recording.active = false
         super.onDestroy()
     }
@@ -212,16 +228,41 @@ class RecordingService : Service() {
 
     private fun standByOrStop() {
         if (standBy()) return
+        standing = false
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     private fun standBy(): Boolean {
         if (!autoAllowed() || !foreground(NOTIFICATION_STANDBY, standbyNotification())) return false
+        standing = true
         notifications.cancel(NOTIFICATION_STARTED)
-        onWorker { if (session == null) awaitMotion() }
+        onWorker {
+            if (session != null) return@onWorker
+            awaitMotion()
+            standbyNow()
+        }
         finishAutomatic()
         return true
+    }
+
+    /** What standby can do now, which its notification then says too; null if the storage fails. On [worker]. */
+    private fun standbyNow(): Standby? {
+        // No alarm tells when the time after a stop is over.
+        if (auto.phase == StandbyPhase.HELD) auto.check(now())
+        val now = guarded {
+            when {
+                app.store.openRecording()?.automatic == false -> Standby.INTERRUPTED
+                auto.phase == StandbyPhase.HELD -> Standby.HELD
+                else -> Standby.READY
+            }
+        } ?: return null
+        main.post {
+            if (standby == now) return@post
+            standby = now
+            if (standing) notifications.notify(NOTIFICATION_STANDBY, standbyNotification())
+        }
+        return now
     }
 
     /** An automatic recording that was interrupted ends without a question. */
@@ -278,7 +319,9 @@ class RecordingService : Service() {
         phase = RecordingPhase.RUNNING
         receiverOff = false
         batching = Batching()
-        return foreground(NOTIFICATION_RECORDING, notification())
+        if (!foreground(NOTIFICATION_RECORDING, notification())) return false
+        standing = false
+        return true
     }
 
     private fun activate(chosen: Movement?, automatic: Boolean) {
@@ -365,11 +408,11 @@ class RecordingService : Service() {
         try {
             listen()
         } catch (e: SecurityException) {
-            fail(e)
+            fail(e, byHand = found == null)
             return
         } catch (e: IllegalArgumentException) {
             // No satellite receiver at all.
-            fail(e)
+            fail(e, byHand = found == null)
             return
         }
         show()
@@ -387,11 +430,12 @@ class RecordingService : Service() {
         main.post { app.keptUnseen(gain) }
     }
 
-    private fun fail(e: Exception) {
+    private fun fail(e: Exception, byHand: Boolean) {
         Log.w("PathQuest", e.javaClass.simpleName)
         release()
         main.post {
-            app.recording.problem = RecordingProblem.FAILED
+            // Nobody waits for one that began by itself, and the page would say it much later.
+            if (byHand) app.recording.problem = RecordingProblem.FAILED
             close()
         }
     }
@@ -415,8 +459,6 @@ class RecordingService : Service() {
             update()
             return
         }
-        // It reports once only.
-        awaitMotion()
         if (!autoAllowed()) {
             main.post { stand() }
             return
@@ -426,20 +468,20 @@ class RecordingService : Service() {
             anchor()
             auto = AutoStart()
         }
+        val standby = standbyNow()
         // While an interrupted recording waits, nothing begins, so looking would only cost battery.
-        val interrupted = guarded { app.store.openRecording()?.automatic == false }
-        if (interrupted != false) return
+        if (standby == null || standby == Standby.INTERRUPTED) return
         val before = auto.phase
         auto.moved(now())
-        if (before != StandbyPhase.PROBING && auto.phase == StandbyPhase.PROBING) {
-            beganElapsed = SystemClock.elapsedRealtime()
-            try {
-                listen()
-            } catch (e: SecurityException) {
-                Log.w("PathQuest", e.javaClass.simpleName)
-            } catch (e: IllegalArgumentException) {
-                Log.w("PathQuest", e.javaClass.simpleName)
-            }
+        if (auto.phase == before) return
+        if (auto.phase == StandbyPhase.PROBING) beganElapsed = SystemClock.elapsedRealtime()
+        try {
+            // Also after a search whose time was over before the alarm came: the receiver has to go off.
+            listen()
+        } catch (e: SecurityException) {
+            Log.w("PathQuest", e.javaClass.simpleName)
+        } catch (e: IllegalArgumentException) {
+            Log.w("PathQuest", e.javaClass.simpleName)
         }
     }
 
@@ -612,18 +654,25 @@ class RecordingService : Service() {
         val why = ending ?: return
         val automatic = open.recorder.automatic
         release()
-        var result = guarded { open.finish(now()) }
-        if (why == End.DISCARDED && result == RecordingResult.PENDING) {
-            guarded { app.book.discard() }
-            result = null
+        // Not only in [standBy]: the device may fall asleep before that, and then only the sensor wakes it.
+        if (autoAllowed()) awaitMotion()
+        val discarded = why == End.DISCARDED
+        val result = guarded {
+            if (discarded) {
+                open.discard()
+                null
+            } else {
+                open.finish(now())
+            }
         }
         main.post {
-            app.recording.result = result
+            // The page would tell about one that began and ended by itself much later, when nobody asks any more.
+            if (!automatic || why == End.ASKED) app.recording.result = result
             // Without a result the open recording stays as far as it was saved, to be resumed; [problem] is about starting.
-            if (result != null) app.changes++
+            if (result != null || discarded) app.changes++
             val pending = result == RecordingResult.PENDING
             when {
-                why == End.DISCARDED -> Unit
+                discarded -> Unit
                 // One that began by itself says nothing if nothing came of it.
                 automatic -> if (pending && !app.visible) finished(R.string.recording_done)
                 why == End.UNMOVED -> finished(R.string.recording_ended)
@@ -686,9 +735,17 @@ class RecordingService : Service() {
 
     private fun standbyNotification(): Notification {
         val localized = inAppLanguage()
+        val (title, text) = when (standby) {
+            Standby.READY -> R.string.standby_title to null
+            Standby.HELD -> R.string.standby_held to R.string.standby_held_text
+            Standby.INTERRUPTED -> R.string.record_interrupted to R.string.standby_interrupted
+        }
+        val more = text?.let(localized::getString)
         return NotificationCompat.Builder(localized, STANDBY_CHANNEL)
             .setSmallIcon(R.drawable.ic_map_marker_path)
-            .setContentTitle(localized.getString(R.string.standby_title))
+            .setContentTitle(localized.getString(title))
+            .setContentText(more)
+            .setStyle(more?.let { NotificationCompat.BigTextStyle().bigText(it) })
             .setContentIntent(openApp(2))
             .addAction(R.drawable.ic_close, localized.getString(R.string.standby_off), action(ACTION_OFF))
             .setOngoing(true)

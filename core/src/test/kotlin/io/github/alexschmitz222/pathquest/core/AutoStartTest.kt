@@ -53,6 +53,16 @@ class AutoStartTest {
         assertEquals(StandbyPhase.WAITING, start.phase)
     }
 
+    /** The alarm is not on time. Whoever drives the receiver has to see it and switch it off. */
+    @Test fun `a movement ends a search whose time is over, too`() {
+        moved(0)
+        moved(2 * MINUTE - 1)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        moved(2 * MINUTE)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        assertRests(2 * MINUTE, 2)
+    }
+
     @Test fun `an inaccurate point is reception but no movement`() {
         moved(0)
         for (second in 10L..100 step 10) assertNull(start.add(point(second * 20.0, second, accuracy = 80f)))

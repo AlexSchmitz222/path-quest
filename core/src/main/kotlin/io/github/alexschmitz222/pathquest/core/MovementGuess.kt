@@ -38,8 +38,8 @@ class MovementGuess(private val roads: RoadFit) {
         val legs = ArrayList<Leg>()
         for (range in stretches(steps)) {
             val last = legs.lastOrNull() ?: before
-            val choice = choice(speed(steps.subList(range.first, range.last + 1)), last)
-            val leg = decide(points.subList(range.first, range.last + 2), choice, last, roads)
+            val speed = speed(steps.subList(range.first, range.last + 1))
+            val leg = decide(points.subList(range.first, range.last + 2), speed, last, roads)
             // The same as before after all, such as a traffic jam: in one piece, or the road at the seam would be lost.
             val same = legs.lastOrNull()?.takeIf { it.movement == leg.movement && it.known == leg.known }
             if (same != null) legs[legs.lastIndex] = Leg(leg.movement, leg.known, same.points + leg.points.drop(1)) else legs += leg
@@ -101,7 +101,7 @@ class MovementGuess(private val roads: RoadFit) {
             speed <= WALK_SPEED -> listOf(Movement.WALK)
             // Trams are as slow as bicycles, and so are cars in a town, but only the roads can tell.
             speed <= BIKE_SPEED -> listOf(Movement.BIKE, Movement.TRAIN)
-            speed <= BIKE_SPEED * CLEARLY -> listOf(Movement.CAR, Movement.BIKE, Movement.TRAIN)
+            speed <= FAST_BIKE_SPEED -> listOf(Movement.CAR, Movement.BIKE, Movement.TRAIN)
             else -> listOf(Movement.CAR, Movement.TRAIN)
         }
         val before = last?.movement
@@ -119,7 +119,8 @@ class MovementGuess(private val roads: RoadFit) {
         }
     }
 
-    private fun decide(points: List<TrackPoint>, choice: List<Movement>, last: Leg?, roads: RoadFit): Leg {
+    private fun decide(points: List<TrackPoint>, speed: Double, last: Leg?, roads: RoadFit): Leg {
+        val choice = choice(speed, last)
         val first = choice.first()
         if (choice.size == 1) return Leg(first, true, points)
         val segments = Tracks.clean(listOf(points), WIDEST).map(::moving)
@@ -127,7 +128,7 @@ class MovementGuess(private val roads: RoadFit) {
         val usual = fits.getValue(first)
         if (usual.points < MIN_POINTS) return Leg(first, false, points)
         val before = last?.takeIf { it.known }?.movement
-        val best = choice.minBy { fits.getValue(it).meters + doubt(it, first, before) }
+        val best = choice.minBy { fits.getValue(it).meters + doubt(it, first, before, speed) }
         // What a few points say must not decide about the rest of the way, unless they only confirm it.
         val enough = usual.points >= SURE_POINTS || best == before
         val known = enough && (best != first || usual.points * 2 > usual.of)
@@ -142,8 +143,13 @@ class MovementGuess(private val roads: RoadFit) {
     }
 
     /** Metres by which [movement] has to fit better. */
-    private fun doubt(movement: Movement, first: Movement, before: Movement?): Double {
-        val tie = if (movement == first) 0.0 else TIE_METERS
+    private fun doubt(movement: Movement, first: Movement, before: Movement?, speed: Double): Double {
+        val tie = when {
+            movement == first -> 0.0
+            // Bicycles may use nearly every road and the cycleway beside it, so a car always fits them a little better too.
+            movement == Movement.BIKE && speed > BIKE_SPEED * CLEARLY -> CYCLEWAY_METERS
+            else -> TIE_METERS
+        }
         val road = movement == Movement.CAR || movement == Movement.BIKE
         // Hardly a train is as slow as a bicycle.
         val slow = first == Movement.BIKE
@@ -160,6 +166,9 @@ class MovementGuess(private val roads: RoadFit) {
         private const val WALK_SPEED = 9 / 3.6
         private const val BIKE_SPEED = 24 / 3.6
 
+        /** A racing bicycle; most who are as fast drive a car. */
+        private const val FAST_BIKE_SPEED = 45 / 3.6
+
         /** So many times faster than usual is no longer the same movement. */
         private const val CLEARLY = 1.3
         private const val WINDOW_MILLIS = 30_000L
@@ -172,6 +181,7 @@ class MovementGuess(private val roads: RoadFit) {
         private const val MIN_POINTS = 4
         private const val SURE_POINTS = 8
         private const val TIE_METERS = 1.0
+        private const val CYCLEWAY_METERS = 3.0
         private const val ROAD_METERS = 5.0
         private const val MOVED_METERS = 20.0
     }

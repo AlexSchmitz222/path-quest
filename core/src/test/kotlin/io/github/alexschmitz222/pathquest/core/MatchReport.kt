@@ -20,7 +20,8 @@ enum class Reception(val drift: Double, val white: Double, val echo: Double, val
 /** A simulated journey along the real road network: the truth is known, so mistakes of the matcher can be counted. */
 class Journey(val stretches: List<Stretch>, val seconds: Int, val everySecond: List<TrackPoint>)
 
-class Simulator(private val network: RoadNetwork, seed: Long) {
+/** [slowestBike]: metres per second; the fastest one is 3.5 faster. */
+class Simulator(private val network: RoadNetwork, seed: Long, private val slowestBike: Double = 3.5) {
     private val random = Random(seed)
     private val edges = (0 until network.edgeCount).filter { network.allows(it) }.toIntArray()
 
@@ -105,7 +106,7 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
         val motorway = !file.allows(local, Movement.WALK)
         return when (network.movement) {
             Movement.CAR -> if (motorway) 25 + random.nextDouble() * 14 else if (file.name(local) != null) 8 + random.nextDouble() * 6 else 14 + random.nextDouble() * 12
-            Movement.BIKE -> 3.5 + random.nextDouble() * 3.5
+            Movement.BIKE -> slowestBike + random.nextDouble() * 3.5
             Movement.WALK -> 1.0 + random.nextDouble() * 0.6
             Movement.TRAIN -> if (file.major(local)) 18 + random.nextDouble() * 22 else 6 + random.nextDouble() * 8
         }

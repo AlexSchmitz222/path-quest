@@ -44,7 +44,8 @@ All notable changes to this project are documented here. The format follows
   recording. Afterwards a summary shows what is new, to keep, view on the map or discard. A recording interrupted more than a
   day ago is finished by itself.
 - Quick start: a tile in the quick settings and a shortcut at the app icon. Other apps cannot start a recording.
-- Recording goes on without batches of positions on devices that never deliver one, and fetches the last batch before it stops.
+- Recording goes on without batches of positions on devices that never deliver one or stop after the first, and fetches the
+  last batch before it stops.
 - Inside buildings a recording rests, pauses and ends in time, also with poor or no reception.
 - Standing still where road data is missing counts as too short instead of leaving an empty recording.
 - After a long or round trip "View on the map" goes to a collected road instead of the empty middle.
@@ -54,3 +55,6 @@ All notable changes to this project are documented here. The format follows
   travel and records, also with the app closed and after a restart of the phone. A notification tells every start, with
   “Stop” and “Discard”. It ends after 20 minutes without movement and tells whether you walked, cycled, drove or took a
   train. It needs “Allow all the time” and notifications; without one of them nothing starts.
+- The quiet notification of automatic recording says when nothing would start: after a recording was stopped, until 20
+  minutes without movement, and while an interrupted recording waits.
+- Fast bicycles up to 45 km/h are no longer taken for cars where they use cycleways and paths.
