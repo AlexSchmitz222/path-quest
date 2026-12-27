@@ -98,18 +98,13 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                         Page.REGIONS -> RegionsPage(back)
                         Page.TRACKS -> TracksPage(back)
                         Page.RECORD -> RecordPage(open)
-                        // Filled by package 12.
-                        else -> SubPage(
-                            stringResource(page.title), back.takeIf { !page.tab },
-                            actions = {
-                                ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
-                            },
-                        ) { EmptyState(page.icon, stringResource(R.string.page_empty)) }
+                        Page.PROGRESS -> ProgressPage(open)
                     }
                 }
             }
         }
         CelebrationLayer()
     }
+    ReachedDialog()
     app.storageFailed?.let { StorageDialog(it) { app.storageFailed = null } }
 }

@@ -293,6 +293,7 @@ private fun Interrupted(onResume: () -> Unit, onFinish: () -> Unit) {
 private fun SummaryCard(summary: Summary, open: (Page) -> Unit) {
     val app = LocalContext.current.app
     val locale = LocalConfiguration.current.locales[0]
+    val resources = LocalResources.current
     // One decision only: a second tap must not come before the first is done.
     var busy by remember(summary) { mutableStateOf(false) }
     var discarding by rememberSaveable { mutableStateOf(false) }
@@ -320,16 +321,14 @@ private fun SummaryCard(summary: Summary, open: (Page) -> Unit) {
                 val district = app.districts.of(id) ?: continue
                 InfoRow(R.drawable.ic_flag_outline, stringResource(R.string.summary_district, districtName(district)))
             }
-            val stickers = gain.stickers.size.takeIf { game } ?: 0
-            if (stickers > 0) InfoRow(
-                R.drawable.ic_medal_outline, pluralStringResource(R.plurals.summary_stickers, stickers, stickers),
-            )
+            val stickers = if (game) gain.stickers.filter { app.settings.shows(it.family) } else emptyList()
+            for (sticker in stickers) InfoRow(R.drawable.ic_medal_outline, resources.stickerTitle(sticker))
             val rank = gain.rank.takeIf { game }
             if (rank != null) InfoRow(
                 R.drawable.ic_trophy, stringResource(R.string.rank_reached, stringResource(rankName(rank))),
             )
             // While road data is missing, there may still be something new.
-            val nothing = !new && gain.streets == 0 && gain.districts.isEmpty() && stickers == 0 && rank == null
+            val nothing = !new && gain.streets == 0 && gain.districts.isEmpty() && stickers.isEmpty() && rank == null
             if (nothing && summary.waiting.isEmpty()) {
                 InfoRow(R.drawable.ic_information_outline, stringResource(R.string.summary_nothing_new))
             }

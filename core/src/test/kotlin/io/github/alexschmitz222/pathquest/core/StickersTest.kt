@@ -46,6 +46,37 @@ class StickersTest {
         assertEquals(setOf("distance-500"), earned(before = setOf("distance-500")))
     }
 
+    @Test fun `no next sticker without anything started`() {
+        assertNull(Stickers.next(Totals(), emptyList(), emptySet()))
+    }
+
+    @Test fun `the next sticker is the closest one`() {
+        val next = Stickers.next(Totals(recordings = 1, meters = 9_500.0), emptyList(), setOf("recordings-1"))!!
+        assertEquals("distance-10", next.first.id)
+        assertEquals(0.95, next.second, 1e-9)
+    }
+
+    @Test fun `a family with all steps reached is left out`() {
+        val all = StickerFamily.RECORDINGS.steps.map { "recordings-$it" }.toSet()
+        assertNull(Stickers.next(Totals(recordings = 600), emptyList(), all))
+    }
+
+    @Test fun `without the streak the second best is next`() {
+        val totals = Totals(recordings = 1, bestStreak = 2)
+        val earned = setOf("recordings-1")
+        assertEquals("streak-3", Stickers.next(totals, emptyList(), earned)!!.first.id)
+        assertEquals("recordings-10", Stickers.next(totals, emptyList(), earned, setOf(StickerFamily.STREAK))!!.first.id)
+    }
+
+    @Test fun `of two equally close the earlier one is next`() {
+        val totals = Totals(meters = 5_000.0, longestMeters = 5_000.0)
+        assertEquals("distance-10", Stickers.next(totals, emptyList(), emptySet())!!.first.id)
+    }
+
+    @Test fun `night and border are never next`() {
+        assertNull(Stickers.next(Totals(night = true, border = true), emptyList(), emptySet()))
+    }
+
     @Test fun `ids of newer versions are kept`() {
         assertTrue("future-1" in earned(before = setOf("future-1")))
     }

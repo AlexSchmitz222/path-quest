@@ -132,8 +132,9 @@ object Stickers {
     val all: List<Sticker>;  fun of(id: String): Sticker?
     fun value(family, totals: Totals, municipalities: List<AreaProgress>): Double   // municipalities: one entry each, not areas
     fun earned(totals, municipalities, earned: Set<String>): Set<String>
+    fun next(totals, municipalities, earned: Set<String>, without: Set<StickerFamily> = emptySet()): Pair<Sticker, Double>?   // closest open one, 0..1
 }
-object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; fun missingMeters(collectedMeters: Double): Double? }
+object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; fun share(collectedMeters: Double): Float; fun missingMeters(collectedMeters: Double): Double? }
 
 // UserData.kt, DataStore.kt, DataBundle.kt
 data class RegionData(val region: String, val lines: Set<Line>, val done: Map<String, AreaSum>)
@@ -251,13 +252,14 @@ by hand (see `core/build.gradle.kts`).
 
 ```kotlin
 class PathQuestApp : Application {   // context.app
-    val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon(rank = 0)
+    val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon()
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
+    val overview: Overview?; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() on
     fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
     var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
@@ -269,6 +271,10 @@ class RoadLoader(app) {   // main thread; queue, progress, problem, failed and s
     fun refreshIndex();  fun automatic();  fun keep(district: String);  fun delete(district: String)
 }
 RegionsPage(onBack);  problemText(problem: RoadProblem): Int
+ProgressPage(open: (Page) -> Unit);  AreasPage(open, onBack);  StickerBook(onBack);  ReachedDialog()   // in MainScreen
+fun Resources.stickerTitle(sticker: Sticker): String;  fun Resources.stickerProgress(sticker: Sticker, value: Double): String
+fun AppSettings.shows(family: StickerFamily): Boolean;  fun Overview.municipalities(): List<AreaProgress>   // for Stickers.value and next
+StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,

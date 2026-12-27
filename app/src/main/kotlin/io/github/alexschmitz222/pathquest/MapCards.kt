@@ -28,7 +28,6 @@ import io.github.alexschmitz222.pathquest.core.Line
 import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapLines
-import io.github.alexschmitz222.pathquest.core.Overview
 import io.github.alexschmitz222.pathquest.core.Progress
 import io.github.alexschmitz222.pathquest.core.RoadKind
 
@@ -95,11 +94,12 @@ private fun LoadRoads(district: String) {
 @Composable
 fun DistrictCard(district: District, onView: () -> Unit, onClose: () -> Unit) {
     val app = LocalContext.current.app
-    val data by produceState<Pair<Overview, Boolean>?>(null, district.id, app.changes) {
-        value = app.read(value) { app.book.overview() to app.library.has(district.id) }
+    val hasRoads by produceState<Boolean?>(null, district.id, app.changes) {
+        value = app.read(value) { app.library.has(district.id) }
     }
     MapCard(districtName(district), onClose) {
-        val (overview, loaded) = data ?: return@MapCard
+        val overview = app.overview ?: return@MapCard
+        val loaded = hasRoads ?: return@MapCard
         val area = overview.areas(AreaKeys::district).firstOrNull { it.area == district.id }
         val kinds = app.settings.kinds
         val state = area?.let { Progress.state(it, kinds, app.settings.hardcore) } ?: AreaState.EMPTY

@@ -39,6 +39,7 @@ internal fun DesignGallery() {
         RankView(rank, share, "140 km collected", "120 km to go".takeIf { rank < 6 }, shown, { shown = it })
         // Until the recording settings exist.
         PillButton("Save tracks: ${app.settings.saveTracks}", { app.saveTracks(!app.settings.saveTracks) })
+        PillButton("Hardcore: ${app.settings.hardcore}", { app.settings.hardcore = !app.settings.hardcore })
         // The emulator has no motion sensor; for a start without opening the app: tools/emu.sh move.
         val context = LocalContext.current
         PillButton("Pretend to move", { RecordingService.pretendMove(context) })

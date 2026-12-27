@@ -46,4 +46,18 @@ object Stickers {
         val values = StickerFamily.entries.associateWith { value(it, totals, municipalities) }
         return earned + all.filter { values.getValue(it.family) >= it.step - EPSILON }.map { it.id }
     }
+
+    /** The open sticker that is closest to being reached, and how far it is (0 to 1). Null if nothing was started. */
+    fun next(
+        totals: Totals, municipalities: List<AreaProgress>, earned: Set<String>, without: Set<StickerFamily> = emptySet(),
+    ): Pair<Sticker, Double>? = StickerFamily.entries
+        // Night and border are either there or not: there is no way towards them to show.
+        .filter { it != StickerFamily.NIGHT && it != StickerFamily.BORDER && it !in without }
+        .mapNotNull { family ->
+            val sticker = family.steps.map { Sticker(family, it) }.firstOrNull { it.id !in earned } ?: return@mapNotNull null
+            val value = value(family, totals, municipalities)
+            if (value > 0) sticker to (value / sticker.step).coerceAtMost(1.0) else null
+        }
+        // The first of equals, which is the earlier one in [all].
+        .maxByOrNull { it.second }
 }

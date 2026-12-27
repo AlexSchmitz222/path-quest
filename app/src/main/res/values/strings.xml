@@ -13,7 +13,6 @@
     <string name="page_regions">Regions</string>
     <string name="page_tracks">Tracks</string>
     <string name="page_settings">Settings</string>
-    <string name="page_empty">Nothing here yet.</string>
 
     <string name="district_city">%1$s (city)</string>
     <string name="district_county">%1$s (district)</string>
@@ -258,10 +257,6 @@
         <item quantity="other">%d streets finished</item>
     </plurals>
     <string name="summary_district">%1$s is complete</string>
-    <plurals name="summary_stickers">
-        <item quantity="one">%d new sticker</item>
-        <item quantity="other">%d new stickers</item>
-    </plurals>
     <string name="rank_reached">New rank: %1$s</string>
     <string name="summary_keep">Keep</string>
     <string name="summary_map">View on the map</string>
@@ -292,4 +287,87 @@
     <string name="standby_held_text">You ended a recording. The next one starts by itself once you have been still for 20 minutes and then set off.</string>
     <string name="standby_interrupted">Until you resume or finish it, nothing starts by itself. Tap to open.</string>
     <string name="standby_off">Turn off</string>
+
+    <string name="progress_collected">of roads collected</string>
+    <string name="progress_empty">Start a recording or import a track, then your progress grows here.</string>
+    <string name="progress_format">%1$d of %2$d</string>
+    <plurals name="stat_recordings">
+        <item quantity="one">Recording</item>
+        <item quantity="other">Recordings</item>
+    </plurals>
+    <string name="stat_travelled">Travelled</string>
+    <plurals name="stat_days">
+        <item quantity="one">Active day</item>
+        <item quantity="other">Active days</item>
+    </plurals>
+    <string name="stat_streak">days in a row</string>
+    <string name="rank_current">Rank %1$s</string>
+    <string name="rank_left">%1$s more to reach %2$s</string>
+    <string name="rank_top_short">The top rank!</string>
+    <string name="rank_collected">%1$s collected</string>
+    <string name="ranks_title">Rank</string>
+    <string name="next_goal">Next goal</string>
+    <string name="areas_title">Areas</string>
+    <plurals name="areas_started">
+        <item quantity="one">%d municipality started</item>
+        <item quantity="other">%d municipalities started</item>
+    </plurals>
+    <string name="areas_streets">%1$s of %2$s streets finished</string>
+    <plurals name="areas_rest">
+        <item quantity="one">%d more area without anything collected</item>
+        <item quantity="other">%d more areas without anything collected</item>
+    </plurals>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+    <string name="badges_title">Sticker book</string>
+    <string name="badges_all">Open the sticker book</string>
+    <string name="stickers_show_open">Show open ones</string>
+    <string name="stickers_none">No sticker yet. The first one comes with your first recording.</string>
+    <string name="sticker_earned">Earned</string>
+    <string name="sticker_open">Not yet earned. Progress: %1$s</string>
+    <string name="sticker_of">%1$s of %2$s</string>
+    <plurals name="reached_title">
+        <item quantity="one">New sticker</item>
+        <item quantity="other">New stickers</item>
+    </plurals>
+    <string name="reached_title_other">Well done</string>
+    <string name="reached_ok">Great</string>
+    <string name="family_recordings">Recordings</string>
+    <string name="family_distance">Travelled</string>
+    <string name="family_longest">Longest recording</string>
+    <string name="family_network">Collected roads</string>
+    <string name="family_streets">Finished streets</string>
+    <string name="family_municipality">Streets of a municipality</string>
+    <string name="family_visited">Visited municipalities</string>
+    <string name="family_streak">Day streak</string>
+    <string name="family_days">Active days</string>
+    <string name="family_night">Night</string>
+    <string name="family_border">Border</string>
+    <plurals name="sticker_recordings">
+        <item quantity="one">%d recording</item>
+        <item quantity="other">%d recordings</item>
+    </plurals>
+    <string name="sticker_distance">%1$s travelled</string>
+    <string name="sticker_longest">%1$s in one recording</string>
+    <string name="sticker_network">%1$s of roads collected</string>
+    <plurals name="sticker_streets">
+        <item quantity="one">%d finished street</item>
+        <item quantity="other">%d finished streets</item>
+    </plurals>
+    <string name="sticker_municipality">%1$d%% of the streets of a municipality</string>
+    <string name="sticker_municipality_done">A complete municipality</string>
+    <plurals name="sticker_visited">
+        <item quantity="one">%d municipality visited</item>
+        <item quantity="other">%d municipalities visited</item>
+    </plurals>
+    <plurals name="sticker_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="sticker_days">
+        <item quantity="one">%d active day</item>
+        <item quantity="other">%d active days</item>
+    </plurals>
+    <string name="sticker_night">Out between midnight and 5 a.m.</string>
+    <string name="sticker_border">Across the border in one recording</string>
 </resources>

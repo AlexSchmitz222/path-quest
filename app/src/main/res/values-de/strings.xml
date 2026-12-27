@@ -13,7 +13,6 @@
     <string name="page_regions">Regionen</string>
     <string name="page_tracks">Strecken</string>
     <string name="page_settings">Einstellungen</string>
-    <string name="page_empty">Hier ist noch nichts.</string>
 
     <string name="district_city">%1$s (Stadt)</string>
     <string name="district_county">%1$s (Landkreis)</string>
@@ -258,10 +257,6 @@
         <item quantity="other">%d Straßen fertig</item>
     </plurals>
     <string name="summary_district">%1$s ist abgeschlossen</string>
-    <plurals name="summary_stickers">
-        <item quantity="one">%d neue Plakette</item>
-        <item quantity="other">%d neue Plaketten</item>
-    </plurals>
     <string name="rank_reached">Neuer Rang: %1$s</string>
     <string name="summary_keep">Behalten</string>
     <string name="summary_map">Auf der Karte ansehen</string>
@@ -292,4 +287,87 @@
     <string name="standby_held_text">Du hast eine Aufnahme beendet. Die nächste startet von selbst, sobald du 20 Minuten still warst und dann aufbrichst.</string>
     <string name="standby_interrupted">Bis du sie fortsetzt oder beendest, startet nichts von selbst. Tippe zum Öffnen.</string>
     <string name="standby_off">Ausschalten</string>
+
+    <string name="progress_collected">Wege gesammelt</string>
+    <string name="progress_empty">Starte eine Aufnahme oder importiere eine Strecke, dann wächst hier dein Fortschritt.</string>
+    <string name="progress_format">%1$d von %2$d</string>
+    <plurals name="stat_recordings">
+        <item quantity="one">Aufnahme</item>
+        <item quantity="other">Aufnahmen</item>
+    </plurals>
+    <string name="stat_travelled">Unterwegs</string>
+    <plurals name="stat_days">
+        <item quantity="one">Aktivtag</item>
+        <item quantity="other">Aktivtage</item>
+    </plurals>
+    <string name="stat_streak">Tage in Folge</string>
+    <string name="rank_current">Rang %1$s</string>
+    <string name="rank_left">noch %1$s bis %2$s</string>
+    <string name="rank_top_short">Ganz oben!</string>
+    <string name="rank_collected">%1$s gesammelt</string>
+    <string name="ranks_title">Rang</string>
+    <string name="next_goal">Nächstes Ziel</string>
+    <string name="areas_title">Gebiete</string>
+    <plurals name="areas_started">
+        <item quantity="one">%d Gemeinde angefangen</item>
+        <item quantity="other">%d Gemeinden angefangen</item>
+    </plurals>
+    <string name="areas_streets">%1$s von %2$s Straßen fertig</string>
+    <plurals name="areas_rest">
+        <item quantity="one">%d weiteres Gebiet ohne Gesammeltes</item>
+        <item quantity="other">%d weitere Gebiete ohne Gesammeltes</item>
+    </plurals>
+    <string name="expanded">Ausgeklappt</string>
+    <string name="collapsed">Eingeklappt</string>
+    <string name="badges_title">Plakettenheft</string>
+    <string name="badges_all">Plakettenheft öffnen</string>
+    <string name="stickers_show_open">Offene zeigen</string>
+    <string name="stickers_none">Noch keine Plakette. Die erste gibt es für deine erste Aufnahme.</string>
+    <string name="sticker_earned">Erreicht</string>
+    <string name="sticker_open">Noch nicht erreicht. Fortschritt: %1$s</string>
+    <string name="sticker_of">%1$s von %2$s</string>
+    <plurals name="reached_title">
+        <item quantity="one">Neue Plakette</item>
+        <item quantity="other">Neue Plaketten</item>
+    </plurals>
+    <string name="reached_title_other">Geschafft</string>
+    <string name="reached_ok">Super</string>
+    <string name="family_recordings">Aufnahmen</string>
+    <string name="family_distance">Unterwegs</string>
+    <string name="family_longest">Längste Aufnahme</string>
+    <string name="family_network">Gesammelte Wege</string>
+    <string name="family_streets">Fertige Straßen</string>
+    <string name="family_municipality">Straßen einer Gemeinde</string>
+    <string name="family_visited">Besuchte Gemeinden</string>
+    <string name="family_streak">Tagesserie</string>
+    <string name="family_days">Aktivtage</string>
+    <string name="family_night">Nacht</string>
+    <string name="family_border">Grenze</string>
+    <plurals name="sticker_recordings">
+        <item quantity="one">%d Aufnahme</item>
+        <item quantity="other">%d Aufnahmen</item>
+    </plurals>
+    <string name="sticker_distance">%1$s unterwegs</string>
+    <string name="sticker_longest">%1$s in einer Aufnahme</string>
+    <string name="sticker_network">%1$s Wege gesammelt</string>
+    <plurals name="sticker_streets">
+        <item quantity="one">%d fertige Straße</item>
+        <item quantity="other">%d fertige Straßen</item>
+    </plurals>
+    <string name="sticker_municipality">%1$d %% der Straßen einer Gemeinde</string>
+    <string name="sticker_municipality_done">Eine ganze Gemeinde</string>
+    <plurals name="sticker_visited">
+        <item quantity="one">%d Gemeinde besucht</item>
+        <item quantity="other">%d Gemeinden besucht</item>
+    </plurals>
+    <plurals name="sticker_streak">
+        <item quantity="one">%d Tag in Folge</item>
+        <item quantity="other">%d Tage in Folge</item>
+    </plurals>
+    <plurals name="sticker_days">
+        <item quantity="one">%d Aktivtag</item>
+        <item quantity="other">%d Aktivtage</item>
+    </plurals>
+    <string name="sticker_night">Zwischen 0 und 5 Uhr unterwegs</string>
+    <string name="sticker_border">In einer Aufnahme über die Grenze</string>
 </resources>

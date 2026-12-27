@@ -58,3 +58,6 @@ All notable changes to this project are documented here. The format follows
 - The quiet notification of automatic recording says when nothing would start: after a recording was stopped, until 20
   minutes without movement, and while an interrupted recording waits.
 - Fast bicycles up to 45 km/h are no longer taken for cars where they use cycleways and paths.
+- Page "Progress": collected kilometres, rank with the way to the next one, recordings, distance, active days, streak and the
+  next goal. Areas with the share per state, district and municipality, the sticker book and the rank with its growing map.
+- A dialog that names new stickers, a new rank and completed districts; after a recording the stickers are listed by name.

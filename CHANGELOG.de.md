@@ -36,3 +36,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme
   starten.
 - Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.
+- Seite „Fortschritt“: gesammelte Kilometer, Rang mit dem Weg zum nächsten, Aufnahmen, Strecke, Aktivtage, Serie und nächstes
+  Ziel. Dazu Gebiete mit dem Anteil je Land, Kreis und Gemeinde, das Plakettenheft und der Rang mit seiner wachsenden Karte.
+- Ein Dialog nennt neue Plaketten, einen neuen Rang und abgeschlossene Kreise; nach einer Aufnahme stehen die Plaketten mit
+  Namen da.

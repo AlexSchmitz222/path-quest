@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **12** (`docs/steps/12-progress-page.md`), neue Sitzung.
+**Als Nächstes:** Paket **12b** (`docs/steps/12b-share-widget.md`), neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -28,8 +28,8 @@
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | fertig |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | fertig |
 | – | Review von 11c mit **Opus**: Dienst, Rechte, Datenschutz, Akku, offene Punkte aus 11b; Ergebnis in den Abschnitten unten | fertig |
-| 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | **als Nächstes** |
-| 12b | Bild teilen, Widget | offen |
+| 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | fertig |
+| 12b | Bild teilen, Widget | **als Nächstes** |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
 | 13b | Absturzberichte | offen |
 | 13c | Einführung, „Neu in dieser Version“ | offen |
@@ -87,7 +87,19 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 **Vom Inhaber so entschieden (27.12.2026):** Ein Absturz in den ersten 5 Minuten verliert die ganze Aufnahme, später höchstens die
 letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Das bleibt so.
 
+## Fortschritt: was gilt (12)
+- **`app.overview`** wird erst mit der ersten Seite gelesen, nicht mit dem Prozess (Dienst, Widget): 12b muss das für das Widget selbst
+  anstoßen. Auch Karte und Kreiskarte lesen jetzt dort.
+- **„Noch nichts gesammelt“** heißt: weder Wege noch Aufnahmen. Mit Aufnahmen ohne Wegedaten stehen die Zahlen schon da.
+- **Leere Gebiete** (kein Index, nichts gesammelt) zeigen `progress_empty` statt einer leeren Seite.
+- **Plaketten** für Nacht und Grenze (nur eine Stufe) sind gold.
+- **Serie aus:** ihre Plaketten fehlen auch in Dialog, Zusammenfassung und Konfetti; vergeben werden sie trotzdem.
+- **Design-Galerie:** neuer Knopf „Hardcore“, bis die Einstellungen ihn haben.
+
 ## Noch nicht geprüft
+- Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: der Dialog, während eine Aufnahme läuft
+  oder auf der Rang-Seite ein Rang ankommt (er soll warten); die Serien-Karte (nur ein Aktivtag); ein fertiges Gebiet und Hardcore;
+  Gemeinden ohne Index; Sortierung mit Umlauten am Anfang.
 - Automatisch aufnehmen, für die ersten echten Fahrten: Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang
   kann fehlen. Nach „Stopp“ verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
 - Automatisch aufnehmen, im Emulator nicht ausprobiert: Ausschalten während einer automatischen Aufnahme (dorthin führt erst 13),

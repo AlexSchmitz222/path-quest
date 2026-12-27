@@ -13,6 +13,7 @@ import io.github.alexschmitz222.pathquest.core.MapArea
 import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapLines
+import io.github.alexschmitz222.pathquest.core.Overview
 import io.github.alexschmitz222.pathquest.core.Progress
 import io.github.alexschmitz222.pathquest.core.RoadFile
 import io.github.alexschmitz222.pathquest.core.RoadKind
@@ -58,8 +59,8 @@ class VisibleRoads(private val app: PathQuestApp) {
     suspend fun follow(state: MapState, gaps: () -> Boolean): Unit = coroutineScope {
         // The districts first and on their own: they do not wait for any road.
         launch {
-            snapshotFlow { Triple(app.changes, app.settings.kinds, app.settings.hardcore) }
-                .collectLatest { (_, kinds, hardcore) -> districts(kinds, hardcore) }
+            snapshotFlow { Triple(app.overview, app.settings.kinds, app.settings.hardcore) }
+                .collectLatest { (overview, kinds, hardcore) -> districts(overview, kinds, hardcore) }
         }
         launch {
             snapshotFlow { Triple(state.isCameraMoving, state.cameraPosition, app.changes) }
@@ -90,8 +91,7 @@ class VisibleRoads(private val app: PathQuestApp) {
         return if (same) null else Request(visible.wider(MapLines.MARGIN), level, now.changes, now.kinds, now.gaps)
     }
 
-    private suspend fun districts(kinds: Set<RoadKind>, hardcore: Boolean) {
-        val overview = app.read(null) { app.book.overview() }
+    private suspend fun districts(overview: Overview?, kinds: Set<RoadKind>, hardcore: Boolean) {
         val json = withContext(Dispatchers.Default) {
             val areas = overview?.areas(AreaKeys::district)?.associateBy { it.area }.orEmpty()
             MapJson.districts(app.districts.all) { district ->

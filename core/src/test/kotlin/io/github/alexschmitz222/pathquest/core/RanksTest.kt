@@ -14,4 +14,8 @@ class RanksTest {
         assertEquals(1.0, Ranks.missingMeters(9_999.0))
         assertNull(Ranks.missingMeters(10_000_000.0))
     }
+
+    @Test fun `share of the way to the next rank`() {
+        assertEquals(listOf(0f, 0.5f, 0f, 1f), listOf(0.0, 5_000.0, 10_000.0, 20_000_000.0).map(Ranks::share))
+    }
 }

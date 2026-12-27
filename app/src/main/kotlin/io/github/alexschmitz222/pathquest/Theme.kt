@@ -191,6 +191,35 @@ class GlowColours(
     }
 }
 
+/** The plaques of the sticker book. */
+object StickerSizes {
+    /** How wide a tile is at least, growing with the font size up to [MAX_CELL_SCALE]. */
+    val cell = 104.dp
+    const val MAX_CELL_SCALE = 1.5f
+    val disc = 88.dp
+    val tooth = 3.dp
+    val faceInset = 7.dp
+    val ringInset = 11.dp
+    val ringLine = 1.dp
+    val arc = 2.5.dp
+    /** How far the outer symbols stand from the middle. */
+    val spread = 30.dp
+
+    /** One of [count] symbols. */
+    fun symbol(count: Int): Dp = when (count) {
+        1 -> 34.dp
+        2 -> 26.dp
+        3 -> 22.dp
+        else -> 19.dp
+    }
+}
+
+/** The highest sticker of a family is gold, whatever the colours of the system. */
+object StickerColours {
+    val goldRing = Color(0xFFE0A800)
+    val goldFace = Color(0xFF5A4300)
+}
+
 /** How far a swipe of the secret code has to go at least. */
 val SwipeMinimum = 80.dp
 

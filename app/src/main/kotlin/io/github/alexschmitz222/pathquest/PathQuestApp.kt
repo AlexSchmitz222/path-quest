@@ -8,10 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import io.github.alexschmitz222.pathquest.core.DataStore
 import io.github.alexschmitz222.pathquest.core.Districts
 import io.github.alexschmitz222.pathquest.core.Gain
 import io.github.alexschmitz222.pathquest.core.MapTarget
+import io.github.alexschmitz222.pathquest.core.Overview
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RecordingSession
 import io.github.alexschmitz222.pathquest.core.RoadBook
@@ -19,7 +21,9 @@ import io.github.alexschmitz222.pathquest.core.RoadLibrary
 import io.github.alexschmitz222.pathquest.core.StorageException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
@@ -61,6 +65,17 @@ class PathQuestApp : Application() {
     /** Grows with every change of the collected roads or the road files; a key for what pages compute. */
     var changes by mutableIntStateOf(0)
         internal set
+
+    /** The numbers of what was collected, read anew after every change; null as long as nothing is read. */
+    var overview: Overview? by mutableStateOf(null)
+        private set
+    private var following: Job? = null
+
+    /** Stickers, rank and complete districts that [ReachedDialog] has not told yet. Lost with the process. */
+    var news: Gain? by mutableStateOf(null)
+
+    /** The page of the rank is on the screen. */
+    var rankPageOpen by mutableStateOf(false)
 
     /** The last stored file that could not be read; package 13 shows it. */
     var damaged: StorageException? by mutableStateOf(null)
@@ -111,8 +126,21 @@ class PathQuestApp : Application() {
         scope.launch { read(Unit) { store.dropOpenTrack() } }
     }
 
+    /** Keeps [overview] up to date. Started with the first page, not with the process: a service has no use for it. */
+    private fun followOverview() {
+        if (following != null) return
+        following = scope.launch {
+            snapshotFlow { Triple(changes, settings.kinds, settings.hardcore) }.collectLatest {
+                val before = overview?.rank
+                overview = read(overview) { book.overview() }
+                if (overview?.rank != before) showRankIcon()
+            }
+        }
+    }
+
     /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
+        followOverview()
         unseen?.let {
             unseen = null
             celebrate(it, kept = true)
@@ -156,14 +184,25 @@ class PathQuestApp : Application() {
         }
     }
 
-    /** Confetti for what a change brought, a little also for a [kept] recording without that; package 12 adds the dialog. */
+    /** Confetti for what a change brought, a little also for a [kept] recording without that; [news] for the dialog. */
     fun celebrate(gain: Gain, kept: Boolean = false) {
-        if (gain.stickers.isNotEmpty() || gain.rank != null || gain.districts.isNotEmpty()) celebrations.big()
-        else if (gain.streets > 0 || kept) celebrations.small()
+        val stickers = gain.stickers.filter { settings.shows(it.family) }
+        if (stickers.isNotEmpty() || gain.rank != null || gain.districts.isNotEmpty()) {
+            celebrations.big()
+            if (settings.game) {
+                val reached = Gain(stickers = stickers, rank = gain.rank, districts = gain.districts)
+                news = news?.plus(reached) ?: reached
+            }
+        } else if (gain.streets > 0 || kept) celebrations.small()
     }
 
-    /** Package 12 passes the real rank; until then everyone is at the start. */
-    fun showRankIcon(rank: Int = 0) = LauncherIcon.apply(this, rank.takeIf { settings.game && settings.rankIcon })
+    /** The launcher icon for the settings and the rank; unchanged while the rank is wanted but not read yet. */
+    fun showRankIcon() {
+        val wanted = settings.game && settings.rankIcon
+        val rank = overview?.rank
+        if (wanted && rank == null) return
+        LauncherIcon.apply(this, rank.takeIf { wanted })
+    }
 
     @OptIn(ExperimentalMaplibreComposeApi::class)
     override fun onCreate() {
