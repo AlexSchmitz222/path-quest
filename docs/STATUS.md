@@ -27,7 +27,7 @@
 | – | Offene Punkte aus 11 und Speicherfehler, mit **Opus**; Ergebnis im Abschnitt unten | fertig |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | fertig |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | **als Nächstes** |
-| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
+| – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku; dazu die offenen Punkte aus 11b (`docs/steps/11c-review.md`) | offen |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
 | 12b | Bild teilen, Widget | offen |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
