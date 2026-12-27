@@ -265,8 +265,26 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   und die meisten Fahrten begännen zu spät oder gar nicht. Google-Dienste, die es anders könnten, nutzt die App nicht.
 - **Schalter** auf „Aufnehmen“, in den Einstellungen und in der Einführung, dazu „Ausschalten“ in der leisen Benachrichtigung. Aus heißt: kein
   Dienst, kein Sensor. Nach „Stopp“ von Hand beginnt während derselben Fahrt keine neue Aufnahme.
-- **Fortbewegungsart** erkennt die App selbst, am Tempo und daran, ob die Punkte besser zu Schienen oder Straßen passen. Güte noch zu messen
-  (11b).
+- **Fortbewegungsart** erkennt die App selbst, je Block von 5 Minuten: am Tempo (oberes Viertel über mindestens 30 s) und, wo das nicht
+  reicht, daran, welches Netz besser zu den Punkten passt. Bis 9 km/h zu Fuß, bis 24 Fahrrad oder Bahn, bis 31 Auto, Fahrrad oder Bahn,
+  darüber Auto oder Bahn. Straßen müssen 5 m besser passen als Schienen, weil neben Schienen fast immer irgendeine Straße liegt. Wechsel
+  nur mit einem Fußweg dazwischen oder wenn ein anderes Netz klar besser passt. Startwert 32 km/h fürs Fahrrad verworfen: Autos in der Stadt
+  und Straßenbahnen liegen oft darunter.
+- **Gemessen** (11b) mit simulierten Fahrten, Stufe „Sparsam“, 100 bis 150 je Zeile, jeweils von Hand gewählt → automatisch:
+
+  | | Stadt (München) gefunden | falsch | Land (Miesbach) gefunden | falsch |
+  |---|---|---|---|---|
+  | Auto | 98,0 → 98,1 % | 0,6 → 0,7 % | 99,0 → 98,9 % | 0,2 → 0,2 % |
+  | Fahrrad | 98,7 → 98,7 % | 0,7 → 0,8 % | 99,4 → 99,3 % | 0,2 → 0,2 % |
+  | zu Fuß | 97,4 → 97,4 % | 2,9 → 2,9 % | 98,8 → 98,8 % | 0,5 → 0,5 % |
+  | Bahn | 99,0 → 98,8 % | 0,4 → 0,6 % | 99,1 → 99,4 % | 0,0 → 0,0 % |
+  | zu Fuß, Bahn, zu Fuß | 99,2 → 98,7 % | 0,7 → 1,4 % | 99,7 → 99,8 % | 0,1 → 0,7 % |
+  | zu Fuß, Auto | 98,3 → 97,9 % | 0,9 → 1,2 % | 99,1 → 99,1 % | 0,2 → 0,3 % |
+
+  Bei schlechtem Empfang höchstens 0,8 Prozentpunkte weniger gefunden und 0,8 mehr falsch. Kommen die Wegedaten erst nach der Fahrt, sind
+  es höchstens 1,6 weniger gefunden und 0,8 mehr falsch. Das Ziel (höchstens 3 weniger, höchstens 1 mehr falsch) ist überall
+  erreicht. In kleineren Stichproben kann eine einzige falsch erkannte Fahrt es verfehlen. Eine echte Fahrt fehlt noch.
+  Wiederholen: `./gradlew -q :core:guessReport -PreportArgs="ORDNER 09162 100"`.
 - **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind. Handys ohne passenden Sensor können es nicht.
   Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
 - **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, gilt die vorige als behalten, wie bisher.

@@ -25,10 +25,13 @@ class Simulator(private val network: RoadNetwork, seed: Long) {
     private val edges = (0 until network.edgeCount).filter { network.allows(it) }.toIntArray()
 
     /** Heads for random destinations the way people do: roughly the short way, but not exactly. */
-    fun journey(meters: Double, reception: Reception): Journey? {
+    fun journey(meters: Double, reception: Reception, near: TrackPoint? = null): Journey? {
         val taste = HashMap<Int, Double>()
         fun taste(edge: Int) = taste.getOrPut(edge) { exp(random.nextGaussian() * 0.35) }
-        val first = edges[random.nextInt(edges.size)]
+        val first = if (near == null) edges[random.nextInt(edges.size)] else {
+            val around = network.near(network.toX(near.lon), network.toY(near.lat), 200.0).ifEmpty { return null }
+            around[random.nextInt(minOf(5, around.size))].position.edge
+        }
         var node = network.endNode(first)
         val route = arrayListOf(first * 2)
         var total = network.length(first)

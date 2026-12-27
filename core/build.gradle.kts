@@ -22,6 +22,14 @@ tasks.register<JavaExec>("matchReport") {
     args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
 }
 
+// ./gradlew -q :core:guessReport -PreportArgs="DIR 09162+09184 30" compares automatic recordings with the movement chosen by hand.
+tasks.register<JavaExec>("guessReport") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.alexschmitz222.pathquest.core.GuessReportKt")
+    maxHeapSize = "8g"
+    args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
+}
+
 // ./gradlew -q :core:journeyGpx -PreportArgs="DIR 09182 walk 1500 5 FILE.gpx" writes a simulated journey as GPX.
 tasks.register<JavaExec>("journeyGpx") {
     classpath = sourceSets["test"].runtimeClasspath

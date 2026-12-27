@@ -14,20 +14,22 @@ data class Pending(
     val lines: Map<String, Set<Line>>, val trackId: String?,
 )
 
-/** Points that wait for the road data of [region]. */
+/** Points that wait for the road data of [region]. [movement] is null if only the roads there can tell it. */
 data class Waiting(
-    val id: String, val recording: Long, val region: String, val movement: Movement, val epochDay: Long,
+    val id: String, val recording: Long, val region: String, val movement: Movement?, val epochDay: Long,
     val segments: List<List<WaitingPoint>>,
 )
 
 /**
  * A recording that is running or was interrupted. The only file with times of day besides saved tracks; it is deleted when the
- * recording ends. [inside], [outside]: see [Found].
+ * recording ends. [inside], [outside]: see [Found]. [automatic]: it began by itself, and [movement] is only the last one of it.
+ * [metersBy]: how far each movement went in the blocks that are finished.
  */
 data class OpenRecording(
     val number: Long, val movement: Movement, val epochDay: Long, val savedMillis: Long,
     val meters: Double, val seconds: Long, val night: Boolean, val inside: Boolean, val outside: Boolean,
     val lines: Map<String, Set<Line>>, val track: List<Segment>?, val countedUntil: Long, val points: List<TrackPoint>,
+    val automatic: Boolean = false, val metersBy: Map<Movement, Double> = emptyMap(),
 )
 
 /** [seconds] since the start of the recording, never a time of day. */

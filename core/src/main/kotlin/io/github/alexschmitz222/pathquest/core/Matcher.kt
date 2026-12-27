@@ -57,6 +57,16 @@ class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tun
         return out
     }
 
+    /** Metres between every point and the way that [match] finds; [FAR] where there is none. */
+    fun distances(segment: Segment): List<Double> {
+        val way = match(segment).groupBy { it.edge }
+        return segment.map { point ->
+            network.near(network.toX(point.lon), network.toY(point.lat), FAR).firstOrNull { near ->
+                way[near.position.edge].orEmpty().any { near.position.offset in it.from - 1..it.to + 1 }
+            }?.distance ?: FAR
+        }
+    }
+
     /** Ids of the counted pieces that were travelled, per file of the network. */
     fun collect(segment: Segment): Map<Int, Set<Int>> = collected(match(segment))
 
@@ -146,5 +156,6 @@ class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tun
     private companion object {
         const val MAX_CANDIDATES = 12
         const val COVERED = 0.8
+        const val FAR = 50.0
     }
 }

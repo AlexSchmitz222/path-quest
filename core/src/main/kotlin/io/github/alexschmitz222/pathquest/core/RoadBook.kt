@@ -172,9 +172,9 @@ class RoadBook(
     @Synchronized
     fun removeKind(kind: RoadKind): Unit = change { store.removeKind(kind) }
 
-    /** Keeps points of a recording for districts without road data. [recording] 0: imported. */
+    /** Keeps points of a recording for districts without road data. [recording] 0: imported. [movement]: see [Waiting]. */
     @Synchronized
-    fun wait(recording: Long, movement: Movement, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>) {
+    fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>) {
         if (parts.isNotEmpty()) change { store(recording, movement, epochDay, startMillis, parts) }
     }
 
@@ -216,14 +216,20 @@ class RoadBook(
     }
 
     private fun collectWaiting() {
-        val kinds = kinds()
-        val collectors = HashMap<Movement, Collector>()
+        val collectors = Collectors(districts, kinds(), library)
         // What belongs to a recording that is not finished waits for it, or "discard" could not take it back.
         val open = store.openNumber()
-        for (part in store.waiting()) {
+        // In the order of the journey: how somebody travelled before helps to tell the movement of the next part.
+        val parts = store.waiting().sortedWith(
+            compareBy({ it.recording }, { it.region }, { it.id.substringAfterLast('-').toIntOrNull() }),
+        )
+        val last = HashMap<Pair<Long, String>, Leg>()
+        for (part in parts) {
             if (part.recording == open || !library.has(part.region)) continue
-            val collector = collectors.getOrPut(part.movement) { Collector(districts, part.movement, kinds, library) }
-            val found = collector.collectWaiting(part)
+            val journey = part.recording to part.region
+            val legs = match(part, last[journey], collectors)
+            legs.lastOrNull()?.let { last[journey] = it.first }
+            val found = legs.map { it.second }.fold(Found(), Found::plus)
             // Its file turned out to be unreadable.
             if (part.region in found.waiting) continue
             if (part.recording != 0L && part.recording == store.pending()?.recording) {
@@ -231,15 +237,26 @@ class RoadBook(
             } else {
                 found.lines.forEach { (region, lines) -> store.addLines(region, lines) }
             }
-            store(part.recording, part.movement, part.epochDay, 0, found.waiting)
+            for ((leg, rest) in legs) store(part.recording, leg.movement.takeIf { leg.known }, part.epochDay, 0, rest.waiting)
             // Last, so that a crash loses nothing; collecting twice does no harm.
             store.removeWaiting(part.id)
         }
         store.regions().filter { outdated(it) && library.has(it) }.forEach(::recount)
     }
 
+    /** What was found for each leg of a part that waited. [before]: the last leg of the part before it. */
+    private fun match(part: Waiting, before: Leg?, collectors: Collectors): List<Pair<Leg, Found>> {
+        if (part.movement != null) {
+            return listOf(Leg(part.movement, true, emptyList()) to collectors.of(part.movement).collectWaiting(part))
+        }
+        val guess = MovementGuess(collectors)
+        val legs = ArrayList<Leg>()
+        for (segment in part.track()) legs += guess.late(segment, legs.lastOrNull() ?: before)
+        return legs.map { it to collectors.of(it.movement).collectWaiting(it.segments) }
+    }
+
     private fun store(
-        recording: Long, movement: Movement, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>,
+        recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>,
     ) {
         if (parts.isEmpty()) return
         val used = store.waitingIds().toHashSet()

@@ -14,15 +14,15 @@ enum class RecordingResult { PENDING, TOO_SHORT }
 class RecordingSession private constructor(
     private val store: DataStore,
     private val book: RoadBook,
-    private val collector: Collector,
+    private val collectors: Collectors,
     val recorder: Recorder,
     private val number: Long,
     private val epochDay: Long,
     /** Null if tracks are not saved. */
     private var track: MutableList<MutableList<TrackPoint>>?,
 ) {
-    /** [parts] of [block] wait for road data. */
-    private class Unstored(val block: Block, val parts: Map<String, List<Segment>>)
+    /** [parts] of [block] wait for road data; [movement] is null if that has to tell it. */
+    private class Unstored(val block: Block, val movement: Movement?, val parts: Map<String, List<Segment>>)
 
     /** Lines and borders of all blocks so far. What waits is stored at once and not held here. */
     private var found = Found()
@@ -57,6 +57,7 @@ class RecordingSession private constructor(
         OpenRecording(
             number, recorder.movement, epochDay, nowMillis, recorder.meters, recorder.seconds, recorder.night,
             found.inside, found.outside, found.lines, track?.map { it.toList() }, countedUntil, openPoints(),
+            recorder.automatic, recorder.metersBy,
         ),
     )
 
@@ -87,7 +88,7 @@ class RecordingSession private constructor(
             return RecordingResult.TOO_SHORT
         }
         val saved = track?.takeIf { it.isNotEmpty() }
-            ?.let { Track(trackId(it), recorder.movement, null, it) }
+            ?.let { Track(trackId(it), recorder.mainMovement, null, it) }
         saved?.let(store::saveTrack)
         val summary = RecordingSummary(recorder.meters, epochDay, recorder.night, found.inside && found.outside)
         try {
@@ -116,18 +117,20 @@ class RecordingSession private constructor(
 
     private fun collect(block: Block) {
         countedUntil = block.last
-        val new = block.segments.map(collector::collect).fold(Found(), Found::plus)
-        found = (found + new).copy(waiting = emptyMap())
+        for (leg in block.legs) {
+            val new = leg.segments.map(collectors.of(leg.movement)::collect).fold(Found(), Found::plus)
+            found = (found + new).copy(waiting = emptyMap())
+            // At once, so that the deadlines and "discard" hold also after a crash.
+            if (new.waiting.isNotEmpty()) unstored += Unstored(block, leg.movement.takeIf { leg.known }, new.waiting)
+        }
         extendTrack(block.segments)
-        // At once, so that the deadlines and "discard" hold also after a crash.
-        if (new.waiting.isNotEmpty()) unstored += Unstored(block, new.waiting)
         storeWaiting()
     }
 
     private fun storeWaiting() {
         while (unstored.isNotEmpty()) {
             val next = unstored.first()
-            book.wait(number, recorder.movement, epochDay, next.block.segments.first().first().millis!!, next.parts)
+            book.wait(number, next.movement, epochDay, next.block.segments.first().first().millis!!, next.parts)
             unstored.removeFirst()
         }
     }
@@ -150,17 +153,23 @@ class RecordingSession private constructor(
         /** Metres; like the recorder, which sees no movement in less. */
         private const val STANDING_METERS = 40.0
 
-        /** The previous recording counts as kept. An interrupted one is replaced: resume or delete it first. */
+        /**
+         * The previous recording counts as kept. An interrupted one is replaced: resume or delete it first. Without a [movement] it
+         * is automatic: it tells the movement itself, begins with the [points] of [AutoStart] and ends instead of pausing.
+         */
         fun start(
             store: DataStore, book: RoadBook, districts: Districts, library: RoadSource, kinds: Set<RoadKind>,
-            movement: Movement, saveTrack: Boolean, zone: ZoneId, canWake: Boolean, today: Long,
+            movement: Movement?, saveTrack: Boolean, zone: ZoneId, canWake: Boolean, today: Long,
+            points: List<TrackPoint> = emptyList(),
         ): RecordingSession {
             book.keep()
+            val collectors = Collectors(districts, kinds, library)
+            val recorder = Recorder(movement, zone, canWake, if (movement == null) MovementGuess(collectors) else null)
             val session = RecordingSession(
-                store, book, Collector(districts, movement, kinds, library), Recorder(movement, zone, canWake),
-                store.nextRecording(), today, if (saveTrack) ArrayList() else null,
+                store, book, collectors, recorder, store.nextRecording(), today, if (saveTrack) ArrayList() else null,
             )
             session.save(0)
+            points.forEach(session::add)
             return session
         }
 
@@ -175,13 +184,12 @@ class RecordingSession private constructor(
                 store.deleteOpenRecording()
                 return null
             }
-            val recorder = Recorder(open.movement, zone, canWake)
-            recorder.restore(open.meters, open.seconds, open.night, open.countedUntil, open.points)
+            val collectors = Collectors(districts, kinds, library)
+            val recorder = Recorder(open.movement, zone, canWake, if (open.automatic) MovementGuess(collectors) else null)
+            recorder.restore(open.meters, open.seconds, open.night, open.countedUntil, open.points, open.metersBy)
             // Switched off it holds at once, switched on from the next recording.
             val track = if (saveTrack) open.track?.mapTo(ArrayList()) { it.toMutableList() } else null
-            val session = RecordingSession(
-                store, book, Collector(districts, open.movement, kinds, library), recorder, open.number, open.epochDay, track,
-            )
+            val session = RecordingSession(store, book, collectors, recorder, open.number, open.epochDay, track)
             session.found = Found(open.lines, inside = open.inside, outside = open.outside)
             session.countedUntil = open.countedUntil
             return session

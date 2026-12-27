@@ -7,26 +7,52 @@ import kotlin.math.max
 
 /**
  * RESTING: standing still, one position a minute. PAUSED: receiver off, the motion sensor wakes it. ENDED: for 2 hours no position
- * showed movement.
+ * showed movement; an automatic recording ends where another one would pause.
  */
 enum class RecordingPhase { RUNNING, RESTING, PAUSED, ENDED }
 
-/** Points ready for matching, cleaned. [last]: time of the newest one. */
-class Block(val segments: List<Segment>, val last: Long)
+/** Points ready for matching. [last]: time of the newest one. */
+class Block(val legs: List<Leg>, val last: Long) {
+    /** Cleaned. */
+    val segments: List<Segment> get() = legs.flatMap { it.segments }
+}
 
 /**
  * Decides when to measure and cuts the points into blocks. It knows no clock: every time comes in as milliseconds of one clock that
  * never jumps. Without reception nobody is standing still: only points can say so.
  *
- * [canWake]: a motion sensor can end a pause. Without one the receiver is never switched off.
+ * [canWake]: a motion sensor can end a pause. Without one the receiver is never switched off. [guess]: the recording is automatic,
+ * and this tells the movement; [chosen] is then only a first idea, such as the one before a crash.
  */
-class Recorder(val movement: Movement, private val zone: ZoneId, private var canWake: Boolean) {
+class Recorder(
+    private val chosen: Movement?, private val zone: ZoneId, private var canWake: Boolean, private val guess: MovementGuess? = null,
+) {
+    init {
+        require(chosen != null || guess != null) { "only an automatic recording begins without a movement" }
+    }
+
     private class Length(val meters: Double, val millis: Long)
 
     var phase = RecordingPhase.RUNNING
         private set
     var night = false
         private set
+
+    val automatic: Boolean get() = guess != null
+
+    /** The last leg of the block before. */
+    private var before = chosen?.let { Leg(it, guess == null, emptyList()) }
+
+    /** Of an automatic recording it may change with every point. */
+    val movement: Movement
+        get() = if (guess == null) chosen!! else (legs().lastOrNull() ?: before)?.movement ?: Movement.WALK
+
+    /** Metres of the finished blocks. */
+    var metersBy: Map<Movement, Double> = emptyMap()
+        private set
+
+    /** The one that went farthest. */
+    val mainMovement: Movement get() = metersBy.maxByOrNull { it.value }?.key ?: movement
 
     private val block = ArrayList<TrackPoint>()
 
@@ -93,7 +119,8 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
 
     /** The motion sensor. */
     fun moved(now: Long) {
-        if (phase == RecordingPhase.ENDED) return
+        // An automatic one is woken by [AutoStart] after its end; once it has a position, only positions tell.
+        if (phase == RecordingPhase.ENDED || (automatic && travelledAt != null)) return
         if (phase == RecordingPhase.PAUSED) {
             // Until now one was still there.
             held = held?.copy(millis = now)
@@ -118,8 +145,8 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
         if (phase == RecordingPhase.ENDED) return
         if (now - travelled >= END_MILLIS) {
             phase = RecordingPhase.ENDED
-        } else if (canWake && now - heardAt >= patience) {
-            phase = RecordingPhase.PAUSED
+        } else if (canPause && now - heardAt >= patience) {
+            phase = pause
         }
     }
 
@@ -127,14 +154,21 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
     fun nextCheck(): Long {
         val travelled = travelledAt ?: return Long.MAX_VALUE
         val end = travelled + END_MILLIS
-        return if (canWake && phase != RecordingPhase.PAUSED) minOf(end, heardAt + patience) else end
+        return if (canPause && phase != RecordingPhase.PAUSED) minOf(end, heardAt + patience) else end
     }
+
+    private val canPause get() = canWake || automatic
+    private val pause get() = if (automatic) RecordingPhase.ENDED else RecordingPhase.PAUSED
 
     /** The rest; null without a usable point. */
     fun finish(): Block? = if (clean().isEmpty()) null else cut()
 
     /** Goes on with what was stored; [meters] and [seconds] include the open block [points]. */
-    fun restore(meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>) {
+    fun restore(
+        meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>,
+        metersBy: Map<Movement, Double> = emptyMap(),
+    ) {
+        this.metersBy = metersBy
         block.clear()
         block.addAll(points)
         this.countedUntil = countedUntil
@@ -170,7 +204,7 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
         val still = millis - movedAt!!
         return when {
             millis - travelledAt!! >= END_MILLIS -> RecordingPhase.ENDED
-            still >= PAUSE_MILLIS && canWake -> RecordingPhase.PAUSED
+            still >= PAUSE_MILLIS && canPause -> pause
             still >= REST_MILLIS -> RecordingPhase.RESTING
             else -> RecordingPhase.RUNNING
         }
@@ -181,7 +215,10 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
         if (Instant.ofEpochMilli(point.millis!!).atZone(zone).hour < NIGHT_END_HOUR) night = true
     }
 
-    private fun clean(): List<Segment> = Tracks.clean(listOf(block), movement)
+    /** Without road data, which would take too long for every point. */
+    private fun legs(): List<Leg> = guess?.rough(block, before) ?: listOf(Leg(chosen!!, true, block))
+
+    private fun clean(): List<Segment> = legs().flatMap { it.segments }
 
     /** What [segments] add to the blocks before: an overlapping pair counts once. */
     private fun length(segments: List<Segment>): Length {
@@ -199,14 +236,22 @@ class Recorder(val movement: Movement, private val zone: ZoneId, private var can
 
     /** The next block begins with the last points of this one, so that nothing is lost at the seam. */
     private fun cut(): Block {
-        val segments = clean()
-        val length = length(segments)
-        countedMeters += length.meters
-        countedMillis += length.millis
+        // The points are copied: the legs clean them only when asked.
+        val points = block.toList()
+        val legs = guess?.legs(points, before) ?: listOf(Leg(chosen!!, true, points))
+        val by = HashMap(metersBy)
+        for (leg in legs) {
+            val length = length(leg.segments)
+            countedMeters += length.meters
+            countedMillis += length.millis
+            by.merge(leg.movement, length.meters, Double::plus)
+        }
+        metersBy = by
+        before = legs.lastOrNull() ?: before
         val last = block.last().millis!!
         countedUntil = last
         block.removeAll { it.millis!! < last - OVERLAP_MILLIS }
-        return Block(segments, last)
+        return Block(legs, last)
     }
 
     private companion object {

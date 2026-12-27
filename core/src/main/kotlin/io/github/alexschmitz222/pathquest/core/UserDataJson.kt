@@ -87,7 +87,7 @@ internal object UserDataJson {
         "id" to waiting.id,
         "recording" to waiting.recording,
         "region" to waiting.region,
-        "movement" to waiting.movement.id,
+        "movement" to waiting.movement?.id,
         "day" to waiting.epochDay,
         "segments" to waiting.segments.map { segment -> segment.map { listOf(it.latE5, it.lonE5, it.seconds, it.accuracy) } },
     )
@@ -98,7 +98,7 @@ internal object UserDataJson {
             id(map["id"], FILE_ID),
             long(map["recording"]),
             id(map["region"], REGION_ID),
-            movement(map["movement"]),
+            map["movement"]?.let(::movement),
             long(map["day"]),
             points(map["segments"]) { WaitingPoint(int(it[0]), int(it[1]), int(it[2]), it[3]?.let(::int)) },
         )
@@ -137,6 +137,8 @@ internal object UserDataJson {
         "track" to open.track?.map { segment -> segment.map(::point) },
         "countedUntil" to open.countedUntil,
         "points" to open.points.map(::point),
+        "automatic" to open.automatic,
+        "metersBy" to open.metersBy.entries.associate { it.key.id to finite(it.value) },
     )
 
     fun readOpenRecording(value: Any?, file: String): OpenRecording {
@@ -155,6 +157,9 @@ internal object UserDataJson {
             map["track"]?.let { points(it, ::readPoint) },
             long(map["countedUntil"]),
             segment(map["points"], ::readPoint),
+            // Files from before there were automatic recordings have neither.
+            map["automatic"]?.let(::boolean) ?: false,
+            map["metersBy"]?.let(::obj).orEmpty().entries.associate { movement(it.key) to number(it.value) },
         )
     }
 

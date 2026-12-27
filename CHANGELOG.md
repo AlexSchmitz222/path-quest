@@ -50,3 +50,5 @@ All notable changes to this project are documented here. The format follows
 - After a long or round trip "View on the map" goes to a collected road instead of the empty middle.
 - The labels of the bar at the bottom stay in one line with a large font.
 - Switching off the saving of tracks holds at once, also for a running or interrupted recording.
+- Rules for automatic recording, not yet connected to the app: when somebody really sets off, when the recording ends, and
+  whether they walk, cycle, drive or take a train, also when that changes on the way.

@@ -22,6 +22,12 @@ class UserDataJsonTest : StorageTest() {
         roundTrip(pending(trackId = null), UserDataJson::pending, UserDataJson::readPending)
         roundTrip(pending(trackId = "t1"), UserDataJson::pending, UserDataJson::readPending)
         roundTrip(waiting(), UserDataJson::waiting, UserDataJson::readWaiting)
+        roundTrip(waiting().copy(movement = null), UserDataJson::waiting, UserDataJson::readWaiting)
+        val open = OpenRecording(
+            9, Movement.CAR, 20813, 5, 420.5, 300, night = false, inside = true, outside = false, lines = emptyMap(), track = null,
+            countedUntil = 0, points = emptyList(), automatic = true, metersBy = mapOf(Movement.WALK to 120.5, Movement.CAR to 300.0),
+        )
+        roundTrip(open, UserDataJson::openRecording, UserDataJson::readOpenRecording)
         roundTrip(track(), UserDataJson::track, UserDataJson::readTrack)
         roundTrip(track().copy(name = null), UserDataJson::track, UserDataJson::readTrack)
     }
@@ -49,6 +55,16 @@ class UserDataJsonTest : StorageTest() {
             store.openRecording(),
         )
         assertEquals(10, store.nextRecording())
+    }
+
+    @Test fun `a waiting part with a movement is still read`() {
+        file("waiting").mkdirs()
+        file("waiting/w1.json").writeText(
+            """{"version":1,"id":"w1","recording":8,"region":"09162","movement":"train","day":20812,""" +
+                """"segments":[[[4813700,1157500,0,8],[4813740,1157520,12,null]]]}""",
+        )
+        assertEquals(Movement.TRAIN, store.waiting().single().movement)
+        assertTrue(store.unreadable().isEmpty())
     }
 
     @Test fun `stored files carry no time`() {

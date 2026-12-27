@@ -320,6 +320,89 @@ class RecordingSessionTest : StorageTest() {
         assertEquals(3, store.nextRecording())
     }
 
+    /** The street of A is 2 km long and leads on through B. Fast enough for a car, one point every 5 seconds. */
+    private fun drive(from: Int, to: Int, after: Segment): Segment =
+        RoadFixture.walk(from to 0, to to 0, step = 60.0, seconds = 5).map { it.copy(millis = after.last().millis!! + 5000 + it.millis!!) }
+
+    private fun automatic(points: List<TrackPoint>, saveTrack: Boolean = false): RecordingSession = RecordingSession.start(
+        store, book, districts, library, kinds, null, saveTrack, ZoneOffset.UTC, true, TODAY, points,
+    )
+
+    /** What [AutoStart] gives after the motion sensor, and what comes after it. */
+    private fun search(way: Segment): Pair<Segment, Segment> {
+        val start = AutoStart()
+        start.moved(way.first().millis!!)
+        val found = way.firstNotNullOf(start::add)
+        return found to way.drop(found.size)
+    }
+
+    @Test fun `an automatic recording begins with the points of the search, and no metre counts twice`() {
+        for ((way, movement) in listOf(walk to Movement.WALK, drive(0, 1980, walk) to Movement.CAR)) {
+            val (found, rest) = search(way)
+            assertTrue(found.size > 3 && rest.size > 3)
+            val session = automatic(found, saveTrack = true)
+            session.add(rest)
+            assertEquals(RecordingResult.PENDING, session.finish(NOW))
+            val pending = store.pending()!!
+            assertNear(way.zipWithNext(Geo::distance).sum(), pending.summary.meters)
+            val track = store.track(pending.trackId!!)!!
+            assertEquals(listOf(way), track.segments)
+            assertEquals(movement, track.movement)
+        }
+    }
+
+    @Test fun `walking to the car and driving off collects both parts`() {
+        val toCar = way(0 to 0, 500 to 0)
+        val way = toCar + drive(560, 3980, toCar)
+        load(B)
+        val session = automatic(emptyList(), saveTrack = true)
+        session.add(way)
+        assertEquals(Movement.CAR, session.recorder.movement)
+        session.finish(NOW)
+        val pending = store.pending()!!
+        // The piece on which somebody got in may be missing, as between two recordings by hand.
+        assertTrue(pending.lines.getValue(A).size >= 39)
+        assertTrue(pending.lines.getValue(B).size >= 39)
+        assertNear(3980.0, pending.summary.meters)
+        // The movement that went farthest, and one track without a gap.
+        assertEquals(Movement.CAR, store.tracks().single().movement)
+        assertEquals(listOf(way), store.tracks().single().segments)
+    }
+
+    @Test fun `an automatic recording stays automatic after a crash and counts nothing twice`() {
+        val far = way(0 to 0, 500 to 0).let { it + drive(560, 1980, it) }
+        automatic(emptyList()).apply { add(far) }.finish(NOW)
+        val whole = store.pending()!!
+        automatic(emptyList(), saveTrack = true).add(far.take(firstBlock + 3))
+        val open = store.openRecording()!!
+        assertTrue(open.automatic)
+        assertEquals(setOf(Movement.WALK), open.metersBy.keys)
+        val session = resume(saveTrack = true)!!
+        assertTrue(session.recorder.automatic)
+        // From what was saved: the last points before the crash are gone.
+        session.add(far.drop(firstBlock + 1))
+        session.finish(NOW)
+        assertNear(whole.summary.meters, store.pending()!!.summary.meters)
+        assertNear(1980.0, whole.summary.meters)
+        assertEquals(whole.lines, store.pending()!!.lines)
+        assertEquals(listOf(far), store.tracks().single().segments)
+    }
+
+    @Test fun `a recording by hand is not automatic`() {
+        start().save(NOW)
+        assertTrue(!store.openRecording()!!.automatic)
+        assertTrue(!resume()!!.recorder.automatic)
+    }
+
+    @Test fun `without road data the movement of a fast part stays open until it is there`() {
+        val session = automatic(emptyList())
+        session.add(drive(2100, 3900, way(0 to 0, 10 to 0)))
+        session.finish(NOW)
+        assertEquals(listOf(null), store.waiting().map { it.movement })
+        assertEquals(36, linesOfB().size)
+        assertTrue(store.waiting().isEmpty())
+    }
+
     @Test fun `nothing to go on with`() {
         assertNull(resume())
     }

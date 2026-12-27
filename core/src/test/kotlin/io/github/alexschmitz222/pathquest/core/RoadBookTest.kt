@@ -145,6 +145,47 @@ class RoadBookTest : StorageTest() {
         assertEquals(20, store.region(B).lines.size)
     }
 
+    @Test fun `a waiting part without a movement gets one from the roads`() {
+        val beside = RoadFixture(A, listOf("09182132")).apply {
+            road(*(-6000..1000 step 50).map { it to 0 }.toTypedArray())
+            road(*(-6000..1000 step 50).map { it to 25 }.toTypedArray(), kind = RoadKind.RAIL)
+        }
+        server.publish(beside.bytes())
+        val file = beside.file()
+        fun ride(north: Int) = RoadFixture.walk(-6000 to north, 1000 to north, step = 150.0, seconds = 10)
+        for ((recording, north, kind) in listOf(Triple(0L, 25, RoadKind.RAIL), Triple(1L, 0, RoadKind.STREET))) {
+            record(emptySet(), recording = recording + 1)
+            library.delete(A)
+            book.wait(recording + 1, null, 20812, 0, mapOf(A to listOf(ride(north))))
+            assertNull(store.waiting().single().movement)
+            load(A)
+            book.settle()
+            assertTrue(store.waiting().isEmpty())
+            assertEquals(lines(file, kind), book.lines(A).pending)
+            book.discard()
+        }
+    }
+
+    @Test fun `the part before helps with the movement of the next one`() {
+        // Only the first part can be told from the street; the second one lies on both.
+        val tram = RoadFixture(A, listOf("09182132")).apply {
+            road(*(-6000..-2000 step 50).map { it to 300 }.toTypedArray(), kind = RoadKind.RAIL)
+            road(-2000 to 300, -1950 to 0, kind = RoadKind.RAIL)
+            road(*(-1950..1000 step 50).map { it to 0 }.toTypedArray(), kind = RoadKind.RAIL)
+            road(*(-6000..1000 step 50).map { it to 0 }.toTypedArray())
+        }
+        server.publish(tram.bytes())
+        record(emptySet())
+        // The tenth file would come before the second one if the names were sorted.
+        repeat(8) { waitFor(1, 0, 10) }
+        fun ride(vararg places: Pair<Int, Int>) = RoadFixture.walk(*places, step = 60.0, seconds = 10)
+        book.wait(1, null, 20812, 0, mapOf(A to listOf(ride(-6000 to 300, -2500 to 300))))
+        book.wait(1, null, 20812, 0, mapOf(A to listOf(ride(-1500 to 0, 1000 to 0))))
+        load(A)
+        book.settle()
+        assertTrue(book.lines(A).pending.all { it.kind == RoadKind.RAIL }, "${book.lines(A).pending.groupingBy { it.kind }.eachCount()}")
+    }
+
     @Test fun `waiting files are numbered, also past a damaged one`() {
         file("waiting").mkdirs()
         file("waiting/1-$A-1.json").writeText("nonsense")

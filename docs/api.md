@@ -36,12 +36,15 @@ object Gpx { fun read(input: InputStream): GpxFile; fun write(track: Track): Str
 
 // Recorder.kt, RecordingSession.kt
 enum class RecordingPhase { RUNNING, RESTING, PAUSED, ENDED }
-class Block(val segments: List<Segment>, val last: Long)
-class Recorder(val movement: Movement, zone: ZoneId, canWake: Boolean) {   // knows no clock: times are milliseconds that never jump
+class Block(val legs: List<Leg>, val last: Long) { val segments: List<Segment> }
+class Recorder(chosen: Movement?, zone: ZoneId, canWake: Boolean, guess: MovementGuess? = null) {   // knows no clock: times are milliseconds that never jump
+    val automatic: Boolean   // with guess: ENDED instead of PAUSED, moved() does nothing
+    val movement: Movement   // automatic: may change with every point, and with it Accuracy.seconds
+    val metersBy: Map<Movement, Double>; val mainMovement: Movement
     val phase: RecordingPhase; val meters: Double; val seconds: Long; val speed: Double?; val night: Boolean; val points: List<TrackPoint>
     fun add(point: TrackPoint): Block?;  fun moved(now: Long);  fun check(now: Long);  fun nextCheck(): Long;  fun finish(): Block?
     fun cannotWake()   // the motion sensor failed
-    fun restore(meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>)
+    fun restore(meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>, metersBy = emptyMap())
 }
 enum class RecordingResult { PENDING, TOO_SHORT }
 class Batching { val allowed: Boolean; fun requested(batched, now); fun heard(millis, now); fun check(now); fun nextCheck(): Long }   // false once batches stay away
@@ -49,10 +52,24 @@ class RecordingSession {   // one thread, not the main one; calls may throw a St
     val recorder: Recorder
     fun add(point);  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun finish(nowMillis): RecordingResult
     companion object {
-        fun start(store, book, districts, library: RoadSource, kinds, movement, saveTrack, zone, canWake, today): RecordingSession
+        fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, today,
+            points: List<TrackPoint> = emptyList()): RecordingSession   // movement null: automatic, points from AutoStart.add
         fun resume(store, book, districts, library: RoadSource, kinds, saveTrack, zone, canWake): RecordingSession?
     }   // start replaces an interrupted one: resume or delete it first
 }
+
+// AutoStart.kt: when an automatic recording begins; same clock as Recorder
+enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
+class AutoStart {
+    val phase: StandbyPhase
+    fun moved(now);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again
+    fun check(now);  fun nextCheck(): Long;  fun hold(now)   // hold: after stopping or discarding by hand
+}
+
+// MovementGuess.kt
+class Leg(val movement: Movement, val known: Boolean, val points: List<TrackPoint>) { val segments: List<Segment> }   // cleaned; not known: road data has to tell
+class Fit(val meters: Double, val points: Int, val of: Int);  fun interface RoadFit { fun fit(movement, segments): Fit }
+class MovementGuess(roads: RoadFit) { fun legs(points, before: Leg?): List<Leg>;  fun rough(points, before): List<Leg>;  fun late(points, before): List<Leg> }
 
 // Accuracy.kt
 enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
@@ -77,14 +94,15 @@ class RoadFile {
 
 // Matching
 class RoadNetwork(val files: List<RoadFile>, val movement: Movement)
-class Matcher(network: RoadNetwork) { fun collect(segment: Segment): Map<Int, Set<Int>> }   // index in files -> counted pieces
+class Matcher(network: RoadNetwork) { fun collect(segment: Segment): Map<Int, Set<Int>>;  fun distances(segment): List<Double> }   // index in files -> counted pieces; metres to the way found
 // Collector.kt: a journey through several districts, some of them not loaded
 interface RoadSource { fun has(district: String): Boolean;  fun file(district: String): RoadFile? }
 data class Found(val lines: Map<String, Set<Line>>, val waiting: Map<String, List<Segment>>, val inside: Boolean, val outside: Boolean) { operator fun plus(other): Found }
 class Collector(districts: Districts, movement, kinds: Set<RoadKind>, roads: RoadSource) {   // keeps the network between calls
-    fun collect(segment: Segment): Found;  fun collectWaiting(waiting: Waiting): Found
+    fun collect(segment: Segment): Found;  fun collectWaiting(waiting: Waiting): Found;  fun collectWaiting(segments): Found;  fun fit(segments): Fit
 }
-fun Segment.toWaiting(movement, startMillis: Long): List<WaitingPoint>;  fun Waiting.track(): List<Segment>
+class Collectors(districts, kinds, roads: RoadSource) : RoadFit { fun of(movement): Collector }   // one per journey
+fun Segment.toWaiting(movement: Movement?, startMillis: Long): List<WaitingPoint>;  fun Waiting.track(): List<Segment>
 object Relocation { fun find(file: RoadFile, lines: Collection<Line>, before: RoadFile? = null): Set<Int> }   // after new road data
 
 // Progress.kt: municipality and area ids are Strings, never assume their length
@@ -120,10 +138,11 @@ object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; 
 data class RegionData(val region: String, val lines: Set<Line>, val done: Map<String, AreaSum>)
 data class State(val totals: Totals, val stickers: Set<String>, val lastRecording: Long)
 data class Pending(val recording: Long, val savedMillis: Long, val summary: RecordingSummary, val lines: Map<String, Set<Line>>, val trackId: String?)
-data class Waiting(val id: String, val recording: Long, val region: String, val movement: Movement, val epochDay: Long, val segments: List<List<WaitingPoint>>)
+data class Waiting(val id: String, val recording: Long, val region: String, val movement: Movement?, val epochDay: Long, val segments: List<List<WaitingPoint>>)   // null: the roads tell it
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 data class OpenRecording(number: Long, movement, epochDay, savedMillis: Long, meters: Double, seconds: Long, night, inside, outside: Boolean,
-    lines: Map<String, Set<Line>>, track: List<Segment>?, countedUntil: Long, points: List<TrackPoint>)   // recording.json
+    lines: Map<String, Set<Line>>, track: List<Segment>?, countedUntil: Long, points: List<TrackPoint>,
+    automatic: Boolean = false, metersBy: Map<Movement, Double> = emptyMap())   // recording.json
 class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false, val failedRead: Boolean = false) : Exception {
     val problem: StorageProblem?; val systemMessage: String?   // why a write, delete or opening failed; null: the file is damaged or newer
 }
@@ -194,7 +213,7 @@ class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kin
     fun overview(): Overview;  fun regions(): Set<String>;  fun lines(region: String): RegionLines
     fun preview(): Gain?;  fun keep(): Gain;  fun discard()
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
-    fun wait(recording: Long, movement, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
+    fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
     fun replace(before: RoadFile?, after: RoadFile);  fun import(text: String): Gain
     fun importTrack(segments: List<Segment>, movement: Movement, today: Long): TrackImport   // GPX; totals stay
 }
@@ -224,7 +243,8 @@ object AppLanguages { val SHIPPED = listOf("de", "en"); fun locale(chosen: Strin
 
 Test helpers `RoadFixture(district, municipalities)`: `road(0 to 0, 50 to 0, name = "X", kind = …, municipality = 0)` in metres,
 `bytes()`, `file()`, `RoadFixture.walk(…)`; `FakeServer`: `publish(bytes…)` puts road files and their index on it.
-`:core:journeyGpx` writes a simulated journey as GPX (see `core/build.gradle.kts`).
+`:core:journeyGpx` writes a simulated journey as GPX, `:core:guessReport` compares automatic recordings with the movement chosen
+by hand (see `core/build.gradle.kts`).
 
 ## app
 

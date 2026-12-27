@@ -62,28 +62,55 @@ class Collector(
      * The same for a part that waited, now that its district is loaded. It was cut with a few points too many, which must not
      * ask for the neighbouring district.
      */
-    fun collectWaiting(waiting: Waiting): Found =
-        waiting.track().map { collect(it, EXTRA + 1) }.fold(Found(), Found::plus)
+    fun collectWaiting(waiting: Waiting): Found = collectWaiting(waiting.track())
 
-    private fun collect(segment: Segment, minimum: Int): Found {
+    fun collectWaiting(segments: List<Segment>): Found =
+        segments.map { collect(it, EXTRA + 1) }.fold(Found(), Found::plus)
+
+    private fun collect(segment: Segment, minimum: Int): Found = readable { attempt(segment, minimum, it) }
+
+    /** Again if a file turned out to be unreadable, because that changes which points have to wait. */
+    private fun <T> readable(attempt: (unreadable: MutableSet<String>) -> T): T {
         val unreadable = HashSet<String>()
         while (true) {
             val known = unreadable.size
-            val found = attempt(segment, minimum, unreadable)
-            // A file that turned out to be unreadable changes which points have to wait.
-            if (unreadable.size == known) return found
+            val result = attempt(unreadable)
+            if (unreadable.size == known) return result
         }
     }
 
-    private fun attempt(segment: Segment, minimum: Int, unreadable: MutableSet<String>): Found {
-        fun has(district: District) = district.id !in unreadable && roads.has(district.id)
-        val places = segment.mapNotNull { point ->
-            val near = districts.near(point.lat, point.lon, MARGIN).ifEmpty { return@mapNotNull null }
-            val missing = near.filterNot(::has)
-            val owner = missing.firstOrNull { it.near(point.lat, point.lon, 0.0) } ?: missing.firstOrNull()
-            Place(point, near.filter(::has).ids(), owner?.id)
+    /** How well the loaded roads of this movement fit; points in districts without road data say nothing about it. */
+    fun fit(segments: List<Segment>): Fit {
+        val distances = segments.flatMap { segment -> readable { distances(segment, it) } }
+        return Fit(if (distances.isEmpty()) 0.0 else distances.average(), distances.size, segments.sumOf { it.size })
+    }
+
+    private fun distances(segment: Segment, unreadable: MutableSet<String>): List<Double> {
+        val has = has(unreadable)
+        val places = places(segment, has)
+        return parts(places, gaps(places, has)).flatMap { (range, needed) ->
+            val part = places.slice(range).map { it.point }
+            val net = net(needed, unreadable) ?: return emptyList()
+            net.matcher.distances(part).filterIndexed { i, _ -> districts.near(part[i].lat, part[i].lon, 0.0).any(has) }
         }
-        val gaps = List(places.size) { i -> if (i == 0) null else gap(places[i - 1].point, places[i].point, ::has) }
+    }
+
+    private fun has(unreadable: Set<String>): (District) -> Boolean = { it.id !in unreadable && roads.has(it.id) }
+
+    private fun places(segment: Segment, has: (District) -> Boolean): List<Place> = segment.mapNotNull { point ->
+        val near = districts.near(point.lat, point.lon, MARGIN).ifEmpty { return@mapNotNull null }
+        val missing = near.filterNot(has)
+        val owner = missing.firstOrNull { it.near(point.lat, point.lon, 0.0) } ?: missing.firstOrNull()
+        Place(point, near.filter(has).ids(), owner?.id)
+    }
+
+    private fun gaps(places: List<Place>, has: (District) -> Boolean): List<Gap?> =
+        List(places.size) { i -> if (i == 0) null else gap(places[i - 1].point, places[i].point, has) }
+
+    private fun attempt(segment: Segment, minimum: Int, unreadable: MutableSet<String>): Found {
+        val has = has(unreadable)
+        val places = places(segment, has)
+        val gaps = gaps(places, has)
 
         val waits = BooleanArray(places.size)
         /** The way from the place before leads through a district that is not loaded. */
@@ -220,15 +247,35 @@ class Collector(
     }
 }
 
+/** The [Collector] of each movement of a journey. Only the last ones used stay: their networks take tens of megabytes. */
+class Collectors(
+    private val districts: Districts, private val kinds: Set<RoadKind>, private val roads: RoadSource,
+) : RoadFit {
+    private val all = object : LinkedHashMap<Movement, Collector>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<Movement, Collector>) = size > MAX_NETWORKS
+    }
+
+    fun of(movement: Movement): Collector = all.getOrPut(movement) { Collector(districts, movement, kinds, roads) }
+
+    override fun fit(movement: Movement, segments: List<Segment>): Fit = of(movement).fit(segments)
+
+    private companion object {
+        /** Walking and the two that are compared at most speeds. */
+        const val MAX_NETWORKS = 3
+    }
+}
+
 /**
  * For storing points that wait: seconds since [startMillis] instead of a time of day. Points without a time get one that fits
  * their distances, because the matching only asks whether a way could be done in the time.
  */
-fun Segment.toWaiting(movement: Movement, startMillis: Long): List<WaitingPoint> {
+fun Segment.toWaiting(movement: Movement?, startMillis: Long): List<WaitingPoint> {
     val timed = all { it.millis != null }
+    // Only a recording can have an unknown movement, and its points all have a time.
+    val maxSpeed = (movement ?: Movement.WALK).maxSpeed
     var invented = 0.0
     return mapIndexed { i, point ->
-        if (i > 0) invented += Geo.distance(this[i - 1], point) / movement.maxSpeed * 2
+        if (i > 0) invented += Geo.distance(this[i - 1], point) / maxSpeed * 2
         WaitingPoint(
             (point.lat * RoadFile.E5).roundToInt(), (point.lon * RoadFile.E5).roundToInt(),
             if (timed) ((point.millis!! - startMillis) / 1000).toInt() else invented.roundToInt(),

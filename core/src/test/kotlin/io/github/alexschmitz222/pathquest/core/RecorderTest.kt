@@ -126,6 +126,56 @@ class RecorderTest {
         }
     }
 
+    /** Without road data. */
+    private fun automatic(canWake: Boolean = true) =
+        Recorder(null, ZoneOffset.UTC, canWake, MovementGuess { _, segments -> Fit(0.0, 0, segments.sumOf { it.size }) })
+
+    @Test fun `an automatic recording ends after twenty minutes of standing still`() {
+        for (canWake in listOf(true, false)) {
+            val recorder = automatic(canWake)
+            recorder.stand(0, 19 * 60, jitter = 7.5)
+            assertEquals(RecordingPhase.RESTING, recorder.phase)
+            recorder.stand(19 * 60 + 10, 21 * 60, jitter = 7.5)
+            assertEquals(RecordingPhase.ENDED, recorder.phase)
+        }
+    }
+
+    @Test fun `an automatic recording ends after half an hour without a point, but not in a tunnel`() {
+        val recorder = automatic()
+        recorder.drive(0, 60, speed = 15.0)
+        recorder.check(60_000 + 12 * 60_000L)
+        assertEquals(RecordingPhase.RUNNING, recorder.phase)
+        recorder.add(point(60 * 15.0 + 720 * 15.0, 780))
+        assertEquals(RecordingPhase.RUNNING, recorder.phase)
+        assertEquals(780_000 + 30 * 60_000L, recorder.nextCheck())
+        recorder.check(780_000 + 29 * 60_000L)
+        assertEquals(RecordingPhase.RUNNING, recorder.phase)
+        recorder.check(780_000 + 30 * 60_000L)
+        assertEquals(RecordingPhase.ENDED, recorder.phase)
+    }
+
+    @Test fun `the motion sensor does not prolong an automatic recording`() {
+        val recorder = automatic()
+        recorder.stand(0, 15 * 60, jitter = 7.5)
+        recorder.moved(15 * 60_000L)
+        recorder.stand(15 * 60 + 10, 21 * 60, jitter = 7.5)
+        assertEquals(RecordingPhase.ENDED, recorder.phase)
+    }
+
+    @Test fun `an automatic recording follows the movement and counts every metre once`() {
+        val recorder = automatic()
+        recorder.drive(0, 400)
+        assertEquals(Movement.WALK, recorder.movement)
+        recorder.drive(410, 1200, x = 560.0 + 15 * 10, speed = 15.0)
+        assertEquals(Movement.CAR, recorder.movement)
+        recorder.finish()
+        assertNear(560.0 + 800 * 15, recorder.meters, 0.01)
+        assertEquals(1200, recorder.seconds)
+        assertEquals(Movement.CAR, recorder.mainMovement)
+        assertNear(recorder.meters, recorder.metersBy.values.sum(), 0.001)
+        assertTrue(recorder.metersBy.getValue(Movement.WALK) in 400.0..600.0)
+    }
+
     @Test fun `without a sensor missing reception never switches the receiver off`() {
         val recorder = recorder(canWake = false)
         recorder.drive(0, 60)
