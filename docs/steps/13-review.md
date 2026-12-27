@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Prüfung nach 12: Seite „Fortschritt“
+# Großes Review nach 13: Pakete 12, 12b und 13
 
 **Modell:** Opus, Effort xhigh.
-**Stand:** Commit `2c2cb44`. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
+**Stand:** Paket 12 ist Commit `2c2cb44`; 12b und 13 kommen dazu. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
 **Lies dazu** `12-progress-page.md`, `ProgressPage.kt`, `AreasPage.kt`, `StickerBook.kt`, `ReachedDialog.kt`, `PathQuestApp.kt` und
 `git show 2c2cb44` für die übrigen Änderungen.
 
-## Abweichungen und Lücken der Anleitung
+## Paket 12: Abweichungen und Lücken der Anleitung
 Alle umgesetzt und dem Inhaber genannt (außer 7 bis 9), aber nicht einzeln von ihm entschieden.
 
 1. **„Noch nichts gesammelt“** heißt: weder Wege noch Aufnahmen (`ProgressPage.Numbers`, `started`). Grund: Aufnahmen ohne Wegedaten
@@ -22,7 +22,7 @@ Alle umgesetzt und dem Inhaber genannt (außer 7 bis 9), aber nicht einzeln von 
 9. **`app.overview`** wird erst ab dem ersten `opened()` gelesen, nicht mit dem Prozess: Der Dienst braucht es nicht. 12b muss es für
    das Widget selbst anstoßen.
 
-## Mögliche Schwächen
+## Paket 12: mögliche Schwächen
 Beim Schreiben aufgefallen, nicht nachgestellt.
 
 10. **Dialog und Rang-Seite:** Er wartet nur, wenn `overview.rank` schon neu ist. Dauert das Lesen länger als 1,8 s, erscheint er vor
@@ -36,7 +36,7 @@ Beim Schreiben aufgefallen, nicht nachgestellt.
 15. **Gemeinde nur mit anderen Wegarten:** Sie wird nach Straßen beurteilt, `Progress.state` gäbe `EMPTY`; angezeigt wird
     „Angefangen“.
 
-## Nicht geprüft
+## Paket 12: nicht geprüft
 16. Ob der Dialog während einer laufenden Aufnahme und während einer Ankunft auf der Rang-Seite wartet.
 17. Die Serien-Karte neben den Zahlen (nur ein Aktivtag), auch bei 200 % Schrift und großen Zahlen.
 18. Ein fertiges Gebiet (Wort mit Haken), der Hardcore-Schalter, goldene Plaketten.
