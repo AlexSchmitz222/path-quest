@@ -2,7 +2,7 @@
 # Paket 8: Karte mit Wegen (`core/` und `app/`)
 
 **Modell:** Sonnet 5.6, Effort high. **Vorher nötig:** 7b. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`, `RoadMap.kt`,
-`MapPage.kt`, `MapDetail.kt`, `MapJson.kt`, `RoadFixture.kt`, `RouteQuestApp.kt` und aus `Theme.kt` `MapSizes`.
+`MapPage.kt`, `MapDetail.kt`, `MapJson.kt`, `RoadFixture.kt`, `PathQuestApp.kt` und aus `Theme.kt` `MapSizes`.
 
 ## Ziel
 Die Karte zeigt von weit weg den Zustand der Kreise und aus der Nähe gesammelte und fehlende Wege. Man kann einen Kreis oder einen
@@ -11,7 +11,7 @@ Weg antippen, falsch Gesammeltes entfernen, Lücken und den eigenen Standort ein
 ## Dateien
 - **`core/`:** neu `MapLines.kt` mit Test; `MapJson.point`; `Districts.within`. **`app/`:** neu `VisibleRoads.kt`, `MapCards.kt`,
   `LocationAccess.kt`.
-- **Ändern:** `RoadMap.kt`, `MapPage.kt`, `Theme.kt`, `RouteQuestApp.kt`, Manifest (`ACCESS_FINE_LOCATION`,
+- **Ändern:** `RoadMap.kt`, `MapPage.kt`, `Theme.kt`, `PathQuestApp.kt`, Manifest (`ACCESS_FINE_LOCATION`,
   `ACCESS_COARSE_LOCATION`; `uses-feature` GPS `required="false"`; der Kommentar bei `INTERNET` bleibt, bei den neuen Rechten
   einer: nur bei offener Karte und während einer Aufnahme).
 - **Symbol:** `vector-line` → `ic_vector_line`: `M15,3V7.59L7.59,15H3V21H9V16.42L16.42,9H21V3M17,5H19V7H17M5,17H7V19H5`
@@ -82,7 +82,7 @@ data class RoadMapContent(
 
 ```kotlin
 /** Follows the camera and computes what the map shows, off the main thread. */
-class VisibleRoads(private val app: RouteQuestApp) {
+class VisibleRoads(private val app: PathQuestApp) {
     var content: RoadMapContent;  var withoutRoads: District?      // Compose state; the district in the middle, if its roads are not loaded
     suspend fun follow(state: MapState, gaps: () -> Boolean)       // runs until cancelled
 }
@@ -102,7 +102,7 @@ class VisibleRoads(private val app: RouteQuestApp) {
 - `RegionLines` der sichtbaren Kreise im Speicher halten, bei `app.changes` verwerfen. `library.tidy` nie von hier aufrufen.
 - `withoutRoads`: ab Zoom 12 der Kreis mit `near(mitte, 0.0)`, wenn `library.has` falsch ist.
 
-`RouteQuestApp.onCreate`:
+`PathQuestApp.onCreate`:
 `celebrations.roads = { withContext(Dispatchers.IO) { book.regions().flatMap { book.lines(it).all } } }`.
 
 ## Teil 4: `LocationAccess.kt`
@@ -169,7 +169,7 @@ fun Context.positions(seconds: Int): Flow<Location>
 | `undo` | Undo | Rückgängig |
 | `map_no_roads` | No roads are loaded for %1$s. | Für %1$s sind keine Wege geladen. |
 | `location_needed_title` | Precise location needed | Genauer Standort nötig |
-| `location_needed_text` | Route Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device. | Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie. |
+| `location_needed_text` | Path Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device. | Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie. |
 | `location_off_title` | Location is switched off | Standort ist ausgeschaltet |
 | `location_off_text` | Switch on location in the settings of Android. | Schalte den Standort in den Einstellungen von Android ein. |
 | `open_settings` | Open settings | Einstellungen öffnen |

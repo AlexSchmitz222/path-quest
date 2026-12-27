@@ -17,13 +17,13 @@ Usage: tools/emu.sh COMMAND
   tap TEXT | X Y   tap an element by its text or description, or a point
   back             the back button
   log              crashes and errors of the app since the last "log"
-  roads            serve ~/.cache/route-quest/oby as road data for the debug app (runs until Ctrl+C)
+  roads            serve ~/.cache/path-quest/oby as road data for the debug app (runs until Ctrl+C)
   gps FILE [SPEED] play the points of a GPX file as the position, SPEED times faster (default 1)
   adb ARGS         anything else
 TEXT
 }
 
-app=io.github.alexschmitz222.routequest
+app=io.github.alexschmitz222.pathquest
 port=5580
 sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
 pidfile=build/emulator.pid
@@ -79,9 +79,9 @@ PY
         if [ "$1" = ui ]; then echo "$point"; else adb shell input tap $point; fi ;;
     back) adb shell input keyevent BACK ;;
     log)
-        adb logcat -d -v brief '*:E' | grep -E "AndroidRuntime|$app|RouteQuest" | grep -v 'beginning of' | tail -40 || true
+        adb logcat -d -v brief '*:E' | grep -E "AndroidRuntime|$app|PathQuest" | grep -v 'beginning of' | tail -40 || true
         adb logcat -c ;;
-    roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/route-quest/oby" ;;
+    roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/path-quest/oby" ;;
     gps) python3 tools/play_gpx.py "$port" "${2:?GPX file}" "${3:-1}" ;;
     adb) shift; adb "$@" ;;
     *) usage; exit 2 ;;

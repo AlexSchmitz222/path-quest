@@ -13,7 +13,7 @@ Bewegungssensor, Wecker und Benachrichtigung. Die Seite dazu ist Paket 11.
 ## Dateien
 - **`core/`:** `Recorder.kt` (Zeit und Stillstand), `RecordingSession.kt` (Abgleich und Speichern), `OpenRecording` in
   `UserData.kt`, `DataStore`, `UserDataJson`, Tests.
-- **`app/`:** `RecordingService.kt`, `RecordingState.kt`, Manifest, `RouteQuestApp.kt`.
+- **`app/`:** `RecordingService.kt`, `RecordingState.kt`, Manifest, `PathQuestApp.kt`.
 
 ## Teil 1: `core/Recorder.kt`
 
@@ -159,7 +159,7 @@ class RecordingSession private constructor(…) {
 - Wird das Standortrecht während der Aufnahme entzogen, beendet Android den Prozess; dann greift „unterbrochen“.
 
 ```kotlin
-/** What the pages see of the recording; Compose state, one instance in RouteQuestApp. */
+/** What the pages see of the recording; Compose state, one instance in PathQuestApp. */
 class RecordingState {
     val active: Boolean;  val phase: RecordingPhase;  val movement: Movement?;  val meters: Double;  val seconds: Long;  val speed: Double?
     val reception: Boolean      // a point in the last 30 s (RUNNING)
@@ -168,7 +168,7 @@ class RecordingState {
 }
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 ```
-`RoadLoader.automatic()` tut nichts, solange `recording.active`. `RouteQuestApp.opened()`: Solange `active`, kein `book.open` (es
+`RoadLoader.automatic()` tut nichts, solange `recording.active`. `PathQuestApp.opened()`: Solange `active`, kein `book.open` (es
 würde wartende Punkte der laufenden Aufnahme zuordnen).
 
 ## Texte

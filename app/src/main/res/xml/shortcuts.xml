@@ -7,8 +7,8 @@
         android:icon="@drawable/ic_record_circle_outline"
         android:shortcutShortLabel="@string/shortcut_record_short">
         <intent
-            android:action="io.github.alexschmitz222.routequest.action.RECORD"
-            android:targetClass="io.github.alexschmitz222.routequest.AppActivity"
-            android:targetPackage="io.github.alexschmitz222.routequest" />
+            android:action="io.github.alexschmitz222.pathquest.action.RECORD"
+            android:targetClass="io.github.alexschmitz222.pathquest.AppActivity"
+            android:targetPackage="io.github.alexschmitz222.pathquest" />
     </shortcut>
 </shortcuts>

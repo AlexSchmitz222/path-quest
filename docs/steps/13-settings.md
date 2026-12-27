@@ -2,7 +2,7 @@
 # Paket 13: Einstellungen, Import & Export, Lizenzen, Neuigkeiten
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 12b. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`,
-`SettingsPage.kt`, `AppSettings.kt`, `RouteQuestApp.kt`, `UpdateCheck.kt`, `RegionsPage.kt` (Schalter), `GpxImport.kt`,
+`SettingsPage.kt`, `AppSettings.kt`, `PathQuestApp.kt`, `UpdateCheck.kt`, `RegionsPage.kt` (Schalter), `GpxImport.kt`,
 `MapPage.kt` (Karten unten), `DataStore.kt`, `DataBundle.kt`, `RoadBook.kt` (nur Signaturen) und `LauncherIcon.kt`.
 
 ## Ziel
@@ -42,7 +42,7 @@ Unter der Liste: `SectionTitle` „Rückmeldung“ mit „Problem melden“ (`ic
   bei `Versions.isNewer`. Anzeige auf der Karte als unterste der Karten unten (`UpdateCard`: „Auf GitHub ansehen“, „Ausblenden“
   bis zum nächsten Start). Scheitert die Prüfung beim Start, still; beim Knopf `update_failed`.
 - **Problem melden:** `UpdateCheck.NEW_ISSUE = "$REPO/issues/new"`, `?body=` mit
-  `Route Quest <Version>, Android <Version>, <Hersteller> <Modell>`, über `openLink`. Sonst nichts mitgeben.
+  `Path Quest <Version>, Android <Version>, <Hersteller> <Modell>`, über `openLink`. Sonst nichts mitgeben.
 - **Einstellungen zurücksetzen:** `AppSettings.reset()` setzt alles auf Standard außer `introduced`, `shown_rank`, `roads_host`,
   `asked_notifications`, `widget_lines`. Dafür merkt sich jede `stored`-Eigenschaft beim Anlegen selbst (kein zweites Verzeichnis
   der Schlüssel). Danach `app.saveTracks(false)`, `showRankIcon()` und `recreate()`, wenn sich die Sprache ändert.
@@ -51,7 +51,7 @@ Unter der Liste: `SectionTitle` „Rückmeldung“ mit „Problem melden“ (`ic
 
 **Import & Export (`BackupPage.kt`):** drei `AppCard`s.
 1. Export: `SettingToggle` „Strecken mitnehmen“ nur, wenn es welche gibt, Standard aus. Gibt es unlesbare Strecken,
-   `export_unreadable`. `CreateDocument("application/json")`, Vorschlag `route-quest-backup.json`, `book.export(mitStrecken)`.
+   `export_unreadable`. `CreateDocument("application/json")`, Vorschlag `path-quest-backup.json`, `book.export(mitStrecken)`.
 2. Import: `OpenDocument`, höchstens 100 MB, `book.import(text)`. `JsonException` → `import_failed`; `StorageException` mit
    `newer` → `import_newer`, sonst `import_failed`; `IOException` beim Schreiben → `import_partial` (der Import kann halb
    übernommen sein, ein zweiter zählt nichts doppelt). Erfolg: `import_done` mit den neuen Kilometern.
@@ -131,7 +131,7 @@ Symbole, Bausteine. **Neuigkeiten:** `Changelog.parse` der Datei zur Sprache (`C
 | `licences` | Licences | Lizenzen |
 | `licence_app` | © 2026 Alex Schmitz. Code: PolyForm Noncommercial 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0). Texts and graphics: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). The code licence is not an OSI open source licence. | © 2026 Alex Schmitz. Code: PolyForm Noncommercial 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0). Texte und Grafiken: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Die Code-Lizenz ist keine OSI-Open-Source-Lizenz. |
 | `licence_roads_title` | Road data | Wegedaten |
-| `licence_roads` | © OpenStreetMap contributors, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). The files are made from OpenStreetMap only and published apart from the app: github.com/AlexSchmitz222/route-quest-roads. | © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). Die Dateien entstehen nur aus OpenStreetMap und werden getrennt von der App veröffentlicht: github.com/AlexSchmitz222/route-quest-roads. |
+| `licence_roads` | © OpenStreetMap contributors, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). The files are made from OpenStreetMap only and published apart from the app: github.com/AlexSchmitz222/path-quest-roads. | © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). Die Dateien entstehen nur aus OpenStreetMap und werden getrennt von der App veröffentlicht: github.com/AlexSchmitz222/path-quest-roads. |
 | `licence_outlines_title` | Outlines of the districts | Umrisse der Kreise |
 | `licence_maps` | Only used when online maps are turned on. Map tiles: VersaTiles (tiles.versatiles.org) with data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright). Map style generated with VersaTiles Style (MIT) with Noto Sans fonts (SIL OFL 1.1). | Nur genutzt, wenn Online-Karten eingeschaltet sind. Kartenkacheln: VersaTiles (tiles.versatiles.org) mit Daten © OpenStreetMap-Mitwirkende, ODbL 1.0 (openstreetmap.org/copyright). Kartenstil erzeugt mit VersaTiles Style (MIT) mit Noto-Sans-Schriften (SIL OFL 1.1). |
 | `licence_icons_title` | Symbols | Symbole |

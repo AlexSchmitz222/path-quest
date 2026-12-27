@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 11 committen, dann **Paket 11a** (`docs/steps/11a-rename.md`) mit **Sonnet**, Effort medium, neue Sitzung.
+**Als Nächstes:** Paket 11a committen und den Projektordner umbenennen, dann die **offenen Punkte aus 11** (Abschnitt unten) mit **Opus**, Effort high, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -23,8 +23,8 @@
 | 10 | Aufnahme (Effort high) | fertig |
 | – | Review von 10 mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben | fertig |
 | 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | fertig |
-| 11a | Umbenennen in „Path Quest“ (`docs/steps/11a-rename.md`), Sonnet, Effort medium; erst wenn 11 committet ist | **als Nächstes** |
-| – | Offene Punkte aus 11 mit **Opus** ansehen (Abschnitt unten), Effort high | offen |
+| 11a | Umbenannt in „Path Quest“; den Projektordner benennt der Inhaber selbst um | fertig |
+| – | Offene Punkte aus 11 mit **Opus** ansehen (Abschnitt unten), Effort high | **als Nächstes** |
 | 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | offen |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | offen |
 | – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |

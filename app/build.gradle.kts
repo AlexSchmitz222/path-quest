@@ -7,13 +7,13 @@ plugins {
 }
 
 android {
-    namespace = "io.github.alexschmitz222.routequest"
+    namespace = "io.github.alexschmitz222.pathquest"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "io.github.alexschmitz222.routequest"
+        applicationId = "io.github.alexschmitz222.pathquest"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -42,7 +42,7 @@ android {
             buildConfigField("String", "ROADS_URL", "\"http://10.0.2.2:8765/\"")
         }
         release {
-            buildConfigField("String", "ROADS_URL", "\"https://github.com/AlexSchmitz222/route-quest-roads/releases/latest/download/\"")
+            buildConfigField("String", "ROADS_URL", "\"https://github.com/AlexSchmitz222/path-quest-roads/releases/latest/download/\"")
             // Phones are arm64; the emulator (x86_64) runs the debug build.
             ndk { abiFilters += listOf("arm64-v8a") }
             if (signing != null) signingConfig = signingConfigs.getByName("release")

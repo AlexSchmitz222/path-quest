@@ -135,7 +135,7 @@ Feldnamen in JSON sind genau die Kotlin-Namen, Ausnahmen stehen in der Tabelle. 
 - Wartende Punkte löschen, wenn `today - epochDay >= 30` oder `epochDay > today + 1`.
 
 **Export und Import**
-- `{"format":"route-quest-data","version":1,"state":{…},"regions":[…],"tracks":[…]}`. Vorgemerktes wird vor dem Export
+- `{"format":"path-quest-data","version":1,"state":{…},"regions":[…],"tracks":[…]}`. Vorgemerktes wird vor dem Export
   behalten, wartende Punkte gehören nicht hinein. `tracks` nur mit `includeTracks`.
 - Import: erst alles einlesen und prüfen, dann schreiben. Falsches `format` ist eine `JsonException`.
 - Zusammenführen, nie ersetzen: Linien, Plaketten und Strecken (nach `id`, die vorhandene gewinnt) vereinigen; bei

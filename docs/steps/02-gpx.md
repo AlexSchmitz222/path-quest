@@ -8,7 +8,7 @@ GPX-Dateien fremder Geräte und Apps sicher lesen und eigene Strecken als GPX 1.
 wird gezählt und gemeldet, nicht geraten.
 
 ## Dateien
-`core/src/main/kotlin/io/github/alexschmitz222/routequest/core/Gpx.kt` und `GpxTest.kt` im Testordner. Erste Zeile wie
+`core/src/main/kotlin/io/github/alexschmitz222/pathquest/core/Gpx.kt` und `GpxTest.kt` im Testordner. Erste Zeile wie
 immer die SPDX-Zeile, Kommentare englisch.
 
 ## Signaturen
@@ -55,7 +55,7 @@ object Gpx {
 - Der übergebene Strom wird nicht geschlossen, das macht der Aufrufer.
 
 ## Regeln: Schreiben
-- Aufbau: XML-Kopf (UTF-8), `<gpx version="1.1" creator="Route Quest" xmlns="http://www.topografix.com/GPX/1/1">`,
+- Aufbau: XML-Kopf (UTF-8), `<gpx version="1.1" creator="Path Quest" xmlns="http://www.topografix.com/GPX/1/1">`,
   ein `<trk>` mit `<name>` (nur wenn vorhanden), dann `<type>` mit `movement.id`, dann je Segment ein `<trkseg>`.
 - Koordinaten mit 6 Nachkommastellen und `Locale.ROOT` (im Deutschen stünde sonst ein Komma).
 - Zeit als `Instant.ofEpochMilli(…).toString()`, ohne Zeit kein `<time>`. Die Genauigkeit wird nicht geschrieben.

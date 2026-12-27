@@ -56,12 +56,12 @@ sind noch leer; der Knopf bleibt in 11 und 12).
 - „Löschen“ (`Danger`): sofort löschen und zurück zur Liste, dort Snackbar mit „Rückgängig“ (`saveTrack` der noch im Speicher
   gehaltenen Strecke). Gesammelte Wege bleiben.
 - **Teilen:** Dialog mit `SettingToggle` „Anfang und Ende kürzen“, **vorausgewählt**, und „Teilen“. Kürzen: `Tracks.trimEnds`;
-  bleibt nichts übrig, `track_too_short` statt zu teilen. Datei `cacheDir/share/route-quest-track.gpx` (kein Ort und Datum im
+  bleibt nichts übrig, `track_too_short` statt zu teilen. Datei `cacheDir/share/path-quest-track.gpx` (kein Ort und Datum im
   Namen), `ACTION_SEND`, `application/gpx+xml`, `FileProvider`. `ShareFile.kt` leert `cacheDir/share` vor jedem Teilen und beim
   Start der App.
 
 ## Teil 3: `GpxImportCard` (`GpxImport.kt`)
-Eigener Baustein, weil 13 ihn auf „Import & Export“ noch einmal zeigt. Zustand in `RouteQuestApp` (`gpxImport`), damit er den
+Eigener Baustein, weil 13 ihn auf „Import & Export“ noch einmal zeigt. Zustand in `PathQuestApp` (`gpxImport`), damit er den
 Seitenwechsel übersteht.
 1. „Dateien wählen“: `OpenMultipleDocuments`, Typ `*/*` (GPX hat keinen einheitlichen Typ), über `launchSafely`.
 2. Auf `IO` lesen, Datei für Datei. Über 50 MB: `gpx_too_large`. `GpxException` je `problem` ein Text. Ein Fehler hält die übrigen

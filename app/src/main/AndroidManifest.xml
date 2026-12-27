@@ -14,14 +14,14 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
-        android:name=".RouteQuestApp"
+        android:name=".PathQuestApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.RouteQuest">
+        android:theme="@style/Theme.PathQuest">
         <activity android:name=".AppActivity" android:exported="true" android:launchMode="singleTop" />
 
         <!-- Runs only while a recording does; the recording begins only while the app is visible. -->

@@ -2,7 +2,7 @@
 # Paket 12b: Fortschritt als Bild teilen, Widget (`app/`)
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 12. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`,
-`ProgressPage.kt`, `StickerBook.kt`, `ShareFile.kt`, `AppLanguage.kt`, `RouteQuestApp.kt` und als Vorlage aus Plate Quest (nur
+`ProgressPage.kt`, `StickerBook.kt`, `ShareFile.kt`, `AppLanguage.kt`, `PathQuestApp.kt` und als Vorlage aus Plate Quest (nur
 lesen, `../plate-quest/app/src/main/`): `kotlin/io/github/alexschmitz222/platequest/ShareImage.kt` (`renderOverall`, `drawBar`,
 `drawPlaque`, `drawGoals`, `fit`), `PlateWidget.kt`, `res/layout/widget.xml`, `res/layout-v31/widget.xml`,
 `res/xml/widget_info.xml`, die drei Farben `widget_*` und den `receiver` im Manifest.
@@ -17,7 +17,7 @@ lesen, `../plate-quest/app/src/main/`): `kotlin/io/github/alexschmitz222/platequ
   Kartendaten zu sehen sind.
 - Farben der App statt Türkis: Braun `R.color.ic_launcher_background`, Text und Flächen aus `LightColors`; das Bild ist immer
   hell. Als `ShareColours` in `Theme.kt`.
-- Datei über `ShareFile.kt` als `cacheDir/share/route-quest-progress.png`. Zeichnen auf `Dispatchers.Default`.
+- Datei über `ShareFile.kt` als `cacheDir/share/path-quest-progress.png`. Zeichnen auf `Dispatchers.Default`.
 
 ## Widget (`RankWidget.kt`)
 - `RankWidget : AppWidgetProvider`, 3 Zeilen wie in der Vorlage: Rang, gesammelte Kilometer, was bis zum nächsten Rang fehlt. Ohne
@@ -39,7 +39,7 @@ lesen, `../plate-quest/app/src/main/`): `kotlin/io/github/alexschmitz222/platequ
 Kilometer im Widget: `rank_collected`.
 
 ## Im Emulator ansehen
-Bild aus der App ziehen (`run-as … cat cache/share/route-quest-progress.png`) und ansehen: deutsch, englisch, mit einem und mit
+Bild aus der App ziehen (`run-as … cat cache/share/path-quest-progress.png`) und ansehen: deutsch, englisch, mit einem und mit
 mehreren Ländern, lange Namen, ohne Gamification. Widget auf dem Startbildschirm, klein und groß gezogen, nach einer Aufnahme und
 nach einem Sprachwechsel. Android 16 und, falls vorhanden, `RQ_AVD` mit einer Version unter 12 (sonst als ungeprüft melden).
 

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # What exists
 
-Signatures only; the comments in the files explain more. Packages: `io.github.alexschmitz222.routequest` (`app/`) and
-`….routequest.core` (`core/`).
+Signatures only; the comments in the files explain more. Packages: `io.github.alexschmitz222.pathquest` (`app/`) and
+`….pathquest.core` (`core/`).
 
 ## core
 
@@ -225,7 +225,7 @@ Test helpers `RoadFixture(district, municipalities)`: `road(0 to 0, 50 to 0, nam
 ## app
 
 ```kotlin
-class RouteQuestApp : Application {   // context.app
+class PathQuestApp : Application {   // context.app
     val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon(rank = 0)
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
@@ -299,7 +299,7 @@ MainScreen(requested: Page?, onRequested: () -> Unit)
 
 // VisibleRoads.kt, MapCards.kt
 class VisibleRoads(app) { var content: RoadMapContent; var withoutRoads: District?; var gapsFound: Boolean?; suspend fun follow(state: MapState, gaps: () -> Boolean) }
-fun RouteQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
+fun PathQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
 DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onRemove, onClose);  NoRoadsCard(district, onClose)
 
 // LocationAccess.kt

@@ -4,7 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-HERE = "io.github.alexschmitz222.routequest."
+HERE = "io.github.alexschmitz222.pathquest."
 suites = [ET.parse(r).getroot() for r in sorted((Path(__file__).resolve().parent.parent / "core/build/test-results/test").glob("*.xml"))]
 failed = 0
 for case in (c for s in suites for c in s.iter("testcase")):

@@ -2,7 +2,7 @@
 # Paket 7b: Wegedaten laden und die Seite „Regionen“ (`app/`)
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 7a. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`,
-`RouteQuestApp.kt`, `AppSettings.kt`, `MainScreen.kt`, `SettingsPage.kt` (Aufbau der Unterseiten), `Components.kt`,
+`PathQuestApp.kt`, `AppSettings.kt`, `MainScreen.kt`, `SettingsPage.kt` (Aufbau der Unterseiten), `Components.kt`,
 `UpdateCheck.kt`.
 
 ## Ziel
@@ -11,7 +11,7 @@ Punkte sie brauchen.
 
 ## Dateien
 - **Neu:** `RoadServerHttp.kt`, `RoadLoader.kt`, `RegionsPage.kt`.
-- **Ändern:** `RouteQuestApp.kt`, `AppSettings.kt`, `Components.kt` (`ListPage`), `MainScreen.kt`, `DesignGallery.kt` (`ListPage`
+- **Ändern:** `PathQuestApp.kt`, `AppSettings.kt`, `Components.kt` (`ListPage`), `MainScreen.kt`, `DesignGallery.kt` (`ListPage`
   braucht dort keinen Platz).
 - **Neue Symbole** (Pictogrammers, `ic_<name>.xml` in der Form der vorhandenen): `magnify`, `refresh`, `pin-outline` →
   `ic_pin_outline`. `magnify` gibt es in Plate Quest (`../plate-quest/app/src/main/res/drawable/`), die anderen beiden mit diesen
@@ -20,7 +20,7 @@ Punkte sie brauchen.
     `M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z`
   - `pin-outline`: `M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12M8.8,14L10,12.8V4H14V12.8L15.2,14H8.8Z`
 
-## Teil 1: Gemeinsames in `RouteQuestApp`
+## Teil 1: Gemeinsames in `PathQuestApp`
 
 ```kotlin
 /** For work that goes on when the page changes. */
@@ -37,14 +37,14 @@ fun celebrate(gain: Gain)
 - `celebrate`: `celebrations.big()` bei Plakette, Rang oder abgeschlossenem Kreis, sonst `small()` bei fertigen Straßen, sonst
   nichts.
 - `book`, `store` und `library` nie auf dem Hauptthread benutzen. Seiten lesen und ändern immer über
-  `suspend fun <T> read(default: T, block: () -> T): T` in `RouteQuestApp`: `Dispatchers.IO`, fängt nur `StorageException`, merkt
+  `suspend fun <T> read(default: T, block: () -> T): T` in `PathQuestApp`: `Dispatchers.IO`, fängt nur `StorageException`, merkt
   sie in `damaged: StorageException?` (Compose-Zustand) und gibt `default` zurück. Paket 13 zeigt `damaged` an; bis dahin `Log.w`
   nur mit dem Klassennamen.
 - `MainScreen`: `Page.REGIONS` zeigt `RegionsPage(back)` statt der leeren Seite.
 - `MainScreen`: `LifecycleEventEffect(ON_START)` ruft `app.opened()`: auf `IO`
   `book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay())`, dann `celebrate`, dann `loader.automatic()`.
 
-`RoadServerHttp`: `object : RoadServer`, `HttpURLConnection`, 15 s Verbindungs- und 30 s Lesezeit, `User-Agent: RouteQuest`, sonst
+`RoadServerHttp`: `object : RoadServer`, `HttpURLConnection`, 15 s Verbindungs- und 30 s Lesezeit, `User-Agent: PathQuest`, sonst
 keine Kopfzeilen. 404 → `FileNotFoundException`, anderes als 200 → `IOException("HTTP …")` ohne Adresse. Schließen des Stroms
 trennt die Verbindung.
 
@@ -55,7 +55,7 @@ zugestimmt wurde).
 
 ```kotlin
 /** Loads road data, one district after the other, also while other pages are open. Use it on the main thread. */
-class RoadLoader(private val app: RouteQuestApp) {
+class RoadLoader(private val app: PathQuestApp) {
     val queue: List<String>          // the one being loaded first
     val progress: Float              // of the first one, 0 to 1
     val problem: RoadProblem?        // why the last try ended
@@ -172,7 +172,7 @@ Zwei Fenster: `tools/emu.sh roads` und `tools/emu.sh fresh`. Erster Anschluss de
 `tools/emu.sh log` ansehen.
 1. Ohne Index: alle Kreise, nach Ländern. Miesbach suchen, laden, Zeile „Geladen“ mit Größe. App beenden, öffnen: noch da.
 2. München (Stadt) laden und sofort abbrechen; Seite wechseln, während geladen wird: läuft weiter. In `files/roads` und
-   `cache/roads` liegt keine `.part` (`tools/emu.sh adb shell run-as io.github.alexschmitz222.routequest ls -la files/roads`), das
+   `cache/roads` liegt keine `.part` (`tools/emu.sh adb shell run-as io.github.alexschmitz222.pathquest ls -la files/roads`), das
    Dateidatum ist 1970.
 3. `roads` beenden, laden: Fehlerkarte, „Erneut versuchen“ nach dem Neustart des Servers. Ein Kreis außerhalb Oberbayerns: „noch
    keine Wegedaten“.

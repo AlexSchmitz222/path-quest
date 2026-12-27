@@ -3,7 +3,7 @@
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 10 samt Review. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`,
 `RecordingService.kt`, `RecordingState.kt`, `LocationAccess.kt`, `MapPage.kt`, `MainScreen.kt`, `AppActivity.kt`,
-`RouteQuestApp.kt`, `Components.kt`, das Manifest und
+`PathQuestApp.kt`, `Components.kt`, das Manifest und
 `../plate-quest/app/src/main/kotlin/io/github/alexschmitz222/platequest/CarVoiceTile.kt` (nur `openApp`).
 
 ## Ziel
@@ -12,7 +12,7 @@ den Schnelleinstellungen und das App-Symbol.
 
 ## Dateien
 - **Neu:** `RecordPage.kt`, `RecordingTile.kt`, `res/xml/shortcuts.xml`. **Ändern:** `MainScreen.kt`, `AppActivity.kt`,
-  `RouteQuestApp.kt`, `AppSettings.kt`, `MapPage.kt`, Manifest, `DesignGallery.kt` (die beiden Knöpfe aus 10 entfernen),
+  `PathQuestApp.kt`, `AppSettings.kt`, `MapPage.kt`, Manifest, `DesignGallery.kt` (die beiden Knöpfe aus 10 entfernen),
   `RoadLoader.kt` (nur falls nötig).
 - `AppSettings`: `askedNotifications` (`flag("asked_notifications")`).
 
@@ -55,7 +55,7 @@ als 24 h, beendet `app.opened()` sie ohne Frage, **vor** `book.open`.
 `Page.MAP`; `MapPage` fährt einmal hin und setzt `null`. Vorgemerkte Linien zeichnet die Karte schon mit.
 
 ## Schnellstart
-- `AppActivity`: `ACTION_RECORD = "io.github.alexschmitz222.routequest.action.RECORD"` startet, `ACTION_SHOW_RECORDING`
+- `AppActivity`: `ACTION_RECORD = "io.github.alexschmitz222.pathquest.action.RECORD"` startet, `ACTION_SHOW_RECORDING`
   (Benachrichtigungen) öffnet nur die Seite. In `onCreate` nur ohne `savedInstanceState`, sonst in `onNewIntent`; Wunsch in
   `app.request` ablegen, die Seite verbraucht ihn **einmal** (nicht nach Drehen oder Sprachwechsel). Der Start läuft wie der Knopf
   mit `settings.movement`, mit allen Fragen. Läuft schon eine Aufnahme oder ist eine unterbrochen: nur die Seite öffnen.

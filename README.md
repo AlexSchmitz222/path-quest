@@ -1,6 +1,6 @@
 <img src="docs/logo.svg" alt="" width="96" align="right">
 
-# Route Quest
+# Path Quest
 
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Route Quest – notes for Claude Code
+# Path Quest – notes for Claude Code
 
 Android app (Kotlin, Compose) that collects the roads and paths a user travelled. German name: Streckensammler.
 Speak German with the owner. Code, comments, tests, README and CHANGELOG are English; `docs/plan.md` and `docs/steps/` German.
@@ -55,6 +55,6 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 ## Environment
 
 JDK 21 in `~/.local/share/jdk`, SDK in `~/Android/Sdk` (`tools/build.sh` sets both). AGP 9.5.3, Kotlin 2.5.0, `compileSdk` 37.2,
-`minSdk` 29. Python for the roads: `~/.cache/route-quest/venv`. In a ViewModel the `init` block with coroutines stands last.
+`minSdk` 29. Python for the roads: `~/.cache/path-quest/venv`. In a ViewModel the `init` block with coroutines stands last.
 Licences: code PolyForm-Noncommercial-1.0.0, texts and docs CC-BY-SA-4.0, icons Apache-2.0, road data ODbL in its own repository
 (deliberately different from the no-ODbL rule of Plate Quest). Every file starts with its SPDX line.

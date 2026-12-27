@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "route-quest"
+rootProject.name = "path-quest"
 
 include(":core")
 include(":app")

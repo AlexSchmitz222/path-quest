@@ -8,7 +8,7 @@ Datentypen für aufgezeichnete Punkte und reine Funktionen dafür: Entfernung, F
 kürzen. Kein Android, keine Dateien, keine neue Abhängigkeit.
 
 ## Dateien
-Pfad: `core/src/main/kotlin/io/github/alexschmitz222/routequest/core/`, Tests unter `core/src/test/kotlin/…` im
+Pfad: `core/src/main/kotlin/io/github/alexschmitz222/pathquest/core/`, Tests unter `core/src/test/kotlin/…` im
 selben Paket. `Track.kt` und `Geo.kt` gibt es schon und sie bleiben, wie sie sind; dazu fehlen nur die Tests.
 
 | Datei | Inhalt |

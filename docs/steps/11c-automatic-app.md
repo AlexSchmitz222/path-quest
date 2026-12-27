@@ -3,7 +3,7 @@
 
 **Modell:** Sonnet 5.6, Effort high. **Vorher nötig:** 11b. **Danach:** Review mit Opus, Effort xhigh (Dienst, Rechte, Datenschutz, Akku).
 **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`, `RecordingService.kt`, `RecordingState.kt`, `LocationAccess.kt`, `RecordPage.kt`,
-`RouteQuestApp.kt`, `AppActivity.kt`, `AppSettings.kt`, `Components.kt`, `AutoStart.kt` und das Manifest.
+`PathQuestApp.kt`, `AppActivity.kt`, `AppSettings.kt`, `Components.kt`, `AutoStart.kt` und das Manifest.
 
 ## Ziel
 Wer losfährt oder losgeht, wird aufgenommen, auch wenn die App nicht offen ist und nach einem Neustart des Handys. Beginnt eine
@@ -19,7 +19,7 @@ Aufnahme von selbst, sagt es eine Benachrichtigung. **Ein Schalter stellt alles 
 
 ## Dateien
 - **Neu:** `StandbyReceiver.kt`, `AutoRecordToggle.kt`. **Ändern:** `RecordingService.kt`, `RecordingState.kt`, `LocationAccess.kt`,
-  `RecordPage.kt`, `RouteQuestApp.kt`, `AppSettings.kt`, Manifest, `README.md`, `tools/emu.sh` nur falls nötig.
+  `RecordPage.kt`, `PathQuestApp.kt`, `AppSettings.kt`, Manifest, `README.md`, `tools/emu.sh` nur falls nötig.
 - `AppSettings`: `autoRecord` (`flag("auto_record")`), aus, bis der Nutzer es wählt.
 - **Manifest:** `ACCESS_BACKGROUND_LOCATION`, `RECEIVE_BOOT_COMPLETED`; `StandbyReceiver` (`exported="false"`) für `BOOT_COMPLETED` und
   `MY_PACKAGE_REPLACED`. Kein `ACTIVITY_RECOGNITION`, kein `WAKE_LOCK`, kein Recht zum Umgehen der Akku-Optimierung. Den Kommentar „starts

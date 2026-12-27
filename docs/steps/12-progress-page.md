@@ -2,7 +2,7 @@
 # Paket 12: Seite „Fortschritt“, Gebiete, Plakettenheft, Rang
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 11. **Lies nur** diese Datei, `CLAUDE.md`, `docs/api.md`, `Stickers.kt`,
-`RouteQuestApp.kt`, `MainScreen.kt`, `RankMapView.kt` (ab `RankView`), `SettingsPage.kt` (Aufrufe von `showRankIcon`), `Theme.kt`
+`PathQuestApp.kt`, `MainScreen.kt`, `RankMapView.kt` (ab `RankView`), `SettingsPage.kt` (Aufrufe von `showRankIcon`), `Theme.kt`
 ab `Spacing` und aus Plate Quest (nur lesen, Ordner `../plate-quest/app/src/main/kotlin/io/github/alexschmitz222/platequest/`):
 `ProgressScreen.kt` Zeilen 118 bis 205 und `ProgressPages.kt` Zeilen 232 bis 336 samt `symbolSpots` und `grayscale`.
 
@@ -12,7 +12,7 @@ Ränge werden gefeiert.
 
 ## Dateien
 - **`core/`:** `Stickers.next` mit Test. **`app/`:** neu `ProgressPage.kt`, `AreasPage.kt`, `StickerBook.kt`, `ReachedDialog.kt`;
-  ändern `RouteQuestApp.kt`, `MainScreen.kt`, `SettingsPage.kt`, `Theme.kt`, `RecordPage.kt` (Namen der neuen Plaketten statt der
+  ändern `PathQuestApp.kt`, `MainScreen.kt`, `SettingsPage.kt`, `Theme.kt`, `RecordPage.kt` (Namen der neuen Plaketten statt der
   Zahl).
 
 ```kotlin

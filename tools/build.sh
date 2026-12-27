@@ -10,7 +10,7 @@ if [ -z "${JAVA_HOME:-}" ]; then
 fi
 [ -d "$HOME/Android/Sdk" ] && export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 # The road scripts need osmium, shapely and numpy; see docs/data-format.md.
-python="$HOME/.cache/route-quest/venv/bin/python"
+python="$HOME/.cache/path-quest/venv/bin/python"
 version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
 
 run() { ./gradlew -q --console=plain "$@"; }
@@ -54,7 +54,7 @@ case "${1:-test}" in
     release)
         [ -f keystore.properties ] || { echo "keystore.properties is missing" >&2; exit 1; }
         grep -q "^## \[$version\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
-        out="dist/route-quest-$version.apk"
+        out="dist/path-quest-$version.apk"
         [ ! -e "$out" ] || { echo "$out exists already" >&2; exit 1; }
         tests
         run :app:lintDebug :app:assembleRelease

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Streckensammler (Route Quest) – Projektplan
+# Streckensammler (Path Quest) – Projektplan
 
 Stand 2026-12-25. Dieser Plan ist ohne den Chat verständlich, in dem er entstanden ist. Die persönlichen Regeln des
 Inhabers (`~/.claude/CLAUDE.md`) gelten zusätzlich und werden hier nicht wiederholt.
@@ -17,10 +17,10 @@ sein.
 
 | Thema | Entscheidung |
 |---|---|
-| Name | Deutsch **Streckensammler**, Englisch **Path Quest** (entschieden am 27.12.2026; bis Paket 11a heißt noch alles „Route Quest“) |
-| Application ID | `io.github.alexschmitz222.routequest` |
+| Name | Deutsch **Streckensammler**, Englisch **Path Quest** (entschieden am 27.12.2026; früher „Route Quest“) |
+| Application ID | `io.github.alexschmitz222.pathquest` |
 | Ordner | `~/Documents/Projects/Android/route-quest` (`route-atlas` ist nur noch ein Link darauf) |
-| Repos | `route-quest` (App) und `route-quest-roads` (nur Wegedaten, ODbL) |
+| Repos | `path-quest` (App) und `path-quest-roads` (nur Wegedaten, ODbL) |
 | Logo | Kachel Braun `#865e3c`, weißes MDI-Icon `map-marker-path` |
 | Fortbewegung | Auto/Motorrad, Fahrrad, zu Fuß, Bahn (Zug, S-Bahn, Tram) |
 | Wegedaten | je Region laden, von selbst nach der Aufnahme (Schalter) oder von Hand, danach offline; Version 1 nur Deutschland |
@@ -105,7 +105,7 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
 was geladen wird. Fehlen die Wege, ordnet der Abgleich einen Spaziergang im Park der nächsten Straße zu: Gemessen wären
 dann zu Fuß 11 bis 18 % der gesammelten Straßen falsch statt höchstens etwa 2 %. Gespart würden je Kreis nur 0,4 bis 0,9 MB.
 
-**Verteilung.** Anhänge der Releases im eigenen Repo `route-quest-roads`. Es muss getrennt sein: Die Update-Prüfung
+**Verteilung.** Anhänge der Releases im eigenen Repo `path-quest-roads`. Es muss getrennt sein: Die Update-Prüfung
 der App fragt nach dem neuesten Release und bekäme sonst die Wegedaten. Die Formatversion steht im Namen des Index
 (`index-1.json`); findet eine ältere App ihren Index nicht mehr, bittet sie um ein App-Update. Geladene Regionen
 funktionieren weiter. Beide Repos müssen öffentlich sein. Neu gebaut wird etwa vierteljährlich.
@@ -467,11 +467,11 @@ Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
 - AGP 9.5.3, Kotlin 2.5.0, Gradle 9.9.4, Compose BOM 2026.12.00, MapLibre Compose 0.21.0, `compileSdk` 37.2,
   `targetSdk` 37, `minSdk` 29.
 - Emulatoren: `pq_test` (Android 16, Start mit `-gpu swiftshader_indirect`), `pq_test37` (Android 17).
-- Neuer Release-Schlüssel `~/.android/routequest-release.jks` (sichern, nie den von Plate Quest nehmen). Debug- und
+- Neuer Release-Schlüssel `~/.android/pathquest-release.jks` (sichern, nie den von Plate Quest nehmen). Debug- und
   Release-Build sind verschieden signiert: einen vor dem anderen deinstallieren.
 - Standort im Emulator: Extended Controls → Location → GPX laden, oder `adb emu geo fix <lon> <lat>`.
 - Erfahrung aus Plate Quest: In einem ViewModel steht der `init`-Block mit Coroutinen am Ende der Klasse.
-- Python-Umgebung für `tools/roads`: `~/.cache/route-quest/venv`. Dort liegen auch die OSM-Auszüge und gebauten Dateien;
+- Python-Umgebung für `tools/roads`: `~/.cache/path-quest/venv`. Dort liegen auch die OSM-Auszüge und gebauten Dateien;
   der Ordner kann jederzeit gelöscht und neu erzeugt werden.
 
 ## 11. Vor dem ersten Release
