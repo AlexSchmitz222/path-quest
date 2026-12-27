@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Großes Review nach 13: Pakete 12, 12b und 13
+# Großes Review in Paket 14: Pakete 12 bis 13c
 
-**Modell:** Opus, Effort xhigh.
-**Stand:** Paket 12 ist Commit `2c2cb44`; 12b und 13 kommen dazu. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
+**Modell:** Opus, Effort xhigh. Teil 0 von `14-final-check.md`, in eigener Sitzung.
+**Stand:** Paket 12 ist Commit `2c2cb44`; 12b, 13, 13b und 13c kommen dazu. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
 **Lies dazu** `12-progress-page.md`, `ProgressPage.kt`, `AreasPage.kt`, `StickerBook.kt`, `ReachedDialog.kt`, `PathQuestApp.kt` und
 `git show 2c2cb44` für die übrigen Änderungen.
 

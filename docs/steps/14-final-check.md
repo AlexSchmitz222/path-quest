@@ -2,11 +2,16 @@
 # Paket 14: Abschlussprüfung
 
 **Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 13c. **Lies nur** diese Datei, `CLAUDE.md`, `docs/STATUS.md`,
-`docs/api.md` und was ein Punkt nennt. Es ist viel: Teil 1 bis 3 und Teil 4 bis 6 dürfen zwei Sitzungen sein.
+`docs/api.md` und was ein Punkt nennt. Es ist viel: Teil 0 ist eine eigene Sitzung, Teil 1 bis 3 und Teil 4 bis 6 dürfen zwei sein.
 
 ## Ziel
 Die App ist bereit für den ersten Release-Versuch. Jeder Punkt wird **angesehen**, nicht aus dem Code geschlossen. Was nicht geht
 oder nicht geprüft wurde, kommt nach `docs/STATUS.md`. Kleine Fehler gleich beheben; was das Verhalten ändert, nennen statt raten.
+
+## Teil 0: Großes Review der Pakete 12 bis 13c
+**Modell:** Opus, Effort xhigh. Vor allen anderen Teilen, damit Prüfung, Screenshots und Texte den endgültigen Stand zeigen.
+`docs/steps/14-review.md` abarbeiten: jeden Punkt bewerten, dem Inhaber sagen, was sich zu ändern lohnt, und das Entschiedene
+umsetzen. Danach die Datei löschen, wenn nichts offen bleibt.
 
 ## Teil 1: Breite Bildschirme (`MainScreen.kt`, `Theme.kt`)
 - `ExpandedWidth = 840.dp`, `PageWidth = 720.dp`. Ab 840 dp Fensterbreite (`LocalWindowInfo.current.containerSize`)
@@ -72,4 +77,4 @@ Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
 5. Repo `path-quest`, Version 0.1.0, Tag, Release.
 
 ## Fertig wenn
-Alle Teile abgehakt oder als ungeprüft genannt, `tools/build.sh test` und `lint` grün, `docs/STATUS.md` aktuell. Nicht committen.
+Alle Teile (auch Teil 0) abgehakt oder als ungeprüft genannt, `tools/build.sh test` und `lint` grün, `docs/STATUS.md` aktuell. Nicht committen.

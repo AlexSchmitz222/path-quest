@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **12b** (`docs/steps/12b-share-widget.md`), neue Sitzung. Nach 12b und 13 das große Review mit **Opus**; beide tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/13-review.md` ein.
+**Als Nächstes:** Paket **12b** (`docs/steps/12b-share-widget.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b, 13, 13b und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -31,10 +31,9 @@
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | fertig |
 | 12b | Bild teilen, Widget | **als Nächstes** |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
-| – | Großes Review von 12 bis 13 mit **Opus**, Effort xhigh (`docs/steps/13-review.md`) | offen |
 | 13b | Absturzberichte | offen |
 | 13c | Einführung, „Neu in dieser Version“ | offen |
-| 14 | Abschlussprüfung | offen |
+| 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
