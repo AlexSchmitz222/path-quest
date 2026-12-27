@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 11a committen und den Projektordner umbenennen, dann die **offenen Punkte aus 11** (Abschnitt unten) mit **Opus**, Effort high, neue Sitzung.
+**Als Nächstes:** den Projektordner umbenennen, dann Paket **11b** (`docs/steps/11b-automatic-core.md`) mit **Opus**, Effort high, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -24,8 +24,8 @@
 | – | Review von 10 mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben | fertig |
 | 11 | Seite „Aufnehmen“, Zusammenfassung, Kachel | fertig |
 | 11a | Umbenannt in „Path Quest“; den Projektordner benennt der Inhaber selbst um | fertig |
-| – | Offene Punkte aus 11 mit **Opus** ansehen (Abschnitt unten), Effort high | **als Nächstes** |
-| 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | offen |
+| – | Offene Punkte aus 11 und Speicherfehler, mit **Opus**; Ergebnis im Abschnitt unten | fertig |
+| 11b | Automatisch aufnehmen: Regeln und Fortbewegungsart (`core/`), mit **Opus**, Effort high | **als Nächstes** |
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | offen |
 | – | Review von 11c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | offen |
@@ -45,46 +45,30 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Ohne Bewegungssensor**, oder wenn er sich nicht einschalten lässt, gibt es keine Pause (nichts könnte sie beenden).
 - **Strecken speichern** nur über `app.saveTracks(on)` ändern: Ausschalten gilt sofort, Einschalten ab der nächsten Aufnahme.
 
-## Für Opus zum Ansehen: Seite „Aufnehmen“ (11)
-Stand: Commit `21cd8a7`. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt. Klassen statt Pfade, weil 11a
-die Ordner umbenennt.
+## Was seit dem Ansehen von 11 gilt
+- **Start von außen:** Nur der nicht exportierte `activity-alias` `.StartRecording` startet eine Aufnahme (Kachel, Verknüpfung);
+  `AppActivity` prüft den Namen des Eintrags, nicht die Aktion. Andere Apps können nur eine Seite öffnen.
+- **„Auf der Karte ansehen“:** Passt die Fahrt bei Zoom 10 nicht auf den Bildschirm, fährt die Karte zum Punkt auf einem
+  gesammelten Weg, der der Mitte am nächsten liegt (`MapTarget`).
+- **Zu kurz** ist auch, wer ohne Wegedaten unter 100 m kam und sich dabei nie 40 m vom ersten Punkt entfernte.
+- **Speicherfehler:** `StorageDialog` nennt den echten Grund und was hilft; die Meldung des Systems steht nur im Log, ohne Pfad.
+  „Nicht genug Speicher“ steht nur noch da, wenn der Speicher wirklich voll ist, auch beim Laden von Wegedaten.
+- **Schreibfehler mitten in einer Änderung:** `FailedWriteTest` lässt jeden einzelnen Schreibvorgang scheitern. Nach einem zweiten
+  Versuch und dem nächsten Öffnen stimmt alles. Ausnahme: Scheitert „Behalten“ und wählt man danach „Verwerfen“, bleiben die schon
+  übernommenen Wege gesammelt.
 
-1. **Fremde Apps können eine Aufnahme starten** (Datenschutz). `AppActivity` ist exportiert und nimmt `ACTION_RECORD` von jedem
-   an (`AppActivity.receive`). Sichtbar (App vorne, Benachrichtigung), nur mit erteilten Rechten, nichts verlässt das Gerät.
-   Vorschlag: ein nicht exportierter `activity-alias` als Ziel für Kachel und `shortcuts.xml`, `ACTION_RECORD` nur über ihn.
-   Nicht umgesetzt, weil das Paket `AppActivity` als Ziel nennt; ob Verknüpfungen so weiter gehen, ist zu prüfen.
-2. **„Auf der Karte ansehen“ bei langen Fahrten.** `view(state, area)` in `MapPage.kt` geht nicht unter Zoom 10, weil es darunter
-   keine Wege gibt. Ist die Fläche größer als der Bildschirm dort (etwa 20 × 45 km), sieht man nur ihre Mitte; bei Rundfahrten
-   oder zwei getrennten Teilen ist sie leer (im Emulator so gesehen). Möglich: auf die vorgemerkte Linie nächst der Mitte fahren.
-3. **Ein einzelner Punkt ohne Wegedaten** ist nicht „zu kurz“: `RecordingSession.leave` sieht den wartenden Teil, es erscheint
-   eine Zusammenfassung mit „Wegedaten fehlen“, auch nach 0 m im Stand.
-4. **Absturz in den ersten 5 Minuten** ohne Stillstand verliert die ganze Aufnahme: `RecordingSession.add` speichert erst je
-   Block oder beim Wechsel in den Stillstand. So in `docs/steps/10-recording.md` festgelegt; der Inhaber kennt es evtl. nicht.
-5. **Scheitert das Beenden**, setzt `RecordingService.finish` seit 11 kein `problem` mehr (die Seite hätte „konnte nicht gestartet
-   werden“ gezeigt). Bei `StorageException` meldet sich die App, bei `IOException` erscheint nur die Karte „unterbrochen“.
-6. **200 % Schrift:** Die untere Leiste trennt „Aufneh-men“ (`MainScreen`, bestand vorher, spätestens in 14).
-
-## Für Opus zum Ansehen: Schreibfehler beim Speichern
-`DataStore` wirft dafür `StorageException(failedWrite = true)`; die App zeigt `road_no_space`.
-- Die Meldung nennt jede Ursache „voller Speicher“, auch andere Schreibfehler.
-- Lässt sich eine vorhandene Datei nicht lesen (`file.readBytes()` in `DataStore.read`), kommt weiter eine rohe
-  `IOException`, die niemand abfängt.
-- Schreibfehler mitten in einer Änderung aus mehreren Schritten (`keepPending`, `removeLines` mit `recount`,
-  `collectWaiting`, GPX-Import): nicht geprüft, ob der Stand danach stimmig bleibt. Beim GPX-Import fehlt die
-  betroffene Strecke im Ergebnis, auch wenn ihre Wege schon gesammelt sind.
-- Der Aufnahmedienst fängt Schreibfehler selbst ab; im Emulator beim Beenden mit schreibgeschütztem `tracks/` geprüft.
-- Nicht ausprobiert: wirklich voller Speicher; im Emulator GPX-Import, Weg entfernen und Wegedaten laden mit
-  Schreibfehler (nur Umbenennen und Löschen einer Strecke); frische Installation.
+**Entscheidung des Inhabers offen:** Ein Absturz in den ersten 5 Minuten verliert die ganze Aufnahme, später die letzten 5 Minuten
+(so in `docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Empfehlung: so lassen.
 
 ## Noch nicht geprüft
 - Seite „Aufnehmen“ (11): TalkBack nicht angehört, Vibration und Konfetti nicht wahrgenommen, Android 10 und 17, nur ungefährer
-  Standort, Verknüpfung nur per Intent und `dumpsys` (nicht über das lange Drücken am Symbol), Kachel bei gesperrtem Bildschirm.
+  Standort, Kachel bei gesperrtem Bildschirm.
 - Wegedaten laden: im Emulator nur vom Rechner (`tools/emu.sh roads`), kein echter Server, keine Weiterleitung.
 - Seite „Regionen“: „Aktualisieren“ bei neuer Fassung, „Alle laden“, „Jetzt löschen“ der wartenden Punkte und TalkBack nicht
   angesehen. Automatisches Laden mit importierten, simulierten Fahrten geprüft; mit Aufnahmen in 10.
 - Strecken (9): TalkBack nicht angehört. Karte einer Strecke nur ohne Online-Karte (den Schalter bringt 13). Teilen nur bis
   zum Auswahlfenster, keine Ziel-App. Liste mit Hunderten Strecken: Tempo nicht gemessen (sie liest nach jeder Änderung alle).
-- Voller Speicher: Schreibfehler des `DataStore` mit Tests in `core/`, aber nicht mit wirklich vollem Speicher.
+- Speicherfehler: Weg entfernen mit Schreibfehler im Emulator. Voller Speicher ist nur beim Stoppen einer Aufnahme ausprobiert.
 - Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
 - Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
 - Leuchten mit den Beispielwegen: läuft im Emulator, ruckelt dort aber (Debug-Build, Median 32 ms je Bild); Handy ungeprüft.

@@ -18,13 +18,17 @@ data class Unreadable(val file: String, val newer: Boolean)
 /**
  * Everything the app stores about the user, as JSON files in [dir], packed with gzip. There must be only one instance per
  * folder: service and user interface share it. Every change reads the file first, so a damaged or newer one is never
- * overwritten. A change that cannot be written throws a [StorageException] with `failedWrite`.
+ * overwritten. A change that cannot be written throws a [StorageException] with `failedWrite`, a file that cannot be opened
+ * one with `failedRead`.
  */
 class DataStore(private val dir: File) {
     internal val lock = Any()
 
     /** Told under [lock] which district was written, so that [RoadBook] can forget what it remembers of it. */
     internal var regionWritten: (String) -> Unit = {}
+
+    /** Told before a file or folder is written or deleted; a test lets it fail there. */
+    internal var beforeWrite: (String) -> Unit = {}
 
     fun state(): State = synchronized(lock) { read(STATE, UserDataJson::readState) ?: State() }
 
@@ -275,7 +279,11 @@ class DataStore(private val dir: File) {
         val file = File(dir, name)
         if (!file.exists()) return null
         // Apart from unpacking: a file that cannot be opened is not a damaged one.
-        val bytes = file.readBytes()
+        val bytes = try {
+            file.readBytes()
+        } catch (e: IOException) {
+            throw StorageException(name, newer = false, e, failedRead = true)
+        }
         return try {
             parse(Json.parse(unpack(bytes)), name)
         } catch (e: JsonException) {
@@ -339,6 +347,7 @@ class DataStore(private val dir: File) {
 
     private fun writing(name: String, change: () -> Unit) {
         try {
+            beforeWrite(name)
             change()
         } catch (e: IOException) {
             throw StorageException(name, newer = false, e, failedWrite = true)

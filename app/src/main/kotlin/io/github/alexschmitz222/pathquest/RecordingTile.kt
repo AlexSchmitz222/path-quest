@@ -19,12 +19,13 @@ class RecordingTile : TileService() {
         tile.updateTile()
     }
 
-    override fun onClick() =
-        openApp(if (app.recording.active) AppActivity.ACTION_SHOW_RECORDING else AppActivity.ACTION_RECORD)
+    override fun onClick() = openApp(
+        if (app.recording.active) Intent(this, AppActivity::class.java).setAction(AppActivity.ACTION_SHOW_RECORDING)
+        else Intent().setClassName(this, AppActivity.RECORD_ENTRY),
+    )
 
-    private fun openApp(action: String) {
-        val intent = Intent(this, AppActivity::class.java).setAction(action)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    private fun openApp(intent: Intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
         } else {

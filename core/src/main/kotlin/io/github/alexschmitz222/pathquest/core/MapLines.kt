@@ -43,6 +43,21 @@ data class MapArea(val south: Int, val west: Int, val north: Int, val east: Int)
     }
 }
 
+/** Where the map shows [Line]s: [area] has all of them, [lat] and [lon] are the point on them nearest to its middle. */
+data class MapTarget(val area: MapArea, val lat: Int, val lon: Int) {
+    companion object {
+        /** Null without any lines. */
+        fun of(lines: Collection<Line>): MapTarget? {
+            val area = MapArea.around(lines) ?: return null
+            val lat = (area.south + area.north) / 2.0
+            val lon = (area.west + area.east) / 2.0
+            val narrow = cos(Math.toRadians(lat / RoadFile.E5))
+            val nearest = lines.flatMap { it.e5.chunked(2) }.minBy { hypot(it[0] - lat, (it[1] - lon) * narrow) }
+            return MapTarget(area, nearest[0], nearest[1])
+        }
+    }
+}
+
 /** What the map draws from [MapDetail.ROADS_FROM] on. Every result is a list of lines like [Line.e5]. */
 object MapLines {
     const val MARGIN = 0.25

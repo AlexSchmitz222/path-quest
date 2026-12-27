@@ -81,7 +81,8 @@ class RecordingSession private constructor(
     private fun leave(nowMillis: Long): RecordingResult {
         recorder.finish()?.let(::collect)
         storeWaiting()
-        if (recorder.meters < MIN_METERS && found.lines.isEmpty() && store.waiting().none { it.recording == number }) {
+        if (recorder.meters < MIN_METERS && found.lines.isEmpty() && !waitingMoved()) {
+            store.waiting().filter { it.recording == number }.forEach { store.removeWaiting(it.id) }
             store.deleteOpenRecording()
             return RecordingResult.TOO_SHORT
         }
@@ -99,6 +100,11 @@ class RecordingSession private constructor(
         // Last, so that a crash loses nothing; [resume] knows it from the number.
         store.deleteOpenRecording()
         return RecordingResult.PENDING
+    }
+
+    /** Whether something waits for road data that is more than the trembling of a position while standing still. */
+    private fun waitingMoved(): Boolean = store.waiting().any { part ->
+        part.recording == number && part.track().any { segment -> segment.any { Geo.distance(segment.first(), it) > STANDING_METERS } }
     }
 
     /** The same when a crash came right after saving it and the recording ends a second time; so there is only one. */
@@ -140,6 +146,9 @@ class RecordingSession private constructor(
     companion object {
         /** Metres. Shorter than this and without a road, nobody was on the way. */
         private const val MIN_METERS = 100.0
+
+        /** Metres; like the recorder, which sees no movement in less. */
+        private const val STANDING_METERS = 40.0
 
         /** The previous recording counts as kept. An interrupted one is replaced: resume or delete it first. */
         fun start(

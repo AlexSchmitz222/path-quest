@@ -21,11 +21,13 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - GPX-Dateien importieren: Ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
 - Seite „Strecken“: gespeicherte Strecken auf der Karte ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen,
   auf Wunsch ohne die 200 m um Start und Ziel (vorausgewählt).
-- Lässt sich etwas nicht speichern, weil der Speicher voll ist, sagt die App das, statt abzustürzen.
+- Lässt sich etwas nicht speichern oder lesen, nennt die App den Grund (etwa voller Speicher oder verweigerter Zugriff) und was
+  hilft, statt abzustürzen.
 - Aufnahme: sammelt auch bei ausgeschaltetem Bildschirm, spart im Stillstand Akku, endet nach 2 Stunden ohne Bewegung von selbst
   und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
 - Seite „Aufnehmen“: Fortbewegungsart wählen, starten, Länge, Dauer und Tempo verfolgen, stoppen. Danach zeigt eine
   Zusammenfassung, was neu ist: behalten, auf der Karte ansehen oder verwerfen. Eine unterbrochene Aufnahme lässt sich
   fortsetzen oder beenden.
-- Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol.
+- Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme
+  starten.
 - Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.

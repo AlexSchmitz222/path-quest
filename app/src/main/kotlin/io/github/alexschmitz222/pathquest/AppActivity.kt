@@ -59,22 +59,25 @@ class AppActivity : ComponentActivity() {
     private fun receive(intent: Intent) {
         requested = pageOf(intent)
         // The list of recent apps sends the old intent again: that must not start a recording.
-        if (intent.action == ACTION_RECORD && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+        if (asksToRecord(intent) && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
             app.request = true
         }
     }
 
-    // The activity is exported: anything but these actions and the name of a page is ignored.
-    private fun pageOf(intent: Intent): Page? = when (intent.action) {
-        ACTION_RECORD, ACTION_SHOW_RECORDING -> Page.RECORD
+    /** Only the app itself and its shortcut get through [RECORD_ENTRY]; Android names there the entry that was really used. */
+    private fun asksToRecord(intent: Intent) = intent.component?.className == RECORD_ENTRY
+
+    // The activity is exported: other apps can open a page, and anything else they send is ignored.
+    private fun pageOf(intent: Intent): Page? = when {
+        asksToRecord(intent) || intent.action == ACTION_SHOW_RECORDING -> Page.RECORD
         else -> intent.getStringExtra(EXTRA_PAGE)?.let { name -> Page.entries.firstOrNull { it.name == name } }
     }
 
     companion object {
         const val EXTRA_PAGE = "page"
 
-        /** Opens the page "Record" and starts a recording; res/xml/shortcuts.xml names it too. */
-        const val ACTION_RECORD = "io.github.alexschmitz222.pathquest.action.RECORD"
+        /** The entry of the manifest that opens the page "Record" and starts a recording; res/xml/shortcuts.xml names it too. */
+        const val RECORD_ENTRY = "io.github.alexschmitz222.pathquest.StartRecording"
 
         /** Only opens the page. */
         const val ACTION_SHOW_RECORDING = "io.github.alexschmitz222.pathquest.action.SHOW_RECORDING"

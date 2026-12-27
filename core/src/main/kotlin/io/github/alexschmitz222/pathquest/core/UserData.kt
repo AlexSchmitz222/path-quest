@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest.core
 
+import java.io.IOException
+
 /** [done] is a cache, so that progress stays visible after the road data of the region was deleted. */
 data class RegionData(val region: String, val lines: Set<Line>, val done: Map<String, AreaSum>)
 
@@ -33,15 +35,24 @@ data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val ac
 
 /**
  * A stored file is damaged or from a newer app; it is never overwritten or deleted because of that. Or, with [failedWrite],
- * it could not be written or deleted, mostly because the storage is full. The message names the file or folder only, never
- * its contents.
+ * it could not be written or deleted, or, with [failedRead], not be opened, which says
+ * nothing about its content. The message names the file or folder only, never its contents.
  */
-class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false) :
-    Exception(
-        when {
-            failedWrite -> "$file could not be written"
-            newer -> "$file is from a newer version of the app"
-            else -> "$file is damaged"
-        },
-        cause,
-    )
+class StorageException(
+    val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false,
+    val failedRead: Boolean = false,
+) : Exception(
+    when {
+        failedWrite -> "$file could not be written"
+        failedRead -> "$file could not be opened"
+        newer -> "$file is from a newer version of the app"
+        else -> "$file is damaged"
+    },
+    cause,
+) {
+    /** Null if the content of the file is the reason. */
+    val problem: StorageProblem? = (cause as? IOException)?.takeIf { failedWrite || failedRead }?.let(StorageProblem::of)
+
+    /** [StorageProblem.message]; null together with [problem]. */
+    val systemMessage: String? = problem?.let { StorageProblem.message(cause as IOException) }
+}

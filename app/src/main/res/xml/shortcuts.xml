@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<!-- At the app icon. Every launcher entry of the manifest names this file. -->
+<!-- At the app icon. Every launcher entry of the manifest names this file. Android wants an action; the target decides. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="record"
@@ -8,7 +8,7 @@
         android:shortcutShortLabel="@string/shortcut_record_short">
         <intent
             android:action="io.github.alexschmitz222.pathquest.action.RECORD"
-            android:targetClass="io.github.alexschmitz222.pathquest.AppActivity"
+            android:targetClass="io.github.alexschmitz222.pathquest.StartRecording"
             android:targetPackage="io.github.alexschmitz222.pathquest" />
     </shortcut>
 </shortcuts>

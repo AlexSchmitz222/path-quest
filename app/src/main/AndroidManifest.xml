@@ -24,6 +24,9 @@
         android:theme="@style/Theme.PathQuest">
         <activity android:name=".AppActivity" android:exported="true" android:launchMode="singleTop" />
 
+        <!-- The only way to start a recording from outside the page: for the tile and the shortcut, closed to other apps. -->
+        <activity-alias android:name=".StartRecording" android:targetActivity=".AppActivity" android:exported="false" />
+
         <!-- Runs only while a recording does; the recording begins only while the app is visible. -->
         <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
 

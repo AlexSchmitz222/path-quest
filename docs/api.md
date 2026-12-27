@@ -124,7 +124,10 @@ data class Waiting(val id: String, val recording: Long, val region: String, val 
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 data class OpenRecording(number: Long, movement, epochDay, savedMillis: Long, meters: Double, seconds: Long, night, inside, outside: Boolean,
     lines: Map<String, Set<Line>>, track: List<Segment>?, countedUntil: Long, points: List<TrackPoint>)   // recording.json
-class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false) : Exception   // failedWrite: write or delete failed
+class StorageException(val file: String, val newer: Boolean, cause: Throwable? = null, val failedWrite: Boolean = false, val failedRead: Boolean = false) : Exception {
+    val problem: StorageProblem?; val systemMessage: String?   // why a write, delete or opening failed; null: the file is damaged or newer
+}
+enum class StorageProblem { FULL, DENIED, DEVICE, OTHER; companion { fun of(error: IOException); fun message(error: IOException): String } }   // never a path
 data class Unreadable(val file: String, val newer: Boolean)   // file such as "tracks/t1.json"
 class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too; one instance per folder; bad ids throw IllegalArgumentException
     fun state(): State;  fun region(id): RegionData;  fun regions(): List<String>
@@ -153,6 +156,7 @@ object MapJson { const val EMPTY; fun districts(districts, state: (District) -> 
 
 // MapLines.kt: what the map draws close up; lines are like Line.e5
 data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double); fun around(lines: Collection<Line>): MapArea? } }
+data class MapTarget(val area: MapArea, val lat: Int, val lon: Int) { companion { fun of(lines: Collection<Line>): MapTarget? } }   // the point on a line nearest to the middle
 object MapLines {
     const val MARGIN, MAX_LINES
     fun metersPerDp(zoom, lat): Double;  fun tolerance(zoom, lat): Double   // metres
@@ -178,7 +182,7 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
     fun current(district: String): Boolean?   // null also if the index does not have the district
     fun load(district: String, keep: Boolean, progress: (Long) -> Unit = {}, replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> })
     fun keep(district: String); fun delete(district: String); fun tidy(needed: Set<String>, limit: Long = AUTOMATIC_LIMIT)
-}   // loading and reading block; the failures of load and loadIndex are RoadLoadException
+}   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
 data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean }
@@ -230,10 +234,10 @@ class PathQuestApp : Application {   // context.app
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
-    val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var writeFailed: Boolean; val agreedHost: String
-    suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or writeFailed
+    val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
+    suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
-    var request: Boolean; var mapTarget: MapArea?   // tile or shortcut asked to record; the map moves there once
+    var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread
 }
 object RoadServerHttp : RoadServer
@@ -286,8 +290,8 @@ class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun rea
 fun Context.shareIntent(name, type, text): Intent   // file in cacheDir/share; throws IOException
 fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(intent);  ActivityResultLauncher<I>.launchSafely(context, input)
 
-// RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.ACTION_RECORD
-// starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications)
+// RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.RECORD_ENTRY (the
+// activity-alias .StartRecording, not exported) starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications)
 class RecordingService { companion object { fun start(context, resume: Boolean = false);  fun stop(context) } }   // start: app visible
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state

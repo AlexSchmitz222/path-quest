@@ -10,6 +10,7 @@ import io.github.alexschmitz222.pathquest.core.Gain
 import io.github.alexschmitz222.pathquest.core.RoadLoadException
 import io.github.alexschmitz222.pathquest.core.RoadProblem
 import io.github.alexschmitz222.pathquest.core.StorageException
+import io.github.alexschmitz222.pathquest.core.StorageProblem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -91,6 +92,8 @@ class RoadLoader(private val app: PathQuestApp) {
                 app.changes++
             } catch (e: RoadLoadException) {
                 problem = e.problem
+            } catch (e: StorageException) {
+                app.report(e)
             } finally {
                 searching = false
             }
@@ -121,6 +124,8 @@ class RoadLoader(private val app: PathQuestApp) {
                 withContext(Dispatchers.IO) { change() }
             } catch (e: RoadLoadException) {
                 problem = e.problem
+            } catch (e: StorageException) {
+                app.report(e)
             }
             app.changes++
         }
@@ -154,9 +159,10 @@ class RoadLoader(private val app: PathQuestApp) {
                 fail(e.problem)
             } catch (e: StorageException) {
                 // A full storage is shown like one during the download, with a retry; anything else is reported.
-                if (!e.failedWrite) app.report(e)
+                val full = e.problem == StorageProblem.FULL
+                if (!full) app.report(e)
                 worker.ensureActive()
-                fail(RoadProblem.NO_SPACE.takeIf { e.failedWrite })
+                fail(RoadProblem.NO_SPACE.takeIf { full })
             }
         }
     }

@@ -35,7 +35,6 @@ import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RecordingSession
 import io.github.alexschmitz222.pathquest.core.StorageException
 import io.github.alexschmitz222.pathquest.core.TrackPoint
-import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.Executors
@@ -272,9 +271,6 @@ class RecordingService : Service() {
         block()
     } catch (e: StorageException) {
         main.post { app.report(e) }
-        null
-    } catch (e: IOException) {
-        Log.w("PathQuest", e.javaClass.simpleName)
         null
     }
 

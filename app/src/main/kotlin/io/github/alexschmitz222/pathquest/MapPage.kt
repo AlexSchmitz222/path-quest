@@ -34,9 +34,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.alexschmitz222.pathquest.core.District
-import io.github.alexschmitz222.pathquest.core.MapArea
 import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
+import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.RoadFile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -241,9 +241,12 @@ private suspend fun view(state: MapState, district: District) {
     if (state.cameraPosition.zoom < MapDetail.ROADS_FROM) state.animateCamera(CameraUpdate(zoom = MapDetail.ROADS_FROM.toDouble()))
 }
 
-/** Moves the map to [area], close enough to see its roads, but not closer than to the own position. */
-private suspend fun view(state: MapState, area: MapArea) {
-    val wide = area.wider(TARGET_MARGIN)
+/**
+ * Moves the map to [target], close enough to see its roads, but not closer than to the own position. If the screen cannot show
+ * all of it that way, a road is in the middle: the middle of a round trip has none.
+ */
+private suspend fun view(state: MapState, target: MapTarget) {
+    val wide = target.area.wider(TARGET_MARGIN)
     state.animateCameraToBounds(
         BoundingBox(
             Position(wide.west / RoadFile.E5, wide.south / RoadFile.E5),
@@ -251,6 +254,10 @@ private suspend fun view(state: MapState, area: MapArea) {
         ),
     )
     val zoom = state.cameraPosition.zoom
-    val limited = zoom.coerceIn(MapDetail.ROADS_FROM.toDouble(), POSITION_ZOOM)
-    if (limited != zoom) state.animateCamera(CameraUpdate(zoom = limited))
+    val closest = MapDetail.ROADS_FROM.toDouble()
+    if (zoom < closest) {
+        state.animateCamera(CameraUpdate(Position(target.lon / RoadFile.E5, target.lat / RoadFile.E5), zoom = closest))
+    } else if (zoom > POSITION_ZOOM) {
+        state.animateCamera(CameraUpdate(zoom = POSITION_ZOOM))
+    }
 }

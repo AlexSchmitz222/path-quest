@@ -70,7 +70,7 @@ class RoadLibrary(
     /** Where the files come from: host of the folder the index names, else of [address]. */
     val host: String get() = URI(index?.files ?: address).host.orEmpty()
 
-    /** Throws [RoadLoadException]; then the stored index stays. */
+    /** Throws [RoadLoadException], or [StorageException] if it cannot be stored; then the stored index stays. */
     fun loadIndex(): RoadIndex {
         val bytes = fetchIndex()
         val index = try {
@@ -140,7 +140,7 @@ class RoadLibrary(
     /**
      * Downloads the file of [district] and checks it. [progress] gets the bytes so far; if it throws, the loading stops and the
      * exception is passed on. [replace] is called with the old and the new file before the new one takes the place of the old.
-     * Throws [RoadLoadException]; then the old file is still there.
+     * Throws [RoadLoadException], or [StorageException] if the file cannot be stored; then the old one is still there.
      */
     fun load(
         district: String, keep: Boolean, progress: (Long) -> Unit = {},
@@ -388,7 +388,8 @@ class RoadLibrary(
     private fun <T> writing(write: () -> T): T = try {
         write()
     } catch (e: IOException) {
-        throw RoadLoadException(RoadProblem.NO_SPACE, e)
+        if (StorageProblem.of(e) == StorageProblem.FULL) throw RoadLoadException(RoadProblem.NO_SPACE, e)
+        throw StorageException(FOLDER, newer = false, e, failedWrite = true)
     }
 
     companion object {
@@ -400,5 +401,8 @@ class RoadLibrary(
         private const val HELD = 4
         private const val SUFFIX = ".roads.gz"
         private const val PART = ".part"
+
+        /** What a [StorageException] of this class names: which district it was says too much. */
+        const val FOLDER = "roads"
     }
 }

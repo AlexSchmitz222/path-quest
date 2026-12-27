@@ -8,12 +8,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.flow.drop
+
+/** So far a label of the bar may shrink; at 200 % font size it is then still larger than normal. */
+private const val LABEL_SHRINK = 0.7f
 
 /** The pages. Those with [tab] stand in the bar at the bottom; the others are opened from a page and lead back to it. */
 enum class Page(@param:StringRes val title: Int, @param:DrawableRes val icon: Int, val tab: Boolean) {
@@ -71,7 +74,15 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                         selected = page == pages.last(),
                         onClick = { open(page) },
                         icon = { SymbolIcon(page.icon, null) },
-                        label = { Text(stringResource(page.title)) },
+                        // One line always: with a large font the label shrinks a little instead of splitting a word.
+                        label = {
+                            Text(
+                                stringResource(page.title), Modifier.padding(horizontal = Spacing.tiny), maxLines = 1, softWrap = false,
+                                autoSize = TextAutoSize.StepBased(
+                                    MaterialTheme.typography.labelSmall.fontSize * LABEL_SHRINK, MaterialTheme.typography.labelMedium.fontSize,
+                                ),
+                            )
+                        },
                     )
                 }
             },
@@ -97,9 +108,5 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
         }
         CelebrationLayer()
     }
-    if (app.writeFailed) AlertDialog(
-        onDismissRequest = { app.writeFailed = false },
-        text = { Text(stringResource(R.string.road_no_space)) },
-        confirmButton = { TextButton({ app.writeFailed = false }) { Text(stringResource(R.string.close)) } },
-    )
+    app.storageFailed?.let { StorageDialog(it) { app.storageFailed = null } }
 }

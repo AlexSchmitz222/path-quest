@@ -96,7 +96,12 @@
     <string name="road_no_data">There is no road data for this area yet.</string>
     <string name="road_app_too_old">The new road data needs a newer version of the app. What you have loaded keeps working.</string>
     <string name="road_damaged">The road data arrived damaged. Try again later.</string>
-    <string name="road_no_space">There is not enough free space on this device.</string>
+    <string name="road_no_space">There is not enough free space on this device. Delete something you no longer need and try again.</string>
+    <string name="storage_write_failed">Saving failed</string>
+    <string name="storage_read_failed">Opening failed</string>
+    <string name="storage_denied">Android does not let the app access its data. Restart the device and try again.</string>
+    <string name="storage_device">The storage of this device reports an error. Restart the device and try again. If it happens again, back up your important data: the storage may be failing.</string>
+    <string name="storage_other">The app does not know the reason. Close it completely, open it again and retry.</string>
     <string name="regions_needed">Missing road data</string>
     <string name="regions_needed_text">Without them, part of your journeys cannot be counted.</string>
     <string name="regions_load_all">Load all</string>
@@ -216,6 +221,7 @@
     </plurals>
     <string name="gpx_routes">Planned routes in the file were left out: they were not travelled.</string>
     <string name="gpx_not_xml">%1$s is damaged or not a GPX file.</string>
+    <string name="gpx_unreadable">%1$s could not be opened.</string>
     <string name="gpx_not_gpx">%1$s is not a GPX file.</string>
     <string name="gpx_no_track">There is no track in %1$s.</string>
     <string name="gpx_too_large">%1$s is larger than 50 MB.</string>

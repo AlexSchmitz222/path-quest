@@ -35,6 +35,7 @@ import io.github.alexschmitz222.pathquest.core.Gpx
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.RoadFile
+import io.github.alexschmitz222.pathquest.core.StorageException
 import io.github.alexschmitz222.pathquest.core.Track
 import io.github.alexschmitz222.pathquest.core.Tracks
 import kotlinx.coroutines.Dispatchers
@@ -179,7 +180,7 @@ private fun ShareDialog(track: Track, say: (Int) -> Unit, onClose: () -> Unit) {
                         }
                         if (intent == null) say(R.string.track_too_short) else context.openChooser(intent)
                     } catch (e: IOException) {
-                        say(R.string.road_no_space)
+                        context.app.report(StorageException("tracks", newer = false, e, failedWrite = true))
                     }
                 }
                 onClose()

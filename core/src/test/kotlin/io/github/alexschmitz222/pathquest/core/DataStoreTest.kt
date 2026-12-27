@@ -319,6 +319,8 @@ class DataStoreTest : StorageTest() {
             val error = assertFailsWith<StorageException> { store.addStickers(setOf("night-2")) }
             assertTrue(error.failedWrite)
             assertEquals("state.json could not be written", error.message)
+            assertEquals(StorageProblem.DENIED, error.problem)
+            assertEquals("Permission denied", error.systemMessage)
         } finally {
             dir.setWritable(true)
         }
@@ -334,6 +336,22 @@ class DataStoreTest : StorageTest() {
         file("tracks/t1.json/inside").mkdirs()
         assertTrue(assertFailsWith<StorageException> { store.deleteTrack("t1") }.failedWrite)
         assertTrue(assertFailsWith<StorageException> { store.deleteAllTracks() }.failedWrite)
+    }
+
+    @Test fun `a file that cannot be opened is neither damaged nor overwritten`() {
+        // A folder in its place.
+        for (name in listOf("state.json", "recording.json", "tracks/t2.json", "waiting/w2.json")) file("$name/inside").mkdirs()
+        store.saveTrack(track("t1"))
+        for (read in listOf({ store.state() }, { store.openRecording() }, { store.saveOpenRecording(open(null)) })) {
+            val error = assertFailsWith<StorageException> { read() }
+            assertTrue(error.failedRead && !error.failedWrite && !error.newer)
+            assertEquals("Is a directory", error.systemMessage)
+        }
+        assertTrue(file("recording.json").isDirectory)
+        // The lists go on without it, and it is named.
+        assertEquals(listOf("t1"), store.tracks().map { it.id })
+        assertTrue(store.waiting().isEmpty())
+        assertEquals(listOf("tracks/t2.json", "waiting/w2.json"), store.unreadable().map { it.file })
     }
 
     private fun open(track: List<Segment>?) = OpenRecording(

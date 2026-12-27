@@ -48,7 +48,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.alexschmitz222.pathquest.core.Gain
-import io.github.alexschmitz222.pathquest.core.MapArea
+import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
@@ -62,7 +62,7 @@ private const val AHEAD_MILLIS = 30_000L
 private const val TICK_MILLIS = 1_000L
 
 /** What [RoadBook.preview][io.github.alexschmitz222.pathquest.core.RoadBook.preview] brings, and what the page shows with it. */
-private class Summary(val meters: Double, val gain: Gain, val waiting: Set<String>, val area: MapArea?)
+private class Summary(val meters: Double, val gain: Gain, val waiting: Set<String>, val target: MapTarget?)
 
 /** Read from storage: whether a recording waits to be resumed, and the one that waits to be kept. */
 private class Stored(val interrupted: Boolean, val summary: Summary?)
@@ -73,7 +73,7 @@ private fun PathQuestApp.readSummary(): Summary? {
     val waiting = store.waiting().filter { it.recording == pending.recording }.mapTo(HashSet()) { it.region }
     val kinds = settings.kinds
     val lines = pending.lines.values.flatten().filter { it.kind in kinds }
-    return Summary(pending.summary.meters, gain, waiting, MapArea.around(lines))
+    return Summary(pending.summary.meters, gain, waiting, MapTarget.of(lines))
 }
 
 /** Start, watch and end a recording; then keep or discard it. */
@@ -344,10 +344,10 @@ private fun SummaryCard(summary: Summary, open: (Page) -> Unit) {
                 },
                 kind = PillKind.Primary, icon = R.drawable.ic_check, enabled = !busy,
             )
-            if (summary.area != null) PillButton(
+            if (summary.target != null) PillButton(
                 stringResource(R.string.summary_map),
                 {
-                    app.mapTarget = summary.area
+                    app.mapTarget = summary.target
                     open(Page.MAP)
                 },
                 icon = R.drawable.ic_map,

@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.DataStore
 import io.github.alexschmitz222.pathquest.core.Districts
 import io.github.alexschmitz222.pathquest.core.Gain
-import io.github.alexschmitz222.pathquest.core.MapArea
+import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RecordingSession
 import io.github.alexschmitz222.pathquest.core.RoadBook
@@ -26,7 +26,6 @@ import kotlinx.io.files.Path
 import org.maplibre.compose.map.DefaultMapRuntime
 import org.maplibre.compose.util.ExperimentalMaplibreComposeApi
 import java.io.File
-import java.io.IOException
 import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
@@ -67,14 +66,14 @@ class PathQuestApp : Application() {
     var damaged: StorageException? by mutableStateOf(null)
         private set
 
-    /** A change could not be stored; [MainScreen] says so until the user closes the message. */
-    var writeFailed by mutableStateOf(false)
+    /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
+    var storageFailed: StorageException? by mutableStateOf(null)
 
     /** The tile or the shortcut asked to start a recording; the page "Record" takes it. */
     var request by mutableStateOf(false)
 
     /** Where the map is to move once. */
-    var mapTarget: MapArea? by mutableStateOf(null)
+    var mapTarget: MapTarget? by mutableStateOf(null)
 
     /** An interrupted recording is being finished; until then it cannot be resumed. */
     var finishing by mutableStateOf(false)
@@ -92,8 +91,9 @@ class PathQuestApp : Application() {
     }
 
     fun report(e: StorageException) {
-        Log.w("PathQuest", e.javaClass.simpleName)
-        if (e.failedWrite) writeFailed = true else damaged = e
+        // Neither has a path or a content.
+        Log.w("PathQuest", "${e.javaClass.simpleName}: ${e.systemMessage}")
+        if (e.problem != null) storageFailed = e else damaged = e
     }
 
     /** The only way to change the setting: off holds at once, also for a running or interrupted recording; on from the next one. */
@@ -128,16 +128,11 @@ class PathQuestApp : Application() {
             // Asked after the reading: a recording that has just started is not an interrupted one.
             if (recording.active || open.savedMillis >= savedBefore) return null
             val result = read(null) {
-                try {
-                    // It takes no more points, so it needs nothing that could wake it.
-                    RecordingSession.resume(
-                        store, book, districts, library, settings.kinds, settings.saveTracks, ZoneId.systemDefault(),
-                        canWake = false,
-                    )?.finish(System.currentTimeMillis())
-                } catch (e: IOException) {
-                    Log.w("PathQuest", e.javaClass.simpleName)
-                    null
-                }
+                // It takes no more points, so it needs nothing that could wake it.
+                RecordingSession.resume(
+                    store, book, districts, library, settings.kinds, settings.saveTracks, ZoneId.systemDefault(),
+                    canWake = false,
+                )?.finish(System.currentTimeMillis())
             }
             changes++
             return result

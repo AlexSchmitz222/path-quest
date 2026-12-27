@@ -35,14 +35,18 @@ All notable changes to this project are documented here. The format follows
   travelled, progress and cancel, and a button for road data that is still missing.
 - Page "Tracks": stored tracks with their map and numbers; rename, delete (with undo) and share as GPX, by default with 200 m
   around start and end left out.
-- A message instead of a crash when something cannot be saved because the storage is full.
+- A message instead of a crash when something cannot be saved or opened. It names the real reason, such as a full storage or
+  refused access, and what helps.
 - Recording: collects roads also with the screen off, asks for positions less often or not at all while standing still, ends
   by itself after 2 hours without movement, survives a crash and leaves a recording to keep or discard. A notification with a
   stop button shows that it runs, without places or distances.
 - Page "Record": choose how you travel, start, watch length, duration and speed, stop; continue or finish an interrupted
   recording. Afterwards a summary shows what is new, to keep, view on the map or discard. A recording interrupted more than a
   day ago is finished by itself.
-- Quick start: a tile in the quick settings and a shortcut at the app icon.
+- Quick start: a tile in the quick settings and a shortcut at the app icon. Other apps cannot start a recording.
 - Recording goes on without batches of positions on devices that never deliver one, and fetches the last batch before it stops.
 - Inside buildings a recording rests, pauses and ends in time, also with poor or no reception.
+- Standing still where road data is missing counts as too short instead of leaving an empty recording.
+- After a long or round trip "View on the map" goes to a collected road instead of the empty middle.
+- The labels of the bar at the bottom stay in one line with a large font.
 - Switching off the saving of tracks holds at once, also for a running or interrupted recording.

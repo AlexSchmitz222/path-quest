@@ -96,7 +96,12 @@
     <string name="road_no_data">Für diese Gegend gibt es noch keine Wegedaten.</string>
     <string name="road_app_too_old">Die neuen Wegedaten brauchen eine neuere Version der App. Was du geladen hast, funktioniert weiter.</string>
     <string name="road_damaged">Die Wegedaten kamen beschädigt an. Versuche es später noch einmal.</string>
-    <string name="road_no_space">Auf diesem Gerät ist nicht genug Speicher frei.</string>
+    <string name="road_no_space">Auf diesem Gerät ist nicht genug Speicher frei. Lösche etwas, das du nicht mehr brauchst, und versuche es noch einmal.</string>
+    <string name="storage_write_failed">Speichern fehlgeschlagen</string>
+    <string name="storage_read_failed">Öffnen fehlgeschlagen</string>
+    <string name="storage_denied">Android lässt die App nicht auf ihre Daten zugreifen. Starte das Gerät neu und versuche es noch einmal.</string>
+    <string name="storage_device">Der Speicher dieses Geräts meldet einen Fehler. Starte das Gerät neu und versuche es noch einmal. Passiert es wieder, sichere deine wichtigen Daten: Der Speicher könnte defekt sein.</string>
+    <string name="storage_other">Die App kennt den Grund nicht. Schließe sie ganz, öffne sie wieder und versuche es noch einmal.</string>
     <string name="regions_needed">Fehlende Wegedaten</string>
     <string name="regions_needed_text">Ohne sie lässt sich ein Teil deiner Fahrten nicht zählen.</string>
     <string name="regions_load_all">Alle laden</string>
@@ -216,6 +221,7 @@
     </plurals>
     <string name="gpx_routes">Geplante Routen in der Datei wurden ausgelassen: Sie wurden nicht gefahren.</string>
     <string name="gpx_not_xml">%1$s ist beschädigt oder keine GPX-Datei.</string>
+    <string name="gpx_unreadable">%1$s konnte nicht geöffnet werden.</string>
     <string name="gpx_not_gpx">%1$s ist keine GPX-Datei.</string>
     <string name="gpx_no_track">In %1$s ist keine Strecke.</string>
     <string name="gpx_too_large">%1$s ist größer als 50 MB.</string>

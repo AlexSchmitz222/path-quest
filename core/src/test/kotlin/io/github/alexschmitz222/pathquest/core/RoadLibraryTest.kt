@@ -29,6 +29,20 @@ class RoadLibraryTest : StorageTest() {
     private fun fails(problem: RoadProblem, load: () -> Unit) =
         assertEquals(problem, assertFailsWith<RoadLoadException> { load() }.problem)
 
+    @Test fun `a folder that cannot be written is not a full storage`() {
+        library.loadIndex()
+        kept.setWritable(false)
+        try {
+            val error = assertFailsWith<StorageException> { library.load("09182", keep = true) }
+            assertEquals(StorageProblem.DENIED, error.problem)
+            assertEquals("roads could not be written", error.message)
+        } finally {
+            kept.setWritable(true)
+        }
+        assertFalse(library.has("09182"))
+        library.load("09182", keep = true)
+    }
+
     @Test fun `loads into empty folders`() {
         var bytes = 0L
         library.load("09182", keep = true, progress = { bytes = it })

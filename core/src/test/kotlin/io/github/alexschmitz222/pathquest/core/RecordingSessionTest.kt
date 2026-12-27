@@ -158,6 +158,26 @@ class RecordingSessionTest : StorageTest() {
         assertEquals(emptyMap(), contents())
     }
 
+    /** At a place in B, which is not loaded, for a minute; the position trembles by [meters]. */
+    private fun standing(meters: Int): Segment =
+        (0..6).map { RoadFixture.walk(3000 + it % 2 * meters to 0, 3500 to 0).first().copy(millis = NOON + it * 10_000) }
+
+    @Test fun `standing still without road data is no recording`() {
+        for (meters in listOf(0, 12)) {
+            val session = start(saveTrack = true)
+            session.add(standing(meters))
+            assertEquals(RecordingResult.TOO_SHORT, session.finish(NOW))
+            assertEquals(emptyMap(), contents())
+        }
+    }
+
+    @Test fun `a short way without road data waits for it`() {
+        val session = start()
+        session.add(way(3000 to 0, 3060 to 0))
+        assertEquals(RecordingResult.PENDING, session.finish(NOW))
+        assertEquals(listOf(B), store.waiting().map { it.region })
+    }
+
     @Test fun `inside and outside in different blocks are a border`() {
         val session = start()
         session.add(way(7000 to 0, 9500 to 0))

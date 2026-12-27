@@ -40,6 +40,16 @@ class MapLinesTest {
         )
     }
 
+    @Test fun `the map goes to a road, not into the empty middle`() {
+        assertEquals(null, MapTarget.of(emptyList()))
+        val ring = listOf(Line(RoadKind.STREET, listOf(0, 0, 0, 100, 0, 200)), Line(RoadKind.PATH, listOf(100, 200, 70, 90, 100, 0)))
+        assertEquals(MapTarget(MapArea(0, 0, 100, 200), 70, 90), MapTarget.of(ring))
+        // In the north a degree of longitude is shorter: 60 of them are less than 40 of latitude.
+        val north = 6_000_000
+        val lines = listOf(Line(RoadKind.STREET, listOf(north + 40, 0, north - 40, 0)), Line(RoadKind.STREET, listOf(north, 60, north, -60)))
+        assertEquals(60, MapTarget.of(lines)!!.lon)
+    }
+
     @Test fun `a straight road is one line`() {
         assertEquals(1, MapLines.collected(straight(20), everywhere, 5.0).size)
     }

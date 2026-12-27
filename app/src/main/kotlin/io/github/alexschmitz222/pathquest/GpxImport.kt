@@ -38,6 +38,7 @@ import io.github.alexschmitz222.pathquest.core.GpxProblem
 import io.github.alexschmitz222.pathquest.core.GpxTrack
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Movement
+import io.github.alexschmitz222.pathquest.core.StorageException
 import io.github.alexschmitz222.pathquest.core.Track
 import io.github.alexschmitz222.pathquest.core.Tracks
 import kotlinx.coroutines.Dispatchers
@@ -146,13 +147,24 @@ class GpxImport(private val app: PathQuestApp) {
     }
 
     private fun collect(track: GpxTrack, movement: Movement, today: Long): ImportResult {
-        val one = app.book.importTrack(track.segments, movement, today)
-        if (app.settings.saveTracks) {
-            val segments = Tracks.clean(track.segments, movement)
-            val name = track.name?.take(MAX_NAME)?.takeIf { it.isNotBlank() }
-            if (segments.isNotEmpty()) app.store.saveTrack(Track(UUID.randomUUID().toString(), movement, name, segments))
+        // The track first: if the storage is full, its roads are not collected without the result saying so.
+        val saved = if (app.settings.saveTracks) save(track, movement) else null
+        val one = try {
+            app.book.importTrack(track.segments, movement, today)
+        } catch (e: StorageException) {
+            saved?.let(app.store::deleteTrack)
+            throw e
         }
         return ImportResult(one.gain, one.meters, one.waiting)
+    }
+
+    /** The id of the stored track; null if there was nothing to store. */
+    private fun save(track: GpxTrack, movement: Movement): String? {
+        val segments = Tracks.clean(track.segments, movement).ifEmpty { return null }
+        val name = track.name?.take(MAX_NAME)?.takeIf { it.isNotBlank() }
+        val id = UUID.randomUUID().toString()
+        app.store.saveTrack(Track(id, movement, name, segments))
+        return id
     }
 
     private operator fun ImportResult.plus(other: ImportResult) = ImportResult(
@@ -177,7 +189,7 @@ class GpxImport(private val app: PathQuestApp) {
                 }
             }
             if (size > MAX_BYTES) return failed(R.string.gpx_too_large)
-            val stream = resolver.openInputStream(uri) ?: return failed(R.string.gpx_not_xml)
+            val stream = resolver.openInputStream(uri) ?: return failed(R.string.gpx_unreadable)
             // Not every provider knows the size in advance.
             stream.use { Gpx.read(Limited(it)) } to null
         } catch (e: TooLarge) {
@@ -191,9 +203,9 @@ class GpxImport(private val app: PathQuestApp) {
                 },
             )
         } catch (e: IOException) {
-            failed(R.string.gpx_not_xml)
+            failed(R.string.gpx_unreadable)
         } catch (e: SecurityException) {
-            failed(R.string.gpx_not_xml)
+            failed(R.string.gpx_unreadable)
         }
     }
 
