@@ -222,8 +222,8 @@
         <item quantity="other">Road data of %d districts is missing. The rest follows once it is loaded.</item>
     </plurals>
     <plurals name="gpx_skipped">
-        <item quantity="one">%d unusable point was left out</item>
-        <item quantity="other">%d unusable points were left out</item>
+        <item quantity="one">%,d unusable point was left out</item>
+        <item quantity="other">%,d unusable points were left out</item>
     </plurals>
     <string name="gpx_routes">Planned routes in the file were left out: they were not travelled.</string>
     <string name="gpx_not_xml">%1$s is damaged or not a GPX file.</string>
@@ -260,8 +260,8 @@
     <string name="summary_new">%1$s of new roads</string>
     <string name="summary_nothing_new">No new roads this time.</string>
     <plurals name="summary_streets">
-        <item quantity="one">%d street finished</item>
-        <item quantity="other">%d streets finished</item>
+        <item quantity="one">%,d street finished</item>
+        <item quantity="other">%,d streets finished</item>
     </plurals>
     <string name="summary_district">%1$s is complete</string>
     <string name="rank_reached">New rank: %1$s</string>
@@ -297,7 +297,7 @@
 
     <string name="progress_collected">of roads collected</string>
     <string name="progress_empty">Start a recording or import a track, then your progress grows here.</string>
-    <string name="progress_format">%1$d of %2$d</string>
+    <string name="progress_format">%1$,d of %2$,d</string>
     <plurals name="stat_recordings">
         <item quantity="one">Recording</item>
         <item quantity="other">Recordings</item>
@@ -316,8 +316,8 @@
     <string name="next_goal">Next goal</string>
     <string name="areas_title">Areas</string>
     <plurals name="areas_started">
-        <item quantity="one">%d municipality started</item>
-        <item quantity="other">%d municipalities started</item>
+        <item quantity="one">%,d municipality started</item>
+        <item quantity="other">%,d municipalities started</item>
     </plurals>
     <string name="areas_streets">%1$s of %2$s streets finished</string>
     <plurals name="areas_rest">
@@ -351,21 +351,21 @@
     <string name="family_night">Night</string>
     <string name="family_border">Border</string>
     <plurals name="sticker_recordings">
-        <item quantity="one">%d recording</item>
-        <item quantity="other">%d recordings</item>
+        <item quantity="one">%,d recording</item>
+        <item quantity="other">%,d recordings</item>
     </plurals>
     <string name="sticker_distance">%1$s travelled</string>
     <string name="sticker_longest">%1$s in one recording</string>
     <string name="sticker_network">%1$s of roads collected</string>
     <plurals name="sticker_streets">
-        <item quantity="one">%d finished street</item>
-        <item quantity="other">%d finished streets</item>
+        <item quantity="one">%,d finished street</item>
+        <item quantity="other">%,d finished streets</item>
     </plurals>
     <string name="sticker_municipality">%1$d%% of the streets of a municipality</string>
     <string name="sticker_municipality_done">A complete municipality</string>
     <plurals name="sticker_visited">
-        <item quantity="one">%d municipality visited</item>
-        <item quantity="other">%d municipalities visited</item>
+        <item quantity="one">%,d municipality visited</item>
+        <item quantity="other">%,d municipalities visited</item>
     </plurals>
     <plurals name="sticker_streak">
         <item quantity="one">%d day in a row</item>

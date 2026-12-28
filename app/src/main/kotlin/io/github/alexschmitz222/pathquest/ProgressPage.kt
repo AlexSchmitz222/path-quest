@@ -207,9 +207,9 @@ private fun StatsRow(overview: Overview) {
     // With a large font columns side by side would split words and numbers: then one under the other.
     val largeFont = LocalDensity.current.fontScale > MAX_THUMB_FONT_SCALE
     val tiles = listOf(
-        totals.recordings.toString() to pluralStringResource(R.plurals.stat_recordings, totals.recordings),
+        Measures.count(totals.recordings, locale) to pluralStringResource(R.plurals.stat_recordings, totals.recordings),
         Measures.length(totals.meters, locale) to stringResource(R.string.stat_travelled),
-        totals.activeDays.toString() to pluralStringResource(R.plurals.stat_days, totals.activeDays),
+        Measures.count(totals.activeDays, locale) to pluralStringResource(R.plurals.stat_days, totals.activeDays),
     )
     val numbers: @Composable (Modifier) -> Unit = { modifier ->
         AppCard(modifier) {

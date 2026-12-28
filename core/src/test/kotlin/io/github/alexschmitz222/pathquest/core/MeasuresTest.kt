@@ -32,6 +32,12 @@ class MeasuresTest {
         assertEquals("1,000\u00A0km", Measures.goal(1000, Locale.US))
     }
 
+    @Test fun `counts from a thousand on are grouped`() {
+        assertEquals("999", Measures.count(999, Locale.US))
+        assertEquals("1,000", Measures.count(1000, Locale.US))
+        assertEquals("1.000", Measures.count(1000, Locale.GERMANY))
+    }
+
     @Test fun `speed in kilometres per hour`() {
         assertEquals("52\u00A0km/h", Measures.speed(14.5, Locale.GERMANY))
         assertEquals("0\u00A0km/h", Measures.speed(Double.NaN, Locale.GERMANY))

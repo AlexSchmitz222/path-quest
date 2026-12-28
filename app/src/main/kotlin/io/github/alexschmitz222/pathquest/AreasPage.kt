@@ -37,7 +37,6 @@ import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Progress
 import io.github.alexschmitz222.pathquest.core.RoadKind
 import java.text.Collator
-import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
 private enum class Level { STATES, DISTRICTS, MUNICIPALITIES }
@@ -134,9 +133,8 @@ private fun AreaRow(area: AreaProgress, name: String, level: Level, open: (Page)
             }
             val streets = area.total?.streets ?: 0
             if (level != Level.DISTRICTS && RoadKind.STREET in settings.kinds && streets > 0) {
-                val number = NumberFormat.getIntegerInstance(locale)
                 Text(
-                    stringResource(R.string.areas_streets, number.format(area.done.streets), number.format(streets)),
+                    stringResource(R.string.areas_streets, Measures.count(area.done.streets, locale), Measures.count(streets, locale)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

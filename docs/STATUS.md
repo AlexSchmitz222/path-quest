@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **14**, Teil 9 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Teil 0 bis 8 sind erledigt.
+**Als Nächstes:** Paket 14 ist fertig. Weiter geht es nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, zuerst das Review mit
+**Opus**, Effort xhigh, neue Sitzung.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -34,7 +35,8 @@
 | 13b | Absturzberichte | fertig |
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
-| 14 | Abschlussprüfung | Teil 0 bis 8 fertig, Teil 9 **als Nächstes** |
+| 14 | Abschlussprüfung | fertig |
+| – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher | **als Nächstes**, auf Wunsch des Inhabers |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -167,6 +169,16 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Angesehen auf Android 17 und 10:** Einführung mit allen Rechten, Aufnahme von Hand und automatisch im Hintergrund, Benachrichtigungen,
   Import und Export, GPX, Widget, Teilen (bis zur Auswahl der App), Absturzseite. Auf 10 auch das Laden der Wegedaten.
 
+## Abschlussprüfung: was gilt (14, Teil 9)
+- **Leuchten:** Es ist eine versteckte Überraschung (Inhaber, 28.12.2026): kein Bild davon, im README gar nicht, in den Changelogs nur als
+  „versteckte Überraschung“.
+- **Bilder** in `docs/screenshots/`, dunkel in `dark/`; das README zeigt je nach Design des Lesers die passenden. Neu machen:
+  `build/demo-backup-screenshots.json` importieren (nur simulierte Fahrten aus dem Simulator von `journeyGpx`, Rosenheim vollständig),
+  Wegedaten aus `~/.cache/path-quest/oby/` nach `files/roads/`, Demo-Modus (`com.android.systemui.demo`, 10:00 Uhr), danach ohne Metadaten
+  und mit 256 Farben speichern.
+- **Zahlen ab 1000** gliedert die Sprache: in Texten `%,d`, sonst `Measures.count`.
+- **Changelogs:** jeder Punkt beginnt mit dem, was man bekommt. Wie es dazu kam, steht nur in der Git-Geschichte.
+
 **Vom Inhaber entschieden (28.12.2026), umgesetzt:**
 - **Einstellungen bei vollem Speicher:** Nach jeder Änderung prüft `PathQuestApp.saveSettings` im Hintergrund mit `AppSettings.save()`, ob sie auf
   dem Speicher ist; sonst kommt der Speicher-Dialog. Kommt die App wieder nach vorn, versucht sie es erneut. Gelingt es bis zum Ende des
@@ -205,6 +217,10 @@ den Grenzen:
 - TalkBack: Der Dialog über neue Plaketten ist nicht gehört; er besteht aus denselben Teilen wie der gehörte Dialog „Verwerfen“.
 - TalkBack auf Deutsch: gehört ist es auf Englisch, die deutschen Texte sind nur angesehen.
 - Die Karte bleibt beim ersten Sprung nach dem Start 3 bis 4 s leer, ohne Hinweis (Android 10, Emulator, Debug-Bau).
+
+**Aus Teil 9 offen:**
+- Seite „Neuigkeiten“ mit dem neuen Text: Sie zeigt nur fertige Versionen, also erst ab dem Abschnitt 0.1.0 etwas.
+- Das README ist nicht auf GitHub angesehen, auch nicht der Wechsel der Bilder zwischen hell und dunkel.
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.

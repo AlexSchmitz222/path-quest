@@ -6,7 +6,7 @@ import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Lengths, speeds and durations as the whole app writes them. The units are the same in all shipped languages. */
+/** Lengths, counts, speeds and durations as the whole app writes them. The units are the same in all shipped languages. */
 object Measures {
     /** Never broken: a unit alone on the next line reads badly. */
     private const val SPACE = '\u00A0'
@@ -22,6 +22,8 @@ object Measures {
 
     /** A goal in whole kilometres: "10 km", where [length] writes the measured "10,0 km". */
     fun goal(kilometers: Int, locale: Locale): String = "${number(kilometers, 0, locale)}${SPACE}km"
+
+    fun count(count: Int, locale: Locale): String = number(count, 0, locale)
 
     fun speed(metersPerSecond: Double, locale: Locale): String = "${number(positive(metersPerSecond) * 3.6, 0, locale)}${SPACE}km/h"
 

@@ -184,12 +184,13 @@ ohne Text, Überschriften als Überschrift. Besonders Karte und ihre Karten unte
 Aufnahme, automatisches Aufnehmen, Widget, Farben ohne dynamische, Dateiauswahl, Absturzberichte (Android 10 merkt sich keine Abstürze). Sonst
 in `docs/STATUS.md` als ungeprüft nennen.
 
-## Teil 9: Texte des Projekts
+## Teil 9: Texte des Projekts (erledigt am 28.12.2026)
 - README: „in development“ durch eine kurze Einleitung ersetzen, Funktionen, „Planned“ streichen, Grenzen aktualisieren. **Es
   bleibt stehen**, dass Akkuverbrauch, Kartentempo auf einem Handy und eine echte Fahrt ungemessen sind.
-- Screenshots nach `docs/screenshots/` (`01-map.png` …): Karte weit und nah, Aufnahme, Fortschritt, wachsende Karte, Leuchten;
-  hell und dunkel, Englisch. **Nur simulierte Fahrten aus `journeyGpx` im Emulator, nie echte Wege des Inhabers.** Vorher die
-  Uhrzeit und Symbole der Statusleiste über den Demo-Modus vereinheitlichen, Metadaten der Bilder entfernen.
+- Screenshots nach `docs/screenshots/` (`01-map.png` …): Karte weit und nah, Aufnahme, Fortschritt, wachsende Karte; hell und dunkel,
+  Englisch. Das Leuchten nicht, es ist eine versteckte Überraschung (Inhaber, 28.12.2026). **Nur simulierte Fahrten aus `journeyGpx` im
+  Emulator, nie echte Wege des Inhabers.** Vorher die Uhrzeit und Symbole der Statusleiste über den Demo-Modus vereinheitlichen, Metadaten
+  der Bilder entfernen.
 - `CHANGELOG.md` und `CHANGELOG.de.md`: „Unreleased“ für Leser ordnen, die die App noch nicht kennen.
 - `docs/api.md` gegen den Code prüfen: Jede genannte Signatur gibt es noch.
 

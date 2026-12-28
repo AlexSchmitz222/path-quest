@@ -66,7 +66,7 @@ object ShareImage {
         val half = INNER / 2
         val tiles = listOf(
             Measures.length(totals.meters, locale) to context.getString(R.string.stat_travelled),
-            totals.recordings.toString() to resources.getQuantityString(R.plurals.stat_recordings, totals.recordings),
+            Measures.count(totals.recordings, locale) to resources.getQuantityString(R.plurals.stat_recordings, totals.recordings),
         )
         for ((index, tile) in tiles.withIndex()) {
             val left = MARGIN + index * half

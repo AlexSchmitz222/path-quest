@@ -7,65 +7,43 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ### Neu
 
-- Einführung beim ersten Start: eine Entscheidung pro Seite, am Ende eine Zusammenfassung. Vor der Antwort geht nichts ins
-  Internet, „Überspringen“ lässt alles aus. Nach einem Update zeigt sie nur, was neu ist; in den Einstellungen lässt sie
-  sich erneut ansehen.
-- Absturzberichte: Nach einem Absturz zeigt der nächste Start einen Bericht, den man auf GitHub melden, teilen oder kopieren
-  kann; die Einstellungen heben die letzten fünf auf. Von selbst wird nichts gesendet, und kein Bericht nennt Wege oder Orte.
-- Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.
-- Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
-- Tippst du bei offener Karte auf „Karte“, zeigt sie wieder ganz Deutschland.
-- Einstellungen in Gruppen, jede auf einer eigenen Seite: Design, dynamische Farben, Sprache, Gamification, Tagesserie, Konfetti,
-  Töne und Vibration. Das App-Symbol kann den Rang zeigen.
-- Eine erfundene Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst.
+- **Karte** von Deutschland, die sich füllt, während du unterwegs bist. Von weit weg zeigt sie die Kreise: leer (nichts gesammelt),
+  schraffiert (angefangen) oder farbig (abgeschlossen). Aus der Nähe zeigt sie die Wege selbst, gesammelte und fehlende.
+- Auf der Karte tippst du Kreise und Wege an, entfernst falsch Gesammeltes (mit „Rückgängig“), siehst Lücken in fast fertigen Straßen und
+  deinen Standort und lädst fehlende Wege. Tippst du auf „Karte“, zeigt sie wieder ganz Deutschland.
+- **Vier Wegarten** zum Sammeln: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege und Schienen. Jede lässt sich weglassen. Zu den
+  Schienen gehören Züge, Straßenbahnen und Schmalspurbahnen, aber keine U-Bahnen.
+- **Aufnahme** mit Auto, Fahrrad, Bahn oder zu Fuß, auch bei ausgeschaltetem Bildschirm. Im Stillstand spart sie Akku, nach 2 Stunden ohne
+  Bewegung endet sie von selbst. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
+- Nach einer Aufnahme zeigt eine Zusammenfassung, was neu ist: behalten, auf der Karte ansehen oder verwerfen. Eine unterbrochene
+  Aufnahme lässt sich fortsetzen oder beenden.
+- Schnellstart mit einer Kachel in den Schnelleinstellungen und einer Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme starten.
+- **Automatisch aufnehmen**, aus, bis du es einschaltest: Die App merkt, dass du losfährst oder losgehst, und nimmt auf, auch bei
+  geschlossener App und nach einem Neustart. Sie erkennt, ob du zu Fuß, mit dem Rad, im Auto oder mit der Bahn unterwegs bist.
+- Jeden automatischen Start meldet eine Benachrichtigung mit „Stopp“ und „Verwerfen“. Die Aufnahme endet nach 20 Minuten ohne Bewegung.
+  Nach „Stopp“ startet die nächste erst, wenn du 20 Minuten still warst. Dafür braucht es „Immer zulassen“ und Benachrichtigungen.
+- **Fortschritt:** gesammelte Kilometer, Aufnahmen, Strecke, Aktivtage, Serie und nächstes Ziel, dazu der Anteil je Land, Kreis und
+  Gemeinde. Ein Gebiet ist ab 95 % abgeschlossen, im Hardcore-Modus erst bei 100 %.
+- **Sieben Ränge** mit einer erfundenen Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst, und ein Plakettenheft.
+  Ein Dialog nennt neue Plaketten und abgeschlossene Kreise. Das App-Symbol kann den Rang zeigen.
 - Eine versteckte Überraschung.
-- Zeigt das App-Symbol den Rang, tragen die Punkte der Ränge die Farben des Symbols.
-- Seite „Regionen“: Wegedaten je Kreis laden, behalten, aktualisieren und löschen, mit Suche, Fortschritt und Abbrechen. Auf
-  Wunsch lädt die App selbst, was einer Fahrt noch fehlt. Die Suche nach neueren Wegedaten sagt, was sie gefunden hat.
-- Karte aus der Nähe mit gesammelten und fehlenden Wegen. Kreise und Wege lassen sich antippen, falsch Gesammeltes lässt sich
-  entfernen (mit „Rückgängig“). Dazu Lücken in fast fertigen Straßen, der eigene Standort und „Wege laden“ direkt auf der Karte.
-- GPX-Dateien importieren: Ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
-- Seite „Strecken“: gespeicherte Strecken auf der Karte ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen,
-  auf Wunsch ohne die 200 m um Start und Ziel (vorausgewählt).
-- Lässt sich etwas nicht speichern oder lesen, nennt die App den Grund (etwa voller Speicher oder verweigerter Zugriff) und was
-  hilft, statt abzustürzen.
-- Auch eine Einstellung, die sich nicht speichern lässt, meldet die App, und versucht es erneut, wenn du zurückkommst.
-- Aufnahme: sammelt auch bei ausgeschaltetem Bildschirm, spart im Stillstand Akku, endet nach 2 Stunden ohne Bewegung von selbst
-  und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
-- Seite „Aufnehmen“: Fortbewegungsart wählen, starten, Länge, Dauer und Tempo verfolgen, stoppen. Danach zeigt eine
-  Zusammenfassung, was neu ist: behalten, auf der Karte ansehen oder verwerfen. Eine unterbrochene Aufnahme lässt sich
-  fortsetzen oder beenden.
-- Automatisch aufnehmen (aus, bis du es einschaltest): Die App merkt, dass du losfährst oder losgehst, und nimmt auf, auch
-  bei geschlossener App und nach einem Neustart. Jeden Start meldet eine Benachrichtigung mit „Stopp“ und „Verwerfen“.
-  Sie endet nach 20 Minuten ohne Bewegung und erkennt, ob du zu Fuß, mit dem Rad, im Auto oder mit der Bahn unterwegs warst.
-  Dafür braucht es „Standort immer zulassen“ und Benachrichtigungen. Nach „Stopp“ startet die nächste erst, wenn du 20 Minuten
-  still warst; die leise Benachrichtigung sagt es.
-- Schnellstart: eine Kachel in den Schnelleinstellungen und eine Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme
-  starten.
-- Schaltest du das Speichern von Strecken aus, gilt das sofort, auch für eine laufende Aufnahme.
-- Seite „Fortschritt“: gesammelte Kilometer, Rang mit dem Weg zum nächsten, Aufnahmen, Strecke, Aktivtage, Serie und nächstes
-  Ziel. Dazu Gebiete mit dem Anteil je Land, Kreis und Gemeinde, das Plakettenheft und der Rang mit seiner wachsenden Karte.
-- Ein Dialog nennt neue Plaketten, einen neuen Rang und abgeschlossene Kreise; nach einer Aufnahme stehen die Plaketten mit
-  Namen da.
+- **Wegedaten** aus OpenStreetMap, je Kreis etwa 1 MB. Die Seite „Regionen“ lädt, aktualisiert und löscht sie; auf Wunsch lädt die App von
+  selbst, was einer Fahrt noch fehlt. Fahrten ohne Wegedaten warten 30 Tage darauf.
+- **GPX importieren:** Strecken aus anderen Apps und Geräten; ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
+- **Gespeicherte Strecken**, aus, bis du es einschaltest: ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen, auf Wunsch
+  ohne die 200 m um Start und Ziel (vorausgewählt). Ausschalten gilt sofort.
+- **Backup:** die Sammlung als Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt.
 - Deinen Fortschritt als Bild teilen: Kilometer, Rang, Länder und Plaketten, ohne Karte und ohne Orte.
-- Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt; wo Platz ist, auch
-  mit einem Balken dafür und dem nächsten Ziel.
-- Das Widget wird dunkel, wenn das Gerät im Dunkelmodus ist.
-- Einstellungen dafür, was du sammelst (vier Wegarten, Hardcore-Modus), wie aufgenommen wird (Fortbewegungsart,
-  Genauigkeit, automatisch aufnehmen, Strecken speichern) und was ins Internet geht (Wegedaten, Online-Karte, Updates).
-- Seite „Import & Export“: die Sammlung als Backup-Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt, und
-  GPX importieren.
-- Breite Fenster (Handy quer, Tablet, geteilter Bildschirm): Die Leiste steht am Rand, Seiten bleiben schmal genug zum Lesen,
-  und auf der Karte stehen die Hinweise neben den Knöpfen.
-- Die Knöpfe für Standort und Lücken zeigen auch an ihrer Form, dass sie an sind, und sagen es TalkBack.
-- TalkBack liest jede Zeile als ein Element mit Name und Zustand, nennt Prozente nur einmal und sagt die Karte unten auf der
-  Landkarte an.
-- Die Liste der Strecken öffnet sich auch mit Hunderten Strecken sofort, außer beim ersten Mal nach dem Start der App.
-- Seiten „Lizenzen“ und „Neuigkeiten“, ein Link zum Melden von Problemen und Zurücksetzen der Einstellungen oder der App.
-- Ein Hinweis auf der Karte, wenn es eine neuere Version gibt, nur mit eingeschalteter Update-Suche.
-- Ist eine Datei der Sammlung beschädigt, lässt sie sich beiseitelegen, statt im Weg zu stehen.
-- Scheitert ein Backup, etwa auf einer vollen Speicherkarte, sagt es die App, und ein älteres an derselben Stelle bleibt
-  erhalten. Auch große Backups lassen sich einspielen; ist eines zu groß oder kaputt, sagt es die App. Warten Fahrten noch auf
-  Wegedaten, steht dabei, dass sie im Backup fehlen.
-- Zeigt das App-Symbol den Rang, wechselt es, sobald du die App verlässt.
-- Löschst du das Gesammelte einer Wegart, gilt das auch für eine laufende oder unterbrochene Aufnahme.
+- Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt.
+- **Einführung** beim ersten Start mit einer Entscheidung pro Seite. Vor der Antwort geht nichts ins Internet, „Überspringen“ lässt alles
+  aus. Nach einem Update zeigt sie nur, was neu ist.
+- Einstellungen dafür, was du sammelst, wie genau aufgenommen wird, was ins Internet geht, für die Darstellung (hell, dunkel, Farben des
+  Hintergrundbilds, Sprache) und das Spiel: Ränge und Plaketten, Serie, Konfetti, Töne und Vibration lassen sich einzeln ausschalten.
+- Ins Internet geht die App nur, wenn du es willst: für Wegedaten, eine Online-Karte unter deinen Wegen und die Suche nach Updates. Es gibt
+  kein Konto und keine Auswertung.
+- **Absturzberichte** bleiben auf dem Gerät. Du kannst sie auf GitHub melden, teilen oder kopieren; sie nennen keine Wege oder Orte.
+- Lässt sich etwas nicht speichern oder lesen, etwa bei vollem Speicher, nennt die App den Grund und was hilft. Eine beschädigte Datei
+  lässt sich beiseitelegen, und ein misslungenes Backup löscht nie ein älteres.
+- Breite Fenster (Handy quer, Tablet, geteilter Bildschirm): Die Leiste steht am Rand, und Seiten bleiben schmal genug zum Lesen.
+- Alles hat Namen für TalkBack, Zustände stehen nie nur in der Farbe, und große Schrift bleibt lesbar.
+- Deutsch und Englisch.

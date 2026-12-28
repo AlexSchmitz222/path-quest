@@ -4,44 +4,66 @@
 
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-*German name: Streckensammler.* An Android app that collects the roads and paths you have travelled, by car, by train, by bicycle
-or on foot, and colours them on a map. Everything stays on the phone.
+*German name: Streckensammler.* An Android app that collects the roads and paths you travel, by car, by train, by bicycle or on foot,
+and colours them on a map of Germany. It shows which streets are still missing and how much of each municipality, district and state
+you already know. Everything stays on the phone.
 
-**Status: in development, not released.** Loading road data, the map, recording and GPX work in the emulator; the progress
-page and the settings for recording are being built, and nothing has been tried on a phone yet.
+Needs Android 10 or later and a 64-bit ARM processor. English and German. So far it has only run in the emulator, with simulated
+journeys; what that leaves open is listed under [Known limitations](#known-limitations).
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/01-map.png"><img src="docs/screenshots/01-map.png" alt="The map from far away: districts of Bavaria outlined, hatched where something is collected, and one filled" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/02-map-close.png"><img src="docs/screenshots/02-map-close.png" alt="The map close up: collected roads of a city in bold, the missing ones as thin lines" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/03-recording.png"><img src="docs/screenshots/03-recording.png" alt="A running recording with distance, duration and speed" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/04-progress.png"><img src="docs/screenshots/04-progress.png" alt="Progress: collected kilometres, rank, totals, the next goal, areas and the sticker book" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/05-rank.png"><img src="docs/screenshots/05-rank.png" alt="The rank with its imaginary map, which grows by a landmark with every rank" width="200"></picture>
+</p>
+
+The pictures show simulated journeys. Map data: © OpenStreetMap contributors (ODbL), © BKG (VG250), simplified.
 
 ## Features
 
-- Map of Germany: from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer
-  the roads themselves.
-- Records your way with the screen off, saving battery while you stand still; afterwards you keep or discard what is new.
-  Quick start from the quick settings and the app icon.
-- Records automatically if you want: the motion sensor notices that you set off, and a notification tells you that a
-  recording started. Off until you switch it on.
-- Imports GPX files and shares stored tracks as GPX.
-- Works offline with the road network alone; an online map below it is optional.
-- Light, dark or in the colours of the system, in English and German. Confetti, sounds and vibration can each be turned off.
-
-Planned: progress by municipality, district and state, stickers and ranks.
+- **Map:** from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer the roads
+  themselves, collected and missing. Tap a road or a district for details, remove what was collected by mistake, and show the gaps in
+  nearly finished streets.
+- **Recording:** runs with the screen off, asks for positions less often while you stand still and ends by itself after 2 hours without
+  movement. Afterwards you see what is new and keep or discard it. A tile in the quick settings and a shortcut at the app icon start it.
+- **Automatic recording** (off until you turn it on): the motion sensor notices that you set off, a notification tells you that a
+  recording started, and the app finds out whether you walk, cycle, drive or take a train.
+- **What counts:** streets, field and forest tracks, footpaths and cycleways, and railways. Each of the four can be left out.
+- **Progress:** the share per state, district and municipality, seven ranks with an imaginary map that grows, stickers and a day
+  streak. If you only want the map, turn the game off.
+- **Road data** per district, about 1 MB each. Once it is loaded, map and recording work offline; an online map below the roads is
+  optional.
+- **Import and export:** GPX files of other apps and devices, a backup file of your collection, and your progress as a picture. Tracks are
+  only saved if you want; they can be shared as GPX, by default without 200 m around start and end.
+- A widget with your rank, light and dark theme, the colours of your wallpaper (Android 12 and later), and confetti, sounds and
+  vibration that can each be turned off.
 
 ## Data and privacy
 
-- No account, no analytics, no cloud backup. The location in the background only if you turn on automatic recording.
-- The app will store which roads were collected, without time, order or means of travel. Tracks are only kept if switched on.
-- It goes online only for road data (GitHub sees roughly which area), the optional online map (its server sees the visible
-  part) and the optional check for a new version.
+- No account, no analytics, no cloud backup, no Google Play services.
+- The app stores which roads were collected, without time, order or means of travel, and totals such as the number of recordings and
+  the days you were active. Tracks with their times are only kept if you turn that on.
+- The location is used while you record or look at your position on the map; in the background only for automatic recording.
+- It goes online only for road data (GitHub sees your IP address and which districts you load), the optional online map (its server sees
+  the area you look at) and the optional check for a new version. Each of them only after you chose it.
 - Crash reports stay on the phone. You decide whether to report, share or copy one; it then has no error messages and names only
   the day, not the time.
 
 ## Known limitations
 
+- **Not tried on a phone:** battery use while recording and waiting, the speed of the map on a phone, and a real journey have not been
+  measured.
 - Germany only. The outlines of the districts are simplified.
-- Matching was measured with simulated journeys: by car and bicycle about 99 % of the roads are found and at most 0.5 % wrong,
-  on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. It has not been compared with a real journey yet.
-- Undergrounds are not collected: there is no reception in the tunnels. How well it works inside a train has not been tested.
-- Battery use and the speed of the map have not been measured on a phone.
-- Automatic recording needs a motion sensor and “Allow all the time”. The first few hundred metres can be missing, and
-  some makers of phones end background services: then it only waits again after the app was opened. Not tried on a phone.
+- Matching was measured with simulated journeys and normal reception: by car and bicycle about 99 % of the roads are found and at
+  most 0.5 % wrong, on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. Poor reception makes it worse, on foot in
+  cities up to 9 % wrong. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
+- Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
+- Automatic recording needs a motion sensor, notifications and “Allow all the time”. The first few hundred metres can be missing. After
+  you stop one, the next starts only once you have not moved for 20 minutes. Some makers of phones end background services; then it
+  waits again only after the app was opened.
+- If the phone switches off or the app crashes, a recording loses up to its last 5 minutes.
 
 ## Development
 
@@ -55,7 +77,7 @@ Built with the help of Claude (Anthropic).
 Copyright (c) 2026 Alex Schmitz
 
 - Code: [PolyForm Noncommercial 1.0.0](LICENSE)
-- Texts, documentation and logo tile: [CC BY-SA 4.0](LICENSE-DATA)
+- Texts, documentation, screenshots and logo tile: [CC BY-SA 4.0](LICENSE-DATA)
 - Icons, also in the logo: Material Design Icons by [Pictogrammers](https://pictogrammers.com/library/mdi/), Apache-2.0
 - District outlines: © BKG (VG250), dl-de/by-2-0; simplified
 - Road data, published apart from the app: © OpenStreetMap contributors, ODbL

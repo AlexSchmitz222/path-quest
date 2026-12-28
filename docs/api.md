@@ -205,7 +205,7 @@ object MapLines {
 
 // AreaKeys.kt, Measures.kt
 object AreaKeys { fun district(municipality: String): String; fun state(area: String): String; fun country(area: String): String }
-object Measures { fun length(meters: Double, locale): String; fun goal(kilometers: Int, locale): String; fun speed(metersPerSecond: Double, locale): String
+object Measures { fun length(meters: Double, locale): String; fun goal(kilometers: Int, locale): String; fun count(count: Int, locale): String; fun speed(metersPerSecond: Double, locale): String
     fun duration(millis: Long): String }
 
 // RoadIndex.kt, RoadLibrary.kt
@@ -223,7 +223,7 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
 }   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
-data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean; operator fun plus(later: Gain): Gain }
+data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean; operator fun plus(other: Gain): Gain }
 data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<String>, val outside: Boolean)
 class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf, within: (String) -> Boolean = { true }) }
 class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
@@ -311,7 +311,7 @@ SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modi
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String;  kindName(kind): Int
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
-ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more)
+ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
 InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
 ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)   // silent: the value stands beside the bar as text
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  ExpandedWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
