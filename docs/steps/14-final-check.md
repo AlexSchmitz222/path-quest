@@ -1,8 +1,15 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Paket 14: Abschlussprüfung
 
-**Modell:** Sonnet 5.6, Effort medium. **Vorher nötig:** 13c. **Lies nur** diese Datei, `CLAUDE.md`, `docs/STATUS.md`,
-`docs/api.md` und was ein Punkt nennt. Es ist viel, deshalb drei Sitzungen: Teil 1 bis 3, Teil 4 bis 6, Teil 7 bis 9.
+**Vorher nötig:** 13c. **Lies nur** diese Datei, `CLAUDE.md`, `docs/STATUS.md`, `docs/api.md` und was ein Punkt nennt.
+Es ist viel, deshalb vier Sitzungen:
+
+| Teile | Inhalt | Modell |
+|---|---|---|
+| 1 bis 3 | Breite Bildschirme, Aufräumen, jede Seite | Sonnet, Effort medium |
+| 4 bis 6 | Alte Daten und Updates, simulierter Tag, verkürzte Fristen | **Opus, Effort xhigh** |
+| 7 und 8 | Fehler und Grenzfälle, TalkBack, Android 17 | **Opus, Effort xhigh** |
+| 9 | README, Screenshots, Changelog | Sonnet, Effort medium |
 
 ## Ziel
 Die App ist bereit für den ersten Release-Versuch. Jeder Punkt wird **angesehen**, nicht aus dem Code geschlossen. Was nicht geht
