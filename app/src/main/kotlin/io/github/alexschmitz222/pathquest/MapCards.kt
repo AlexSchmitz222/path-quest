@@ -100,7 +100,7 @@ fun DistrictCard(district: District, onView: () -> Unit, onClose: () -> Unit) {
     MapCard(districtName(district), onClose) {
         val overview = app.overview ?: return@MapCard
         val loaded = hasRoads ?: return@MapCard
-        val area = overview.areas(AreaKeys::district).firstOrNull { it.area == district.id }
+        val area = overview.areas(AreaKeys::district) { AreaKeys.district(it) == district.id }.firstOrNull()
         val kinds = app.settings.kinds
         val state = area?.let { Progress.state(it, kinds, app.settings.hardcore) } ?: AreaState.EMPTY
         Text(

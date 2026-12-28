@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`), neue Sitzung; danach Paket **14**.
+**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Sonnet**, Effort medium, neue Sitzung. Teil 0 ist erledigt.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -33,7 +33,8 @@
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | fertig |
 | 13b | Absturzberichte | fertig |
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
-| 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | **als Nächstes** |
+| – | Großes Review von 12 bis 13c mit **Opus** (`docs/steps/14-review.md`); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
+| 14 | Abschlussprüfung | **als Nächstes** |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -99,7 +100,7 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Neue Einstellung:** Jede `stored`-Eigenschaft wird von `reset()` erfasst; wer bleiben soll, bekommt `reset = false`.
 - **Genauigkeit** merkt sich `RecordingService` beim Start der Aufnahme.
 - **Beschädigte Datei:** `DamagedDialog` in `MainScreen`; „Beiseitelegen“ benennt in `<Name>.damaged` um, gelöscht wird nichts.
-- **Update-Prüfung:** einmal je Prozess im ersten `opened()`, nur wenn eingeschaltet.
+- **Update-Prüfung:** im ersten `opened()` je Prozess, danach höchstens einmal in 24 h, nur wenn eingeschaltet.
 
 ## Absturzberichte: was gilt (13b)
 - **`CrashLog.mark`** nur mit festen englischen Wörtern; neue Stellen nennen nie Daten des Nutzers.
@@ -108,16 +109,31 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 
 ## Einführung: was gilt (13c)
 - **`app.intro`** gesetzt heißt: keine Bereitschaft (`autoAllowed`), kein automatisches Laden, keine Update-Prüfung. Entschieden wird erst,
-  wenn die erste Seite der App erscheint, damit Neustart und Update die Bereitschaft weiter stellen.
+  wenn die App nach vorn kommt, damit Neustart und Update die Bereitschaft weiter stellen. Läuft dann eine Aufnahme (oder wartet bei „Neu in
+  dieser Version“ eine unterbrochene), entscheidet das nächste Mal, auch im selben Prozess.
 - **Neue Seite** nach einem Update: in `IntroStep` mit `since` eintragen.
 
+## Review von 12 bis 13c: was gilt
+- **App-Symbol:** `showRankIcon()` ruft nur `AppActivity.onStop` auf, und nur, wenn die App wirklich verlassen ist (nicht beim Drehen, bei
+  dunklem Bildschirm oder unter der Dateiauswahl). Android beendet, was über das abgeschaltete Symbol geöffnet wurde. Blättert man
+  direkt nach einem Wechsel nur durch „Letzte Apps“, ist die App dort deshalb weg; geöffnet beginnt sie neu.
+- **Export:** Ein Dokument wird nach einem Fehler nur gelöscht, wenn es leer war oder das Schreiben schon begonnen hatte.
+- **Import:** `DataBundle.import` liest den Text zweimal, erst prüfend, dann schreibend, und hält nur einen Kreis oder eine Strecke. Im
+  Emulator (192 MB je App) gingen 25 MB und 33 MB, bei 76 MB kommt `import_too_large`. Der Export baut noch einen einzigen Text; reicht
+  der Speicher nicht, kommt `export_failed`.
+- **`Json`** lehnt mehr als 100 Ebenen ab.
+- **Wegart löschen** bei laufender Aufnahme: erst `recording.onKindRemoved`, dann `book.removeKind`. Neu gewählt zählt die Art ab der nächsten.
+- **Gemeinden** beurteilt `Progress.judged`: nach Straßen, ohne Straßen nach allen gewählten Arten.
+- **Fortschritt nicht lesbar:** `overviewFailed`; „Erneut versuchen“ liest neu und bringt den Dialog zurück.
+
 ## Noch nicht geprüft
+- Review von 12 bis 13c: halb geschriebenes Backup (Fehler mitten im Schreiben), die zweite Update-Suche nach 24 h, der Dialog, der auf eine
+  Ankunft wartet, bevor die Zahlen neu gelesen sind. Alles nur im Code; kein Handy.
 - Einführung (13c): siehe `docs/steps/14-review.md`, Punkte 61 bis 66.
 - Absturzberichte (13b): siehe `docs/steps/14-review.md`, Punkte 58 bis 60.
 - Einstellungen, Backup, Lizenzen, Neuigkeiten (13): siehe `docs/steps/14-review.md`, Punkte 44 und 45.
-- Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: der Dialog, während eine Aufnahme läuft
-  oder auf der Rang-Seite ein Rang ankommt (er soll warten); die Serien-Karte (nur ein Aktivtag); ein fertiges Gebiet und Hardcore;
-  Gemeinden ohne Index; Sortierung mit Umlauten am Anfang.
+- Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: Gemeinden ohne Index; Sortierung mit
+  Umlauten am Anfang.
 - Automatisch aufnehmen, für die ersten echten Fahrten: Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang
   kann fehlen. Nach „Stopp“ verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
 - Automatisch aufnehmen, im Emulator nicht ausprobiert: Ausschalten während einer automatischen Aufnahme (dorthin führt erst 13),

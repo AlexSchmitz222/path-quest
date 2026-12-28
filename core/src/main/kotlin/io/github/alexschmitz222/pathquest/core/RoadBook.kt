@@ -30,8 +30,9 @@ class Overview(
     val meters: Double = done.values.sumOf { it.meters }
     val rank: Int get() = Ranks.of(meters)
 
-    /** [Progress.areas]; `{ it }` gives the municipalities. */
-    fun areas(areaOf: (String) -> String): List<AreaProgress> = Progress.areas(done, total, areaOf)
+    /** [Progress.areas], only of the municipalities that are [within]; `{ it }` gives the municipalities themselves. */
+    fun areas(areaOf: (String) -> String, within: (String) -> Boolean = { true }): List<AreaProgress> =
+        Progress.areas(done.filterKeys(within), total?.filterKeys(within), areaOf)
 }
 
 /** Collected and pending lines of one district, only of the kinds the user collects. */

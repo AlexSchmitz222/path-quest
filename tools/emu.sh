@@ -75,7 +75,8 @@ PY
     ui | tap)
         if [ "$1" = tap ] && [ $# -eq 3 ]; then adb shell input tap "$2" "$3"; exit 0; fi
         # A file, not /dev/tty: some system images print nothing there.
-        adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+        # Without the old one: if the dump fails, it must not pass for the new one.
+        adb shell 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml' >/dev/null
         point=$(adb exec-out cat /sdcard/ui.xml | python3 tools/ui_tree.py "$@")
         if [ "$1" = ui ]; then echo "$point"; else adb shell input tap $point; fi ;;
     back) adb shell input keyevent BACK ;;

@@ -104,4 +104,45 @@ class DataBundleTest : StorageTest() {
         assertFailsWith<StorageException> { DataBundle.import(target, text) }
         assertEquals(before, contents(targetDir))
     }
+
+    @Test fun `the order of the parts does not matter, and a district may come twice`() {
+        fill()
+        val map = Json.parse(DataBundle.export(store, includeTracks = true)) as Map<*, *>
+        val twice = mapOf("version" to 1, "region" to "AT-704", "lines" to mapOf("rail" to listOf(line(8).e5)), "done" to emptyMap<String, Any>())
+        val turned = map.entries.reversed().associate { (key, value) ->
+            key to if (key == "regions") value as List<*> + twice else value
+        }
+        DataBundle.import(target, Json.write(turned))
+        assertEquals(setOf(line(5, RoadKind.RAIL), line(8, RoadKind.RAIL)), target.region("AT-704").lines)
+        assertEquals(store.region("09182"), target.region("09182"))
+        assertEquals(store.tracks(), target.tracks())
+    }
+
+    @Test fun `a newer version is named as such, whatever its lists hold`() {
+        val newer = assertFailsWith<StorageException> {
+            DataBundle.import(target, """{"tracks":[7],"regions":[{"version":1}],"format":"path-quest-data","version":2}""")
+        }
+        assertTrue(newer.newer)
+        assertEquals(DataBundle.NAME, newer.file)
+    }
+
+    @Test fun `a missing list is refused`() {
+        fill()
+        val text = DataBundle.export(store, includeTracks = false)
+        for (bad in listOf(text.replace(",\"tracks\":[]", ""), text.replace("\"tracks\":[]", "\"tracks\":{}"))) {
+            assertTrue(bad != text)
+            assertFailsWith<JsonException> { DataBundle.import(target, bad) }
+        }
+        assertEquals(emptyMap(), contents(targetDir))
+    }
+
+    @Test fun `a damaged track at the end changes nothing`() {
+        fill()
+        store.saveTrack(track("t2"))
+        val text = DataBundle.export(store, includeTracks = true)
+        val bad = text.replace("\"id\":\"t2\"", "\"id\":2")
+        assertTrue(bad != text)
+        assertFailsWith<JsonException> { DataBundle.import(target, bad) }
+        assertEquals(emptyMap(), contents(targetDir))
+    }
 }

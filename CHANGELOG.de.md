@@ -55,3 +55,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Seiten „Lizenzen“ und „Neuigkeiten“, ein Link zum Melden von Problemen und Zurücksetzen der Einstellungen oder der App.
 - Ein Hinweis auf der Karte, wenn es eine neuere Version gibt, nur mit eingeschalteter Update-Suche.
 - Ist eine Datei der Sammlung beschädigt, lässt sie sich beiseitelegen, statt im Weg zu stehen.
+- Scheitert ein Backup, bleibt ein älteres an derselben Stelle erhalten. Auch große Backups lassen sich einspielen; ist eines
+  zu groß oder kaputt, sagt es die App. Warten Fahrten noch auf Wegedaten, steht dabei, dass sie im Backup fehlen.
+- Zeigt das App-Symbol den Rang, wechselt es, sobald du die App verlässt.
+- Löschst du das Gesammelte einer Wegart, gilt das auch für eine laufende oder unterbrochene Aufnahme.

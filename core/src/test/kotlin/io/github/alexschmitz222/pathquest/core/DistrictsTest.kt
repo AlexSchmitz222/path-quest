@@ -14,7 +14,6 @@ class DistrictsTest {
         assertEquals(401, shipped.all.size)
         assertEquals(401, shipped.all.map { it.id }.toSet().size)
         assertEquals(true, shipped.all.all { it.id.matches(Regex("[0-9]{5}")) })
-        assertEquals("© BKG (VG250), dl-de/by-2-0; simplified", shipped.attribution)
     }
 
     @Test fun `districts of the same name are told apart, all others have no type`() {

@@ -4,6 +4,7 @@ package io.github.alexschmitz222.pathquest
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,6 +42,7 @@ import java.time.ZoneId
 import java.util.Locale
 
 private const val INTERRUPTED_MILLIS = 24 * 60 * 60_000L
+private const val UPDATE_MILLIS = 24 * 60 * 60_000L
 
 /** Holds what the pages and the recording service share. */
 class PathQuestApp : Application() {
@@ -77,6 +79,10 @@ class PathQuestApp : Application() {
         private set
     private var following: Job? = null
 
+    /** Reading [overview] failed the last time. */
+    var overviewFailed by mutableStateOf(false)
+        private set
+
     /** Stickers, rank and complete districts that [ReachedDialog] has not told yet. Lost with the process. */
     var news: Gain? by mutableStateOf(null)
 
@@ -88,7 +94,9 @@ class PathQuestApp : Application() {
 
     /** The version of a newer release, until the user hides the card on the map. */
     var availableUpdate: String? by mutableStateOf(null)
-    private var updateChecked = false
+
+    /** When GitHub was asked for it by itself, on the clock that runs since the device started; null: not yet. */
+    private var updateChecked: Long? = null
 
     /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
     var storageFailed: StorageException? by mutableStateOf(null)
@@ -152,23 +160,23 @@ class PathQuestApp : Application() {
     }
 
     /**
-     * Whether this start shows the introduction. Once per start, when the first screen comes up: a process that only the
-     * service or a receiver started has nobody to ask.
+     * Whether the introduction is shown. Once per start, when the app comes to the front: a process that only the service or a
+     * receiver started has nobody to ask. If a recording is in the way, the next time decides: with automatic recording the
+     * process can live for days.
      */
     fun decideIntro() {
-        if (introDecided) return
-        introDecided = true
-        // A running recording needs its page; the next start asks.
-        if (recording.active) return
+        // A running recording needs its page.
+        if (introDecided || recording.active) return
         val current = BuildConfig.VERSION_NAME
         // The English changelog decides whether there is news; it is the complete one.
         val decided = Introduction.atStart(settings.introduced, settings.lastVersion, current) { releases(Locale.ENGLISH) }
         when {
             decided == null -> settings.lastVersion = current
             // News can wait until the interrupted recording is finished.
-            decided is Intro.Update && store.hasOpenRecording() -> Unit
+            decided is Intro.Update && store.hasOpenRecording() -> return
             else -> showIntro(decided)
         }
+        introDecided = true
     }
 
     fun showIntroAgain() = showIntro(Intro.Again)
@@ -209,9 +217,9 @@ class PathQuestApp : Application() {
             snapshotFlow {
                 listOf(changes, settings.kinds, settings.hardcore, settings.language, settings.game, settings.streak)
             }.collectLatest {
-                val before = overview?.rank
-                overview = read(overview) { book.overview() }
-                if (overview?.rank != before) showRankIcon()
+                val current = read(null) { book.overview() }
+                overviewFailed = current == null
+                if (current != null) overview = current
                 overview?.let { RankWidget.write(this@PathQuestApp, it) }
             }
         }
@@ -226,10 +234,11 @@ class PathQuestApp : Application() {
     /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
         followOverview()
-        // Once per start of the app, and only if the user chose it.
-        if (!updateChecked) {
-            updateChecked = true
-            if (settings.updateCheck) scope.launch { checkForUpdate() }
+        // Once per start of the app, and only if the user chose it. A process that lives on for days asks once a day.
+        val now = SystemClock.elapsedRealtime()
+        if (settings.updateCheck && updateChecked.let { it == null || now - it >= UPDATE_MILLIS }) {
+            updateChecked = now
+            scope.launch { checkForUpdate() }
         }
         unseen?.let {
             unseen = null
@@ -287,7 +296,10 @@ class PathQuestApp : Application() {
         } else if (gain.streets > 0 || kept) celebrations.small()
     }
 
-    /** The launcher icon for the settings and the rank; unchanged while the rank is wanted but not read yet. */
+    /**
+     * The launcher icon for the settings and the rank; unchanged while the rank is wanted but not read yet. [AppActivity] calls it
+     * when the user leaves the app, see [LauncherIcon.apply].
+     */
     fun showRankIcon() {
         val wanted = settings.game && settings.rankIcon
         val rank = overview?.rank

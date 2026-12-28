@@ -8,7 +8,7 @@
 Die App ist bereit für den ersten Release-Versuch. Jeder Punkt wird **angesehen**, nicht aus dem Code geschlossen. Was nicht geht
 oder nicht geprüft wurde, kommt nach `docs/STATUS.md`. Kleine Fehler gleich beheben; was das Verhalten ändert, nennen statt raten.
 
-## Teil 0: Großes Review der Pakete 12 bis 13c
+## Teil 0: Großes Review der Pakete 12 bis 13c (erledigt am 28.12.2026)
 **Modell:** Opus, Effort xhigh. Vor allen anderen Teilen, damit Prüfung, Screenshots und Texte den endgültigen Stand zeigen.
 `docs/steps/14-review.md` abarbeiten: jeden Punkt bewerten, dem Inhaber sagen, was sich zu ändern lohnt, und das Entschiedene
 umsetzen. Danach die Datei löschen, wenn nichts offen bleibt.

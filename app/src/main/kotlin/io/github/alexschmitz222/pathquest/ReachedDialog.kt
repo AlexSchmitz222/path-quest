@@ -33,8 +33,10 @@ fun ReachedDialog() {
     val app = LocalContext.current.app
     val resources = LocalResources.current
     val news = app.news ?: return
-    val arriving = app.rankPageOpen && app.overview.let { it != null && it.rank > app.settings.shownRank }
-    val waits = !app.settings.game || app.recording.active || arriving
+    // The news can be there before the numbers are read again.
+    val rank = maxOf(app.overview?.rank ?: 0, news.rank ?: 0)
+    val arriving = app.rankPageOpen && rank > app.settings.shownRank
+    val waits = app.recording.active || arriving
     var due by remember { mutableStateOf(false) }
     // Anew with every further piece of news.
     LaunchedEffect(news, waits) {

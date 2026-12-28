@@ -124,6 +124,10 @@ object Progress {
         return if (complete) AreaState.COMPLETE else AreaState.STARTED
     }
 
+    /** The kinds that [state] should look at for a [municipality]: only its streets, if the user collects them and it has any. */
+    fun judged(municipality: AreaProgress, kinds: Set<RoadKind>): Set<RoadKind> =
+        if (RoadKind.STREET in kinds && municipality.share(RoadKind.STREET) != null) setOf(RoadKind.STREET) else kinds
+
     /** The pieces of each named street, a street being one name in one municipality. */
     private fun streets(pieces: List<RoadPiece>): Collection<List<RoadPiece>> = pieces
         .filter { it.kind == RoadKind.STREET && !it.street.isNullOrEmpty() }

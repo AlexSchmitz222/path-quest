@@ -197,4 +197,30 @@ class ProgressTest {
         assertEquals(AreaSum(pathMeters = 300.0), sum.only(setOf(RoadKind.PATH)))
         assertEquals(1000.0, sum.meters)
     }
+
+    @Test fun `a municipality is judged by its streets if it has any`() {
+        val all = RoadKind.entries.toSet()
+        val village = area(AreaSum(streetMeters = 95.0), AreaSum(streetMeters = 100.0, pathMeters = 100.0))
+        assertEquals(streets, Progress.judged(village, all))
+        assertEquals(setOf(RoadKind.PATH), Progress.judged(village, setOf(RoadKind.PATH)))
+        // A forest that belongs to no village.
+        val forest = area(AreaSum(trackMeters = 100.0), AreaSum(trackMeters = 100.0))
+        assertEquals(all, Progress.judged(forest, all))
+        assertEquals(AreaState.COMPLETE, Progress.state(forest, Progress.judged(forest, all), false))
+    }
+
+    @Test fun `the areas within a larger one are the same as picked from all`() {
+        val done = mapOf(town to AreaSum(streetMeters = 100.0), "09162000" to AreaSum(streetMeters = 4.0))
+        val total = done + (neighbour to AreaSum(streetMeters = 50.0)) + ("08111000" to AreaSum(streetMeters = 9.0))
+        val overview = Overview(done, total, emptyMap(), Totals(), emptySet())
+        val states = overview.areas(AreaKeys::state)
+        assertEquals(listOf("08", "09"), states.map { it.area })
+        assertEquals(
+            overview.areas(AreaKeys::district).filter { AreaKeys.state(it.area) == "09" },
+            overview.areas(AreaKeys::district) { AreaKeys.state(it) == "09" },
+        )
+        assertEquals(listOf(neighbour, town), overview.areas({ it }) { AreaKeys.district(it) == "09182" }.map { it.area })
+        val collected = Overview(done, null, emptyMap(), Totals(), emptySet())
+        assertEquals(listOf(town), collected.areas({ it }) { AreaKeys.district(it) == "09182" }.map { it.area })
+    }
 }

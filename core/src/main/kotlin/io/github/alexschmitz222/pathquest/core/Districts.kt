@@ -69,7 +69,7 @@ class District(val id: String, val name: String, val type: DistrictType?, val po
  * The outlines of all German districts (`assets/districts.json`). They are simplified by up to about 440 m: good enough to
  * draw and to offer regions, never to decide which district a road belongs to.
  */
-class Districts(val attribution: String, val all: List<District>) {
+class Districts(val all: List<District>) {
     private val byId = all.associateBy { it.id }
 
     fun of(id: String): District? = byId[id]
@@ -116,7 +116,7 @@ class Districts(val attribution: String, val all: List<District>) {
                     },
                 )
             }
-            return Districts(root["attribution"] as? String ?: "", all)
+            return Districts(all)
         }
 
         /** Pairs of longitude and latitude, each as the difference to the pair before. */

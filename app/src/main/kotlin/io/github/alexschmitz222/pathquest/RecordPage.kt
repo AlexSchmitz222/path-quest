@@ -179,7 +179,7 @@ fun RecordPage(open: (Page) -> Unit) {
                 )
                 else -> {
                     known.summary?.let { SummaryCard(it, open) }
-                    SectionTitle(R.string.movement_title)
+                    SectionTitle(R.string.movement_next)
                     MovementChoice(app.settings.movement) { app.settings.movement = it }
                     if (app.settings.movement == Movement.TRAIN) {
                         InfoRow(R.drawable.ic_information_outline, stringResource(R.string.record_train_tip))

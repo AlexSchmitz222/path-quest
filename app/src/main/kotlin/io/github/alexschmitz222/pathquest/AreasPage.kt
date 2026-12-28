@@ -56,8 +56,8 @@ fun AreasPage(open: (Page) -> Unit, onBack: () -> Unit) {
     val areas = remember(overview, path) {
         when (level) {
             Level.STATES -> overview?.areas(AreaKeys::state)
-            Level.DISTRICTS -> overview?.areas(AreaKeys::district)?.filter { AreaKeys.state(it.area) == path.last() }
-            Level.MUNICIPALITIES -> overview?.areas { it }?.filter { AreaKeys.district(it.area) == path.last() }
+            Level.DISTRICTS -> overview?.areas(AreaKeys::district) { AreaKeys.state(it) == path.last() }
+            Level.MUNICIPALITIES -> overview?.areas({ it }) { AreaKeys.district(it) == path.last() }
         }.orEmpty()
     }
 
@@ -108,8 +108,7 @@ private fun AreaRow(area: AreaProgress, name: String, level: Level, open: (Page)
     val settings = app.settings
     val locale = LocalConfiguration.current.locales[0]
     val municipality = level == Level.MUNICIPALITIES
-    // A municipality is judged by its streets, if the user collects them.
-    val judged = if (municipality && RoadKind.STREET in settings.kinds) setOf(RoadKind.STREET) else settings.kinds
+    val judged = if (municipality) Progress.judged(area, settings.kinds) else settings.kinds
     val complete = Progress.state(area, judged, settings.hardcore) == AreaState.COMPLETE
 
     AppCard(Modifier.fillMaxWidth(), onClick = onOpen.takeUnless { municipality }) {

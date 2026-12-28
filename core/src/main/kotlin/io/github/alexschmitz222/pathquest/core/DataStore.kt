@@ -59,18 +59,27 @@ class DataStore(private val dir: File) {
         if (data.lines.any { it in lines }) writeRegion(data.copy(lines = data.lines - lines))
     }
 
-    /** The user no longer collects this kind and wants the lines gone; also clears it in [RegionData.done] and pending. */
+    /**
+     * The user no longer collects this kind and wants the lines gone; also clears it in [RegionData.done], the pending and the
+     * open recording. A running one writes its lines again unless [RecordingSession.dropKind] told it to drop them.
+     */
     fun removeKind(kind: RoadKind): Unit = synchronized(lock) {
         val others = RoadKind.entries.toSet() - kind
         fun Set<Line>.kept() = filterTo(mutableSetOf()) { it.kind != kind }
         // Everything is read before the first write, so that one damaged file leaves all as they are.
         val regions = regions().map(::region)
         val pending = pending()
+        val open = openRecording()
         for (data in regions) {
             val cleared = data.copy(lines = data.lines.kept(), done = data.done.mapValues { it.value.only(others) })
             if (cleared != data) writeRegion(cleared)
         }
         if (pending != null) writePending(pending.copy(lines = pending.lines.mapValues { it.value.kept() }))
+        if (open != null) {
+            // Without the districts that are left empty: a recording without lines can be too short.
+            val lines = open.lines.mapValues { it.value.kept() }.filterValues { it.isNotEmpty() }
+            write(RECORDING, UserDataJson.openRecording(open.copy(lines = lines)))
+        }
     }
 
     /** After new road data: the lines were matched again. */

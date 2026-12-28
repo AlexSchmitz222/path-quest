@@ -23,7 +23,7 @@ class RecordingSessionTest : StorageTest() {
         return District(id, id, null, listOf(listOf(ring)))
     }
 
-    private val districts = Districts("", listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
+    private val districts = Districts(listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
     private val server = FakeServer()
     private val library = RoadLibrary(folder(), folder(), FakeServer.ADDRESS, server)
     private val kinds = RoadKind.entries.toSet()
@@ -270,6 +270,29 @@ class RecordingSessionTest : StorageTest() {
         assertEquals(collected(walk), store.pending()!!.lines)
         assertNull(store.pending()!!.trackId)
         assertTrue(store.trackIds().isEmpty())
+    }
+
+    @Test fun `a kind that is removed during a recording does not come back`() {
+        val session = start()
+        session.add(walk.take(firstBlock + 1))
+        assertTrue(store.openRecording()!!.lines.isNotEmpty())
+        // As the app does it: the running recording first, then what is stored.
+        session.dropKind(RoadKind.STREET, NOW)
+        store.removeKind(RoadKind.STREET)
+        assertTrue(store.openRecording()!!.lines.isEmpty())
+        session.add(walk.drop(firstBlock + 1))
+        session.finish(NOW)
+        assertTrue(store.pending()!!.lines.isEmpty())
+        assertNear(1000.0, store.pending()!!.summary.meters)
+    }
+
+    @Test fun `removing another kind leaves the recording as it is`() {
+        val session = start()
+        session.add(walk.take(firstBlock + 1))
+        session.dropKind(RoadKind.PATH, NOW)
+        session.add(walk.drop(firstBlock + 1))
+        session.finish(NOW)
+        assertEquals(collected(walk), store.pending()!!.lines)
     }
 
     @Test fun `switching tracks on counts from the next recording`() {

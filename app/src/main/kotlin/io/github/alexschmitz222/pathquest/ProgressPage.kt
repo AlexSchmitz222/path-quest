@@ -85,8 +85,12 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
             ShareButton()
         },
     ) {
-        // Nothing rather than zeros while nothing is read.
-        val overview = app.overview ?: return@SubPage
+        val overview = app.overview
+        if (overview == null) {
+            // Nothing rather than zeros while nothing is read.
+            if (app.overviewFailed) Unreadable()
+            return@SubPage
+        }
         val started = overview.started
         TotalCard(overview, started) { show(ProgressView.RANK) }
         if (started) {
@@ -110,6 +114,14 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
             }
         }
     }
+}
+
+/** Instead of the numbers, when a stored file is in the way: trying again also brings back the dialog that says what helps. */
+@Composable
+private fun Unreadable() {
+    val app = LocalContext.current.app
+    EmptyState(R.drawable.ic_alert_outline, stringResource(R.string.storage_title))
+    PillButton(stringResource(R.string.retry), { app.changes++ }, kind = PillKind.Primary, icon = R.drawable.ic_refresh)
 }
 
 /** Whether there is anything to show: roads, or recordings while road data is missing. */

@@ -28,6 +28,9 @@ class RecordingSession private constructor(
     private var found = Found()
     private var countedUntil = 0L
 
+    /** Kinds the user stopped collecting while this recording ran, and wanted gone. */
+    private val dropped = HashSet<RoadKind>()
+
     /** What should wait but could not be written yet. */
     private val unstored = ArrayDeque<Unstored>()
 
@@ -50,6 +53,17 @@ class RecordingSession private constructor(
         track = null
         save(nowMillis)
     }
+
+    /** The user no longer collects [kind] and wants its lines gone; that holds for the rest of this recording. */
+    fun dropKind(kind: RoadKind, nowMillis: Long) {
+        dropped += kind
+        found = found.withoutDropped()
+        save(nowMillis)
+    }
+
+    private fun Found.withoutDropped() =
+        if (dropped.isEmpty()) this
+        else copy(lines = lines.mapValues { (_, lines) -> lines.filterTo(HashSet()) { it.kind !in dropped } }.filterValues { it.isNotEmpty() })
 
     fun check(now: Long) {
         val before = recorder.phase
@@ -129,7 +143,7 @@ class RecordingSession private constructor(
         countedUntil = block.last
         for (leg in block.legs) {
             val new = leg.segments.map(collectors.of(leg.movement)::collect).fold(Found(), Found::plus)
-            found = (found + new).copy(waiting = emptyMap())
+            found = (found + new.withoutDropped()).copy(waiting = emptyMap())
             // At once, so that the deadlines and "discard" hold also after a crash.
             if (new.waiting.isNotEmpty()) unstored += Unstored(block, leg.movement.takeIf { leg.known }, new.waiting)
         }

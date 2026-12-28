@@ -179,6 +179,7 @@
     <string name="movement_train">Bahn</string>
     <string name="movement_train_short">Zug, S-Bahn und Tram, keine U-Bahn</string>
     <string name="movement_title">Womit warst du unterwegs?</string>
+    <string name="movement_next">Womit bist du unterwegs?</string>
 
     <string name="tracks_empty">Noch keine Strecken. Neue Aufnahmen erscheinen hier.</string>
     <string name="tracks_off">Strecken werden nicht gespeichert. Das kannst du in den Einstellungen unter „Aufnahme“ ändern.</string>
@@ -424,6 +425,7 @@
     <string name="export_tracks">Strecken mitnehmen</string>
     <string name="export_tracks_short">Sie zeigen, wo du wann warst</string>
     <string name="export_unreadable">Beschädigte Strecken fehlen im Backup.</string>
+    <string name="export_waiting">Fahrten, die noch auf Wegedaten warten, fehlen im Backup.</string>
     <string name="export_done">Backup gespeichert.</string>
     <string name="export_failed">Das Backup konnte nicht gespeichert werden.</string>
     <string name="import_text">Spiele ein Backup dieser App ein. Nichts geht verloren.</string>
@@ -431,12 +433,14 @@
     <string name="import_done">Backup importiert, %1$s neue Wege.</string>
     <string name="import_failed">Diese Datei ist kein bekanntes Backup.</string>
     <string name="import_newer">Dieses Backup braucht eine neuere Version der App.</string>
+    <string name="import_too_large">Dieses Backup ist zu groß für dieses Gerät.</string>
     <string name="import_partial">Der Import wurde unterbrochen, vielleicht ist der Speicher voll. Importiere die Datei noch einmal: Nichts wird doppelt gezählt.</string>
     <string name="licences">Lizenzen</string>
     <string name="licence_app">© 2026 Alex Schmitz. Code: PolyForm Noncommercial 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0). Texte und Grafiken: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Die Code-Lizenz ist keine OSI-Open-Source-Lizenz.</string>
     <string name="licence_roads_title">Wegedaten</string>
     <string name="licence_roads">© OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). Die Dateien entstehen nur aus OpenStreetMap und werden getrennt von der App veröffentlicht: github.com/AlexSchmitz222/path-quest-roads.</string>
     <string name="licence_outlines_title">Umrisse der Kreise</string>
+    <string name="licence_outlines">© BKG (VG250), dl-de/by-2-0; vereinfacht</string>
     <string name="licence_maps">Nur genutzt, wenn Online-Karten eingeschaltet sind. Kartenkacheln: VersaTiles (tiles.versatiles.org) mit Daten © OpenStreetMap-Mitwirkende, ODbL 1.0 (openstreetmap.org/copyright). Kartenstil erzeugt mit VersaTiles Style (MIT) mit Noto-Sans-Schriften (SIL OFL 1.1).</string>
     <string name="licence_icons_title">Symbole</string>
     <string name="licence_icons">Die Symbole der App und das Launcher-Icon stammen aus den Material Design Icons von Pictogrammers oder sind daraus abgeleitet, Apache-2.0.</string>
@@ -452,7 +456,7 @@
     <string name="reset_section">Zurücksetzen</string>
     <string name="reset_settings">Einstellungen zurücksetzen</string>
     <string name="reset_settings_title">Einstellungen zurücksetzen?</string>
-    <string name="reset_settings_text">Alle Einstellungen gehen auf ihre Standardwerte zurück. Wege, Plaketten und Statistiken bleiben erhalten.</string>
+    <string name="reset_settings_text">Alle Einstellungen gehen auf ihre Standardwerte zurück: Automatisches Aufnehmen und das Speichern von Strecken sind dann aus. Wege, Strecken, Plaketten und Statistiken bleiben erhalten.</string>
     <string name="reset_settings_confirm">Zurücksetzen</string>
     <string name="reset_app">App zurücksetzen</string>
     <string name="reset_title">App zurücksetzen?</string>

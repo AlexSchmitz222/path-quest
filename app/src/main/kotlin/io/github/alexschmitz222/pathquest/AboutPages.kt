@@ -43,12 +43,9 @@ internal fun TitledCard(title: String, content: @Composable ColumnScope.() -> Un
 /** The licences of the app, of the data and of what it is built with. */
 @Composable
 internal fun Licences() {
-    val app = LocalContext.current.app
-    // Reading the districts takes a moment.
-    val outlines by produceState("") { value = withContext(Dispatchers.IO) { app.districts.attribution } }
     Licence(stringResource(R.string.app_name), stringResource(R.string.licence_app))
     Licence(stringResource(R.string.licence_roads_title), stringResource(R.string.licence_roads))
-    Licence(stringResource(R.string.licence_outlines_title), outlines)
+    Licence(stringResource(R.string.licence_outlines_title), stringResource(R.string.licence_outlines))
     Licence(stringResource(R.string.online_maps), stringResource(R.string.licence_maps))
     Licence(stringResource(R.string.licence_icons_title), stringResource(R.string.licence_icons))
     Licence(stringResource(R.string.licence_libraries_title), stringResource(R.string.licence_libraries))

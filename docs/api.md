@@ -9,7 +9,7 @@ Signatures only; the comments in the files explain more. Packages: `io.github.al
 ```kotlin
 // Json.kt: values are Map<String, Any?>, List<Any?>, String, Double, Boolean or null. Every number is read as Double.
 class JsonException(message: String) : Exception
-object Json { fun parse(text: String): Any?; fun write(value: Any?, indent: Int = 0): String }   // writes Int, Long, Double too
+object Json { fun parse(text: String): Any?; fun parse(text, lists: Set<String>, element: (list: String, value: Any?) -> Unit): Any?; fun write(value: Any?, indent: Int = 0): String }   // writes Int, Long, Double too
 
 // Track.kt, Geo.kt
 enum class Movement(val id: String, val maxSpeed: Double, val maxGap: Int) { CAR, BIKE, WALK, TRAIN; companion { fun of(id): Movement? } }
@@ -50,7 +50,7 @@ enum class RecordingResult { PENDING, TOO_SHORT }
 class Batching { val allowed: Boolean; fun requested(batched, now); fun heard(millis, now); fun check(now); fun nextCheck(): Long }   // false once batches stay away: 90 s, after a first batch 5 min
 class RecordingSession {   // one thread, not the main one; calls may throw a StorageException
     val recorder: Recorder
-    fun add(point, onBlock: () -> Unit = {});  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun finish(nowMillis): RecordingResult
+    fun add(point, onBlock: () -> Unit = {});  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun dropKind(kind, nowMillis);  fun finish(nowMillis): RecordingResult
     fun discard()   // instead of finish: leaves nothing, only deletes
     companion object {
         fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, today,
@@ -128,7 +128,7 @@ object Progress {
     const val STREET_DONE, AREA_DONE, GAP_FROM, VISITED_METERS
     fun done(pieces: List<RoadPiece>, collected: Set<Int>): Map<String, AreaSum>;  fun total(pieces): Map<String, AreaSum>   // per municipality
     fun areas(done, total: Map<String, AreaSum>?, areaOf: (String) -> String): List<AreaProgress>
-    fun gaps(pieces, collected): Set<Int>;  fun state(area: AreaProgress, kinds: Set<RoadKind>, hardcore: Boolean): AreaState
+    fun gaps(pieces, collected): Set<Int>;  fun state(area: AreaProgress, kinds: Set<RoadKind>, hardcore: Boolean): AreaState;  fun judged(municipality: AreaProgress, kinds): Set<RoadKind>   // the kinds for state()
 }
 
 // Totals.kt, Stickers.kt, Ranks.kt
@@ -182,7 +182,7 @@ object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): S
 enum class DistrictType { CITY, COUNTY }
 class Ring(val lat: DoubleArray, val lon: DoubleArray)
 class District(val id: String, val name: String, val type: DistrictType?, val polygons: List<List<Ring>>) { fun near(lat, lon, margin): Boolean }
-class Districts(val attribution: String, val all: List<District>) { fun of(id): District?; fun near(lat, lon, margin = 1000.0): List<District>; fun within(area: MapArea): List<District>; companion { fun parse(text) } }
+class Districts(val all: List<District>) { fun of(id): District?; fun near(lat, lon, margin = 1000.0): List<District>; fun within(area: MapArea): List<District>; companion { fun parse(text) } }
 
 // Map
 enum class MapDetail(val from: Int) { DISTRICTS, COLLECTED, MAJOR_STREETS, STREETS, ALL; companion { val ROADS_FROM = 10; fun at(zoom: Double) } }
@@ -221,7 +221,7 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
 data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean; operator fun plus(later: Gain): Gain }
 data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<String>, val outside: Boolean)
-class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf) }
+class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf, within: (String) -> Boolean = { true }) }
 class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
 class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kinds: () -> Set<RoadKind>, hardcore: () -> Boolean, changed: () -> Unit) {
     fun open(nowMillis: Long, today: Long): Gain;  fun settle(): Gain;  fun needed(): Set<String>   // what waits for an open recording stays
@@ -269,7 +269,7 @@ by hand (see `core/build.gradle.kts`).
 
 ```kotlin
 class PathQuestApp : Application {   // context.app
-    val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon()
+    val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon()   // only when the user has left the app, AppActivity does it
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
@@ -278,7 +278,7 @@ class PathQuestApp : Application {   // context.app
     fun setDamagedAside();  var availableUpdate: String?;  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
-    val overview: Overview?; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
+    val overview: Overview?; val overviewFailed: Boolean; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
     fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
     var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always

@@ -6,6 +6,8 @@ import kotlin.math.max
 /** All collected data in one text, to move it to another device. Waiting points are not part of it. */
 object DataBundle {
     private const val FORMAT = "path-quest-data"
+    private const val REGIONS = "regions"
+    private const val TRACKS = "tracks"
 
     /** The [StorageException.file] of a problem with the imported text, and not with a stored file. */
     const val NAME = "export"
@@ -18,36 +20,54 @@ object DataBundle {
                 "format" to FORMAT,
                 "version" to UserDataJson.VERSION,
                 "state" to UserDataJson.state(store.state()),
-                "regions" to store.regions().map { UserDataJson.region(store.region(it)) },
-                "tracks" to if (includeTracks) store.tracks().map(UserDataJson::track) else emptyList(),
+                REGIONS to store.regions().map { UserDataJson.region(store.region(it)) },
+                TRACKS to if (includeTracks) store.tracks().map(UserDataJson::track) else emptyList(),
             ),
         )
     }
 
     /**
      * Merges and never replaces, so that importing twice counts nothing twice. Throws [StorageException] or [JsonException];
-     * then nothing changed, because everything is read before the first write.
+     * then nothing changed, because everything is read before the first write. Read twice for that instead of held: all
+     * districts and tracks together can be more than the memory of a phone.
      */
     fun import(store: DataStore, text: String): Unit = synchronized(store.lock) {
-        val map = UserDataJson.obj(Json.parse(text))
-        if (map["format"] != FORMAT) throw JsonException("not a Path Quest export")
-        UserDataJson.versioned(map, NAME)
-        val state = UserDataJson.readState(map["state"], NAME)
-        val regions = UserDataJson.list(map["regions"]).map { UserDataJson.readRegion(it, NAME) }
-        val tracks = UserDataJson.list(map["tracks"]).map { UserDataJson.readTrack(it, NAME) }
-
+        val state = read(text, { store.region(it.region) }, {})
         val local = store.state()
-        val merged = mutableMapOf<String, RegionData>()
-        for (region in regions) {
-            val own = merged[region.region] ?: store.region(region.region)
-            merged[region.region] = merge(own, region)
-        }
 
         // lastRecording stays: it numbers the recordings of this device.
         store.writeState(local.copy(totals = merge(local.totals, state.totals), stickers = local.stickers + state.stickers))
-        merged.values.forEach(store::replaceRegion)
-        // A track that is already there wins.
-        tracks.filterNot { store.hasTrack(it.id) }.distinctBy { it.id }.forEach(store::saveTrack)
+        read(
+            text,
+            { store.replaceRegion(merge(store.region(it.region), it)) },
+            // A track that is already there wins.
+            { if (!store.hasTrack(it.id)) store.saveTrack(it) },
+        )
+    }
+
+    /** Passes on one district and one track after the other. */
+    private fun read(text: String, region: (RegionData) -> Unit, track: (Track) -> Unit): State {
+        // A foreign or newer file is refused as such, and not for what its lists hold.
+        var problem: Exception? = null
+        val map = UserDataJson.obj(
+            Json.parse(text, setOf(REGIONS, TRACKS)) { list, value ->
+                if (problem != null) return@parse
+                try {
+                    if (list == REGIONS) region(UserDataJson.readRegion(value, NAME)) else track(UserDataJson.readTrack(value, NAME))
+                } catch (e: JsonException) {
+                    problem = e
+                } catch (e: StorageException) {
+                    problem = e
+                }
+            },
+        )
+        if (map["format"] != FORMAT) throw JsonException("not a Path Quest export")
+        UserDataJson.versioned(map, NAME)
+        problem?.let { throw it }
+        // Neither may be missing.
+        UserDataJson.list(map[REGIONS])
+        UserDataJson.list(map[TRACKS])
+        return UserDataJson.readState(map["state"], NAME)
     }
 
     private fun merge(own: RegionData, other: RegionData): RegionData {

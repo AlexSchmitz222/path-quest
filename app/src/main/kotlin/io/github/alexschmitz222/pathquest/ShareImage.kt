@@ -39,7 +39,7 @@ private const val PLAQUE_TEETH = 28
  * Takes a moment: not on the main thread.
  */
 object ShareImage {
-    /** One country with something collected: the share of its streets, or the length while there is none to compare with. */
+    /** One country with something collected: the share of its streets, or the length as long as that is less than 1 % or there is no total. */
     private class Country(val name: String, val value: String, val share: Float?)
 
     /** [context] in the app language. */
@@ -102,7 +102,8 @@ object ShareImage {
             val percent = area.percent(RoadKind.STREET)
             Country(
                 Locale.Builder().setRegion(area.area).build().getDisplayCountry(locale),
-                percent?.let { context.getString(R.string.percent, it) } ?: Measures.length(area.done.meters, locale),
+                // A share that is there, but rounds down to nothing, would look like nothing.
+                percent?.takeIf { it > 0 }?.let { context.getString(R.string.percent, it) } ?: Measures.length(area.done.meters, locale),
                 area.share(RoadKind.STREET)?.toFloat(),
             )
         }.sortedWith(compareBy(Collator.getInstance(locale)) { it.name })

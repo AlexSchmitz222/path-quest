@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.PowerManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -35,8 +37,6 @@ class AppActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         // A running recording needs its page; the report waits for the next start.
         if (!app.recording.active) crash = CrashLog.files.unseen()
-        // After the report, if there is one: it reads nothing, see below.
-        if (crash == null) app.decideIntro()
         setContent {
             val settings = app.settings
             // The clock and the other symbols of the system follow the theme of the app, not the one of the system.
@@ -70,12 +70,23 @@ class AppActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.visible = true
+        // After the report, if there is one: it reads nothing, see above.
+        if (crash == null) app.decideIntro()
     }
 
     override fun onStop() {
         app.visible = false
+        if (left()) app.showRankIcon()
         super.onStop()
     }
+
+    /** The user went away from the app: it was not only turned, the screen is on, and no file picker or the like covers it. */
+    private fun left(): Boolean = !isChangingConfigurations && getSystemService(PowerManager::class.java).isInteractive &&
+        getSystemService(ActivityManager::class.java).appTasks.all { task ->
+            // The task can be gone by now.
+            val top = try { task.taskInfo?.topActivity } catch (e: IllegalArgumentException) { null }
+            top == null || top.packageName == packageName
+        }
 
     private fun receive(intent: Intent) {
         requested = pageOf(intent)

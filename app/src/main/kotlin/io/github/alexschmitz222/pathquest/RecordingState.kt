@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
+import io.github.alexschmitz222.pathquest.core.RoadKind
 
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 
@@ -52,4 +53,7 @@ class RecordingState {
 
     /** Tracks are no longer saved; see [PathQuestApp.saveTracks]. */
     internal var onTracksOff: () -> Unit = {}
+
+    /** What was collected of this kind is being deleted. */
+    internal var onKindRemoved: (RoadKind) -> Unit = {}
 }

@@ -142,10 +142,9 @@ internal fun DynamicColorsToggle(compact: Boolean = false) {
 
 @Composable
 internal fun RankIconToggle(compact: Boolean = false) {
-    val app = LocalContext.current.app
-    val settings = app.settings
+    val settings = LocalContext.current.app.settings
     SettingToggle(
-        R.drawable.ic_medal_outline, R.string.rank_icon, settings.rankIcon, { settings.rankIcon = it; app.showRankIcon() },
+        R.drawable.ic_medal_outline, R.string.rank_icon, settings.rankIcon, { settings.rankIcon = it },
         R.string.rank_icon_short, R.string.rank_icon_hint, compact = compact,
     )
 }
@@ -184,7 +183,12 @@ internal fun GameToggles(compact: Boolean = false) {
     val app = LocalContext.current.app
     val settings = app.settings
     SettingToggle(
-        R.drawable.ic_gamepad_variant_outline, R.string.gamification, settings.game, { settings.game = it; app.showRankIcon() },
+        R.drawable.ic_gamepad_variant_outline, R.string.gamification, settings.game,
+        { on ->
+            settings.game = on
+            // Or it would come up when the game is switched on again.
+            if (!on) app.news = null
+        },
         R.string.gamification_short, R.string.gamification_hint, compact = compact,
     )
     Reveal(settings.game) {
@@ -251,6 +255,7 @@ private fun PathQuestApp.collectedMeters(kind: RoadKind): Double =
 private fun PathQuestApp.chooseKinds(kinds: Set<RoadKind>, delete: RoadKind? = null) {
     if (kinds.isEmpty()) return
     settings.kinds = kinds
+    delete?.let(recording.onKindRemoved)
     scope.launch {
         celebrate(
             read(Gain()) {
@@ -316,7 +321,10 @@ private fun Feedback() {
 private fun Introduction() {
     val app = LocalContext.current.app
     SectionTitle(R.string.introduction)
-    PillButton(stringResource(R.string.repeat_welcome), app::showIntroAgain, icon = R.drawable.ic_refresh)
+    val recording = app.recording.active
+    PillButton(stringResource(R.string.repeat_welcome), app::showIntroAgain, icon = R.drawable.ic_refresh, enabled = !recording)
+    // It would hide the recording until its end, and can switch off an automatic one.
+    if (recording) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.reset_blocked))
 }
 
 /** Back to the default settings, or to an app as just installed. */
@@ -350,7 +358,6 @@ private fun Resets() {
 private fun PathQuestApp.resetSettings() {
     settings.reset()
     saveTracks(false)
-    showRankIcon()
     // Ends the standby of automatic recording.
     RecordingService.refresh(this)
     chooseKinds(settings.kinds)

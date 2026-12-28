@@ -134,6 +134,12 @@ class CrashReportTest {
         assertEquals(listOf("b", "c d"), trail.snapshot())
     }
 
+    @Test fun `the trail names the same thing only once in a row`() {
+        val trail = Trail(capacity = 3)
+        listOf("a", "b", "c\nd", "c\nd", "c\nd", "b", "c d").forEach(trail::add)
+        assertEquals(listOf("c d", "b", "c d"), trail.snapshot())
+    }
+
     @Test fun `the newest reports are kept and shown once`() {
         val directory = Files.createTempDirectory("crashes").toFile()
         val files = CrashFiles(File(directory, "crashes"), keep = 2)

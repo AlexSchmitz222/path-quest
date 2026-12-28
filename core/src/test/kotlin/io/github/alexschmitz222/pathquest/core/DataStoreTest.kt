@@ -69,6 +69,14 @@ class DataStoreTest : StorageTest() {
         assertEquals(setOf(line(3)), store.pending()!!.lines["09182"])
     }
 
+    @Test fun `removing a kind also takes it out of the open recording`() {
+        val path = line(2, RoadKind.PATH)
+        val open = open(track().segments).copy(lines = mapOf("09182" to setOf(line(1), path), "09162" to setOf(path)))
+        store.saveOpenRecording(open)
+        store.removeKind(RoadKind.PATH)
+        assertEquals(open.copy(lines = mapOf("09182" to setOf(line(1)))), store.openRecording())
+    }
+
     @Test fun `new road data replaces a region`() {
         store.addLines("09182", setOf(line(1)))
         val data = RegionData("09182", setOf(line(2)), mapOf("09182132" to AreaSum(streets = 1)))

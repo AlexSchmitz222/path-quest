@@ -21,7 +21,7 @@ class FailedWriteTest : StorageTest() {
         return District(id, id, null, listOf(listOf(ring)))
     }
 
-    private val districts = Districts("", listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
+    private val districts = Districts(listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
 
     private val west = RoadFixture(A, listOf("09182132", "09182120")).apply {
         road(*(0..2000 step 50).map { it to 0 }.toTypedArray(), name = "Hauptstraße")
@@ -122,6 +122,12 @@ class FailedWriteTest : StorageTest() {
     @Test fun `removing a kind`() = check({
         book.add(mapOf(A to street + track, B to village))
         record()
+        store.saveOpenRecording(
+            OpenRecording(
+                2, Movement.WALK, TODAY, NOON, 10.0, 5, night = false, inside = true, outside = false, lines = mapOf(A to street + track),
+                track = null, countedUntil = 0, points = emptyList(),
+            ),
+        )
     }) { book.removeKind(RoadKind.STREET) }
 
     @Test fun `matching what waited`() = check({

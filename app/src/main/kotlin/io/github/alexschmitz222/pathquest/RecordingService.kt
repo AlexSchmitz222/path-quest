@@ -165,6 +165,7 @@ class RecordingService : Service() {
         anchor()
         app.recording.onWatched = { onWorker { if (listening) listen() } }
         app.recording.onTracksOff = { onWorker { guarded { session?.dropTrack(now()) } } }
+        app.recording.onKindRemoved = { kind -> onWorker { guarded { session?.dropKind(kind, now()) } } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -207,6 +208,7 @@ class RecordingService : Service() {
     override fun onDestroy() {
         app.recording.onWatched = {}
         app.recording.onTracksOff = {}
+        app.recording.onKindRemoved = {}
         onWorker {
             val open = session
             release()

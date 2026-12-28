@@ -106,7 +106,8 @@ fun Resources.stickerProgress(sticker: Sticker, value: Double): String {
     return when (sticker.family) {
         StickerFamily.DISTANCE, StickerFamily.LONGEST, StickerFamily.NETWORK ->
             getString(R.string.sticker_of, kilometres(reached), kilometres(sticker.step.toDouble()))
-        StickerFamily.MUNICIPALITY -> getString(R.string.percent, reached.toInt())
+        StickerFamily.MUNICIPALITY ->
+            getString(R.string.sticker_of, getString(R.string.percent, reached.toInt()), getString(R.string.percent, sticker.step))
         else -> getString(R.string.progress_format, reached.toInt(), sticker.step)
     }
 }

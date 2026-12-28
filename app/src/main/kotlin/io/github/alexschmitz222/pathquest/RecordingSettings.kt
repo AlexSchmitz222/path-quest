@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 internal fun RecordingSettings() {
     val settings = LocalContext.current.app.settings
     NextRecordingHint()
-    SectionTitle(R.string.movement_title)
+    SectionTitle(R.string.movement_next)
     MovementChoice(settings.movement) { settings.movement = it }
     SectionTitle(R.string.accuracy_title)
     ChoiceGroup(Accuracy.entries.map { Choice(it, stringResource(accuracyName(it))) }, settings.accuracy, { settings.accuracy = it })

@@ -40,15 +40,19 @@ internal fun BackupSettings() {
     GpxImportCard()
 }
 
-private class StoredTracks(val any: Boolean, val unreadable: Boolean)
+/** What decides about the hints below the export: stored tracks, damaged ones, and journeys that wait for road data. */
+private class StoredParts(val tracks: Boolean = false, val unreadable: Boolean = false, val waiting: Boolean = false)
 
 @Composable
 private fun ExportCard() {
     val context = LocalContext.current
     val app = context.app
-    val tracks by produceState(StoredTracks(any = false, unreadable = false), app.changes) {
+    val stored by produceState(StoredParts(), app.changes) {
         value = app.read(value) {
-            StoredTracks(app.store.trackIds().isNotEmpty(), app.store.unreadable().any { it.file.startsWith("tracks/") })
+            StoredParts(
+                app.store.trackIds().isNotEmpty(), app.store.unreadable().any { it.file.startsWith("tracks/") },
+                app.store.waiting().isNotEmpty(),
+            )
         }
     }
     var withTracks by rememberSaveable { mutableStateOf(false) }
@@ -64,10 +68,11 @@ private fun ExportCard() {
     }
     TitledCard(stringResource(R.string.export_title)) {
         Text(stringResource(R.string.export_text), style = MaterialTheme.typography.bodyMedium)
-        if (tracks.any) SettingToggle(
+        if (stored.tracks) SettingToggle(
             R.drawable.ic_map_marker_path, R.string.export_tracks, withTracks, { withTracks = it }, R.string.export_tracks_short,
         )
-        if (tracks.unreadable && withTracks) InfoRow(R.drawable.ic_alert_outline, stringResource(R.string.export_unreadable))
+        if (stored.unreadable && withTracks) InfoRow(R.drawable.ic_alert_outline, stringResource(R.string.export_unreadable))
+        if (stored.waiting) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.export_waiting))
         PillButton(
             stringResource(R.string.export_button),
             {
@@ -80,25 +85,37 @@ private fun ExportCard() {
     }
 }
 
-/** Writes the backup to [uri]; a document that could not be filled is removed again. */
+/**
+ * Writes the backup to [uri]. A document that could not be filled is removed again, but not an older backup that the user
+ * wanted to replace, as long as nothing was written into it.
+ */
 private suspend fun PathQuestApp.export(uri: Uri, tracks: Boolean): Boolean {
+    var begun = false
     val written = read(false) {
         try {
-            val text = book.export(tracks)
+            val text = book.export(tracks).toByteArray()
             contentResolver.openOutputStream(uri, "wt")?.use {
-                it.write(text.toByteArray())
+                begun = true
+                it.write(text)
                 true
             } ?: false
+        } catch (e: OutOfMemoryError) {
+            // All of it is one text. The largest collections do not fit into the memory of every device.
+            false
         } catch (e: IOException) {
             false
         } catch (e: SecurityException) {
             false
         }
     }
-    // Not every provider can delete.
-    if (!written) withContext(Dispatchers.IO) { runCatching { DocumentsContract.deleteDocument(contentResolver, uri) } }
+    if (!written) withContext(Dispatchers.IO) {
+        // Not every provider can read it again or delete it.
+        runCatching { if (begun || isEmpty(uri)) DocumentsContract.deleteDocument(contentResolver, uri) }
+    }
     return written
 }
+
+private fun PathQuestApp.isEmpty(uri: Uri): Boolean = contentResolver.openInputStream(uri)?.use { it.read() } == -1
 
 /** What an import came to: a text, and for a successful one what it brought. */
 private class Imported(@param:StringRes val text: Int, val gain: Gain? = null)
@@ -148,13 +165,15 @@ private fun Outcome(good: Boolean, text: String) =
 private suspend fun PathQuestApp.importBackup(uri: Uri): Imported? {
     CrashLog.mark("import")
     val failed = Imported(R.string.import_failed)
-    val text = withContext(Dispatchers.IO) { readBackup(uri) } ?: return failed
     return try {
+        val text = withContext(Dispatchers.IO) { readBackup(uri) } ?: return failed
         val gain = withContext(Dispatchers.IO) { book.import(text) }
         celebrate(gain)
         Imported(R.string.import_done, gain)
     } catch (e: JsonException) {
         failed
+    } catch (e: OutOfMemoryError) {
+        Imported(R.string.import_too_large)
     } catch (e: StorageException) {
         when {
             e.failedWrite -> Imported(R.string.import_partial)

@@ -8,6 +8,44 @@
 `git show 2c2cb44` für die übrigen Änderungen. Für 12b und 13 zusätzlich `12b-share-widget.md`, `13-settings.md` und
 `git show` des Commits oben.
 
+## Ergebnis der Bewertung (28.12.2026)
+Geprüft im Code, mit Proben gegen `core/` und im Emulator (Android 14). „Neu“ stand vorher nicht in der Liste. **Der Inhaber hat A, B und C
+am 28.12.2026 beschlossen, alles ist umgesetzt** und im Emulator nachgeprüft; was jetzt gilt und was davon ungeprüft ist, steht in
+`docs/STATUS.md`. Offen sind hier nur noch die ungeprüften Punkte am Ende dieses Abschnitts.
+
+**A. Fehler, nachgestellt**
+- **A1 (neu, zu 35):** Ein gescheiterter Export löscht das Dokument auch dann, wenn man ein vorhandenes Backup überschreiben wollte
+  (`BackupPage.export`). Mit einer beschädigten Datei in der Sammlung war das alte Backup weg. Löschen nur, was vorher leer war.
+- **A2 (neu, zu 31):** „Rang als App-Symbol“ beendet die App, wenn sie über ihr Symbol geöffnet wurde: beim Umschalten, bei „Los geht's“
+  und bei einem neuen Rang, denn Android beendet, was über den abgeschalteten Alias gestartet ist. Eine Aufnahme läuft weiter.
+  Erst wechseln, wenn die App im Hintergrund ist; Dateiauswahl löst auch `onStop` aus. Mit `.AppActivity` (`emu.sh open`) unsichtbar.
+- **A3 (42, 48):** Import stürzt ab bei tief verschachteltem JSON (ab rund 5000 Ebenen) und bei großen Backups: 8 MB gehen, 25 MB
+  (18 000 km ohne Strecken) nicht (192 MB Speicher je App). Tiefe begrenzen, Kreis für Kreis lesen, sonst eine Meldung.
+- **A4 (47):** Eine gelöschte Wegart kommt mit einer laufenden oder unterbrochenen Aufnahme zurück (ausgeblendet).
+
+**B. Klein, lohnt sich**
+- **B1 (15):** Gemeinden ohne Straßen (in Oberbayern 1 von 565, Rotter Forst Süd) bleiben bei 100 % „Angefangen“.
+- **B2 (12):** Nach neuem Index ohne `settle()` steht ein erreichtes Ziel als offen da, bis die App das nächste Mal nach vorn kommt.
+- **B3 (neu):** Nächstes Ziel „25 % der Straßen“: Der Balken ist fast voll, darunter steht nur „23 %“. Besser „23 % von 25 %“.
+- **B4 (neu, nur im Code):** Update-Suche und „Neu in dieser Version“ hängen am Prozess. Mit automatischem Aufnehmen lebt er tagelang.
+- **B5 (38, 49):** `reset_settings_text` nennt weder die Strecken, die bleiben, noch das Ende des automatischen Aufnehmens.
+- **B6 (40, 41):** Eigene Überschrift für die nächste Fahrt; „simplified“ übersetzen.
+- **B7 (50):** Nach „Schließen“ des Dialogs zur beschädigten Datei ist die Seite „Fortschritt“ leer, ohne Erklärung.
+- **B8 (neu, nur im Code):** Fahrten, die auf Wegedaten warten, fehlen im Backup, ohne dass die Karte es sagt.
+- **B9 (63):** „Einführung erneut zeigen“ während einer Aufnahme sperren.
+- **B10 (10, 11, 13, 54, 66):** Dialog wartet auch nach `news.rank`; `news` leeren, wenn Gamification ausgeht; Gebiete nur für die offene
+  Ebene rechnen (`AreasPage`, 11 000 Gemeinden: am Rechner 3 bis 30 ms); gleiche Marken nacheinander nur einmal; `emu.sh ui`
+  löscht den alten Stand vorher.
+
+**C. Geschmack:** 24, im geteilten Bild unter 1 % die Länge statt „0 %“.
+
+**D. So lassen:** 1 bis 9, 14 (Ende des Balkens ist als Punkt mit 3,9 : 1 markiert), 21 bis 23, 25 bis 30, 33, 34, 36, 37, 39, 43, 51 (kein
+Befund), 52, 53, 55 bis 57, 61, 62.
+
+**Jetzt geprüft und in Ordnung:** 16, 17, 18; aus 45 `import_newer`, `export_unreadable`, Export mit Strecken, „Behalten“ und „Abbrechen“;
+aus 46 Hardcore und Zurücksetzen mit automatischem Aufnehmen; 50 (zwei Dateien nacheinander, `recording.json` bei laufendem Dienst);
+aus 59 der Absturz mit automatischem Aufnehmen. **Weiter ungeprüft:** 19, 20, 32, 44, 58, 60, 64, 65 und der Rest von 45, 46, 59.
+
 ## Paket 12: Abweichungen und Lücken der Anleitung
 Alle umgesetzt und dem Inhaber genannt (außer 7 bis 9), aber nicht einzeln von ihm entschieden.
 

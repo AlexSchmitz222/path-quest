@@ -74,3 +74,9 @@ All notable changes to this project are documented here. The format follows
 - Pages "Licences" and "What's new", a link to report a problem, and resetting the settings or the whole app.
 - A notice on the map when a newer version exists, only if you turned the update check on.
 - A damaged file of the collection is named and can be set aside instead of staying in the way.
+- A backup that cannot be saved never removes an older one in its place. Large backups are read district by district, one that
+  is too large or broken gives a message, and the page says when journeys that wait for road data are missing in a backup.
+- The app icon follows the rank once you leave the app, because Android closes an app whose icon changes.
+- Deleting what was collected of a kind of road also holds for a running or interrupted recording.
+- With automatic recording the app can run for days: it still checks for updates once a day, if you turned that on, and shows
+  what is new after an update.

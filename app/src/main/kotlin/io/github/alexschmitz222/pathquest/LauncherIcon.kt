@@ -9,7 +9,10 @@ import android.content.pm.PackageManager
 object LauncherIcon {
     private val aliases = listOf("MainActivity") + List(7) { "IconRank$it" }
 
-    /** Shows the icon of [rank], or the standard one when [rank] is null. Nothing is touched when it is already shown. */
+    /**
+     * Shows the icon of [rank], or the standard one when [rank] is null. Nothing is touched when it is already shown. Android closes
+     * an app that was opened through the icon that is switched off: call it only when nobody is looking at the app.
+     */
     fun apply(context: Context, rank: Int?) {
         val wanted = if (rank == null) "MainActivity" else "IconRank${rank.coerceIn(0, 6)}"
         val manager = context.packageManager

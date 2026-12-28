@@ -27,7 +27,7 @@ class MovementGuessTest {
     )
 
     private fun collectors(loaded: Boolean = true) = Collectors(
-        Districts("", listOf(square)), RoadKind.entries.toSet(),
+        Districts(listOf(square)), RoadKind.entries.toSet(),
         object : RoadSource {
             override fun has(district: String) = loaded
             override fun file(district: String) = file.takeIf { loaded }

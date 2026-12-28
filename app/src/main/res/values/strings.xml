@@ -179,6 +179,7 @@
     <string name="movement_train">Train</string>
     <string name="movement_train_short">Trains, suburban trains and trams, no underground</string>
     <string name="movement_title">How did you travel?</string>
+    <string name="movement_next">How are you travelling?</string>
 
     <string name="tracks_empty">No tracks yet. New recordings appear here.</string>
     <string name="tracks_off">Tracks are not saved. You can change that in the settings under Recording.</string>
@@ -424,6 +425,7 @@
     <string name="export_tracks">Include tracks</string>
     <string name="export_tracks_short">They show where you were and when</string>
     <string name="export_unreadable">Damaged tracks are missing in the backup.</string>
+    <string name="export_waiting">Journeys that still wait for road data are missing in the backup.</string>
     <string name="export_done">Backup saved.</string>
     <string name="export_failed">The backup could not be saved.</string>
     <string name="import_text">Merge a backup of this app. Nothing gets lost.</string>
@@ -431,12 +433,14 @@
     <string name="import_done">Backup imported, %1$s of new roads.</string>
     <string name="import_failed">This file is not a known backup.</string>
     <string name="import_newer">This backup needs a newer version of the app.</string>
+    <string name="import_too_large">This backup is too large for this device.</string>
     <string name="import_partial">The import was interrupted, perhaps the storage is full. Import the file again: nothing is counted twice.</string>
     <string name="licences">Licences</string>
     <string name="licence_app">© 2026 Alex Schmitz. Code: PolyForm Noncommercial 1.0.0 (polyformproject.org/licenses/noncommercial/1.0.0). Texts and graphics: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). The code licence is not an OSI open source licence.</string>
     <string name="licence_roads_title">Road data</string>
     <string name="licence_roads">© OpenStreetMap contributors, Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). The files are made from OpenStreetMap only and published apart from the app: github.com/AlexSchmitz222/path-quest-roads.</string>
     <string name="licence_outlines_title">Outlines of the districts</string>
+    <string name="licence_outlines">© BKG (VG250), dl-de/by-2-0; simplified</string>
     <string name="licence_maps">Only used when online maps are turned on. Map tiles: VersaTiles (tiles.versatiles.org) with data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright). Map style generated with VersaTiles Style (MIT) with Noto Sans fonts (SIL OFL 1.1).</string>
     <string name="licence_icons_title">Symbols</string>
     <string name="licence_icons">The symbols in the app and the launcher icon come from or are derived from Material Design Icons by Pictogrammers, Apache-2.0.</string>
@@ -452,7 +456,7 @@
     <string name="reset_section">Reset</string>
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_title">Reset settings?</string>
-    <string name="reset_settings_text">All settings go back to their defaults. Your roads, stickers and statistics stay.</string>
+    <string name="reset_settings_text">All settings go back to their defaults: automatic recording and saving tracks are then off. Your roads, tracks, stickers and statistics stay.</string>
     <string name="reset_settings_confirm">Reset</string>
     <string name="reset_app">Reset app</string>
     <string name="reset_title">Reset the app?</string>

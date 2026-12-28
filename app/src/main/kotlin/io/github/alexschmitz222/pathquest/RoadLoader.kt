@@ -90,6 +90,8 @@ class RoadLoader(private val app: PathQuestApp) {
                 // What failed to load stays on show.
                 if (failed.isEmpty()) problem = null
                 app.changes++
+                // Other totals can bring a sticker.
+                app.celebrate(withContext(Dispatchers.IO) { app.book.settle() })
             } catch (e: RoadLoadException) {
                 problem = e.problem
             } catch (e: StorageException) {

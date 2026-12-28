@@ -133,13 +133,16 @@ data class CrashReport(
 fun <T> newExits(exits: List<T>, last: Long?, time: (T) -> Long): List<T> =
     if (last == null) emptyList() else exits.filter { time(it) > last }.sortedBy(time)
 
-/** The last [capacity] things the app did; written into a crash report. Safe to call from every thread. */
+/** The last [capacity] different things the app did; written into a crash report. Safe to call from every thread. */
 class Trail(private val capacity: Int = 30) {
     private val events = ArrayDeque<String>()
 
     @Synchronized fun add(event: String) {
+        val line = event.replace('\n', ' ')
+        // A page that is built again, as when the device is turned, would push out what came before.
+        if (events.lastOrNull() == line) return
         if (events.size >= capacity) events.removeFirst()
-        events.addLast(event.replace('\n', ' '))
+        events.addLast(line)
     }
 
     @Synchronized fun snapshot(): List<String> = events.toList()

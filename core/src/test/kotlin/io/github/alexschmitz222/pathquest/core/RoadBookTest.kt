@@ -17,7 +17,7 @@ class RoadBookTest : StorageTest() {
         return District(id, id, null, listOf(listOf(ring)))
     }
 
-    private val districts = Districts("", listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
+    private val districts = Districts(listOf(district(A, -8000, 2000), district(B, 2000, 8000)))
     private val server = FakeServer()
     private val library = RoadLibrary(folder(), folder(), FakeServer.ADDRESS, server)
     private var kinds = RoadKind.entries.toSet()
@@ -362,7 +362,7 @@ class RoadBookTest : StorageTest() {
 
     @Test fun `regions of other countries`() {
         val austria = RoadFixture("AT-704", listOf("AT-70416")).apply { road(*(0..1000 step 50).map { it to 0 }.toTypedArray()) }
-        val abroad = Districts("", listOf(district("AT-704", -8000, 8000)))
+        val abroad = Districts(listOf(district("AT-704", -8000, 8000)))
         val book = RoadBook(store, abroad, library, { kinds }, { false }) {}
         book.wait(0, Movement.WALK, 20812, 0, mapOf("AT-704" to listOf(RoadFixture.walk(0 to 0, 1000 to 0))))
         server.publish(austria.bytes())

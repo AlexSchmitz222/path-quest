@@ -16,7 +16,7 @@ class CollectorTest {
         return District(id, id, null, listOf(listOf(ring)))
     }
 
-    private val twoDistricts = Districts("", listOf(district(A, -5000, 2000), district(B, 2000, 8000)))
+    private val twoDistricts = Districts(listOf(district(A, -5000, 2000), district(B, 2000, 8000)))
 
     private class Loaded(vararg files: Pair<String, RoadFile>, private val unreadable: Set<String> = emptySet()) : RoadSource {
         private val files = files.toMap()
@@ -120,7 +120,7 @@ class CollectorTest {
 
     /** A line that dives into a tunnel in A, passes below B and comes out in A again (the border bends around it). */
     @Test fun `both ends of a tunnel wait for the district in between`() {
-        val bent = Districts("", listOf(district(A, -5000, 2000), district(B, 2000, 6000), district(C, 6000, 9000)))
+        val bent = Districts(listOf(district(A, -5000, 2000), district(B, 2000, 6000), district(C, 6000, 9000)))
         val before = RoadFixture().apply { straight(0, 1000, kind = RoadKind.RAIL) }.file()
         val below = RoadFixture().apply { road(1000 to 0, 3000 to 100, 5000 to 100, 7000 to 0, kind = RoadKind.RAIL) }.file()
         val after = RoadFixture().apply { straight(7000, 8000, kind = RoadKind.RAIL) }.file()
@@ -150,7 +150,7 @@ class CollectorTest {
 
     @Test fun `a long journey through many districts loses nothing where it is cut`() {
         val ids = (0 until 8).map { "0900$it" }
-        val row = Districts("", ids.mapIndexed { i, id -> district(id, i * 1500, (i + 1) * 1500) })
+        val row = Districts(ids.mapIndexed { i, id -> district(id, i * 1500, (i + 1) * 1500) })
         val files = ids.mapIndexed { i, id -> id to RoadFixture().apply { straight(i * 1500, (i + 1) * 1500) }.file() }
         val found = collector(Loaded(*files.toTypedArray()), districts = row).collect(RoadFixture.walk(0 to 0, 12_000 to 0))
         assertEquals(files.associate { (id, file) -> id to file.all() }, found.lines)
