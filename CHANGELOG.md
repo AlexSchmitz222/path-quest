@@ -43,6 +43,8 @@ All notable changes to this project are documented here. The format follows
 - Settings for what you collect, how recordings are made and how accurate they are, what goes online, the look (light, dark, colours of the
   wallpaper, language) and the game: ranks and stickers, streak, confetti, sounds and vibration can each be turned off.
 - Going online only if you want: road data, an online map below the roads and a check for a new version. There is no account and no analytics.
+- Your collection stays on your phone: Android copies nothing of it to a cloud or to a new phone, a backup file takes it along. If the road
+  data moves to another server, the app asks before it loads anything from there.
 - **Crash reports** stay on the device. After a crash you can open the report as a GitHub issue, share or copy it; it then has no error
   messages and names only the day.
 - When something cannot be saved or opened, such as with a full storage, a message names the reason and what helps. A damaged file of the

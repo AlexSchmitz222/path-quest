@@ -110,8 +110,9 @@ fun RegionsPage(onBack: () -> Unit) {
     // The list keeps its place when a card comes in above the first row, which would leave the card out of sight.
     val loading = app.loader.queue.isNotEmpty()
     val problem = app.loader.problem
-    LaunchedEffect(loading, problem, app.loader.searching) {
-        if (open == null && (loading || problem != null)) listState.requestScrollToItem(0)
+    val newHost = app.loader.newHost
+    LaunchedEffect(loading, problem, newHost, app.loader.searching) {
+        if (open == null && (loading || problem != null || newHost != null)) listState.requestScrollToItem(0)
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -178,7 +179,7 @@ private fun RegionList(
         },
     ) {
         if (data == null) return@ListPage
-        if (data.host != app.agreedHost) item("host") { HostCard(data.host) }
+        if (data.host != app.agreedHost) item("host") { CardColumn { HostQuestion(data.host) } }
         loader.queue.firstOrNull()?.let { first -> item("loading") { LoadingCard(names[first] ?: first) } }
         loader.problem?.let { item("problem") { ProblemCard(it) } }
         if (data.needed.isNotEmpty()) {
@@ -240,12 +241,13 @@ private fun CardColumn(content: @Composable () -> Unit) = AppCard(Modifier.fillM
     Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) { content() }
 }
 
+/** Asks whether road data may be loaded from [host], for a card or a page. */
 @Composable
-private fun HostCard(host: String) {
-    val app = LocalContext.current.app
-    CardColumn {
-        Text(stringResource(R.string.regions_host, host))
-        PillButton(stringResource(R.string.regions_host_agree), { app.settings.roadsHost = host; app.loader.automatic() })
+internal fun HostQuestion(host: String) {
+    val loader = LocalContext.current.app.loader
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        InfoRow(R.drawable.ic_information_outline, stringResource(R.string.regions_host, host))
+        PillButton(stringResource(R.string.regions_host_agree), { loader.agree(host) })
     }
 }
 
@@ -338,7 +340,10 @@ private fun RegionDetail(data: Regions?, id: String, name: String, onBack: () ->
             listOfNotNull(state, size, newer).joinToString(" · "),
         )
         data.waiting[id]?.let { WaitingPoints(id, it) }
-        if (id in loader.failed) loader.problem?.let { ProblemCard(it) }
+        if (id in loader.failed) {
+            loader.problem?.let { ProblemCard(it) }
+            loader.newHost?.let { CardColumn { HostQuestion(it) } }
+        }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
             if (id in loader.queue) {
                 ProgressBar(if (loader.queue.first() == id) loader.progress else 0f)

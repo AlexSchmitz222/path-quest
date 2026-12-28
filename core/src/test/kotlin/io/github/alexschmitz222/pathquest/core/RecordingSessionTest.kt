@@ -41,7 +41,7 @@ class RecordingSessionTest : StorageTest() {
     private fun load(district: String) = library.load(district, keep = true, replace = book::replace)
 
     private fun start(saveTrack: Boolean = false): RecordingSession = RecordingSession.start(
-        store, book, districts, library, kinds, Movement.WALK, saveTrack, ZoneOffset.UTC, true, TODAY,
+        store, book, districts, library, kinds, Movement.WALK, saveTrack, ZoneOffset.UTC, true, NOON, TODAY,
     )
 
     private fun resume(saveTrack: Boolean = false): RecordingSession? =
@@ -78,6 +78,13 @@ class RecordingSessionTest : StorageTest() {
         assertTrue(!pending.summary.border && !pending.summary.night)
         assertNull(store.openRecording())
         assertTrue(!file("recording.json").exists())
+    }
+
+    @Test fun `the start of a recording deletes waiting points after 30 days`() {
+        store.addWaiting(waiting("w1", epochDay = TODAY - 30))
+        store.addWaiting(waiting("w2", epochDay = TODAY - 29))
+        start()
+        assertEquals(listOf("w2"), store.waiting().map { it.id })
     }
 
     @Test fun `after a crash it goes on and nothing counts twice`() {
@@ -393,7 +400,7 @@ class RecordingSessionTest : StorageTest() {
         RoadFixture.walk(from to 0, to to 0, step = 60.0, seconds = 5).map { it.copy(millis = after.last().millis!! + 5000 + it.millis!!) }
 
     private fun automatic(points: List<TrackPoint>, saveTrack: Boolean = false): RecordingSession = RecordingSession.start(
-        store, book, districts, library, kinds, null, saveTrack, ZoneOffset.UTC, true, TODAY, points,
+        store, book, districts, library, kinds, null, saveTrack, ZoneOffset.UTC, true, NOON, TODAY, points,
     )
 
     /** What [AutoStart] gives after the motion sensor, and what comes after it. */

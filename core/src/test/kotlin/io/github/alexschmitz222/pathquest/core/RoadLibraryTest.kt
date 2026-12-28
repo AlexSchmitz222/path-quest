@@ -223,6 +223,31 @@ class RoadLibraryTest : StorageTest() {
         assertEquals(1, other.calls[FakeServer.INDEX])
     }
 
+    @Test fun `nothing is loaded from another host before somebody agreed`() {
+        val other = FakeServer("https://example.org/roads/").apply { publish(roads()) }
+        val library = library(other)
+        val file = "https://example.org/roads/09182.roads.gz"
+        val error = assertFailsWith<RoadHostException> {
+            library.load("09182", keep = true, agreed = { it == "roads.example" })
+        }
+        assertEquals("example.org", error.host)
+        assertNull(other.calls[file])
+        assertFalse(library.has("09182"))
+        // The question can name it.
+        assertEquals("example.org", library.host)
+        library.load("09182", keep = true, agreed = { it == "example.org" })
+        assertEquals(1, other.calls[file])
+    }
+
+    @Test fun `a host that changes while loading is asked about too`() {
+        library.loadIndex()
+        val other = FakeServer("https://example.org/roads/").apply { publish(roads(length = 200)) }
+        server.content[server.url("09182")] = roads(length = 200)
+        server.content[FakeServer.INDEX] = other.content.getValue(FakeServer.INDEX)
+        assertFailsWith<RoadHostException> { library.load("09182", keep = true, agreed = { it == "roads.example" }) }
+        assertNull(server.calls["https://example.org/roads/09182.roads.gz"])
+    }
+
     @Test fun `tidying keeps what is needed and the kept files`() {
         val districts = listOf("09101", "09102", "09103", "09104", "09105")
         server.publish(*districts.map { roads(it) }.toTypedArray())

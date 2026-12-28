@@ -42,12 +42,14 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 
 ## Data and privacy
 
-- No account, no analytics, no cloud backup, no Google Play services.
+- No account, no analytics, no Google Play services.
+- Android copies none of your data to a cloud or to a new phone. To take your collection along, export it as a backup file.
 - The app stores which roads were collected, without time, order or means of travel, and totals such as the number of recordings and
   the days you were active. Tracks with their times are only kept if you turn that on.
 - The location is used while you record or look at your position on the map; in the background only for automatic recording.
-- It goes online only for road data (GitHub sees your IP address and which districts you load), the optional online map (its server sees
-  the area you look at) and the optional check for a new version. Each of them only after you chose it.
+- It goes online only for road data (GitHub sees your IP address and which districts you load; should the data move to another server,
+  the app asks first), the optional online map (its server sees the area you look at) and the optional check for a new version. Each of
+  them only after you chose it.
 - Crash reports stay on the phone. You decide whether to report, share or copy one; it then has no error messages and names only
   the day, not the time.
 
@@ -63,7 +65,8 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 - Automatic recording needs a motion sensor, notifications and “Allow all the time”. The first few hundred metres can be missing. After
   you stop one, the next starts only once you have not moved for 20 minutes. Some makers of phones end background services; then it
   waits again only after the app was opened.
-- If the phone switches off or the app crashes, a recording loses up to its last 5 minutes.
+- If the phone switches off or the app crashes, a recording loses up to its last 5 minutes. One that you started yourself goes on only
+  after you resume it in the app.
 
 ## Development
 

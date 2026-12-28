@@ -305,6 +305,11 @@ internal fun MissingRoads(districts: Set<String>) {
     if (missing.isEmpty()) return
     val loader = app.loader
     InfoRow(R.drawable.ic_download, pluralStringResource(R.plurals.gpx_waiting, missing.size, missing.size))
+    val newHost = loader.newHost
+    if (newHost != null) {
+        HostQuestion(newHost)
+        return
+    }
     loader.problem?.let { InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(it))) }
     PillButton(
         stringResource(R.string.regions_load_all), { loader.load(missing, keep = !app.settings.autoRoads) },

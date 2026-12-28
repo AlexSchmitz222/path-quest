@@ -54,8 +54,8 @@ class RecordingSession {   // one thread, not the main one; calls may throw a St
     fun add(point, onBlock: () -> Unit = {});  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun dropKind(kind, nowMillis);  fun finish(nowMillis): RecordingResult
     fun discard()   // instead of finish: leaves nothing, only deletes
     companion object {
-        fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, today,
-            points: List<TrackPoint> = emptyList()): RecordingSession   // movement null: automatic, points from AutoStart.add
+        fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, nowMillis, today,
+            points: List<TrackPoint> = emptyList()): RecordingSession   // movement null: automatic, points from AutoStart.add; applies the deadlines
         fun resume(store, book, districts, library: RoadSource, kinds, saveTrack, zone, canWake): RecordingSession?
     }   // start replaces an interrupted one: resume or delete it first
 }
@@ -177,7 +177,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun tracks(): List<Track>;  fun saveTrack(track);  fun deleteTrack(id);  fun deleteAllTracks()
     fun trackIds(): List<String>;  fun track(id: String): Track?   // one at a time, so that not all points are held
     fun trackInfo(id: String): TrackInfo?   // remembered until the track changes
-    fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files
+    fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files and a damaged recording set aside 30 days ago
 }
 object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException (file NAME: about the text), JsonException
 
@@ -213,12 +213,13 @@ data class Municipality(val name: String, val total: AreaSum)
 data class RoadRegion(val id: String, val name: String, val bytes: Long, val sha256: String, val municipalities: Map<String, Municipality>)
 class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) { val municipalities; companion { const val NAME; fun parse(text) } }   // JsonException
 fun interface RoadServer { fun open(url: String): InputStream }   // FileNotFoundException if missing, else IOException
-enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception
+enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception;  class RoadHostException(val host: String) : Exception
 data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
 class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServer) : RoadSource {   // one per app; address ends in "/"
     val index: RoadIndex?; val host: String; fun loadIndex(): RoadIndex; fun loaded(): List<LoadedRoads>
     fun current(district: String): Boolean?   // null also if the index does not have the district
-    fun load(district: String, keep: Boolean, progress: (Long) -> Unit = {}, replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> })
+    fun load(district: String, keep: Boolean, progress: (Long) -> Unit = {}, agreed: (host: String) -> Boolean = { true },
+        replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> })   // RoadHostException without agreed, before anything is loaded from there
     fun keep(district: String); fun delete(district: String); fun tidy(needed: Set<String>, limit: Long = AUTOMATIC_LIMIT)
 }   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
@@ -288,12 +289,13 @@ class PathQuestApp : Application {   // context.app
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
 }
 object RoadServerHttp : RoadServer
-class RoadLoader(app) {   // main thread; queue, progress, problem, failed and searching are Compose state
-    val queue: List<String>; val progress: Float; val problem: RoadProblem?; val failed: List<String>; val searching: Boolean
+class RoadLoader(app) {   // main thread; queue, progress, problem, newHost, failed and searching are Compose state
+    val queue: List<String>; val progress: Float; val problem: RoadProblem?; val newHost: String?; val failed: List<String>; val searching: Boolean
+    fun agree(host: String)   // the only way to set settings.roadsHost; loads what waited for it
     fun load(districts: Collection<String>, keep: Boolean);  fun cancel();  fun retry();  fun dismiss()
     fun refreshIndex(onFound: (Int) -> Unit = {});  fun automatic();  fun keep(district: String);  fun delete(district: String)
 }
-RegionsPage(onBack);  problemText(problem: RoadProblem): Int
+RegionsPage(onBack);  problemText(problem: RoadProblem): Int;  HostQuestion(host: String)   // wherever road data is loaded, if loader.newHost is set
 ProgressPage(open: (Page) -> Unit);  AreasPage(open, onBack);  StickerBook(onBack);  ReachedDialog()   // in MainScreen
 fun Resources.stickerTitle(sticker: Sticker): String;  fun Resources.stickerProgress(sticker: Sticker, value: Double): String
 fun AppSettings.shows(family: StickerFamily): Boolean;  fun Overview.municipalities(): List<AreaProgress>   // for Stickers.value and next

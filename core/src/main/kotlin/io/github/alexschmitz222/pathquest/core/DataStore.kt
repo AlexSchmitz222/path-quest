@@ -183,7 +183,7 @@ class DataStore(private val dir: File) {
     fun addWaiting(waiting: Waiting): Unit = synchronized(lock) {
         require(UserDataJson.REGION_ID.matches(waiting.region)) { "invalid region id" }
         readWaiting(waiting.id)
-        write(waitingFile(waiting.id), UserDataJson.waiting(waiting))
+        write(waitingFile(waiting.id), UserDataJson.waiting(waiting), date = waiting.epochDay * DAY_MILLIS)
     }
 
     /** Also removes a damaged file: here the user or the deadline asks for it. */
@@ -255,24 +255,25 @@ class DataStore(private val dir: File) {
     fun deleteTrack(id: String): Unit = synchronized(lock) { delete(trackFile(id)) }
 
     /**
-     * Also removes damaged and half written files and the track of the open recording: no position may stay behind. A running
-     * recording writes its track again unless it was told to drop it.
+     * Also removes damaged and half written files, the track of the open recording and a damaged recording that was set aside:
+     * no position may stay behind. A running recording writes its track again unless it was told to drop it.
      */
     fun deleteAllTracks(): Unit = synchronized(lock) {
         writing(TRACKS) { File(dir, TRACKS).listFiles().orEmpty().forEach { Files.delete(it.toPath()) } }
+        delete(RECORDING + SET_ASIDE)
         // A damaged one is left to the user, like everywhere.
         if (openNumber() != null) dropOpenTrack()
     }
 
     /**
-     * Keeps a pending recording after 24 hours, deletes waiting points after 30 days. An unreadable waiting file holds
-     * positions too, but its day cannot be read, so the date of the file counts.
+     * Keeps a pending recording after 24 hours, deletes waiting points after 30 days. An unreadable waiting file and a damaged
+     * recording that was set aside hold positions too, but their day cannot be read, so the date of the file counts.
      */
     fun applyDeadlines(nowMillis: Long, today: Long): Unit = synchronized(lock) {
         deleteLeftovers()
-        unreadableWaiting()
-            .filter { nowMillis - File(dir, it.file).lastModified() >= WAITING_MILLIS }
-            .forEach { delete(it.file) }
+        (unreadableWaiting().map { it.file } + listOf(RECORDING + SET_ASIDE).filter { File(dir, it).exists() })
+            .filter { nowMillis - File(dir, it).lastModified() >= WAITING_MILLIS }
+            .forEach(::delete)
         waiting()
             .filter { today - it.epochDay >= WAITING_DAYS || it.epochDay > today + 1 }
             .forEach { removeWaiting(it.id) }
@@ -285,7 +286,7 @@ class DataStore(private val dir: File) {
     internal fun writeState(state: State): Unit = synchronized(lock) { write(STATE, UserDataJson.state(state)) }
 
     private fun writeRegion(data: RegionData) {
-        write(regionFile(data.region), UserDataJson.region(data))
+        write(regionFile(data.region), UserDataJson.region(data), date = 0)
         regionWritten(data.region)
     }
 
@@ -365,8 +366,11 @@ class DataStore(private val dir: File) {
         if (!matches) throw StorageException(name, newer = false)
     }
 
-    /** Through a temporary file in the same folder, so that there is always either the old or the new content. */
-    private fun write(name: String, value: Map<String, Any?>): Unit = writing(name) {
+    /**
+     * Through a temporary file in the same folder, so that there is always either the old or the new content. [date] for a content
+     * that has no time on purpose: the date of the file would still tell when somebody was there.
+     */
+    private fun write(name: String, value: Map<String, Any?>, date: Long? = null): Unit = writing(name) {
         val file = File(dir, name)
         val folder = file.absoluteFile.parentFile!!
         Files.createDirectories(folder.toPath())
@@ -377,9 +381,8 @@ class DataStore(private val dir: File) {
                 // Without this a power cut can leave an empty file behind the new name.
                 it.fd.sync()
             }
+            if (date != null) Files.setLastModifiedTime(temporary.toPath(), FileTime.fromMillis(date))
             Files.move(temporary.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
-            // The content has no time on purpose; the date of the file would still tell when somebody last collected there.
-            if (name.startsWith("$REGIONS/")) Files.setLastModifiedTime(file.toPath(), FileTime.fromMillis(0))
         } finally {
             temporary.delete()
         }
@@ -396,6 +399,9 @@ class DataStore(private val dir: File) {
             change()
         } catch (e: IOException) {
             throw StorageException(name, newer = false, e, failedWrite = true)
+        } finally {
+            // Every change in a folder dates it anew, which would tell the same as the date of a file. Best effort.
+            UNDATED.firstOrNull { name.startsWith("$it/") }?.let { File(dir, it).setLastModified(0) }
         }
     }
 
@@ -404,7 +410,7 @@ class DataStore(private val dir: File) {
         listOf("", REGIONS, WAITING, TRACKS)
             .flatMap { File(dir, it).listFiles().orEmpty().asList() }
             .filter { it.name.startsWith(TEMPORARY_PREFIX) && it.name.endsWith(TEMPORARY_SUFFIX) }
-            .forEach { writing(it.name) { Files.delete(it.toPath()) } }
+            .forEach { writing(it.relativeTo(dir).path) { Files.delete(it.toPath()) } }
     }
 
     private companion object {
@@ -414,12 +420,16 @@ class DataStore(private val dir: File) {
         const val REGIONS = "regions"
         const val WAITING = "waiting"
         const val TRACKS = "tracks"
+
+        /** What is in these folders has no time of day on purpose. */
+        val UNDATED = listOf(REGIONS, WAITING)
         const val SUFFIX = ".json"
         const val SET_ASIDE = ".damaged"
         const val TEMPORARY_PREFIX = "write-"
         const val TEMPORARY_SUFFIX = ".tmp"
-        const val PENDING_MILLIS = 24 * 60 * 60 * 1000L
+        const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+        const val PENDING_MILLIS = DAY_MILLIS
         const val WAITING_DAYS = 30
-        const val WAITING_MILLIS = WAITING_DAYS * PENDING_MILLIS
+        const val WAITING_MILLIS = WAITING_DAYS * DAY_MILLIS
     }
 }

@@ -366,6 +366,7 @@ class RecordingService : Service() {
         val opened = guarded {
             val zone = ZoneId.systemDefault()
             val canWake = motionSensor != null
+            val nowMillis = System.currentTimeMillis()
             val today = LocalDate.now(zone).toEpochDay()
             if (found == null) {
                 auto = AutoStart()
@@ -386,7 +387,7 @@ class RecordingService : Service() {
                 }
                 found == null -> RecordingSession.start(
                     app.store, app.book, app.districts, app.library, app.settings.kinds, movement,
-                    app.settings.saveTracks, zone, canWake, today,
+                    app.settings.saveTracks, zone, canWake, nowMillis, today,
                 )
                 // One interrupted by hand waits to be resumed: it is never replaced.
                 app.store.openRecording() != null -> null
@@ -394,7 +395,7 @@ class RecordingService : Service() {
                     keepPrevious()
                     RecordingSession.start(
                         app.store, app.book, app.districts, app.library, app.settings.kinds, movement = null,
-                        app.settings.saveTracks, zone, canWake, today, found,
+                        app.settings.saveTracks, zone, canWake, nowMillis, today, found,
                     )
                 }
             }?.also {

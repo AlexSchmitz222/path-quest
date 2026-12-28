@@ -92,6 +92,11 @@ private fun LoadRoads(district: String) {
         ProgressBar(if (loader.queue.first() == district) loader.progress else 0f)
         return
     }
+    val newHost = loader.newHost
+    if (newHost != null && district in loader.failed) {
+        HostQuestion(newHost)
+        return
+    }
     if (district in loader.failed) loader.problem?.let { InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(it))) }
     PillButton(stringResource(R.string.region_load), { loader.load(listOf(district), keep = true) }, icon = R.drawable.ic_download)
 }

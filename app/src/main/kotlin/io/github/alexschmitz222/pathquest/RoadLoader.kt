@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.Gain
+import io.github.alexschmitz222.pathquest.core.RoadHostException
 import io.github.alexschmitz222.pathquest.core.RoadLoadException
 import io.github.alexschmitz222.pathquest.core.RoadProblem
 import io.github.alexschmitz222.pathquest.core.StorageException
@@ -41,7 +42,11 @@ class RoadLoader(private val app: PathQuestApp) {
     var problem by mutableStateOf<RoadProblem?>(null)
         private set
 
-    /** What is still missing because of it. */
+    /** The road data now comes from here, and the last try ended because nobody agreed to it yet: [agree]. */
+    var newHost by mutableStateOf<String?>(null)
+        private set
+
+    /** What is still missing because of [problem] or [newHost]. */
     var failed by mutableStateOf(emptyList<String>())
         private set
 
@@ -74,8 +79,15 @@ class RoadLoader(private val app: PathQuestApp) {
         }
     }
 
+    /** The user lets road data be loaded from [host]; what waited for that is loaded now. */
+    fun agree(host: String) {
+        app.settings.roadsHost = host
+        if (newHost != null) retry() else automatic()
+    }
+
     fun dismiss() {
         problem = null
+        newHost = null
         failed = emptyList()
         failedOrders = emptyMap()
     }
@@ -163,6 +175,11 @@ class RoadLoader(private val app: PathQuestApp) {
             } catch (e: RoadLoadException) {
                 worker.ensureActive()
                 fail(e.problem)
+            } catch (e: RoadHostException) {
+                worker.ensureActive()
+                newHost = e.host
+                rememberFailed()
+                clearQueue()
             } catch (e: StorageException) {
                 // A full storage is shown like one during the download, with a retry; anything else is reported.
                 val full = e.problem == StorageProblem.FULL
@@ -176,7 +193,7 @@ class RoadLoader(private val app: PathQuestApp) {
     /** Blocks. [worker] tells whether the user cancelled. */
     private fun fetch(district: String, keep: Boolean, worker: Job): Gain {
         var reported = 0L
-        app.library.load(district, keep, { bytes ->
+        fun report(bytes: Long) {
             worker.ensureActive()
             val now = SystemClock.elapsedRealtime()
             if (now - reported >= PROGRESS_MILLIS) {
@@ -184,7 +201,10 @@ class RoadLoader(private val app: PathQuestApp) {
                 val total = app.library.index?.regions?.get(district)?.bytes ?: 0
                 if (total > 0) progress = (bytes.toFloat() / total).coerceAtMost(1f)
             }
-        }) { before, after -> app.book.replace(before, after) }
+        }
+        app.library.load(district, keep, ::report, agreed = { it == app.agreedHost }) { before, after ->
+            app.book.replace(before, after)
+        }
         val gain = app.book.settle()
         app.library.tidy(app.book.needed())
         return gain
@@ -195,10 +215,14 @@ class RoadLoader(private val app: PathQuestApp) {
         if (orders.values.any { it.automatic }) automaticFailed = true
         if (why != null) {
             problem = why
-            failed = queue
-            failedOrders = orders.toMap()
+            rememberFailed()
         }
         clearQueue()
+    }
+
+    private fun rememberFailed() {
+        failed = queue
+        failedOrders = orders.toMap()
     }
 
     private fun clearQueue() {

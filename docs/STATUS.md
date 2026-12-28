@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 14 ist fertig. Weiter geht es nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, zuerst das Review mit
-**Opus**, Effort xhigh, neue Sitzung.
+**Als Nächstes:** Das Review vor dem Release ist fertig. Weiter geht es nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, ab
+Punkt 2 (Name prüfen).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -36,7 +36,7 @@
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | 14 | Abschlussprüfung | fertig |
-| – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher | **als Nächstes**, auf Wunsch des Inhabers |
+| – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -187,6 +187,25 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   Bild. Von einer anderen Seite aus öffnet er die Karte an ihrer letzten Stelle.
 - **Widget:** folgt dem Dunkelmodus des Geräts, nicht dem Design der App. Die Farben stehen in `values`, `values-night`, `values-v31` und
   `values-night-v31`; ein eigenes Layout für Android 12 gibt es nicht mehr.
+
+## Review vor dem Release: was gilt
+- **Gerätewechsel:** `data_extraction_rules.xml` muss jeden Bereich einzeln ausschließen; `root` allein ließ `files` und die Einstellungen zu, und
+  Android übertrug alles samt Strecken. Nachgeprüft mit dem `LocalTransport` von Android 14: vorher 18 MB, jetzt nichts.
+- **Protokoll der Karte** ist aus (`MapLogging.logger = null`). MapLibre schrieb zu jeder nicht geladenen Kachel deren Lage. Übrig sind
+  Meldungen des Systems, wenn der Kartenserver nicht erreichbar ist; sie nennen nur den Server.
+- **Neuer Server für Wegedaten:** `RoadLibrary.load` fragt mit `agreed`, bevor es von dort etwas lädt, auch wenn erst der gerade geladene Index
+  ihn nennt. `RoadLoader.newHost` ist dann gesetzt; wer irgendwo Wegedaten laden lässt, zeigt `HostQuestion`. `settings.roadsHost` setzt nur
+  `RoadLoader.agree`.
+- **Dateidatum:** `regions/` und `waiting/` tragen kein Datum, wartende Punkte nur ihren Tag. Eine neue Datei, deren Zeit etwas verriete,
+  bekommt ihr Datum in `DataStore.write`.
+- **Fristen** (30 Tage, 24 Stunden) prüft auch jeder Start einer Aufnahme, nicht nur das Öffnen der App. Eine beiseitegelegte
+  `recording.json.damaged` enthält Positionen: sie geht nach 30 Tagen und mit „Alle Strecken löschen“.
+- **Alle Strecken löschen** nimmt auch die zuletzt geteilte Kopie im Cache mit.
+
+**Dem Inhaber genannt, so belassen:**
+- Ein Backup mit Strecken bringt sie auch bei ausgeschaltetem „Strecken speichern“ mit; der GPX-Import richtet sich nach dem Schalter.
+- „Verwerfen“ in der Benachrichtigung geht auf dem Sperrbildschirm ohne Entsperren.
+- Wer von Hand startet, solange eine letzte Aufnahme wartet, behält sie ohne Konfetti und Dialog.
 
 ## Noch nicht geprüft
 Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 7 und 8, nach der

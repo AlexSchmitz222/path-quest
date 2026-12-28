@@ -26,6 +26,9 @@ enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE }
 
 class RoadLoadException(val problem: RoadProblem, cause: Throwable? = null) : Exception(problem.name, cause)
 
+/** The road files now come from [host], which nobody agreed to yet. It was not asked for anything. */
+class RoadHostException(val host: String) : Exception("new host")
+
 data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
 
 /**
@@ -68,7 +71,9 @@ class RoadLibrary(
         }
 
     /** Where the files come from: host of the folder the index names, else of [address]. */
-    val host: String get() = URI(index?.files ?: address).host.orEmpty()
+    val host: String get() = host(index)
+
+    private fun host(index: RoadIndex?): String = URI(index?.files ?: address).host.orEmpty()
 
     /** Throws [RoadLoadException], or [StorageException] if it cannot be stored; then the stored index stays. */
     fun loadIndex(): RoadIndex {
@@ -139,16 +144,18 @@ class RoadLibrary(
 
     /**
      * Downloads the file of [district] and checks it. [progress] gets the bytes so far; if it throws, the loading stops and the
-     * exception is passed on. [replace] is called with the old and the new file before the new one takes the place of the old.
-     * Throws [RoadLoadException], or [StorageException] if the file cannot be stored; then the old one is still there.
+     * exception is passed on. [agreed] is asked about the host of the files before anything is loaded from it, because the index
+     * that is loaded here can name another one than the stored one did. [replace] is called with the old and the new file before
+     * the new one takes the place of the old. Throws [RoadLoadException], [RoadHostException] without [agreed], or
+     * [StorageException] if the file cannot be stored; then the old one is still there.
      */
     fun load(
-        district: String, keep: Boolean, progress: (Long) -> Unit = {},
+        district: String, keep: Boolean, progress: (Long) -> Unit = {}, agreed: (host: String) -> Boolean = { true },
         replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> },
     ) {
         synchronized(loading.getOrPut(district) { Any() }) {
             var index = synchronized(lock) { stored.takeIf { fetched } } ?: loadIndex()
-            var region = region(index, district)
+            var region = region(index, district, agreed)
             val folder = synchronized(lock) { target(district, keep) }
             val part = File(folder, district + PART)
             try {
@@ -157,7 +164,7 @@ class RoadLibrary(
                 if (problem != null) {
                     // The road data was probably renewed just now.
                     index = loadIndex()
-                    region = region(index, district)
+                    region = region(index, district, agreed)
                     problem = download(index, region, part, progress)
                     if (problem != null) throw RoadLoadException(problem)
                 }
@@ -295,8 +302,11 @@ class RoadLibrary(
         throw RoadLoadException(RoadProblem.OFFLINE, e)
     }
 
-    private fun region(index: RoadIndex, district: String): RoadRegion =
-        index.regions[district] ?: throw RoadLoadException(RoadProblem.NO_DATA)
+    private fun region(index: RoadIndex, district: String, agreed: (host: String) -> Boolean): RoadRegion {
+        val host = host(index)
+        if (!agreed(host)) throw RoadHostException(host)
+        return index.regions[district] ?: throw RoadLoadException(RoadProblem.NO_DATA)
+    }
 
     /** Null if [part] now holds the file of the index; NO_DATA if the server has none, DAMAGED if it is another one. */
     private fun download(index: RoadIndex, region: RoadRegion, part: File, progress: (Long) -> Unit): RoadProblem? {

@@ -178,15 +178,17 @@ class RecordingSession private constructor(
         private const val STANDING_METERS = 40.0
 
         /**
-         * The previous recording counts as kept. An interrupted one is replaced: resume or delete it first. Without a [movement] it
-         * is automatic: it tells the movement itself, begins with the [points] of [AutoStart] and ends instead of pausing.
+         * The previous recording counts as kept, and points that waited too long are deleted: with automatic recording the app may
+         * not be opened for weeks. An interrupted recording is replaced: resume or delete it first. Without a [movement] it is
+         * automatic: it tells the movement itself, begins with the [points] of [AutoStart] and ends instead of pausing.
          */
         fun start(
             store: DataStore, book: RoadBook, districts: Districts, library: RoadSource, kinds: Set<RoadKind>,
-            movement: Movement?, saveTrack: Boolean, zone: ZoneId, canWake: Boolean, today: Long,
+            movement: Movement?, saveTrack: Boolean, zone: ZoneId, canWake: Boolean, nowMillis: Long, today: Long,
             points: List<TrackPoint> = emptyList(),
         ): RecordingSession {
             book.keep()
+            store.applyDeadlines(nowMillis, today)
             val collectors = Collectors(districts, kinds, library)
             val recorder = Recorder(movement, zone, canWake, if (movement == null) MovementGuess(collectors) else null)
             val session = RecordingSession(

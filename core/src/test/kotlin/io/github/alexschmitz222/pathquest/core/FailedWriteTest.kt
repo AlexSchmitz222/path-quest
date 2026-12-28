@@ -57,7 +57,7 @@ class FailedWriteTest : StorageTest() {
         fun walk(from: Int, to: Int): Segment = RoadFixture.walk(from to 0, to to 0).map { it.copy(millis = NOON + it.millis!!) }
 
         fun start() = RecordingSession.start(
-            store, book, districts, library, kinds, Movement.WALK, true, ZoneOffset.UTC, true, TODAY,
+            store, book, districts, library, kinds, Movement.WALK, true, ZoneOffset.UTC, true, NOON, TODAY,
         )
 
         fun resume() = RecordingSession.resume(store, book, districts, library, kinds, true, ZoneOffset.UTC, true)

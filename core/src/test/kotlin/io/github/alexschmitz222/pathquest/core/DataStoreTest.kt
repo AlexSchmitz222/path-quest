@@ -256,6 +256,39 @@ class DataStoreTest : StorageTest() {
         assertEquals(0, file("regions/09182.json").lastModified())
     }
 
+    @Test fun `the date of waiting points names only their day`() {
+        store.addWaiting(waiting(epochDay = 20812))
+        assertEquals(20812 * 24 * hour, file("waiting/w1.json").lastModified())
+    }
+
+    @Test fun `the folders of regions and waiting points carry no date`() {
+        store.addLines("09182", setOf(line(1)))
+        store.addWaiting(waiting("w1"))
+        store.addWaiting(waiting("w2"))
+        for (folder in listOf("regions", "waiting")) assertEquals(0, file(folder).lastModified(), folder)
+        store.removeWaiting("w1")
+        assertEquals(0, file("waiting").lastModified())
+    }
+
+    @Test fun `a damaged recording that was set aside is deleted after 30 days`() {
+        val day = 24 * hour
+        val now = 1000 * day
+        file("recording.json").writeText("{")
+        file("recording.json").setLastModified(now - 29 * day)
+        store.setAside("recording.json")
+        store.applyDeadlines(now, 20812)
+        assertEquals(setOf("recording.json.damaged"), contents().keys)
+        store.applyDeadlines(now + day, 20812)
+        assertTrue(contents().isEmpty())
+    }
+
+    @Test fun `deleting all tracks also deletes a damaged recording that was set aside`() {
+        file("recording.json").writeText("{")
+        store.setAside("recording.json")
+        store.deleteAllTracks()
+        assertTrue(contents().isEmpty())
+    }
+
     @Test fun `keeping twice counts once`() {
         store.setPending(pending())
         store.keepPending()

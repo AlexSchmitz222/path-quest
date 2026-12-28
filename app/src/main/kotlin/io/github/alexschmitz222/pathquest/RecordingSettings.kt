@@ -61,7 +61,11 @@ private fun SaveTracksToggle() {
                 asking = null
                 app.saveTracks(false)
                 app.scope.launch {
-                    app.read(Unit) { app.store.deleteAllTracks() }
+                    app.read(Unit) {
+                        app.store.deleteAllTracks()
+                        // A track that was shared is still there as a copy.
+                        app.clearShared()
+                    }
                     app.changes++
                 }
             },

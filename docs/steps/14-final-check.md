@@ -196,7 +196,7 @@ in `docs/STATUS.md` als ungeprüft nennen.
 
 ## Danach, nur mit dem Inhaber
 Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
-1. Review mit Opus, Effort xhigh: Dienst, Rechte, Datenschutz, Speicher.
+1. Review mit Opus, Effort xhigh: Dienst, Rechte, Datenschutz, Speicher. **Erledigt am 28.12.2026**, Ergebnis in `docs/STATUS.md`.
 2. Name „Path Quest“ gründlich prüfen (Plan, Abschnitt 11).
 3. Repo `path-quest-roads` mit Index und allen Kreisen veröffentlichen: ohne es lädt der Release-Bau keine Wegedaten.
 4. Repo `path-quest`, Version 0.1.0, Tag, Release.

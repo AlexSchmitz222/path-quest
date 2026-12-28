@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
+import org.maplibre.compose.logging.MapLogging
 import org.maplibre.compose.map.DefaultMapRuntime
 import org.maplibre.compose.util.ExperimentalMaplibreComposeApi
 import java.io.File
@@ -342,7 +343,9 @@ class PathQuestApp : Application() {
         CrashLog.install(this)
         scope.launch(Dispatchers.IO) { clearShared() }
         // Map tiles on the storage would tell which places were looked at. There is no switch for it, but MapLibre keeps the
-        // tiles in memory when it cannot open the file, so it gets one that cannot exist (and logs a warning once).
+        // tiles in memory when it cannot open the file, so it gets one that cannot exist.
+        // Its log would name them too: a tile that fails to load is logged with its place.
+        MapLogging.logger = null
         DefaultMapRuntime.configure { cacheFile = Path("/dev/null/tiles.db") }
         celebrations.roads = { read(emptyList()) { book.regions().flatMap { book.lines(it).all } } }
     }

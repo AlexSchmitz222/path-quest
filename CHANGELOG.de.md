@@ -41,6 +41,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   Hintergrundbilds, Sprache) und das Spiel: Ränge und Plaketten, Serie, Konfetti, Töne und Vibration lassen sich einzeln ausschalten.
 - Ins Internet geht die App nur, wenn du es willst: für Wegedaten, eine Online-Karte unter deinen Wegen und die Suche nach Updates. Es gibt
   kein Konto und keine Auswertung.
+- Deine Sammlung bleibt auf deinem Handy: Android kopiert nichts davon in eine Cloud oder auf ein neues Handy, mitnehmen kannst du sie als
+  Backup-Datei. Kommen die Wegedaten einmal von einem anderen Server, fragt die App, bevor sie dort etwas lädt.
 - **Absturzberichte** bleiben auf dem Gerät. Du kannst sie auf GitHub melden, teilen oder kopieren; sie nennen keine Wege oder Orte.
 - Lässt sich etwas nicht speichern oder lesen, etwa bei vollem Speicher, nennt die App den Grund und was hilft. Eine beschädigte Datei
   lässt sich beiseitelegen, und ein misslungenes Backup löscht nie ein älteres.
