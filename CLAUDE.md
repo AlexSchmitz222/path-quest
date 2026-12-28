@@ -25,8 +25,8 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 ## Rules that are easy to break
 
 - **Privacy first.** Collected pieces carry no time, order or movement. No positions, places or file contents in logs or
-  errors. Tracks are stored only while the switch is on (default off). Network only for road data, the online map and the
-  update check, each only after the user chose it. No Play services, no analytics.
+  errors. Tracks of recordings are stored only while the switch is on (default off); every import asks. Network only for road
+  data, the online map and the update check, each only after the user chose it. No Play services, no analytics.
   Location in the background only for automatic recording, which has a switch and never starts without a notification.
 - **Battery second.** No work in the background except a running recording and, while automatic
   recording is on, waiting for the motion sensor with the receiver off. Default accuracy is `SAVING`.

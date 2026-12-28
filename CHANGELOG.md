@@ -21,7 +21,8 @@ All notable changes to this project are documented here. The format follows
 - Quick start with a tile in the quick settings and a shortcut at the app icon. Other apps cannot start a recording.
 - **Automatic recording**, off until you turn it on: the motion sensor notices that you set off, the app checks whether you really travel
   and records, also with the app closed and after a restart of the phone. It finds out whether you walk, cycle, drive or take a train.
-- A notification tells of every automatic start, with "Stop" and "Discard". The recording ends after 20 minutes without movement. After
+- A notification tells of every automatic start, with "Stop" and "Discard"; on a locked phone (Android 12 and later)
+  "Discard" asks you to unlock it first. The recording ends after 20 minutes without movement. After
   "Stop" the next one starts only once you have not moved for 20 minutes. It needs "Allow all the time" and notifications.
 - **Progress:** collected kilometres, recordings, distance, active days, day streak and the next goal, and the share of every state,
   district and municipality. An area is complete at 95 %, in hardcore mode only at 100 %.
@@ -30,11 +31,12 @@ All notable changes to this project are documented here. The format follows
 - A hidden surprise.
 - **Road data** built from OpenStreetMap, per district and about 1 MB each. The page "Regions" loads, updates and deletes it; if you like,
   the app loads what a journey needs by itself. Journeys through districts without road data wait for it for 30 days.
-- **GPX import** of tracks from other apps and devices: their roads are collected without counting towards the totals.
+- **GPX import** of tracks from other apps and devices: their roads are collected without counting towards the totals. You decide
+  whether the tracks themselves are saved too.
 - **Saved tracks**, off until you turn them on: a list with map and numbers, to rename, delete (with undo) and share as GPX, by default
   without 200 m around start and end. Turning it off holds at once, also for a running recording.
 - **Backup:** your collection as a file, merged again without counting anything twice. The page says when tracks or waiting journeys are
-  missing in it.
+  missing in it, and an import asks whether to save the tracks that are in it.
 - Share your progress as a picture: kilometres, rank, countries and stickers, without a map or any place.
 - A widget for the home screen with your rank, the collected kilometres and what is missing for the next rank; where there is room
   also with your next goal.

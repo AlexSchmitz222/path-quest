@@ -36,7 +36,7 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 - **Road data** per district, about 1 MB each. Once it is loaded, map and recording work offline; an online map below the roads is
   optional.
 - **Import and export:** GPX files of other apps and devices, a backup file of your collection, and your progress as a picture. Tracks are
-  only saved if you want; they can be shared as GPX, by default without 200 m around start and end.
+  only saved if you want, those of an import too; they can be shared as GPX, by default without 200 m around start and end.
 - A widget with your rank, light and dark theme, the colours of your wallpaper (Android 12 and later), and confetti, sounds and
   vibration that can each be turned off.
 

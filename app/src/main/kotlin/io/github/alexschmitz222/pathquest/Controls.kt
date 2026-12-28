@@ -234,7 +234,8 @@ internal fun SettingToggle(
     // then title and line get the whole width and (i) and switch sit under them.
     if (LocalDensity.current.fontScale > MAX_THUMB_FONT_SCALE) frame {
         Column(it.fillMaxWidth().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge)
+            // As in the other branch: a dialog would hand down its grey.
+            Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             if (!compact && short != null) Text(stringResource(short), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 info()

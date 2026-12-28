@@ -149,7 +149,7 @@ class FailedWriteTest : StorageTest() {
             record()
         }
         val text = DataBundle.export(other.store, includeTracks = true)
-        check({ book.add(mapOf(A to track)) }) { book.import(text) }
+        check({ book.add(mapOf(A to track)) }) { book.import(text, includeTracks = true) }
     }
 
     @Test fun `ending a recording`() {

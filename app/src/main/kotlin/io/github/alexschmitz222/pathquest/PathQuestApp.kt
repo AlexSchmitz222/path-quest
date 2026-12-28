@@ -73,6 +73,7 @@ class PathQuestApp : Application() {
     }
     val loader by lazy { RoadLoader(this) }
     val gpxImport by lazy { GpxImport(this) }
+    val backupImport by lazy { BackupImport(this) }
 
     /** Grows with every change of the collected roads or the road files; a key for what pages compute. */
     var changes by mutableIntStateOf(0)

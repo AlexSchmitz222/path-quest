@@ -179,7 +179,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun trackInfo(id: String): TrackInfo?   // remembered until the track changes
     fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files and a damaged recording set aside 30 days ago
 }
-object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException (file NAME: about the text), JsonException
+object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): String;  fun trackCount(text): Int;  fun import(store, text: String, includeTracks: Boolean) }   // StorageException (file NAME: about the text), JsonException
 
 // Districts.kt, from assets/districts.json
 enum class DistrictType { CITY, COUNTY }
@@ -234,7 +234,7 @@ class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kin
     fun preview(): Gain?;  fun keep(): Gain;  fun discard()
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
     fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
-    fun replace(before: RoadFile?, after: RoadFile);  fun export(includeTracks: Boolean): String;  fun import(text: String): Gain   // export keeps first
+    fun replace(before: RoadFile?, after: RoadFile);  fun export(includeTracks: Boolean): String;  fun import(text: String, includeTracks: Boolean): Gain   // export keeps first
     fun importTrack(segments: List<Segment>, movement: Movement, today: Long): TrackImport   // GPX; totals stay
 }
 
@@ -278,7 +278,7 @@ class PathQuestApp : Application {   // context.app
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
-    val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
+    val loader: RoadLoader; val gpxImport: GpxImport; val backupImport: BackupImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
     var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
     fun setDamagedAside();  var availableUpdate: String?;  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
@@ -341,7 +341,12 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
 GpxImportCard(primary = true)   // all of the import; also on "Import & export" and in the introduction
 MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
-class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement); fun cancel() }
+class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
+
+// BackupImport.kt
+class BackupImport(app) { val step: BackupStep?; val result: Imported?; fun read(file: Uri); fun start(tracks: Boolean); fun cancel() }   // asks only if there are tracks
+ImportDialog(title, onImport: (tracks: Boolean) -> Unit, onCancel) { content }   // the question of every import that holds tracks
+TracksToggle(title, checked, onChange)   // whether tracks come along: backup export and every import
 
 // ShareFile.kt, SafeStart.kt
 fun Context.shareIntent(name, type, text): Intent   // file in cacheDir/share; throws IOException

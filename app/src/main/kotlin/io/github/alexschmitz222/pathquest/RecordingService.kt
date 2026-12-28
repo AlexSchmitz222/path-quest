@@ -777,7 +777,13 @@ class RecordingService : Service() {
             .setContentTitle(localized.getString(R.string.auto_started))
             .setContentIntent(openApp(3))
             .addAction(R.drawable.ic_stop, localized.getString(R.string.recording_stop), stopFromNotification())
-            .addAction(R.drawable.ic_delete_outline, localized.getString(R.string.summary_discard), action(ACTION_DISCARD))
+            .addAction(
+                // Nothing brings a discarded recording back: whoever finds the locked phone must not do that. Before Android 12
+                // there is no such protection.
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_delete_outline, localized.getString(R.string.summary_discard), action(ACTION_DISCARD),
+                ).setAuthenticationRequired(true).build(),
+            )
             .setOnlyAlertOnce(true)
             .build()
     }

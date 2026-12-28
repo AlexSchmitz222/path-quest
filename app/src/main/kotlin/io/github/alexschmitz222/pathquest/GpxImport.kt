@@ -10,17 +10,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -115,7 +111,8 @@ class GpxImport(private val app: PathQuestApp) {
         }
     }
 
-    fun start(movement: Movement) {
+    /** With [saveTracks] the tracks are stored too, not only their roads collected. */
+    fun start(movement: Movement, saveTracks: Boolean) {
         val tracks = (step as? ImportStep.Asking)?.tracks ?: return
         cancelled = false
         CrashLog.mark("import")
@@ -127,7 +124,7 @@ class GpxImport(private val app: PathQuestApp) {
                 if (cancelled) break
                 step = ImportStep.Importing(i + 1, tracks.size)
                 // Null: the storage failed, and that is reported.
-                val one = app.read(null) { collect(track, movement, today) } ?: break
+                val one = app.read(null) { collect(track, movement, saveTracks, today) } ?: break
                 sum = sum?.plus(one) ?: one
                 app.changes++
             }
@@ -148,9 +145,9 @@ class GpxImport(private val app: PathQuestApp) {
         }
     }
 
-    private fun collect(track: GpxTrack, movement: Movement, today: Long): ImportResult {
+    private fun collect(track: GpxTrack, movement: Movement, saveTrack: Boolean, today: Long): ImportResult {
         // The track first: if the storage is full, its roads are not collected without the result saying so.
-        val saved = if (app.settings.saveTracks) save(track, movement) else null
+        val saved = if (saveTrack) save(track, movement) else null
         val one = try {
             app.book.importTrack(track.segments, movement, today)
         } catch (e: StorageException) {
@@ -268,14 +265,10 @@ fun GpxImportCard(primary: Boolean = true) {
 
 @Composable
 private fun MovementDialog(step: ImportStep.Asking, import: GpxImport) {
-    var movement by remember(step) { mutableStateOf(step.suggested) }
-    AlertDialog(
-        onDismissRequest = import::cancel,
-        title = { Text(stringResource(R.string.movement_title)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { MovementChoice(movement) { movement = it } } },
-        confirmButton = { TextButton({ import.start(movement) }) { Text(stringResource(R.string.gpx_title)) } },
-        dismissButton = { TextButton(import::cancel) { Text(stringResource(R.string.cancel)) } },
-    )
+    var movement by rememberSaveable(step) { mutableStateOf(step.suggested) }
+    ImportDialog(R.string.movement_title, { tracks -> import.start(movement, tracks) }, import::cancel) {
+        MovementChoice(movement) { movement = it }
+    }
 }
 
 @Composable

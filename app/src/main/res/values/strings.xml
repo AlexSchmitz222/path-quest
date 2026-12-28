@@ -436,6 +436,12 @@
     <string name="export_failed">The backup could not be saved.</string>
     <string name="import_text">Merge a backup of this app. Nothing gets lost.</string>
     <string name="import_button">Import backup</string>
+    <string name="import_start">Import</string>
+    <string name="import_tracks">Save the tracks too</string>
+    <plurals name="import_tracks_text">
+        <item quantity="one">There is %,d saved track in the backup.</item>
+        <item quantity="other">There are %,d saved tracks in the backup.</item>
+    </plurals>
     <string name="import_done">Backup imported, %1$s of new roads.</string>
     <string name="import_failed">This file is not a known backup.</string>
     <string name="import_newer">This backup needs a newer version of the app.</string>

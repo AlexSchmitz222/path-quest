@@ -436,6 +436,12 @@
     <string name="export_failed">Das Backup konnte nicht gespeichert werden.</string>
     <string name="import_text">Spiele ein Backup dieser App ein. Nichts geht verloren.</string>
     <string name="import_button">Backup importieren</string>
+    <string name="import_start">Importieren</string>
+    <string name="import_tracks">Strecken auch speichern</string>
+    <plurals name="import_tracks_text">
+        <item quantity="one">Im Backup ist %,d gespeicherte Strecke.</item>
+        <item quantity="other">Im Backup sind %,d gespeicherte Strecken.</item>
+    </plurals>
     <string name="import_done">Backup importiert, %1$s neue Wege.</string>
     <string name="import_failed">Diese Datei ist kein bekanntes Backup.</string>
     <string name="import_newer">Dieses Backup braucht eine neuere Version der App.</string>

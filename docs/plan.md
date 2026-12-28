@@ -72,7 +72,8 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
   Serie, letzter Aktivtag. Keine Liste der Tage.
 - **Automatisch aufnehmen:** In Bereitschaft ist der Standort aus, nur der Bewegungssensor ist gestellt. Punkte der kurzen Suche danach
   liegen im Arbeitsspeicher und verschwinden, wenn niemand unterwegs ist. Nie ohne Benachrichtigung.
-- **Strecken speichern** (aus): Eingeschaltet gibt es zusätzlich Streckenliste, Detail und GPX-Export. Beim
+- **Strecken speichern** (aus): Gilt für eigene Aufnahmen; ein Import fragt selbst.
+  Eingeschaltet gibt es zusätzlich Streckenliste, Detail und GPX-Export. Beim
   Ausschalten fragt die App, ob vorhandene Strecken gelöscht werden.
 - Weder Cloud-Backup noch Übertragung auf ein neues Gerät durch Android: `allowBackup=false` **und**
   `data_extraction_rules.xml`, das beides ausschließt. Sicherung nur als Export durch den Nutzer.
@@ -322,7 +323,8 @@ Alte Dateien bleiben nach jedem Update lesbar.
   Standortrecht, automatisch aufnehmen, Wegedaten automatisch laden, Online-Karte, Update-Prüfung.
 
 **GPX-Import** sammelt nur Wege und ändert keine Summen, sonst zählte eine zweimal importierte Datei doppelt. Die
-Fortbewegungsart wählt der Nutzer. Die Strecke wird nur bei eingeschaltetem Speichern behalten.
+Fortbewegungsart wählt der Nutzer. Ob die Strecke selbst gespeichert
+wird, fragt jeder Import, bei GPX wie bei einem Backup mit Strecken; „Strecken speichern“ wählt nur vor.
 
 ### 5.5 Plaketten und Ränge
 Unabhängig von der Fortbewegungsart. Eine erreichte Plakette bleibt, auch wenn neue Wegedaten den Anteil senken.

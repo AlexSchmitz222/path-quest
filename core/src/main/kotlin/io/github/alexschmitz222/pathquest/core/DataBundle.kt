@@ -26,12 +26,20 @@ object DataBundle {
         )
     }
 
+    /** How many tracks [text] holds, for the question whether to import them. Checks all of it and throws like [import]. */
+    fun trackCount(text: String): Int {
+        var count = 0
+        read(text, {}, { count++ })
+        return count
+    }
+
     /**
-     * Merges and never replaces, so that importing twice counts nothing twice. Throws [StorageException] or [JsonException];
+     * Merges and never replaces, so that importing twice counts nothing twice. Tracks show where somebody was and when: they are
+     * only stored with [includeTracks]. Throws [StorageException] or [JsonException];
      * then nothing changed, because everything is read before the first write. Read twice for that instead of held: all
      * districts and tracks together can be more than the memory of a phone.
      */
-    fun import(store: DataStore, text: String): Unit = synchronized(store.lock) {
+    fun import(store: DataStore, text: String, includeTracks: Boolean): Unit = synchronized(store.lock) {
         val state = read(text, { store.region(it.region) }, {})
         val local = store.state()
 
@@ -41,7 +49,7 @@ object DataBundle {
             text,
             { store.replaceRegion(merge(store.region(it.region), it)) },
             // A track that is already there wins.
-            { if (!store.hasTrack(it.id)) store.saveTrack(it) },
+            { if (includeTracks && !store.hasTrack(it.id)) store.saveTrack(it) },
         )
     }
 

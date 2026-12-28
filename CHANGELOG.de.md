@@ -20,7 +20,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Schnellstart mit einer Kachel in den Schnelleinstellungen und einer Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme starten.
 - **Automatisch aufnehmen**, aus, bis du es einschaltest: Die App merkt, dass du losfährst oder losgehst, und nimmt auf, auch bei
   geschlossener App und nach einem Neustart. Sie erkennt, ob du zu Fuß, mit dem Rad, im Auto oder mit der Bahn unterwegs bist.
-- Jeden automatischen Start meldet eine Benachrichtigung mit „Stopp“ und „Verwerfen“. Die Aufnahme endet nach 20 Minuten ohne Bewegung.
+- Jeden automatischen Start meldet eine Benachrichtigung mit „Stopp“ und „Verwerfen“; am gesperrten Handy verlangt „Verwerfen“ ab
+  Android 12 erst das Entsperren. Die Aufnahme endet nach 20 Minuten ohne Bewegung.
   Nach „Stopp“ startet die nächste erst, wenn du 20 Minuten still warst. Dafür braucht es „Immer zulassen“ und Benachrichtigungen.
 - **Fortschritt:** gesammelte Kilometer, Aufnahmen, Strecke, Aktivtage, Serie und nächstes Ziel, dazu der Anteil je Land, Kreis und
   Gemeinde. Ein Gebiet ist ab 95 % abgeschlossen, im Hardcore-Modus erst bei 100 %.
@@ -29,10 +30,12 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Eine versteckte Überraschung.
 - **Wegedaten** aus OpenStreetMap, je Kreis etwa 1 MB. Die Seite „Regionen“ lädt, aktualisiert und löscht sie; auf Wunsch lädt die App von
   selbst, was einer Fahrt noch fehlt. Fahrten ohne Wegedaten warten 30 Tage darauf.
-- **GPX importieren:** Strecken aus anderen Apps und Geräten; ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
+- **GPX importieren:** Strecken aus anderen Apps und Geräten; ihre Wege werden gesammelt, ohne zu den Summen zu zählen. Ob auch
+  die Strecken selbst gespeichert werden, entscheidest du.
 - **Gespeicherte Strecken**, aus, bis du es einschaltest: ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen, auf Wunsch
   ohne die 200 m um Start und Ziel (vorausgewählt). Ausschalten gilt sofort.
-- **Backup:** die Sammlung als Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt.
+- **Backup:** die Sammlung als Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt. Sind Strecken darin, fragt die App,
+  ob sie auch gespeichert werden sollen.
 - Deinen Fortschritt als Bild teilen: Kilometer, Rang, Länder und Plaketten, ohne Karte und ohne Orte.
 - Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt.
 - **Einführung** beim ersten Start mit einer Entscheidung pro Seite. Vor der Antwort geht nichts ins Internet, „Überspringen“ lässt alles

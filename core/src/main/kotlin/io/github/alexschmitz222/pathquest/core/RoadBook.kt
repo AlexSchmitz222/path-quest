@@ -215,9 +215,9 @@ class RoadBook(
 
     /** [DataBundle.import]; same exceptions. */
     @Synchronized
-    fun import(text: String): Gain = change {
+    fun import(text: String, includeTracks: Boolean): Gain = change {
         val before = snapshot()
-        DataBundle.import(store, text)
+        DataBundle.import(store, text, includeTracks)
         // Lines and numbers of another device may come from other road data.
         store.regions().forEach(::recount)
         award(before)

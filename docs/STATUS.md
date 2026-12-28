@@ -202,9 +202,15 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   `recording.json.damaged` enthält Positionen: sie geht nach 30 Tagen und mit „Alle Strecken löschen“.
 - **Alle Strecken löschen** nimmt auch die zuletzt geteilte Kopie im Cache mit.
 
+**Vom Inhaber entschieden (28.12.2026), umgesetzt:**
+- **Importe fragen einheitlich**, ob die Strecken auch gespeichert werden: `ImportDialog` für GPX und Backup, vorbelegt mit „Strecken
+  speichern“. Der Schalter in den Einstellungen gilt sonst nur für eigene Aufnahmen. Ein Backup ohne Strecken fragt nichts. Ein neuer Import
+  mit Strecken muss denselben Dialog zeigen.
+- **`BackupImport`** hält Frage und Ergebnis wie `GpxImport` in der App, nicht auf der Seite: Drehen und Verlassen verlieren nichts.
+- **„Verwerfen“ in der Benachrichtigung** verlangt auf dem Sperrbildschirm das Entsperren. Das gibt es erst ab Android 12; auf Android 10 und
+  11 löscht es weiter direkt.
+
 **Dem Inhaber genannt, so belassen:**
-- Ein Backup mit Strecken bringt sie auch bei ausgeschaltetem „Strecken speichern“ mit; der GPX-Import richtet sich nach dem Schalter.
-- „Verwerfen“ in der Benachrichtigung geht auf dem Sperrbildschirm ohne Entsperren.
 - Wer von Hand startet, solange eine letzte Aufnahme wartet, behält sie ohne Konfetti und Dialog.
 
 ## Noch nicht geprüft
@@ -257,6 +263,6 @@ den Grenzen:
 - **Eigener Standort auf der Karte** ist nach dem Drehen und nach einem Seitenwechsel wieder aus.
 - **Leuchten** ruckelt im Emulator (Debug-Build, Median 32 ms je Bild).
 - **Widget:** zählt nur behaltene Aufnahmen; nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
-- **Export und Import** laufen weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.
+- **Export** läuft weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.
 - **Absturzbericht:** Die Karte zeigt die Uhrzeit; dass sie beim Senden fehlt, steht erst bei den Details.
 - **„Neu in dieser Version“:** Solange die Seite offen ist, läuft keine Bereitschaft.
