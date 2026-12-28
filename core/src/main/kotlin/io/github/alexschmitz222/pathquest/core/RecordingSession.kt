@@ -31,10 +31,14 @@ class RecordingSession private constructor(
     /** What should wait but could not be written yet. */
     private val unstored = ArrayDeque<Unstored>()
 
-    fun add(point: TrackPoint) {
+    fun add(point: TrackPoint, onBlock: () -> Unit = {}) {
         val before = recorder.phase
         val block = recorder.add(point)
-        block?.let(::collect)
+        // Before the matching, so that a crash in it comes after the call.
+        block?.let {
+            onBlock()
+            collect(it)
+        }
         if (block != null || startedResting(before)) save(point.millis!!)
     }
 

@@ -467,4 +467,20 @@
         <item quantity="one">You have %d saved track.</item>
         <item quantity="other">You have %d saved tracks.</item>
     </plurals>
+
+    <string name="crash_title">Path Quest crashed last time</string>
+    <string name="crash_text">You can report it, so it gets fixed. The app sends nothing by itself: you see the report first. It names your device, the Android version and what the app was doing, but no roads, tracks or places. An issue on GitHub is public.</string>
+    <string name="crash_continue">Continue to the app</string>
+    <string name="crash_reports">Crash reports</string>
+    <string name="crash_none">No crash has been recorded.</string>
+    <string name="crash_delete">Delete all reports</string>
+    <string name="crash_report_github">Report on GitHub</string>
+    <string name="crash_share">Share the report</string>
+    <string name="crash_copy">Copy the report</string>
+    <string name="crash_show">Show details</string>
+    <string name="crash_hide">Hide details</string>
+    <string name="crash_messages_stay">The text after the name of an error stays on this device, and so does the time of day. Both are left out when you report, share or copy.</string>
+    <string name="crash_kind_crash">Crash</string>
+    <string name="crash_kind_native">Crash in native code</string>
+    <string name="crash_kind_frozen">Not responding</string>
 </resources>

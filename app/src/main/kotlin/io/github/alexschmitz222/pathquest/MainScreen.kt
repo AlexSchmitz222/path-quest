@@ -56,6 +56,8 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     val app = LocalContext.current.app
     val tick = rememberTick()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { app.opened() }
+    val shown = pages.last()
+    LaunchedEffect(shown) { CrashLog.mark("page ${shown.name}") }
     // The page "Record" takes [PathQuestApp.request]; it must be open for that.
     LaunchedEffect(requested) {
         if (requested != null) {

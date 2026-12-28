@@ -91,6 +91,7 @@ class GpxImport(private val app: PathQuestApp) {
         if (step != null) return
         report = null
         notes = GpxNotes()
+        CrashLog.mark("import")
         step = ImportStep.Reading(0, files.size)
         job = app.scope.launch {
             val tracks = ArrayList<GpxTrack>()
@@ -117,6 +118,7 @@ class GpxImport(private val app: PathQuestApp) {
     fun start(movement: Movement) {
         val tracks = (step as? ImportStep.Asking)?.tracks ?: return
         cancelled = false
+        CrashLog.mark("import")
         step = ImportStep.Importing(1, tracks.size)
         job = app.scope.launch {
             val today = LocalDate.now().toEpochDay()

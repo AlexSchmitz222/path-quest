@@ -217,6 +217,7 @@ class PathQuestApp : Application() {
             val open = read(null) { store.openRecording() } ?: return null
             // Asked after the reading: a recording that has just started is not an interrupted one.
             if (recording.active || (!open.automatic && open.savedMillis >= savedBefore)) return null
+            CrashLog.mark("recording finished")
             val result = read(null) {
                 // It takes no more points, so it needs nothing that could wake it.
                 RecordingSession.resume(
@@ -254,6 +255,8 @@ class PathQuestApp : Application() {
     @OptIn(ExperimentalMaplibreComposeApi::class)
     override fun onCreate() {
         super.onCreate()
+        // First, so that a crash of anything after it is kept.
+        CrashLog.install(this)
         scope.launch(Dispatchers.IO) { clearShared() }
         // Map tiles on the storage would tell which places were looked at. There is no switch for it, but MapLibre keeps the
         // tiles in memory when it cannot open the file, so it gets one that cannot exist (and logs a warning once).

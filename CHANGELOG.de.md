@@ -7,6 +7,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ### Neu
 
+- Absturzberichte: Nach einem Absturz zeigt der nächste Start einen Bericht, den man auf GitHub melden, teilen oder kopieren
+  kann; die Einstellungen heben die letzten fünf auf. Von selbst wird nichts gesendet, und kein Bericht nennt Wege oder Orte.
 - Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.
 - Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
 - Einstellungen in Gruppen, jede auf einer eigenen Seite: Design, dynamische Farben, Sprache, Gamification, Tagesserie, Konfetti,

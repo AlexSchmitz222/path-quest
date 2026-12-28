@@ -13,12 +13,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.alexschmitz222.pathquest.core.CrashReport
 import java.util.Locale
 
 /** The app's only screen. After a change of the language call `recreate()`. */
 class AppActivity : ComponentActivity() {
     /** The page a notification asked for, until it is open. */
     private var requested by mutableStateOf<Page?>(null)
+
+    /** The report of the last crash, shown instead of the app until the user goes on. */
+    private var crash by mutableStateOf<CrashReport?>(null)
 
     override fun attachBaseContext(base: Context) {
         val localized = base.inAppLanguage()
@@ -29,6 +33,8 @@ class AppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) receive(intent)
+        // A running recording needs its page; the report waits for the next start.
+        if (!app.recording.active) crash = CrashLog.files.unseen()
         setContent {
             val settings = app.settings
             // The clock and the other symbols of the system follow the theme of the app, not the one of the system.
@@ -37,7 +43,15 @@ class AppActivity : ComponentActivity() {
                 val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
                 enableEdgeToEdge(style, style)
             }
-            PathQuestTheme(settings.theme, settings.dynamicColors) { MainScreen(requested) { requested = null } }
+            PathQuestTheme(settings.theme, settings.dynamicColors) {
+                val report = crash
+                // Instead of the app, which reads nothing then: that gets out of a crash right at the start too.
+                if (report == null) MainScreen(requested) { requested = null }
+                else CrashScreen(report) {
+                    CrashLog.files.markSeen()
+                    crash = null
+                }
+            }
         }
     }
 

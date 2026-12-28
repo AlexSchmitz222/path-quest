@@ -467,4 +467,20 @@
         <item quantity="one">Du hast %d gespeicherte Strecke.</item>
         <item quantity="other">Du hast %d gespeicherte Strecken.</item>
     </plurals>
+
+    <string name="crash_title">Der Streckensammler ist zuletzt abgestürzt</string>
+    <string name="crash_text">Du kannst den Absturz melden, damit er behoben wird. Die App sendet selbst nichts: Du siehst den Bericht vorher. Er nennt dein Gerät, die Android-Version und was die App gerade getan hat, aber keine Wege, Strecken oder Orte. Ein Issue auf GitHub ist öffentlich.</string>
+    <string name="crash_continue">Weiter zur App</string>
+    <string name="crash_reports">Absturzberichte</string>
+    <string name="crash_none">Es wurde kein Absturz aufgezeichnet.</string>
+    <string name="crash_delete">Alle Berichte löschen</string>
+    <string name="crash_report_github">Auf GitHub melden</string>
+    <string name="crash_share">Bericht teilen</string>
+    <string name="crash_copy">Bericht kopieren</string>
+    <string name="crash_show">Details anzeigen</string>
+    <string name="crash_hide">Details ausblenden</string>
+    <string name="crash_messages_stay">Der Text hinter dem Namen eines Fehlers bleibt auf diesem Gerät, ebenso die Uhrzeit. Beides fehlt beim Melden, Teilen und Kopieren.</string>
+    <string name="crash_kind_crash">Absturz</string>
+    <string name="crash_kind_native">Absturz in nativem Code</string>
+    <string name="crash_kind_frozen">Keine Reaktion</string>
 </resources>

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **13b** (`docs/steps/13b-crash-reports.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b (erledigt), 13, 13b und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
+**Als Nächstes:** Paket **13c** (`docs/steps/13c-introduction.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b, 13, 13b (erledigt) und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -31,8 +31,8 @@
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | fertig |
 | 12b | Bild teilen, Widget | fertig |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | fertig |
-| 13b | Absturzberichte | **als Nächstes** |
-| 13c | Einführung, „Neu in dieser Version“ | offen |
+| 13b | Absturzberichte | fertig |
+| 13c | Einführung, „Neu in dieser Version“ | **als Nächstes** |
 | 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
@@ -102,7 +102,13 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Beschädigte Datei:** `DamagedDialog` in `MainScreen`; „Beiseitelegen“ benennt in `<Name>.damaged` um, gelöscht wird nichts.
 - **Update-Prüfung:** einmal je Prozess im ersten `opened()`, nur wenn eingeschaltet.
 
+## Absturzberichte: was gilt (13b)
+- **`CrashLog.mark`** nur mit festen englischen Wörtern; neue Stellen nennen nie Daten des Nutzers.
+- **Senden** (melden, teilen, kopieren) nur `forSending()`: ohne Meldungen der Ausnahmen, Zeit auf den Tag (UTC) gerundet.
+- **Release:** `app/proguard-rules.pro` behält Klassennamen und Zeilennummern, sonst wären Berichte unlesbar.
+
 ## Noch nicht geprüft
+- Absturzberichte (13b): siehe `docs/steps/14-review.md`, Punkte 58 bis 60.
 - Einstellungen, Backup, Lizenzen, Neuigkeiten (13): siehe `docs/steps/14-review.md`, Punkte 44 und 45.
 - Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: der Dialog, während eine Aufnahme läuft
   oder auf der Rang-Seite ein Rang ankommt (er soll warten); die Serien-Karte (nur ein Aktivtag); ein fertiges Gebiet und Hardcore;

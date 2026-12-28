@@ -328,6 +328,7 @@ class RecordingService : Service() {
     }
 
     private fun activate(chosen: Movement?, automatic: Boolean) {
+        CrashLog.mark("recording started")
         notifications.cancel(NOTIFICATION_FINISHED)
         notifications.cancel(NOTIFICATION_STARTED)
         app.recording.apply {
@@ -502,7 +503,7 @@ class RecordingService : Service() {
             return
         }
         batching.heard(millis, now())
-        guarded { session.add(point) }
+        guarded { session.add(point) { CrashLog.mark("recording block") } }
         main.post {
             if (!app.recording.active) return@post
             app.recording.reception = true
@@ -658,6 +659,7 @@ class RecordingService : Service() {
         val open = session ?: return
         val why = ending ?: return
         val automatic = open.recorder.automatic
+        CrashLog.mark("recording finished")
         release()
         // Not only in [standBy]: the device may fall asleep before that, and then only the sensor wakes it.
         if (autoAllowed()) awaitMotion()

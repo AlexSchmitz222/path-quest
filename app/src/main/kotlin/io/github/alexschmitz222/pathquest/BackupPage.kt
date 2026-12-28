@@ -146,6 +146,7 @@ private fun Outcome(good: Boolean, text: String) =
 
 /** Null if a stored file is in the way: the dialog about it says more. */
 private suspend fun PathQuestApp.importBackup(uri: Uri): Imported? {
+    CrashLog.mark("import")
     val failed = Imported(R.string.import_failed)
     val text = withContext(Dispatchers.IO) { readBackup(uri) } ?: return failed
     return try {

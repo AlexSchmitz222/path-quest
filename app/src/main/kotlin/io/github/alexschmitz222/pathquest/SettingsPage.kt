@@ -57,6 +57,9 @@ private enum class SettingsGroup(@param:StringRes val title: Int, @param:Drawabl
     LICENCES(R.string.licences, R.drawable.ic_scale_balance, ABOUT),
     CHANGELOG(R.string.changelog, R.drawable.ic_history, ABOUT),
     GALLERY(R.string.design_gallery, R.drawable.ic_palette_swatch, ABOUT),
+
+    /** Without a [parent], but not in the list at the top: its row stands below "Report a problem". */
+    CRASHES(R.string.crash_reports, R.drawable.ic_bug_outline),
 }
 
 /** The list of the groups, or the page that is open. */
@@ -66,14 +69,17 @@ fun SettingsPage(onBack: () -> Unit) {
     BackHandler(open != null) { open = open?.parent }
     AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "settings") { group ->
         val back = { if (group == null) onBack() else open = group.parent }
-        // A list of its own, so it cannot stand in the scrolling page of the others.
+        // Lists of their own, so they cannot stand in the scrolling page of the others.
         if (group == SettingsGroup.CHANGELOG) ChangelogPage(back)
+        else if (group == SettingsGroup.CRASHES) CrashReportsPage(back)
         else SubPage(stringResource(group?.title ?: R.string.page_settings), back) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 when (group) {
                     null -> {
-                        for (entry in SettingsGroup.entries.filter { it.parent == null }) LinkRow(entry.icon, entry.title) { open = entry }
+                        val top = SettingsGroup.entries.filter { it.parent == null && it != SettingsGroup.CRASHES }
+                        for (entry in top) LinkRow(entry.icon, entry.title) { open = entry }
                         Feedback()
+                        LinkRow(SettingsGroup.CRASHES.icon, SettingsGroup.CRASHES.title) { open = SettingsGroup.CRASHES }
                         Resets()
                     }
                     SettingsGroup.LOOK -> LookSettings()
@@ -92,7 +98,7 @@ fun SettingsPage(onBack: () -> Unit) {
                     }
                     SettingsGroup.BACKUP -> BackupSettings()
                     SettingsGroup.LICENCES -> Licences()
-                    SettingsGroup.CHANGELOG -> Unit
+                    SettingsGroup.CHANGELOG, SettingsGroup.CRASHES -> Unit
                     SettingsGroup.GALLERY -> DesignGallery()
                 }
             }

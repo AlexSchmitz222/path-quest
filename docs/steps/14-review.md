@@ -117,4 +117,24 @@ Nicht nachgestellt und nicht bewertet.
 51. **Datenschutz und Netz:** Update-Prüfung nur mit Schalter oder Knopf, der Text von „Problem melden“, Backup mit und ohne
     Strecken, keine Pfade oder Kreise in Meldungen und Log.
 
+## Paket 13b: Abweichungen, Schwächen, nicht geprüft
+Mit Sonnet 5.6 gebaut; nicht einzeln vom Inhaber entschieden.
+
+52. **Über die Anleitung hinaus:** `app/proguard-rules.pro` (`-dontobfuscate`, Zeilennummern, wie Plate Quest), sonst wären
+    Berichte eines Release unlesbar. `RecordingSession.add` hat dafür, dass „recording block“ vor dem Abgleich steht, den neuen
+    Parameter `onBlock`.
+53. **Abweichungen von Plate Quest:** Der Hinweis zu Meldungen und Uhrzeit steht immer bei den Details. In der Liste ist nur der
+    Knopf des neuesten Berichts hervorgehoben. `CrashLog.note` schreibt nur den Namen der Ausnahme ins Log.
+54. **Seitenmarken** wiederholen sich, wenn die Activity neu entsteht (Design, Sprache, Schriftgröße, Drehen). Bei einem Absturz
+    in nativem Code bleiben nur die letzten drei Einträge; im Emulator waren es dreimal „page SETTINGS“.
+55. **Art und Zeit** im Bericht: Ein Absturz in nativem Code und „Keine Reaktion“ gehen mit dem Text von Android hinaus (wie in
+    Plate Quest); gesehen nur „NATIVE_CRASH: crash“.
+56. **Uhrzeit:** Die Karte zeigt die Uhrzeit des Absturzes; dass sie beim Senden fehlt, steht erst bei den Details.
+57. **Nebenbei gesehen (13):** „Einstellungen zurücksetzen“ bricht auf Deutsch bei 200 % als „zurückset-zen“ um.
+58. Nicht geprüft: „Keine Reaktion“, Android 10 (merkt sich keine Abstürze), Teilen, ob GitHub das Formular gefüllt zeigt (im
+    Emulator nur bis zur Begrüßung von Chrome), TalkBack, echtes Handy.
+59. Nicht geprüft: Absturz beim Start selbst, ungelesener Bericht während einer laufenden Aufnahme, Absturz bei eingeschaltetem
+    automatischem Aufnehmen; die Marken „recording block“, „recording finished“, „road data …“ und „import“ nur im Code.
+60. Ein Release wurde nicht gebaut; geprüft ist nur, dass R8 die Klassennamen behält.
+
 Danach: Was entschieden ist nach `docs/STATUS.md`, diese Datei löschen, wenn nichts offen bleibt.

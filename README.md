@@ -30,6 +30,8 @@ Planned: progress by municipality, district and state, stickers and ranks.
 - The app will store which roads were collected, without time, order or means of travel. Tracks are only kept if switched on.
 - It goes online only for road data (GitHub sees roughly which area), the optional online map (its server sees the visible
   part) and the optional check for a new version.
+- Crash reports stay on the phone. You decide whether to report, share or copy one; it then has no error messages and names only
+  the day, not the time.
 
 ## Known limitations
 

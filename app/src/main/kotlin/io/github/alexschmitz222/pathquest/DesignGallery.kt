@@ -43,6 +43,8 @@ internal fun DesignGallery() {
         // The emulator has no motion sensor; for a start without opening the app: tools/emu.sh move.
         val context = LocalContext.current
         PillButton("Pretend to move", { RecordingService.pretendMove(context) })
+        // For the crash report: the message stays on the device.
+        PillButton("Crash", { error("Test crash") }, kind = PillKind.Danger, icon = R.drawable.ic_bug_outline)
         // Something to look at on the map; needs the roads of Miesbach (09182) and Munich (09162).
         PillButton("Collect a sample", {
             scope.launch {

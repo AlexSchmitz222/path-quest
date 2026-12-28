@@ -147,8 +147,10 @@ class RoadLoader(private val app: PathQuestApp) {
             val keep = orders.getValue(district).keep
             progress = 0f
             try {
+                CrashLog.mark("road data loading")
                 // Once the file is in place it has to be counted, also if the user cancels just then.
                 val gain = withContext(Dispatchers.IO + NonCancellable) { fetch(district, keep, worker) }
+                CrashLog.mark("road data loaded")
                 app.celebrate(gain)
                 app.changes++
                 worker.ensureActive()

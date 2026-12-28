@@ -50,7 +50,7 @@ enum class RecordingResult { PENDING, TOO_SHORT }
 class Batching { val allowed: Boolean; fun requested(batched, now); fun heard(millis, now); fun check(now); fun nextCheck(): Long }   // false once batches stay away: 90 s, after a first batch 5 min
 class RecordingSession {   // one thread, not the main one; calls may throw a StorageException
     val recorder: Recorder
-    fun add(point);  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun finish(nowMillis): RecordingResult
+    fun add(point, onBlock: () -> Unit = {});  fun moved(now);  fun check(now);  fun save(nowMillis);  fun dropTrack(nowMillis);  fun finish(nowMillis): RecordingResult
     fun discard()   // instead of finish: leaves nothing, only deletes
     companion object {
         fun start(store, book, districts, library: RoadSource, kinds, movement: Movement?, saveTrack, zone, canWake, today,
@@ -58,6 +58,16 @@ class RecordingSession {   // one thread, not the main one; calls may throw a St
         fun resume(store, book, districts, library: RoadSource, kinds, saveTrack, zone, canWake): RecordingSession?
     }   // start replaces an interrupted one: resume or delete it first
 }
+
+// CrashReport.kt
+data class CrashReport(millis, kind: Kind /* CRASH, NATIVE_CRASH, NOT_RESPONDING */, app, device, trail: List<String>, trace) {
+    fun summary();  fun text();  fun forSending(): CrashReport   // without messages, the time rounded to its day (UTC)
+    fun issueUrl(base, maxLength = MAX_URL): String   // of forSending()
+    companion object { fun withoutMessages(trace);  fun trim(trace);  fun parse(text): CrashReport? }
+}
+fun <T> newExits(exits: List<T>, last: Long?, time: (T) -> Long): List<T>
+class Trail(capacity = 30) { fun add(event);  fun snapshot(): List<String> }   // any thread
+class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun unseen(): CrashReport?;  fun markSeen();  fun clear() }
 
 // AutoStart.kt: when an automatic recording begins; same clock as Recorder
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
@@ -359,4 +369,10 @@ enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.au
 
 // AutoRecordToggle.kt: the switch with all permissions; settings (13) and introduction (13c) use it too
 AutoRecordToggle()
+
+// CrashLog.kt, CrashScreen.kt
+object CrashLog { val files: CrashFiles;  fun install(app)   // first in Application.onCreate
+    fun mark(event)   // fixed English words only, never data of the user
+    fun note(what, error: Throwable) }
+CrashScreen(report, onContinue);  CrashReportsPage(onBack)
 ```

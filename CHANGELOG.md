@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Crash reports: after a crash, the next start shows a report that can be opened as a GitHub issue, shared or copied, and the
+  settings keep the last five. Nothing is sent by itself; what leaves the device has no error messages and only the day.
 - App frame with the pages map, record and progress, in light and dark, English and German.
 - Map of Germany that shows only the districts from far away: outlined, hatched or filled.
 - Settings in groups, each on a page of its own: theme, dynamic colours, language, gamification, day streak, confetti, sounds and
