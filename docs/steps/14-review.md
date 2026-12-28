@@ -137,4 +137,20 @@ Mit Sonnet 5.6 gebaut; nicht einzeln vom Inhaber entschieden.
     automatischem Aufnehmen; die Marken „recording block“, „recording finished“, „road data …“ und „import“ nur im Code.
 60. Ein Release wurde nicht gebaut; geprüft ist nur, dass R8 die Klassennamen behält.
 
+## Paket 13c: Abweichungen, offene und ungeprüfte Punkte
+Mit Sonnet 5.6 gebaut; nicht einzeln vom Inhaber entschieden.
+
+61. **Über die Anleitung hinaus:** Läuft beim App-Start eine Aufnahme, kommt auch die erste Einführung erst beim nächsten Start (die
+    Aufnahme braucht ihre Seite). Fragt Android nach dem zweiten Nein nicht mehr nach dem Standort, öffnet der Knopf den
+    `LocationDialog`, statt nichts zu tun. `DataStore.hasOpenRecording` ist neu.
+62. **Update und Bereitschaft:** Solange die Seite „Neu in dieser Version“ offen ist, läuft keine Bereitschaft.
+63. **„Erneut zeigen“ während einer Aufnahme:** Die Aufnahme läuft weiter, ist aber bis zum Ende der Einführung nicht zu sehen;
+    AUTO mit „Aus“ und „Weiter“ beendet eine automatische.
+64. Nicht geprüft: ein Update während einer unterbrochenen Aufnahme (soll erst beim nächsten Start kommen), Import in der
+    Einführung, Konfetti bei „Los geht's“, TalkBack, echtes Handy, Android 10, Gerät ohne Bewegungssensor, ein Update über
+    die Version vor 13c (dort kommt die volle Einführung, weil `introduced` nie gesetzt war).
+65. Nicht geprüft: dynamische Farben und Sprache Englisch bei 200 %, Drehen auf anderen Seiten als „Standort“, „Nein“ bei
+    Benachrichtigungen und bei „immer“ (nur Abbrechen und Nein beim Standort).
+66. **Werkzeug:** Scheitert `uiautomator dump`, zeigt `tools/emu.sh ui` den alten Stand von `/sdcard/ui.xml`.
+
 Danach: Was entschieden ist nach `docs/STATUS.md`, diese Datei löschen, wenn nichts offen bleibt.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **13c** (`docs/steps/13c-introduction.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b, 13, 13b (erledigt) und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
+**Als Nächstes:** das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`), neue Sitzung; danach Paket **14**.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -32,8 +32,8 @@
 | 12b | Bild teilen, Widget | fertig |
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | fertig |
 | 13b | Absturzberichte | fertig |
-| 13c | Einführung, „Neu in dieser Version“ | **als Nächstes** |
-| 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | offen |
+| 13c | Einführung, „Neu in dieser Version“ | fertig |
+| 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | **als Nächstes** |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -68,7 +68,6 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   fehlen rund 50 m; die Art einer gespeicherten Strecke lässt sich (noch) nicht ändern.
 - **Offene Art:** Ohne Wegedaten bleibt sie bei schnellen Teilen offen; die gespeicherte Strecke trägt dann „Auto“, auch wenn der
   spätere Abgleich „Bahn“ ergibt. Das Wegstück beim Umsteigen kann fehlen (rund 50 m).
-- **13c:** Während der Einführung darf keine Bereitschaft laufen; noch gibt es dafür keine Abfrage.
 - **Emulator:** kein Bewegungssensor. Der Debug-Build tut so (`hasMotionSensor`); auslösen mit `tools/emu.sh move` oder
   „Pretend to move“ in der Design-Galerie.
 
@@ -107,7 +106,13 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Senden** (melden, teilen, kopieren) nur `forSending()`: ohne Meldungen der Ausnahmen, Zeit auf den Tag (UTC) gerundet.
 - **Release:** `app/proguard-rules.pro` behält Klassennamen und Zeilennummern, sonst wären Berichte unlesbar.
 
+## Einführung: was gilt (13c)
+- **`app.intro`** gesetzt heißt: keine Bereitschaft (`autoAllowed`), kein automatisches Laden, keine Update-Prüfung. Entschieden wird erst,
+  wenn die erste Seite der App erscheint, damit Neustart und Update die Bereitschaft weiter stellen.
+- **Neue Seite** nach einem Update: in `IntroStep` mit `since` eintragen.
+
 ## Noch nicht geprüft
+- Einführung (13c): siehe `docs/steps/14-review.md`, Punkte 61 bis 66.
 - Absturzberichte (13b): siehe `docs/steps/14-review.md`, Punkte 58 bis 60.
 - Einstellungen, Backup, Lizenzen, Neuigkeiten (13): siehe `docs/steps/14-review.md`, Punkte 44 und 45.
 - Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: der Dialog, während eine Aufnahme läuft

@@ -70,8 +70,9 @@ fun Context.autoNeed(): AutoNeed? = when {
     else -> null
 }
 
-/** Switched on and nothing missing. */
-fun Context.autoAllowed(): Boolean = app.settings.autoRecord && autoNeed() == null
+/** Switched on, nothing missing and no introduction on the screen. */
+// Nothing waits in the background while the introduction is still asking what may happen.
+fun Context.autoAllowed(): Boolean = app.settings.autoRecord && app.intro == null && autoNeed() == null
 
 /** Whether the satellite receiver is switched on. */
 fun Context.receiverOn(): Boolean =

@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Introduction at the first start: one decision per page, with a summary at the end. Nothing goes online before it is
+  answered, and "Skip" leaves it off. After an update it shows only what is new; the settings can show it again.
 - Crash reports: after a crash, the next start shows a report that can be opened as a GitHub issue, shared or copied, and the
   settings keep the last five. Nothing is sent by itself; what leaves the device has no error messages and only the day.
 - App frame with the pages map, record and progress, in light and dark, English and German.

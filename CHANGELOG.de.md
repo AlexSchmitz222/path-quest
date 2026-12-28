@@ -7,6 +7,9 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ### Neu
 
+- Einführung beim ersten Start: eine Entscheidung pro Seite, am Ende eine Zusammenfassung. Vor der Antwort geht nichts ins
+  Internet, „Überspringen“ lässt alles aus. Nach einem Update zeigt sie nur, was neu ist; in den Einstellungen lässt sie
+  sich erneut ansehen.
 - Absturzberichte: Nach einem Absturz zeigt der nächste Start einen Bericht, den man auf GitHub melden, teilen oder kopieren
   kann; die Einstellungen heben die letzten fünf auf. Von selbst wird nichts gesendet, und kein Bericht nennt Wege oder Orte.
 - Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.

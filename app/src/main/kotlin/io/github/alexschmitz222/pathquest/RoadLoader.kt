@@ -102,7 +102,8 @@ class RoadLoader(private val app: PathQuestApp) {
 
     /** Loads what waiting points need, if the user turned that on. Never call it from a service. */
     fun automatic() {
-        if (!app.settings.autoRoads || app.recording.active) return
+        // Not during the introduction: nothing goes online before it is answered.
+        if (app.intro != null || !app.settings.autoRoads || app.recording.active) return
         app.scope.launch {
             val needed = app.read(emptySet()) {
                 if (app.library.host == app.agreedHost) app.book.needed() else emptySet()

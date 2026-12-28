@@ -169,6 +169,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun setAside(file: String)   // damaged state, pending, recording or district file -> "<file>.damaged"; other names: nothing
     fun replaceRegion(data);  fun setDone(region, done: Map<String, AreaSum>);  fun addStickers(ids: Set<String>)
     fun nextRecording(): Long;  fun pending(): Pending?;  fun setPending(pending);  fun keepPending();  fun discardPending()
+    fun hasOpenRecording(): Boolean   // only looks for the file, fine on the main thread
     fun openRecording(): OpenRecording?;  fun saveOpenRecording(open);  fun deleteOpenRecording();  fun dropOpenTrack()
     fun waiting(): List<Waiting>;  fun addWaiting(waiting);  fun removeWaiting(id)
     fun tracks(): List<Track>;  fun saveTrack(track);  fun deleteTrack(id);  fun deleteAllTracks()
@@ -248,6 +249,10 @@ object Glow {   // metres (or map units); the light depends on the distance to t
 }
 
 object Versions { fun isNewer(latest: String, current: String): Boolean }
+// Introduction.kt
+sealed interface Intro { First; Update(since: String); Again }
+enum class IntroStep(val since: String? = null) { UPDATED, WELCOME, KINDS, LOCATION, AUTO, ROADS, MAPS, UPDATES, LOOK, PLAY, IMPORT, TIPS, DONE }   // since: the version that brought a later page
+object Introduction { fun news(releases, since): List<ChangelogRelease>;  fun atStart(introduced, lastVersion: String?, current, releases: () -> List<ChangelogRelease>): Intro?;  fun steps(intro, motionSensor, nothingCollected): List<IntroStep> }
 object Dates { fun date(millis, locale): String; fun dateTime(millis, locale): String; fun age(millis, now): Age? }
 object Changelog { fun parse(text: String): List<ChangelogRelease> }
 object Sounds { const val RATE, GLOW_SECONDS, GREAT_GLOW_SECONDS; fun glow(): ShortArray; fun greatGlow(): ShortArray; fun place(rank, rare = false): ShortArray }
@@ -269,6 +274,7 @@ class PathQuestApp : Application {   // context.app
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
+    var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
     fun setDamagedAside();  var availableUpdate: String?;  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
@@ -291,7 +297,7 @@ StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines }
+    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
@@ -317,7 +323,7 @@ SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = 
 NextRecordingHint();  KeepOrDeleteDialog(title, text, onKeep, onDelete, onCancel);  TitledCard(title) { … };  AutoRoadsToggle()
 DamagedDialog(error, onSetAside, onClose)   // StorageDialog.kt
 UpdateCard(version, onClose)   // MapCards.kt
-AppSettings.reset()   // all but introduced, shownRank, roadsHost, askedNotifications, widgetLines
+AppSettings.reset()   // all but introduced, lastVersion, shownRank, roadsHost, askedNotifications, widgetLines
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 
 // RoadMap.kt, BaseMap.kt, MapPage.kt
@@ -327,7 +333,7 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 
 // TracksPage.kt, TrackPage.kt, GpxImport.kt
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
-GpxImportCard()   // all of the import; also on "Import & export"
+GpxImportCard(primary = true)   // all of the import; also on "Import & export" and in the introduction
 MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
 class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement); fun cancel() }
 
@@ -365,10 +371,18 @@ rememberLocationRequest(onResult: (LocationAccess) -> Unit): () -> Unit
 fun Context.positions(seconds: Int): Flow<Location>   // needs PRECISE
 LocationDialog(off: Boolean, onClose)
 fun Context.hasMotionSensor(): Boolean   // the debug build always says yes
-enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.autoNeed(): AutoNeed?;  fun Context.autoAllowed(): Boolean
+enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.autoNeed(): AutoNeed?;  fun Context.autoAllowed(): Boolean   // false during the introduction
 
-// AutoRecordToggle.kt: the switch with all permissions; settings (13) and introduction (13c) use it too
-AutoRecordToggle()
+// AutoRecordToggle.kt
+AutoRecordToggle()   // the switch with all permissions
+rememberAutoRequest(onResult: (Boolean) -> Unit): () -> Unit   // the questions alone; the introduction uses them
+fun Context.neverAsksAgain(permission: String): Boolean   // ask after a no
+
+// Onboarding.kt, and the switches it shares with the settings (compact = title only)
+Onboarding(intro)   // instead of MainScreen
+LanguageChoice();  ThemeChoice();  DynamicColorsToggle(compact);  RankIconToggle(compact);  KindToggles(compact);  GameToggles(compact)
+OnlineMapToggle(compact);  UpdateToggle(compact);  ImportCard()   // backup
+Context.releases(locale): List<ChangelogRelease>;  Release(release, locale)   // AboutPages.kt
 
 // CrashLog.kt, CrashScreen.kt
 object CrashLog { val files: CrashFiles;  fun install(app)   // first in Application.onCreate

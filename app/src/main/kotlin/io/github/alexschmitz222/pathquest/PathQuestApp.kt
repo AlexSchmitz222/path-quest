@@ -14,6 +14,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import io.github.alexschmitz222.pathquest.core.DataStore
 import io.github.alexschmitz222.pathquest.core.Districts
 import io.github.alexschmitz222.pathquest.core.Gain
+import io.github.alexschmitz222.pathquest.core.Intro
+import io.github.alexschmitz222.pathquest.core.Introduction
 import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.Overview
 import io.github.alexschmitz222.pathquest.core.RecordingResult
@@ -36,6 +38,7 @@ import java.io.File
 import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 private const val INTERRUPTED_MILLIS = 24 * 60 * 60_000L
 
@@ -90,6 +93,11 @@ class PathQuestApp : Application() {
     /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
     var storageFailed: StorageException? by mutableStateOf(null)
 
+    /** The introduction while it is on the screen, instead of the app; nothing goes online or records by itself then. */
+    var intro: Intro? by mutableStateOf(null)
+        private set
+    private var introDecided = false
+
     /** The tile or the shortcut asked to start a recording; the page "Record" takes it. */
     var request by mutableStateOf(false)
 
@@ -141,6 +149,41 @@ class PathQuestApp : Application() {
         val newer = Versions.isNewer(tag, BuildConfig.VERSION_NAME)
         if (newer) availableUpdate = tag.removePrefix("v")
         return newer
+    }
+
+    /**
+     * Whether this start shows the introduction. Once per start, when the first screen comes up: a process that only the
+     * service or a receiver started has nobody to ask.
+     */
+    fun decideIntro() {
+        if (introDecided) return
+        introDecided = true
+        // A running recording needs its page; the next start asks.
+        if (recording.active) return
+        val current = BuildConfig.VERSION_NAME
+        // The English changelog decides whether there is news; it is the complete one.
+        val decided = Introduction.atStart(settings.introduced, settings.lastVersion, current) { releases(Locale.ENGLISH) }
+        when {
+            decided == null -> settings.lastVersion = current
+            // News can wait until the interrupted recording is finished.
+            decided is Intro.Update && store.hasOpenRecording() -> Unit
+            else -> showIntro(decided)
+        }
+    }
+
+    fun showIntroAgain() = showIntro(Intro.Again)
+
+    private fun showIntro(what: Intro) {
+        intro = what
+        // Ends a standby that already runs.
+        if (settings.autoRecord) RecordingService.refresh(this)
+    }
+
+    /** Finished or skipped. The app then comes up and calls [opened], which does what waited. */
+    fun endIntro() {
+        settings.introduced = true
+        settings.lastVersion = BuildConfig.VERSION_NAME
+        intro = null
     }
 
     /** The only way to change the setting: off holds at once, also for a running or interrupted recording; on from the next one. */

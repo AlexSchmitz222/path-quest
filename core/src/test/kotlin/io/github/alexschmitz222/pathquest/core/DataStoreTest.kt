@@ -26,6 +26,14 @@ class DataStoreTest : StorageTest() {
         assertEquals(emptyMap(), contents())
     }
 
+    @Test fun `an open recording is seen without reading it`() {
+        assertFalse(store.hasOpenRecording())
+        store.saveOpenRecording(open(null))
+        assertTrue(store.hasOpenRecording())
+        store.deleteOpenRecording()
+        assertFalse(store.hasOpenRecording())
+    }
+
     @Test fun `the order of adding does not show in the file`() {
         val lines = listOf(line(2), line(1), line(0, RoadKind.PATH), Line(RoadKind.STREET, listOf(4778101, 1, 2, 3)))
         lines.forEach { store.addLines("09182", setOf(it)) }

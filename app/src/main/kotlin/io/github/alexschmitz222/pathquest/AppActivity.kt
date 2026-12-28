@@ -35,6 +35,8 @@ class AppActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         // A running recording needs its page; the report waits for the next start.
         if (!app.recording.active) crash = CrashLog.files.unseen()
+        // After the report, if there is one: it reads nothing, see below.
+        if (crash == null) app.decideIntro()
         setContent {
             val settings = app.settings
             // The clock and the other symbols of the system follow the theme of the app, not the one of the system.
@@ -46,11 +48,16 @@ class AppActivity : ComponentActivity() {
             PathQuestTheme(settings.theme, settings.dynamicColors) {
                 val report = crash
                 // Instead of the app, which reads nothing then: that gets out of a crash right at the start too.
-                if (report == null) MainScreen(requested) { requested = null }
-                else CrashScreen(report) {
+                val intro = app.intro
+                if (report != null) CrashScreen(report) {
                     CrashLog.files.markSeen()
                     crash = null
+                    app.decideIntro()
                 }
+                else if (intro != null) Onboarding(intro)
+                // A start asked for by the tile or the shortcut may have waited for the introduction, and a change of the
+                // language there made the activity forget the page.
+                else MainScreen(requested ?: Page.RECORD.takeIf { app.request }) { requested = null }
             }
         }
     }

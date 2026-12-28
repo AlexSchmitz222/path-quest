@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,40 +34,80 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /**
- * The switch of automatic recording with everything Android has to allow for it, asked one after the other, each with a
- * sentence before. A no leaves it off. If something is taken back later, it stays on and says so.
+ * The switch of automatic recording with everything Android has to allow for it. A no leaves it off. If something is taken
+ * back later, it stays on and says so.
  */
-@SuppressLint("InlinedApi") // The permission for notifications is asked for from Android 13 on only.
 @Composable
 fun AutoRecordToggle() {
     val context = LocalContext.current
     val app = context.app
     val sensor = remember { context.hasMotionSensor() }
     var need by remember { mutableStateOf(context.autoNeed()) }
+    val request = rememberAutoRequest { allowed ->
+        need = context.autoNeed()
+        if (allowed) {
+            app.settings.autoRecord = true
+            RecordingService.refresh(context)
+        }
+    }
+
+    // Also after the user changed something in the settings of Android.
+    LifecycleResumeEffect(Unit) {
+        need = context.autoNeed()
+        onPauseOrDispose {}
+    }
+
+    val on = app.settings.autoRecord
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        SettingToggle(
+            R.drawable.ic_record_circle_outline, R.string.auto_record, on,
+            { wanted ->
+                if (wanted) {
+                    request()
+                } else {
+                    app.settings.autoRecord = false
+                    RecordingService.refresh(context)
+                }
+            },
+            short = if (sensor) R.string.auto_record_short else R.string.auto_no_sensor,
+            more = R.string.auto_record_hint, enabled = sensor,
+        )
+        if (on && need != null && need != AutoNeed.SENSOR) {
+            InfoRow(R.drawable.ic_alert_outline, stringResource(R.string.auto_blocked))
+            PillButton(stringResource(R.string.auto_fix), request)
+        }
+    }
+}
+
+/**
+ * Asks for everything automatic recording needs, one after the other, each with a sentence before; the returned function
+ * starts that. [onResult] gets true once all is there and false after a no. Who is sent to the settings of Android gets
+ * no answer and starts again.
+ */
+@SuppressLint("InlinedApi") // The permission for notifications is asked for from Android 13 on only.
+@Composable
+internal fun rememberAutoRequest(onResult: (Boolean) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val app = context.app
+    val result by rememberUpdatedState(onResult)
     // What is being asked for now, with a sentence first.
     var asking by rememberSaveable { mutableStateOf<AutoNeed?>(null) }
     // Android refused without a question of its own: only its settings can help.
     var refused by rememberSaveable { mutableStateOf<AutoNeed?>(null) }
 
     fun proceed() {
-        need = context.autoNeed()
-        asking = need
-        if (need != null) return
-        app.settings.autoRecord = true
-        RecordingService.refresh(context)
+        asking = context.autoNeed()
+        if (asking == null) result(true)
     }
 
     /** After a question: goes on if it was granted. */
     fun answered(asked: AutoNeed, permission: String?) {
-        need = context.autoNeed()
-        if (need != asked) {
+        if (context.autoNeed() != asked) {
             proceed()
-        } else if (permission != null) {
-            val activity = context.activity()
-            // Android no longer asks after a second no.
-            if (activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)) {
-                refused = asked
-            }
+        } else if (permission != null && context.neverAsksAgain(permission)) {
+            refused = asked
+        } else {
+            result(false)
         }
     }
 
@@ -101,40 +142,23 @@ fun AutoRecordToggle() {
         }
     }
 
-    // Also after the user changed something in the settings of Android.
-    LifecycleResumeEffect(Unit) {
-        need = context.autoNeed()
-        onPauseOrDispose {}
-    }
-
-    val on = app.settings.autoRecord
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        SettingToggle(
-            R.drawable.ic_record_circle_outline, R.string.auto_record, on,
-            { wanted ->
-                if (wanted) {
-                    proceed()
-                } else {
-                    app.settings.autoRecord = false
-                    RecordingService.refresh(context)
-                }
-            },
-            short = if (sensor) R.string.auto_record_short else R.string.auto_no_sensor,
-            more = R.string.auto_record_hint, enabled = sensor,
-        )
-        if (on && need != null && need != AutoNeed.SENSOR) {
-            InfoRow(R.drawable.ic_alert_outline, stringResource(R.string.auto_blocked))
-            PillButton(stringResource(R.string.auto_fix), ::proceed)
-        }
-    }
-
     asking?.let { what ->
-        Sentence(what, stringResource(R.string.auto_always_open), stringResource(R.string.cancel), { asking = null }) {
+        fun no() {
+            asking = null
+            result(false)
+        }
+        Sentence(what, stringResource(R.string.auto_always_open), stringResource(R.string.cancel), ::no) {
+            asking = null
             ask(what)
         }
     }
     refused?.let { what ->
-        Sentence(what, stringResource(R.string.open_settings), stringResource(R.string.close), { refused = null }) {
+        fun no() {
+            refused = null
+            result(false)
+        }
+        Sentence(what, stringResource(R.string.open_settings), stringResource(R.string.close), ::no) {
+            refused = null
             val intent = if (what == AutoNeed.NOTIFICATIONS) {
                 notificationSettingsIntent(context)
             } else {
@@ -143,13 +167,14 @@ fun AutoRecordToggle() {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+    return ::proceed
 }
 
 /** Why Android is about to be asked for [what], or why only its settings still help. */
 @Composable
-private fun Sentence(what: AutoNeed, confirm: String, dismiss: String, onClose: () -> Unit, onConfirm: () -> Unit) {
+private fun Sentence(what: AutoNeed, confirm: String, dismiss: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = onDismiss,
         title = {
             Text(stringResource(if (what == AutoNeed.ALWAYS) R.string.auto_always_title else R.string.auto_record))
         },
@@ -162,18 +187,17 @@ private fun Sentence(what: AutoNeed, confirm: String, dismiss: String, onClose: 
             }
             Text(stringResource(text), Modifier.verticalScroll(rememberScrollState()))
         },
-        confirmButton = {
-            TextButton({
-                onClose()
-                onConfirm()
-            }) { Text(confirm) }
-        },
-        dismissButton = { TextButton(onClose) { Text(dismiss) } },
+        confirmButton = { TextButton(onConfirm) { Text(confirm) } },
+        dismissButton = { TextButton(onDismiss) { Text(dismiss) } },
     )
 }
 
 private fun notificationSettingsIntent(context: Context) =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+
+/** After an Android question was answered with no: whether it will not be shown again. */
+internal fun Context.neverAsksAgain(permission: String): Boolean =
+    activity()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, permission) } == true
 
 private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this

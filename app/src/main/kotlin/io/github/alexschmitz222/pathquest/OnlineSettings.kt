@@ -20,17 +20,28 @@ import kotlinx.coroutines.launch
 /** Everything that goes online, each only if the user chooses it. */
 @Composable
 internal fun OnlineSettings() {
-    val settings = LocalContext.current.app.settings
     AutoRoadsToggle()
+    OnlineMapToggle()
+    UpdateToggle()
+    UpdateNow()
+}
+
+@Composable
+internal fun OnlineMapToggle(compact: Boolean = false) {
+    val settings = LocalContext.current.app.settings
     SettingToggle(
         R.drawable.ic_map, R.string.online_maps, settings.onlineMap, { settings.onlineMap = it },
-        R.string.online_maps_short, R.string.online_maps_hint,
+        R.string.online_maps_short, R.string.online_maps_hint, compact = compact,
     )
+}
+
+@Composable
+internal fun UpdateToggle(compact: Boolean = false) {
+    val settings = LocalContext.current.app.settings
     SettingToggle(
         R.drawable.ic_update, R.string.update_check, settings.updateCheck, { settings.updateCheck = it },
-        R.string.update_check_short, R.string.update_check_hint,
+        R.string.update_check_short, R.string.update_check_hint, compact = compact,
     )
-    UpdateNow()
 }
 
 /** The button that asks GitHub now, and what it said. */

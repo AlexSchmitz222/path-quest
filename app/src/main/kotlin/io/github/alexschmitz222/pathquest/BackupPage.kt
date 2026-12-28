@@ -104,7 +104,7 @@ private suspend fun PathQuestApp.export(uri: Uri, tracks: Boolean): Boolean {
 private class Imported(@param:StringRes val text: Int, val gain: Gain? = null)
 
 @Composable
-private fun ImportCard() {
+internal fun ImportCard() {
     val context = LocalContext.current
     val app = context.app
     var busy by remember { mutableStateOf(false) }

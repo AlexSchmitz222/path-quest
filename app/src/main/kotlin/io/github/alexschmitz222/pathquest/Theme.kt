@@ -128,6 +128,16 @@ object Spacing {
     val large = 24.dp
 }
 
+/** The symbols and the dots of the introduction. */
+object IntroSizes {
+    val appIcon = 80.dp
+    val circle = 72.dp
+    val symbol = 36.dp
+    val dot = 8.dp
+    /** How much longer the dot of the open step is. */
+    val dotStretch = 16.dp
+}
+
 /** The lines and areas of the map. Collected roads differ by width too, never by colour alone. */
 object MapSizes {
     val missing = 1.dp

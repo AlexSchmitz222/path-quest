@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -62,10 +63,7 @@ internal fun ChangelogPage(onBack: () -> Unit) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val releases by produceState<List<ChangelogRelease>?>(null, locale) {
-        val name = if (locale.language == "de") "CHANGELOG.de.md" else "CHANGELOG.md"
-        value = withContext(Dispatchers.IO) {
-            Changelog.parse(context.assets.open(name).bufferedReader().use { it.readText() }).filter { it.version != "Unreleased" }
-        }
+        value = withContext(Dispatchers.IO) { context.releases(locale).filter { it.version != "Unreleased" } }
     }
     ListPage(stringResource(R.string.changelog), onBack) {
         val shown = releases ?: return@ListPage
@@ -78,8 +76,14 @@ internal fun ChangelogPage(onBack: () -> Unit) {
     }
 }
 
+/** The changelog that is built into the app, in German or else in English. Reads a file. */
+internal fun Context.releases(locale: Locale): List<ChangelogRelease> {
+    val name = if (locale.language == "de") "CHANGELOG.de.md" else "CHANGELOG.md"
+    return Changelog.parse(assets.open(name).bufferedReader().use { it.readText() })
+}
+
 @Composable
-private fun Release(release: ChangelogRelease, locale: Locale) {
+internal fun Release(release: ChangelogRelease, locale: Locale) {
     TitledCard(stringResource(R.string.version, release.version)) {
         release.date?.let { Text(longDate(it, locale), style = MaterialTheme.typography.bodySmall) }
         for (section in release.sections) {

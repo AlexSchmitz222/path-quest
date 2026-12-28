@@ -228,9 +228,9 @@ class GpxImport(private val app: PathQuestApp) {
     }
 }
 
-/** Choosing GPX files and what came of them. */
+/** Choosing GPX files and what came of them. Not [primary] where the page has a main action of its own. */
 @Composable
-fun GpxImportCard() {
+fun GpxImportCard(primary: Boolean = true) {
     val context = LocalContext.current
     val import = context.app.gpxImport
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
@@ -257,7 +257,7 @@ fun GpxImportCard() {
                 // GPX has no type that every file manager agrees on.
                 else -> PillButton(
                     stringResource(R.string.gpx_choose), { picker.launchSafely(context, arrayOf("*/*")) },
-                    kind = PillKind.Primary, icon = R.drawable.ic_import,
+                    kind = if (primary) PillKind.Primary else PillKind.Tonal, icon = R.drawable.ic_import,
                 )
             }
             import.report?.let { Report(it) }

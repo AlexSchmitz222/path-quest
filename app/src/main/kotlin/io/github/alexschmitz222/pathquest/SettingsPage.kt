@@ -80,6 +80,7 @@ fun SettingsPage(onBack: () -> Unit) {
                         for (entry in top) LinkRow(entry.icon, entry.title) { open = entry }
                         Feedback()
                         LinkRow(SettingsGroup.CRASHES.icon, SettingsGroup.CRASHES.title) { open = SettingsGroup.CRASHES }
+                        Introduction()
                         Resets()
                     }
                     SettingsGroup.LOOK -> LookSettings()
@@ -108,42 +109,65 @@ fun SettingsPage(onBack: () -> Unit) {
 
 @Composable
 private fun LookSettings() {
-    val app = LocalContext.current.app
-    val settings = app.settings
-    val activity = LocalActivity.current
-    val choice = Modifier.fillMaxWidth().padding(vertical = Spacing.small)
+    ThemeChoice()
+    DynamicColorsToggle()
+    if (LocalContext.current.app.settings.game) RankIconToggle()
+    SectionTitle(R.string.language_label)
+    LanguageChoice()
+}
+
+@Composable
+internal fun ThemeChoice() {
+    val settings = LocalContext.current.app.settings
     ChoiceGroup(
         listOf(
             Choice(ThemeMode.SYSTEM, stringResource(R.string.theme_system), R.drawable.ic_theme_light_dark),
             Choice(ThemeMode.LIGHT, stringResource(R.string.theme_light), R.drawable.ic_white_balance_sunny),
             Choice(ThemeMode.DARK, stringResource(R.string.theme_dark), R.drawable.ic_weather_night),
         ),
-        settings.theme, { settings.theme = it }, choice,
+        settings.theme, { settings.theme = it }, Modifier.fillMaxWidth().padding(vertical = Spacing.small),
     )
+}
+
+/** [compact] here and in the switches below: for the introduction, see [SettingToggle]. */
+@Composable
+internal fun DynamicColorsToggle(compact: Boolean = false) {
+    val settings = LocalContext.current.app.settings
     val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     SettingToggle(
         R.drawable.ic_palette_swatch, R.string.dynamic_colors, settings.dynamicColors && supported, { settings.dynamicColors = it },
-        short = if (supported) R.string.dynamic_colors_hint else R.string.dynamic_unsupported, enabled = supported,
+        short = if (supported) R.string.dynamic_colors_hint else R.string.dynamic_unsupported, enabled = supported, compact = compact,
     )
-    if (settings.game) SettingToggle(
+}
+
+@Composable
+internal fun RankIconToggle(compact: Boolean = false) {
+    val app = LocalContext.current.app
+    val settings = app.settings
+    SettingToggle(
         R.drawable.ic_medal_outline, R.string.rank_icon, settings.rankIcon, { settings.rankIcon = it; app.showRankIcon() },
-        R.string.rank_icon_short, R.string.rank_icon_hint,
+        R.string.rank_icon_short, R.string.rank_icon_hint, compact = compact,
     )
-    SectionTitle(R.string.language_label)
+}
+
+/** Changes the language of the app at once: the activity starts anew. */
+@Composable
+internal fun LanguageChoice() {
+    val settings = LocalContext.current.app.settings
+    val activity = LocalActivity.current
     ChoiceGroup(
         listOf(
             Choice(null, stringResource(R.string.language_system)),
             Choice("de", stringResource(R.string.language_de)),
             Choice("en", stringResource(R.string.language_en)),
         ),
-        settings.language, { settings.language = it; activity?.recreate() }, choice,
+        settings.language, { settings.language = it; activity?.recreate() }, Modifier.fillMaxWidth().padding(vertical = Spacing.small),
     )
 }
 
 @Composable
 private fun CollectingSettings() {
-    val app = LocalContext.current.app
-    val settings = app.settings
+    val settings = LocalContext.current.app.settings
     NextRecordingHint()
     SectionTitle(R.string.kinds_title)
     KindToggles()
@@ -151,12 +175,23 @@ private fun CollectingSettings() {
         R.drawable.ic_shield_check_outline, R.string.hardcore, settings.hardcore, { settings.hardcore = it },
         R.string.hardcore_short, R.string.hardcore_hint,
     )
+    GameToggles()
+}
+
+/** Gamification and, only with it, the day streak. */
+@Composable
+internal fun GameToggles(compact: Boolean = false) {
+    val app = LocalContext.current.app
+    val settings = app.settings
     SettingToggle(
         R.drawable.ic_gamepad_variant_outline, R.string.gamification, settings.game, { settings.game = it; app.showRankIcon() },
-        R.string.gamification_short, R.string.gamification_hint,
+        R.string.gamification_short, R.string.gamification_hint, compact = compact,
     )
     Reveal(settings.game) {
-        SettingToggle(R.drawable.ic_fire, R.string.day_streak, settings.streak, { settings.streak = it }, R.string.day_streak_short, R.string.day_streak_hint)
+        SettingToggle(
+            R.drawable.ic_fire, R.string.day_streak, settings.streak, { settings.streak = it },
+            R.string.day_streak_short, R.string.day_streak_hint, compact = compact,
+        )
     }
 }
 
@@ -171,7 +206,7 @@ private class CollectedKind(val kind: RoadKind, val meters: Double)
 
 /** One switch per kind of road; the last one stays on. */
 @Composable
-private fun KindToggles() {
+internal fun KindToggles(compact: Boolean = false) {
     val app = LocalContext.current.app
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf<CollectedKind?>(null) }
@@ -191,7 +226,7 @@ private fun KindToggles() {
                 }
             },
             short = if (last) R.string.kinds_one else kindShort(kind),
-            more = R.string.kind_rail_hint.takeIf { kind == RoadKind.RAIL }, enabled = !last,
+            more = R.string.kind_rail_hint.takeIf { kind == RoadKind.RAIL }, enabled = !last, compact = compact,
         )
     }
     asking?.let { collected ->
@@ -275,6 +310,13 @@ private fun Feedback() {
             colors = rowColors(),
         )
     }
+}
+
+@Composable
+private fun Introduction() {
+    val app = LocalContext.current.app
+    SectionTitle(R.string.introduction)
+    PillButton(stringResource(R.string.repeat_welcome), app::showIntroAgain, icon = R.drawable.ic_refresh)
 }
 
 /** Back to the default settings, or to an app as just installed. */

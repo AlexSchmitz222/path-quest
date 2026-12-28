@@ -96,6 +96,9 @@ class DataStore(private val dir: File) {
         1 + used.max()
     }
 
+    /** Whether a recording is open. Only looks for the file, so it may be asked on the main thread. */
+    fun hasOpenRecording(): Boolean = File(dir, RECORDING).exists()
+
     /** The running or interrupted recording, null without one. */
     fun openRecording(): OpenRecording? = synchronized(lock) { read(RECORDING, UserDataJson::readOpenRecording) }
 

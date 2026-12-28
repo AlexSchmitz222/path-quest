@@ -48,6 +48,9 @@ class AppSettings(private val prefs: SharedPreferences) {
     var updateCheck: Boolean by flag("update_check")
     var introduced: Boolean by flag("introduced", reset = false)
 
+    /** The version that was last on the screen: after an update the introduction shows what is new since then. */
+    var lastVersion: String? by stored("last_version", null, { it.ifEmpty { null } }, { it.orEmpty() }, reset = false)
+
     /** Load road data by itself when waiting points need it. */
     var autoRoads: Boolean by flag("auto_roads")
 
