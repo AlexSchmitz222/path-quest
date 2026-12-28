@@ -200,6 +200,23 @@ class DataStore(private val dir: File) {
         if (unreadable().any { it.file == file }) delete(file)
     }
 
+    /**
+     * Renames a damaged file of the collection to `<name>.damaged`, replacing an older one, so that the app goes on without it
+     * and nothing is deleted. Only for [STATE], [PENDING], [RECORDING] and the files of the districts; anything else does nothing.
+     */
+    fun setAside(file: String): Unit = synchronized(lock) {
+        val region = file.removePrefix("$REGIONS/").removeSuffix(SUFFIX).takeIf { "$REGIONS/$it$SUFFIX" == file }
+            ?.takeIf(UserDataJson.REGION_ID::matches)
+        if (region == null && file !in listOf(STATE, PENDING, RECORDING)) return
+        writing(file) {
+            val damaged = File(dir, file)
+            if (damaged.exists()) {
+                Files.move(damaged.toPath(), File(dir, "$file$SET_ASIDE").toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+            }
+        }
+        region?.let(regionWritten)
+    }
+
     fun saveTrack(track: Track): Unit = synchronized(lock) {
         readTrack(track.id)
         write(trackFile(track.id), UserDataJson.track(track))
@@ -370,6 +387,7 @@ class DataStore(private val dir: File) {
         const val WAITING = "waiting"
         const val TRACKS = "tracks"
         const val SUFFIX = ".json"
+        const val SET_ASIDE = ".damaged"
         const val TEMPORARY_PREFIX = "write-"
         const val TEMPORARY_SUFFIX = ".tmp"
         const val PENDING_MILLIS = 24 * 60 * 60 * 1000L

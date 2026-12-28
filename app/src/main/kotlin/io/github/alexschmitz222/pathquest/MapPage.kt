@@ -159,6 +159,7 @@ fun MapPage(open: (Page) -> Unit) {
     val road = tappedRoad
     val district = tappedDistrict
     val unloaded = roads.withoutRoads?.takeIf { it.id != dismissed }
+    val update = app.availableUpdate
     val card: (@Composable () -> Unit)? = when {
         road != null -> { { RoadCard(road, { remove(road) }) { tappedRoad = null } } }
         district != null -> { {
@@ -171,14 +172,17 @@ fun MapPage(open: (Page) -> Unit) {
             ) { tappedDistrict = null }
         } }
         unloaded != null -> { { NoRoadsCard(unloaded) { dismissed = unloaded.id } } }
+        update != null -> { { UpdateCard(update) { app.availableUpdate = null } } }
         else -> null
     }
     BackHandler(card != null) {
         if (road != null || district != null) {
             tappedRoad = null
             tappedDistrict = null
+        } else if (unloaded != null) {
+            dismissed = unloaded.id
         } else {
-            dismissed = unloaded?.id
+            app.availableUpdate = null
         }
     }
     // Kept, so that the card can fold away after what it showed is gone.

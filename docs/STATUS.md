@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **12b** (`docs/steps/12b-share-widget.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b, 13, 13b und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
+**Als Nächstes:** Paket **13b** (`docs/steps/13b-crash-reports.md`), neue Sitzung. In 14 kommt das große Review mit **Opus**; 12b (erledigt), 13, 13b und 13c tragen dafür ihre Abweichungen, offenen und ungeprüften Punkte in `docs/steps/14-review.md` ein.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -29,9 +29,9 @@
 | 11c | Automatisch aufnehmen: Dienst, Rechte, Schalter (Effort high) | fertig |
 | – | Review von 11c mit **Opus**: Dienst, Rechte, Datenschutz, Akku, offene Punkte aus 11b; Ergebnis in den Abschnitten unten | fertig |
 | 12 | Seite „Fortschritt“, Gebiete, Plakettenheft, Rang | fertig |
-| 12b | Bild teilen, Widget | **als Nächstes** |
-| 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | offen |
-| 13b | Absturzberichte | offen |
+| 12b | Bild teilen, Widget | fertig |
+| 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | fertig |
+| 13b | Absturzberichte | **als Nächstes** |
 | 13c | Einführung, „Neu in dieser Version“ | offen |
 | 14 | Abschlussprüfung, davor das große Review von 12 bis 13c mit **Opus**, Effort xhigh (`docs/steps/14-review.md`) | offen |
 
@@ -96,7 +96,14 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Serie aus:** ihre Plaketten fehlen auch in Dialog, Zusammenfassung und Konfetti; vergeben werden sie trotzdem.
 - **Design-Galerie:** neuer Knopf „Hardcore“, bis die Einstellungen ihn haben.
 
+## Einstellungen: was gilt (13)
+- **Neue Einstellung:** Jede `stored`-Eigenschaft wird von `reset()` erfasst; wer bleiben soll, bekommt `reset = false`.
+- **Genauigkeit** merkt sich `RecordingService` beim Start der Aufnahme.
+- **Beschädigte Datei:** `DamagedDialog` in `MainScreen`; „Beiseitelegen“ benennt in `<Name>.damaged` um, gelöscht wird nichts.
+- **Update-Prüfung:** einmal je Prozess im ersten `opened()`, nur wenn eingeschaltet.
+
 ## Noch nicht geprüft
+- Einstellungen, Backup, Lizenzen, Neuigkeiten (13): siehe `docs/steps/14-review.md`, Punkte 44 und 45.
 - Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: der Dialog, während eine Aufnahme läuft
   oder auf der Rang-Seite ein Rang ankommt (er soll warten); die Serien-Karte (nur ein Aktivtag); ein fertiges Gebiet und Hardcore;
   Gemeinden ohne Index; Sortierung mit Umlauten am Anfang.

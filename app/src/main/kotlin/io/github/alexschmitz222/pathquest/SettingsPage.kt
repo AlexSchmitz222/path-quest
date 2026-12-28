@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
+import android.app.ActivityManager
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
@@ -8,35 +10,52 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import io.github.alexschmitz222.pathquest.core.Gain
+import io.github.alexschmitz222.pathquest.core.Measures
+import io.github.alexschmitz222.pathquest.core.RoadKind
+import kotlinx.coroutines.launch
 
 /**
  * The pages of the settings in the order of the list, with the groups, names and texts of Plate Quest. A page with a [parent] is
- * opened from there instead of from the list. Package 13 adds recording and online and the other pages below [ABOUT].
+ * opened from there instead of from the list.
  */
 private enum class SettingsGroup(@param:StringRes val title: Int, @param:DrawableRes val icon: Int, val parent: SettingsGroup? = null) {
     LOOK(R.string.settings_look, R.drawable.ic_palette),
     COLLECTING(R.string.settings_collecting, R.drawable.ic_flag_outline),
+    RECORDING(R.string.settings_recording, R.drawable.ic_record_circle_outline),
+    ONLINE(R.string.settings_online, R.drawable.ic_map),
     EFFECTS(R.string.settings_effects, R.drawable.ic_bell_outline),
     ABOUT(R.string.settings_about, R.drawable.ic_information_outline),
+    BACKUP(R.string.import_export, R.drawable.ic_export, ABOUT),
+    LICENCES(R.string.licences, R.drawable.ic_scale_balance, ABOUT),
+    CHANGELOG(R.string.changelog, R.drawable.ic_history, ABOUT),
     GALLERY(R.string.design_gallery, R.drawable.ic_palette_swatch, ABOUT),
 }
 
@@ -46,17 +65,34 @@ fun SettingsPage(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<SettingsGroup?>(null) }
     BackHandler(open != null) { open = open?.parent }
     AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "settings") { group ->
-        SubPage(stringResource(group?.title ?: R.string.page_settings), { if (group == null) onBack() else open = group.parent }) {
+        val back = { if (group == null) onBack() else open = group.parent }
+        // A list of its own, so it cannot stand in the scrolling page of the others.
+        if (group == SettingsGroup.CHANGELOG) ChangelogPage(back)
+        else SubPage(stringResource(group?.title ?: R.string.page_settings), back) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 when (group) {
-                    null -> for (entry in SettingsGroup.entries.filter { it.parent == null }) LinkRow(entry.icon, entry.title) { open = entry }
+                    null -> {
+                        for (entry in SettingsGroup.entries.filter { it.parent == null }) LinkRow(entry.icon, entry.title) { open = entry }
+                        Feedback()
+                        Resets()
+                    }
                     SettingsGroup.LOOK -> LookSettings()
                     SettingsGroup.COLLECTING -> CollectingSettings()
+                    SettingsGroup.RECORDING -> RecordingSettings()
+                    SettingsGroup.ONLINE -> OnlineSettings()
                     SettingsGroup.EFFECTS -> EffectSettings()
                     SettingsGroup.ABOUT -> {
-                        if (BuildConfig.DEBUG) LinkRow(SettingsGroup.GALLERY.icon, SettingsGroup.GALLERY.title) { open = SettingsGroup.GALLERY }
+                        val children = SettingsGroup.entries.filter { it.parent == SettingsGroup.ABOUT }
+                        for (entry in children.filter { it != SettingsGroup.GALLERY || BuildConfig.DEBUG }) {
+                            LinkRow(entry.icon, entry.title) { open = entry }
+                        }
+                        val context = LocalContext.current
+                        LinkRow(R.drawable.ic_open_in_new, R.string.github_link) { context.openLink(UpdateCheck.REPO) }
                         AppVersion()
                     }
+                    SettingsGroup.BACKUP -> BackupSettings()
+                    SettingsGroup.LICENCES -> Licences()
+                    SettingsGroup.CHANGELOG -> Unit
                     SettingsGroup.GALLERY -> DesignGallery()
                 }
             }
@@ -102,6 +138,13 @@ private fun LookSettings() {
 private fun CollectingSettings() {
     val app = LocalContext.current.app
     val settings = app.settings
+    NextRecordingHint()
+    SectionTitle(R.string.kinds_title)
+    KindToggles()
+    SettingToggle(
+        R.drawable.ic_shield_check_outline, R.string.hardcore, settings.hardcore, { settings.hardcore = it },
+        R.string.hardcore_short, R.string.hardcore_hint,
+    )
     SettingToggle(
         R.drawable.ic_gamepad_variant_outline, R.string.gamification, settings.game, { settings.game = it; app.showRankIcon() },
         R.string.gamification_short, R.string.gamification_hint,
@@ -109,6 +152,187 @@ private fun CollectingSettings() {
     Reveal(settings.game) {
         SettingToggle(R.drawable.ic_fire, R.string.day_streak, settings.streak, { settings.streak = it }, R.string.day_streak_short, R.string.day_streak_hint)
     }
+}
+
+/** Shown above what a running recording does not follow any more. */
+@Composable
+internal fun NextRecordingHint() {
+    if (LocalContext.current.app.recording.active) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.next_recording))
+}
+
+/** A kind that is to be switched off, with how much of it was collected. */
+private class CollectedKind(val kind: RoadKind, val meters: Double)
+
+/** One switch per kind of road; the last one stays on. */
+@Composable
+private fun KindToggles() {
+    val app = LocalContext.current.app
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf<CollectedKind?>(null) }
+    val chosen = app.settings.kinds
+    for (kind in RoadKind.entries) {
+        val last = chosen == setOf(kind)
+        SettingToggle(
+            kindIcon(kind), kindName(kind), kind in chosen,
+            { wanted ->
+                if (wanted) {
+                    app.chooseKinds(app.settings.kinds + kind)
+                } else {
+                    scope.launch {
+                        val meters = app.read(null) { app.collectedMeters(kind) } ?: return@launch
+                        if (meters > 0) asking = CollectedKind(kind, meters) else app.chooseKinds(app.settings.kinds - kind)
+                    }
+                }
+            },
+            short = if (last) R.string.kinds_one else kindShort(kind),
+            more = R.string.kind_rail_hint.takeIf { kind == RoadKind.RAIL }, enabled = !last,
+        )
+    }
+    asking?.let { collected ->
+        val kind = collected.kind
+        fun off(delete: Boolean) {
+            asking = null
+            app.chooseKinds(app.settings.kinds - kind, delete = kind.takeIf { delete })
+        }
+        val length = Measures.length(collected.meters, LocalConfiguration.current.locales[0])
+        KeepOrDeleteDialog(
+            R.string.kind_off_title, stringResource(R.string.kind_off_text, stringResource(kindName(kind)), length),
+            onKeep = { off(delete = false) }, onDelete = { off(delete = true) }, onCancel = { asking = null },
+        )
+    }
+}
+
+/** Reads files; [kind] must still be chosen. */
+private fun PathQuestApp.collectedMeters(kind: RoadKind): Double =
+    book.regions().sumOf { region -> book.lines(region).all.filter { it.kind == kind }.sumOf { it.meters() } }
+
+/** Collects [kinds] from now on and, if asked, deletes what was collected of [delete]. */
+private fun PathQuestApp.chooseKinds(kinds: Set<RoadKind>, delete: RoadKind? = null) {
+    if (kinds.isEmpty()) return
+    settings.kinds = kinds
+    scope.launch {
+        celebrate(
+            read(Gain()) {
+                delete?.let(book::removeKind)
+                book.settle()
+            },
+        )
+    }
+}
+
+@DrawableRes
+private fun kindIcon(kind: RoadKind): Int = when (kind) {
+    RoadKind.STREET -> R.drawable.ic_road_variant
+    RoadKind.TRACK -> R.drawable.ic_vector_line
+    RoadKind.PATH -> R.drawable.ic_walk
+    RoadKind.RAIL -> R.drawable.ic_train
+}
+
+@StringRes
+private fun kindShort(kind: RoadKind): Int = when (kind) {
+    RoadKind.STREET -> R.string.kind_street_short
+    RoadKind.TRACK -> R.string.kind_track_short
+    RoadKind.PATH -> R.string.kind_path_short
+    RoadKind.RAIL -> R.string.kind_rail_short
+}
+
+/** Switching off something that has stored data: keep it, delete it, or leave the switch on. */
+@Composable
+internal fun KeepOrDeleteDialog(@StringRes title: Int, text: String, onKeep: () -> Unit, onDelete: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(title)) },
+        text = { Text(text, Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = {
+            TextButton(onDelete) { Text(stringResource(R.string.delete)) }
+            TextButton(onKeep) { Text(stringResource(R.string.keep)) }
+        },
+        dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** A report starts on GitHub with the versions and the device filled in; the user sends it, or not. */
+@Composable
+private fun Feedback() {
+    val context = LocalContext.current
+    SectionTitle(R.string.feedback_section)
+    FilledRow(
+        Modifier.clickable {
+            val device = "Path Quest ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
+            context.openLink("${UpdateCheck.NEW_ISSUE}?body=${Uri.encode(device)}")
+        },
+    ) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.report_problem)) },
+            supportingContent = { Text(stringResource(R.string.report_problem_short)) },
+            leadingContent = { SymbolIcon(R.drawable.ic_bug_outline, null) },
+            colors = rowColors(),
+        )
+    }
+}
+
+/** Back to the default settings, or to an app as just installed. */
+@Composable
+private fun Resets() {
+    val app = LocalContext.current.app
+    val activity = LocalActivity.current
+    var settingsAsked by rememberSaveable { mutableStateOf(false) }
+    var appAsked by rememberSaveable { mutableStateOf(false) }
+    SectionTitle(R.string.reset_section)
+    PillButton(stringResource(R.string.reset_settings), { settingsAsked = true }, icon = R.drawable.ic_cog_refresh_outline)
+    val recording = app.recording.active
+    PillButton(
+        stringResource(R.string.reset_app), { appAsked = true }, kind = PillKind.Danger, icon = R.drawable.ic_delete_outline,
+        enabled = !recording,
+    )
+    if (recording) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.reset_blocked))
+    if (settingsAsked) ConfirmDialog(
+        R.string.reset_settings_title, R.string.reset_settings_text, R.string.reset_settings_confirm, { settingsAsked = false },
+    ) {
+        val language = app.settings.language
+        app.resetSettings()
+        if (app.settings.language != language) activity?.recreate()
+    }
+    if (appAsked) ConfirmDialog(R.string.reset_title, R.string.reset_text, R.string.reset_confirm, { appAsked = false }) {
+        // An automatic recording may have started while the question was open.
+        if (!app.recording.active) app.resetAll()
+    }
+}
+
+private fun PathQuestApp.resetSettings() {
+    settings.reset()
+    saveTracks(false)
+    showRankIcon()
+    // Ends the standby of automatic recording.
+    RecordingService.refresh(this)
+    chooseKinds(settings.kinds)
+}
+
+/** Android deletes all data and permissions and closes the app. */
+private fun PathQuestApp.resetAll() {
+    // These two live outside the data of the app and would stay.
+    LauncherIcon.apply(this, null)
+    settings.widgetLines = ""
+    RankWidget.redraw(this)
+    getSystemService(ActivityManager::class.java).clearApplicationUserData()
+}
+
+@Composable
+private fun ConfirmDialog(
+    @StringRes title: Int, @StringRes text: Int, @StringRes confirm: Int, onClose: () -> Unit, onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = {
+            TextButton({
+                onClose()
+                onConfirm()
+            }) { Text(stringResource(confirm)) }
+        },
+        dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** What belongs to the game is shown only with it, and [CelebrationLayer] stays quiet without it too. */

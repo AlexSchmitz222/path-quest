@@ -375,4 +375,30 @@ class RoadBookTest : StorageTest() {
         const val A = "09182"
         const val B = "09184"
     }
+
+    @Test fun `an export keeps the pending recording and leaves tracks out when asked`() {
+        publishAndLoad()
+        store.saveTrack(track())
+        record(street)
+        val text = book.export(includeTracks = false)
+        assertNull(store.pending())
+        val target = DataStore(folder())
+        DataBundle.import(target, text)
+        assertEquals(street, target.region(A).lines)
+        assertEquals(1, target.state().totals.recordings)
+        assertEquals(emptyList(), target.tracks())
+    }
+
+    @Test fun `an export imported into an empty folder has the same numbers, into the same one brings nothing`() {
+        publishAndLoad()
+        record(street)
+        val text = book.export(includeTracks = true)
+        assertTrue(book.import(text).empty)
+        val target = DataStore(folder())
+        val other = RoadBook(target, districts, library, { kinds }, { false }) {}
+        other.import(text)
+        assertEquals(book.overview().totals, other.overview().totals)
+        assertEquals(book.overview().stickers, other.overview().stickers)
+        assertEquals(book.overview().meters, other.overview().meters)
+    }
 }

@@ -61,3 +61,12 @@ All notable changes to this project are documented here. The format follows
 - Page "Progress": collected kilometres, rank with the way to the next one, recordings, distance, active days, streak and the
   next goal. Areas with the share per state, district and municipality, the sticker book and the rank with its growing map.
 - A dialog that names new stickers, a new rank and completed districts; after a recording the stickers are listed by name.
+- Share your progress as a picture: kilometres, rank, countries and stickers, without a map or any place.
+- A widget for the home screen with your rank, the collected kilometres and what is missing for the next rank; where there
+  is room also a bar for it and your next goal.
+- Settings to choose what you collect (four kinds of roads, hardcore mode), how recordings are made (means of travel,
+  accuracy, automatic recording, saving tracks) and what goes online (road data, online map, update check).
+- Page "Import & export": your collection as a backup file, merged again without counting anything twice, and GPX import.
+- Pages "Licences" and "What's new", a link to report a problem, and resetting the settings or the whole app.
+- A notice on the map when a newer version exists, only if you turned the update check on.
+- A damaged file of the collection is named and can be set aside instead of staying in the way.

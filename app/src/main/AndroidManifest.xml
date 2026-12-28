@@ -41,6 +41,14 @@
             </intent-filter>
         </receiver>
 
+        <!-- The widget of the home screen; only the system reaches it. -->
+        <receiver android:name=".RankWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+
         <!-- In the quick settings; it only opens the app. Exported for the system alone, which holds the permission. -->
         <service
             android:name=".RecordingTile"
@@ -112,7 +120,7 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
 
-        <!-- Hands a shared track to the app the user picks, and nothing else. -->
+        <!-- Hands a shared track or picture to the app the user picks, and nothing else. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

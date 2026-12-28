@@ -40,3 +40,13 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   Ziel. Dazu Gebiete mit dem Anteil je Land, Kreis und Gemeinde, das Plakettenheft und der Rang mit seiner wachsenden Karte.
 - Ein Dialog nennt neue Plaketten, einen neuen Rang und abgeschlossene Kreise; nach einer Aufnahme stehen die Plaketten mit
   Namen da.
+- Deinen Fortschritt als Bild teilen: Kilometer, Rang, Länder und Plaketten, ohne Karte und ohne Orte.
+- Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt; wo Platz ist, auch
+  mit einem Balken dafür und dem nächsten Ziel.
+- Einstellungen dafür, was du sammelst (vier Wegarten, Hardcore-Modus), wie aufgenommen wird (Fortbewegungsart,
+  Genauigkeit, automatisch aufnehmen, Strecken speichern) und was ins Internet geht (Wegedaten, Online-Karte, Updates).
+- Seite „Import & Export“: die Sammlung als Backup-Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt, und
+  GPX importieren.
+- Seiten „Lizenzen“ und „Neuigkeiten“, ein Link zum Melden von Problemen und Zurücksetzen der Einstellungen oder der App.
+- Ein Hinweis auf der Karte, wenn es eine neuere Version gibt, nur mit eingeschalteter Update-Suche.
+- Ist eine Datei der Sammlung beschädigt, lässt sie sich beiseitelegen, statt im Weg zu stehen.

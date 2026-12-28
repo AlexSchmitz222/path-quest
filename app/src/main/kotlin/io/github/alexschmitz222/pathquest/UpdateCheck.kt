@@ -14,6 +14,7 @@ import java.net.URL
 object UpdateCheck {
     const val REPO = "https://github.com/AlexSchmitz222/path-quest"
     const val RELEASES_PAGE = "https://github.com/AlexSchmitz222/path-quest/releases/latest"
+    const val NEW_ISSUE = "$REPO/issues/new"
     private const val API = "https://api.github.com/repos/AlexSchmitz222/path-quest/releases/latest"
 
     /** Blocks: call it off the main thread. The tag of the newest release (for example "v0.2.0"), or null when it could not be read. */

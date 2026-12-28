@@ -28,6 +28,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
+import io.github.alexschmitz222.pathquest.core.Accuracy
 import io.github.alexschmitz222.pathquest.core.AutoStart
 import io.github.alexschmitz222.pathquest.core.Batching
 import io.github.alexschmitz222.pathquest.core.Movement
@@ -101,6 +102,8 @@ class RecordingService : Service() {
     // From here to [motion] only [worker] reads and writes; a start of a recording sets what its first notification shows.
     private var session: RecordingSession? = null
     private var movement = Movement.CAR
+    /** As it was when the recording started. */
+    private var accuracy = Accuracy.DEFAULT
     private var auto = AutoStart()
 
     /** One clock that never jumps: [startMillis] plus the time since [startElapsed]. */
@@ -353,6 +356,8 @@ class RecordingService : Service() {
         val app = app
         // Ends a search. An automatic recording keeps its clock: the points found are on it.
         release()
+        // A change in the settings holds from the next recording on.
+        accuracy = app.settings.accuracy
         var failed = true
         val opened = guarded {
             val zone = ZoneId.systemDefault()
@@ -576,7 +581,7 @@ class RecordingService : Service() {
             app.settings.accuracy.seconds(Movement.WALK).takeIf { auto.phase == StandbyPhase.PROBING }
         } else {
             when (phase) {
-                RecordingPhase.RUNNING -> app.settings.accuracy.seconds(movement)
+                RecordingPhase.RUNNING -> accuracy.seconds(movement)
                 RecordingPhase.RESTING -> RESTING_SECONDS
                 RecordingPhase.PAUSED, RecordingPhase.ENDED -> null
             }

@@ -87,6 +87,12 @@ class StickersTest {
         assertNull(Stickers.of("x"))
     }
 
+    @Test fun `the highest earned sticker of each family, in the order of the families`() {
+        val ids = setOf("night-1", "distance-10", "distance-100", "recordings-1", "streak-3", "gone-5")
+        assertEquals(listOf("recordings-1", "distance-100", "streak-3", "night-1"), Stickers.highest(ids).map { it.id })
+        assertEquals(emptyList(), Stickers.highest(emptySet()))
+    }
+
     @Test fun `stored ids stay`() {
         assertEquals(
             listOf(

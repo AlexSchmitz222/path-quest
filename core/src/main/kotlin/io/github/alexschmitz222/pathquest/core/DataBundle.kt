@@ -6,7 +6,9 @@ import kotlin.math.max
 /** All collected data in one text, to move it to another device. Waiting points are not part of it. */
 object DataBundle {
     private const val FORMAT = "path-quest-data"
-    private const val NAME = "export"
+
+    /** The [StorageException.file] of a problem with the imported text, and not with a stored file. */
+    const val NAME = "export"
 
     /** Keeps a pending recording first, so that the last one is not missing. */
     fun export(store: DataStore, includeTracks: Boolean): String = synchronized(store.lock) {

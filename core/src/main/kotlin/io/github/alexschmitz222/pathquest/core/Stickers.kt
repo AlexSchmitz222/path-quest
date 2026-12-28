@@ -47,6 +47,10 @@ object Stickers {
         return earned + all.filter { values.getValue(it.family) >= it.step - EPSILON }.map { it.id }
     }
 
+    /** The highest earned sticker of each family, in the order of the families. */
+    fun highest(earned: Set<String>): List<Sticker> = StickerFamily.entries
+        .mapNotNull { family -> family.steps.map { Sticker(family, it) }.lastOrNull { it.id in earned } }
+
     /** The open sticker that is closest to being reached, and how far it is (0 to 1). Null if nothing was started. */
     fun next(
         totals: Totals, municipalities: List<AreaProgress>, earned: Set<String>, without: Set<StickerFamily> = emptySet(),

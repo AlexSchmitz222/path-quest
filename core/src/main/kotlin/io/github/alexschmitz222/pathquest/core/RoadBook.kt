@@ -205,6 +205,13 @@ class RoadBook(
         if (data.lines.isNotEmpty()) change { save(data, count(data, after, before)) }
     }
 
+    /** [DataBundle.export] after [keep], so that the last recording is counted in it. What it brought is not told. */
+    @Synchronized
+    fun export(includeTracks: Boolean): String {
+        keep()
+        return DataBundle.export(store, includeTracks)
+    }
+
     /** [DataBundle.import]; same exceptions. */
     @Synchronized
     fun import(text: String): Gain = change {

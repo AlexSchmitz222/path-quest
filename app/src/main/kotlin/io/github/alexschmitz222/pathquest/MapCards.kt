@@ -149,3 +149,13 @@ fun RoadCard(road: TappedRoad, onRemove: () -> Unit, onClose: () -> Unit) {
 fun NoRoadsCard(district: District, onClose: () -> Unit) {
     MapCard(stringResource(R.string.map_no_roads, districtName(district)), onClose) { LoadRoads(district.id) }
 }
+
+/** A newer release exists; nothing is downloaded, the button opens its page. */
+@Composable
+fun UpdateCard(version: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    MapCard(stringResource(R.string.update_available, version), onClose) {
+        PillButton(stringResource(R.string.update_open), { context.openLink(UpdateCheck.RELEASES_PAGE) }, icon = R.drawable.ic_open_in_new)
+        PillButton(stringResource(R.string.update_dismiss), onClose)
+    }
+}

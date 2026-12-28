@@ -106,5 +106,9 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
         CelebrationLayer()
     }
     ReachedDialog()
-    app.storageFailed?.let { StorageDialog(it) { app.storageFailed = null } }
+    val failed = app.storageFailed
+    val damaged = app.damaged
+    // One dialog at a time.
+    if (failed != null) StorageDialog(failed) { app.storageFailed = null }
+    else if (damaged != null) DamagedDialog(damaged, app::setDamagedAside) { app.damaged = null }
 }

@@ -4,8 +4,10 @@ package io.github.alexschmitz222.pathquest
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.IOException
 
 /** The only folder another app may read, one file at a time (res/xml/file_paths.xml). */
 private fun Context.sharedFolder() = File(cacheDir, "share")
@@ -16,10 +18,17 @@ fun Context.clearShared() {
 }
 
 /** Writes [text] to a file and returns what hands it to another app. Throws an IOException if it cannot be written. */
-fun Context.shareIntent(name: String, type: String, text: String): Intent {
+fun Context.shareIntent(name: String, type: String, text: String): Intent = shareFile(name, type) { it.writeText(text) }
+
+/** Like the one for a text, for [picture] as a PNG. */
+fun Context.shareIntent(name: String, picture: Bitmap): Intent = shareFile(name, "image/png") { file ->
+    file.outputStream().use { if (!picture.compress(Bitmap.CompressFormat.PNG, 100, it)) throw IOException("picture not written") }
+}
+
+private fun Context.shareFile(name: String, type: String, write: (File) -> Unit): Intent {
     clearShared()
     val file = File(sharedFolder().apply { mkdirs() }, name)
-    file.writeText(text)
+    write(file)
     val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
     return Intent(Intent.ACTION_SEND)
         .setType(type)

@@ -10,4 +10,9 @@ class AreaKeysTest {
         assertEquals(listOf("09182", "09182", "AT-70416"), keys.map(AreaKeys::district))
         assertEquals(listOf("09", "09", "AT-70416"), keys.map(AreaKeys::state))
     }
+
+    @Test fun `country of an area`() {
+        assertEquals(listOf("DE", "DE", "AT"), listOf("09182132", "09", "AT-70416").map(AreaKeys::country))
+        assertEquals(listOf("", "", "", ""), listOf("", "x y", "at-1", "AUT-1").map(AreaKeys::country))
+    }
 }

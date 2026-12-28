@@ -28,3 +28,25 @@ fun StorageDialog(error: StorageException, onClose: () -> Unit) {
         confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
     )
 }
+
+/** A stored file is damaged or newer. A damaged one can be set aside, nothing is deleted. Its name would tell the district. */
+@Composable
+fun DamagedDialog(error: StorageException, onSetAside: () -> Unit, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.storage_title)) },
+        text = {
+            Text(
+                stringResource(if (error.newer) R.string.storage_newer else R.string.storage_damaged),
+                Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            if (error.newer) TextButton(onClose) { Text(stringResource(R.string.close)) }
+            else TextButton(onSetAside) { Text(stringResource(R.string.storage_aside)) }
+        },
+        dismissButton = if (error.newer) null else {
+            { TextButton(onClose) { Text(stringResource(R.string.close)) } }
+        },
+    )
+}

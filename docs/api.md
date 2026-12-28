@@ -132,6 +132,7 @@ object Stickers {
     val all: List<Sticker>;  fun of(id: String): Sticker?
     fun value(family, totals: Totals, municipalities: List<AreaProgress>): Double   // municipalities: one entry each, not areas
     fun earned(totals, municipalities, earned: Set<String>): Set<String>
+    fun highest(earned: Set<String>): List<Sticker>   // the best earned one of each family
     fun next(totals, municipalities, earned: Set<String>, without: Set<StickerFamily> = emptySet()): Pair<Sticker, Double>?   // closest open one, 0..1
 }
 object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; fun share(collectedMeters: Double): Float; fun missingMeters(collectedMeters: Double): Double? }
@@ -155,6 +156,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun addLines(region, lines: Set<Line>);  fun removeLines(region, lines: Set<Line>);  fun removeKind(kind)
     fun addPending(lines: Map<String, Set<Line>>)   // does nothing without a pending recording
     fun unreadable(): List<Unreadable>;  fun removeUnreadable(file)   // tracks() and waiting() leave these out
+    fun setAside(file: String)   // damaged state, pending, recording or district file -> "<file>.damaged"; other names: nothing
     fun replaceRegion(data);  fun setDone(region, done: Map<String, AreaSum>);  fun addStickers(ids: Set<String>)
     fun nextRecording(): Long;  fun pending(): Pending?;  fun setPending(pending);  fun keepPending();  fun discardPending()
     fun openRecording(): OpenRecording?;  fun saveOpenRecording(open);  fun deleteOpenRecording();  fun dropOpenTrack()
@@ -163,7 +165,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun trackIds(): List<String>;  fun track(id: String): Track?   // one at a time, so that not all points are held
     fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files
 }
-object DataBundle { fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException, JsonException
+object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException (file NAME: about the text), JsonException
 
 // Districts.kt, from assets/districts.json
 enum class DistrictType { CITY, COUNTY }
@@ -188,7 +190,7 @@ object MapLines {
 }
 
 // AreaKeys.kt, Measures.kt
-object AreaKeys { fun district(municipality: String): String; fun state(area: String): String }
+object AreaKeys { fun district(municipality: String): String; fun state(area: String): String; fun country(area: String): String }
 object Measures { fun length(meters: Double, locale): String; fun speed(metersPerSecond: Double, locale): String; fun duration(millis: Long): String }
 
 // RoadIndex.kt, RoadLibrary.kt
@@ -216,7 +218,7 @@ class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kin
     fun preview(): Gain?;  fun keep(): Gain;  fun discard()
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
     fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
-    fun replace(before: RoadFile?, after: RoadFile);  fun import(text: String): Gain
+    fun replace(before: RoadFile?, after: RoadFile);  fun export(includeTracks: Boolean): String;  fun import(text: String): Gain   // export keeps first
     fun importTrack(segments: List<Segment>, movement: Movement, today: Long): TrackImport   // GPX; totals stay
 }
 
@@ -257,9 +259,10 @@ class PathQuestApp : Application {   // context.app
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
+    fun setDamagedAside();  var availableUpdate: String?;  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
-    val overview: Overview?; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() on
+    val overview: Overview?; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
     fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
     var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
@@ -278,10 +281,10 @@ StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications, autoRecord }
+    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines }
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
-object UpdateCheck { const val REPO; const val RELEASES_PAGE; fun latestTag(): String? }   // blocks
+object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
 SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(modifier) { … };  rowColors()
@@ -299,8 +302,12 @@ rememberTick(): () -> Unit   // CelebrationLayer() (confetti and glow) is alread
 RankView(rank, share, collected: String, missing: String?, shown, onShown: (Int) -> Unit, modifier)   // shown: AppSettings.shownRank
 RankMapPicture(rank, share, shown, onShown, modifier);  rankName(rank): Int   // string resource
 class SoundClock(context, samples: ShortArray?, volume) { fun seconds(frameNanos): Float; fun stop() };  Modifier.swipeCode(onCode)
-MapColours.of(dark);  GlowColours.of(dark)   // Theme.kt, fixed colours
+MapColours.of(dark);  GlowColours.of(dark);  ShareColours   // Theme.kt, fixed colours
 SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title: Int or String)
+NextRecordingHint();  KeepOrDeleteDialog(title, text, onKeep, onDelete, onCancel);  TitledCard(title) { … };  AutoRoadsToggle()
+DamagedDialog(error, onSetAside, onClose)   // StorageDialog.kt
+UpdateCard(version, onClose)   // MapCards.kt
+AppSettings.reset()   // all but introduced, shownRank, roadsHost, askedNotifications, widgetLines
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 
 // RoadMap.kt, BaseMap.kt, MapPage.kt
@@ -310,12 +317,15 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 
 // TracksPage.kt, TrackPage.kt, GpxImport.kt
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
-GpxImportCard()   // all of the import; package 13 shows it again
+GpxImportCard()   // all of the import; also on "Import & export"
 MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
 class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement); fun cancel() }
 
 // ShareFile.kt, SafeStart.kt
 fun Context.shareIntent(name, type, text): Intent   // file in cacheDir/share; throws IOException
+fun Context.shareIntent(name, picture: Bitmap): Intent   // as PNG
+object ShareImage { fun progress(context, overview): Bitmap }   // context in the app language; not on the main thread
+class RankWidget : AppWidgetProvider { companion object { fun write(context, overview); fun redraw(context) } }   // write when the lines may have changed
 fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(intent);  ActivityResultLauncher<I>.launchSafely(context, input)
 
 // RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.RECORD_ENTRY (the

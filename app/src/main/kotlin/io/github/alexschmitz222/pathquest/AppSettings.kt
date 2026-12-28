@@ -19,6 +19,9 @@ import kotlin.reflect.KProperty
  * phones: never change them. An unknown stored value counts as not set.
  */
 class AppSettings(private val prefs: SharedPreferences) {
+    /** Filled by every [stored] property that [reset] sets back, so it must stand before all of them. */
+    private val resets = mutableListOf<() -> Unit>()
+
     /** Null follows the system. */
     var language: String? by stored("language", null, { it.takeIf(AppLanguages.SHIPPED::contains) }, { it ?: "system" })
     var theme: ThemeMode by stored("theme", ThemeMode.SYSTEM, ThemeMode::of, ThemeMode::key)
@@ -43,16 +46,16 @@ class AppSettings(private val prefs: SharedPreferences) {
     /** The two switches that go online stay off until the introduction asked. */
     var onlineMap: Boolean by flag("online_map")
     var updateCheck: Boolean by flag("update_check")
-    var introduced: Boolean by flag("introduced")
+    var introduced: Boolean by flag("introduced", reset = false)
 
     /** Load road data by itself when waiting points need it. */
     var autoRoads: Boolean by flag("auto_roads")
 
     /** Notifications are asked for once, before the first recording. */
-    var askedNotifications: Boolean by flag("asked_notifications")
+    var askedNotifications: Boolean by flag("asked_notifications", reset = false)
 
     /** The host of the road data the user last agreed to; null is the one the app was built with. */
-    var roadsHost: String? by stored("roads_host", null, { it.ifEmpty { null } }, { it.orEmpty() })
+    var roadsHost: String? by stored("roads_host", null, { it.ifEmpty { null } }, { it.orEmpty() }, reset = false)
 
     /** Little extras, all on at first except the icon, which moves on some home screens. Sounds obey the silent mode. */
     var confetti: Boolean by flag("confetti", true)
@@ -67,13 +70,31 @@ class AppSettings(private val prefs: SharedPreferences) {
     var rankIcon: Boolean by flag("rank_icon")
 
     /** The newest rank whose arrival the growing map has played. */
-    var shownRank: Int by stored("shown_rank", 0, { text -> text.toIntOrNull()?.takeIf { it in Ranks.thresholds.indices } }, Int::toString)
+    var shownRank: Int by stored(
+        "shown_rank", 0, { text -> text.toIntOrNull()?.takeIf { it in Ranks.thresholds.indices } }, Int::toString, reset = false,
+    )
 
-    private fun flag(key: String, default: Boolean = false) = stored(key, default, String::toBooleanStrictOrNull, Boolean::toString)
+    /** The lines of the widget as it shows them, so that it never has to read the collection. */
+    var widgetLines: String by stored("widget_lines", "", { it }, { it }, reset = false)
 
-    private fun <T> stored(key: String, default: T, read: (String) -> T?, write: (T) -> String) =
+    /** All settings back to their defaults, but not what the app only remembers, such as that the introduction was seen. */
+    fun reset() = resets.forEach { it() }
+
+    private fun flag(key: String, default: Boolean = false, reset: Boolean = true) =
+        stored(key, default, String::toBooleanStrictOrNull, Boolean::toString, reset)
+
+    private fun <T> stored(key: String, default: T, read: (String) -> T?, write: (T) -> String, reset: Boolean = true) =
         object : ReadWriteProperty<Any?, T> {
             private var value by mutableStateOf(prefs.getString(key, null)?.let(read) ?: default)
+
+            init {
+                if (reset) {
+                    resets += {
+                        value = default
+                        prefs.edit { remove(key) }
+                    }
+                }
+            }
 
             override fun getValue(thisRef: Any?, property: KProperty<*>): T = value
 

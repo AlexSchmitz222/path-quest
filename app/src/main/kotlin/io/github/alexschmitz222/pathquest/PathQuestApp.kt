@@ -3,12 +3,14 @@ package io.github.alexschmitz222.pathquest
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import io.github.alexschmitz222.pathquest.core.DataStore
 import io.github.alexschmitz222.pathquest.core.Districts
 import io.github.alexschmitz222.pathquest.core.Gain
@@ -19,6 +21,7 @@ import io.github.alexschmitz222.pathquest.core.RecordingSession
 import io.github.alexschmitz222.pathquest.core.RoadBook
 import io.github.alexschmitz222.pathquest.core.RoadLibrary
 import io.github.alexschmitz222.pathquest.core.StorageException
+import io.github.alexschmitz222.pathquest.core.Versions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,7 +60,7 @@ class PathQuestApp : Application() {
     val store by lazy { DataStore(File(filesDir, "data")) }
     val library by lazy { RoadLibrary(File(filesDir, "roads"), File(cacheDir, "roads"), BuildConfig.ROADS_URL, RoadServerHttp) }
     val book by lazy {
-        RoadBook(store, districts, library, { settings.kinds }, { settings.hardcore }) { scope.launch { changes++ } }
+        RoadBook(store, districts, library, { settings.kinds }, { settings.hardcore }) { scope.launch { changed() } }
     }
     val loader by lazy { RoadLoader(this) }
     val gpxImport by lazy { GpxImport(this) }
@@ -77,9 +80,12 @@ class PathQuestApp : Application() {
     /** The page of the rank is on the screen. */
     var rankPageOpen by mutableStateOf(false)
 
-    /** The last stored file that could not be read; package 13 shows it. */
+    /** The last stored file that is damaged or newer; [DamagedDialog] says so until the user closes it. */
     var damaged: StorageException? by mutableStateOf(null)
-        private set
+
+    /** The version of a newer release, until the user hides the card on the map. */
+    var availableUpdate: String? by mutableStateOf(null)
+    private var updateChecked = false
 
     /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
     var storageFailed: StorageException? by mutableStateOf(null)
@@ -118,6 +124,25 @@ class PathQuestApp : Application() {
         if (e.problem != null) storageFailed = e else damaged = e
     }
 
+    /** The damaged file is renamed, nothing is deleted, and the app goes on without it. */
+    fun setDamagedAside() {
+        val file = damaged?.file ?: return
+        damaged = null
+        scope.launch {
+            read(Unit) { store.setAside(file) }
+            changes++
+            opened()
+        }
+    }
+
+    /** Asks GitHub: whether there is a newer release, null if it could not be asked. */
+    suspend fun checkForUpdate(): Boolean? {
+        val tag = withContext(Dispatchers.IO) { UpdateCheck.latestTag() } ?: return null
+        val newer = Versions.isNewer(tag, BuildConfig.VERSION_NAME)
+        if (newer) availableUpdate = tag.removePrefix("v")
+        return newer
+    }
+
     /** The only way to change the setting: off holds at once, also for a running or interrupted recording; on from the next one. */
     fun saveTracks(on: Boolean) {
         settings.saveTracks = on
@@ -126,21 +151,43 @@ class PathQuestApp : Application() {
         scope.launch { read(Unit) { store.dropOpenTrack() } }
     }
 
-    /** Keeps [overview] up to date. Started with the first page, not with the process: a service has no use for it. */
+    /** After a change of the collection. The widget follows also while only the service runs. */
+    private fun changed() {
+        changes++
+        followOverview()
+        // Without a screen nobody else tells Compose state, and [followOverview] would miss the change.
+        Snapshot.sendApplyNotifications()
+    }
+
+    /** Keeps [overview] and the widget up to date, from the first page or the first change on. */
     private fun followOverview() {
         if (following != null) return
         following = scope.launch {
-            snapshotFlow { Triple(changes, settings.kinds, settings.hardcore) }.collectLatest {
+            snapshotFlow {
+                listOf(changes, settings.kinds, settings.hardcore, settings.language, settings.game, settings.streak)
+            }.collectLatest {
                 val before = overview?.rank
                 overview = read(overview) { book.overview() }
                 if (overview?.rank != before) showRankIcon()
+                overview?.let { RankWidget.write(this@PathQuestApp, it) }
             }
         }
+    }
+
+    /** The language of the system or the font size may have changed. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        overview?.let { RankWidget.write(this, it) } ?: RankWidget.redraw(this)
     }
 
     /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
         followOverview()
+        // Once per start of the app, and only if the user chose it.
+        if (!updateChecked) {
+            updateChecked = true
+            if (settings.updateCheck) scope.launch { checkForUpdate() }
+        }
         unseen?.let {
             unseen = null
             celebrate(it, kept = true)

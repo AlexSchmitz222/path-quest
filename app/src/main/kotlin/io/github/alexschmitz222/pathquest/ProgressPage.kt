@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,7 +45,12 @@ import io.github.alexschmitz222.pathquest.core.Overview
 import io.github.alexschmitz222.pathquest.core.Ranks
 import io.github.alexschmitz222.pathquest.core.StickerFamily
 import io.github.alexschmitz222.pathquest.core.Stickers
+import io.github.alexschmitz222.pathquest.core.StorageException
+import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The pages opened from the progress page. */
 private enum class ProgressView { AREAS, STICKERS, RANK }
@@ -74,11 +80,14 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
     val settings = app.settings
     SubPage(
         stringResource(R.string.page_progress), null,
-        actions = { ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) }) },
+        actions = {
+            ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
+            ShareButton()
+        },
     ) {
         // Nothing rather than zeros while nothing is read.
         val overview = app.overview ?: return@SubPage
-        val started = overview.totals.recordings > 0 || overview.meters > 0
+        val started = overview.started
         TotalCard(overview, started) { show(ProgressView.RANK) }
         if (started) {
             StatsRow(overview)
@@ -101,6 +110,38 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
             }
         }
     }
+}
+
+/** Whether there is anything to show: roads, or recordings while road data is missing. */
+private val Overview.started: Boolean get() = totals.recordings > 0 || meters > 0
+
+/** Shares the progress as a picture. */
+@Composable
+private fun ShareButton() {
+    // The activity, in the app language.
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sharing by remember { mutableStateOf(false) }
+    val overview = context.app.overview
+    ToolButton(
+        R.drawable.ic_share_variant_outline, stringResource(R.string.share_progress),
+        {
+            val numbers = overview ?: return@ToolButton
+            sharing = true
+            scope.launch {
+                try {
+                    val picture = withContext(Dispatchers.Default) { ShareImage.progress(context, numbers) }
+                    val intent = withContext(Dispatchers.IO) { context.shareIntent("path-quest-progress.png", picture) }
+                    context.openChooser(intent)
+                } catch (e: IOException) {
+                    context.app.report(StorageException("share", newer = false, e, failedWrite = true))
+                } finally {
+                    sharing = false
+                }
+            }
+        },
+        enabled = overview?.started == true && !sharing,
+    )
 }
 
 /** The collected kilometres and, with the game, the rank and the way to the next one. */

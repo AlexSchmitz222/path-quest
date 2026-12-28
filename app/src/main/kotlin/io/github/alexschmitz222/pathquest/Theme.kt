@@ -12,6 +12,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,14 @@ private val LightColors = lightColorScheme(
     surfaceContainer = Color(0xFFFDEBDF), surfaceContainerHigh = Color(0xFFF8E5D8),
     surfaceContainerHighest = Color(0xFFF4DFD0),
 )
+
+/** The shared picture is always light, whatever the theme; its brown is R.color.ic_launcher_background. */
+object ShareColours {
+    val background = LightColors.surface.toArgb()
+    val text = LightColors.onSurface.toArgb()
+    val soft = LightColors.onSurfaceVariant.toArgb()
+    val track = LightColors.surfaceVariant.toArgb()
+}
 
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFF2BC90), onPrimary = Color(0xFF5C3816),

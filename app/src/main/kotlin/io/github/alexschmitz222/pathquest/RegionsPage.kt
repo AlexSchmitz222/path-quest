@@ -92,6 +92,16 @@ fun RegionsPage(onBack: () -> Unit) {
     }
 }
 
+/** "Load road data automatically", here and in the settings. */
+@Composable
+internal fun AutoRoadsToggle() {
+    val app = LocalContext.current.app
+    SettingToggle(
+        R.drawable.ic_download, R.string.auto_roads, app.settings.autoRoads,
+        { app.settings.autoRoads = it; app.loader.automatic() }, R.string.auto_roads_short, R.string.auto_roads_hint,
+    )
+}
+
 /** As [districtName], for all at once: the search and the sorting need them outside the rows. */
 @Composable
 private fun districtNames(districts: List<District>): Map<String, String> {
@@ -154,10 +164,7 @@ private fun RegionList(
         }
         if (data.unreadable.isNotEmpty()) item("unreadable") { UnreadableFiles(data.unreadable) }
         item("automatic") {
-            SettingToggle(
-                R.drawable.ic_download, R.string.auto_roads, app.settings.autoRoads,
-                { app.settings.autoRoads = it; loader.automatic() }, R.string.auto_roads_short, R.string.auto_roads_hint,
-            )
+            AutoRoadsToggle()
         }
         item("search") { SearchField(query, onQuery) }
         if (found.isEmpty()) item("none") { EmptyState(R.drawable.ic_magnify, stringResource(R.string.search_none)) }

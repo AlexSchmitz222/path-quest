@@ -2,9 +2,11 @@
 # Großes Review in Paket 14: Pakete 12 bis 13c
 
 **Modell:** Opus, Effort xhigh. Teil 0 von `14-final-check.md`, in eigener Sitzung.
-**Stand:** Paket 12 ist Commit `2c2cb44`; 12b, 13, 13b und 13c kommen dazu. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
+**Stand:** Paket 12 ist Commit `2c2cb44`; 12b und 13 sind zusammen im Commit „Add sharing, the widget and the settings pages“,
+13b und 13c kommen dazu. Jeden Punkt bewerten und dem Inhaber sagen, was sich zu ändern lohnt; erst dann ändern.
 **Lies dazu** `12-progress-page.md`, `ProgressPage.kt`, `AreasPage.kt`, `StickerBook.kt`, `ReachedDialog.kt`, `PathQuestApp.kt` und
-`git show 2c2cb44` für die übrigen Änderungen.
+`git show 2c2cb44` für die übrigen Änderungen. Für 12b und 13 zusätzlich `12b-share-widget.md`, `13-settings.md` und
+`git show` des Commits oben.
 
 ## Paket 12: Abweichungen und Lücken der Anleitung
 Alle umgesetzt und dem Inhaber genannt (außer 7 bis 9), aber nicht einzeln von ihm entschieden.
@@ -42,5 +44,77 @@ Beim Schreiben aufgefallen, nicht nachgestellt.
 18. Ein fertiges Gebiet (Wort mit Haken), der Hardcore-Schalter, goldene Plaketten.
 19. Gebiete ohne Index, mit Kennungen statt Namen; Sortierung mit Umlaut am Anfang.
 20. TalkBack (nicht angehört) und ein echtes Handy.
+
+## Paket 12b: Abweichungen und Lücken der Anleitung
+21. **Unter der großen Zahl** steht zusätzlich `progress_collected`, sonst wäre sie ohne Beschriftung. „Unterwegs“ und Aufnahmen
+    stehen als zwei Zahlen nebeneinander, nicht als Satz.
+22. **Land ohne Gesamtzahl** (kein Index, oder Straßen nicht gewählt): gesammelte Länge statt Prozent, ohne Balken. Die Länder
+    heißen nach `Locale`, sortiert nach Namen.
+23. **Mehr als 8 Plaketten:** die ersten 8 Familien in der Reihenfolge des Hefts.
+24. **Prozent eines Landes** sind abgerundet wie überall: Mit dem ganzen Index steht für Deutschland lange „0 %“ da.
+25. **Zu lange Zeilen** im Bild werden kleiner gezeichnet statt mit „…“ gekürzt (Texte mit Zahlen werden nie gekürzt).
+26. **Widget und Dienst:** `app.overview` wird jetzt auch ab der ersten Änderung gelesen; `Snapshot.sendApplyNotifications()`,
+    weil ohne Oberfläche niemand Compose-Zustand meldet. Im Emulator (Android 14) mit zwei Änderungen in einem Prozess ohne
+    Oberfläche geprüft, die Sperre nach „Stopp“ dafür in einem Wegwerf-Build auf 1 min verkürzt.
+27. **Widget zählt nur Behaltenes**, wie die Seite „Fortschritt“: Eine per Benachrichtigung gestoppte Aufnahme erscheint erst,
+    wenn sie in der App behalten wird oder die nächste beginnt.
+28. **Sprache des Systems** geändert, während die App nicht läuft: Das Widget bleibt bis zum nächsten Öffnen in der alten.
+29. **`minHeight` des Widgets ist 110 dp** statt 70 dp wie in der Vorlage (mit dem Inhaber am 28.12.2026 verglichen und so
+    entschieden): Mit 70 dp bot Android 17 eine Zeile an, in der bei 130 % Schrift das letzte Wort und bei 200 % die dritte Zeile
+    fehlte. Der Text ist senkrecht zentriert (vom Inhaber gewünscht, anders als in der Vorlage).
+30. **Mehr im Widget** (vom Inhaber am 28.12.2026 gewünscht, über die Anleitung hinaus): Balken zum nächsten Rang und nächstes
+    Ziel, ohne Gamification Aufnahmen und Strecke. `RankWidget` misst, was in die aktuelle Größe passt, und lässt zuerst das Ziel,
+    dann den Balken weg. `widget_lines` hat dafür sechs Zeilen. Neuer Text `widget_goal`.
+31. **Rang als App-Symbol** wechselt jetzt auch, während nur der Dienst läuft (nicht ausprobiert).
+
+## Paket 12b: nicht geprüft
+32. Android unter 12 und Android 16 (geprüft auf 14, die Widget-Höhe auch auf 17), echtes Handy, TalkBack, das Teilen bis in eine Ziel-App.
+
+## Paket 13: Abweichungen und Lücken der Anleitung
+Mit Sonnet 5.6 gebaut; nicht einzeln vom Inhaber entschieden.
+
+33. **Update-Karte** ist die letzte in der Reihe „eine Karte zur Zeit“: Sie erscheint nur, wenn weder Weg noch Kreis angetippt ist
+    und kein Hinweis auf fehlende Wege steht. „Unterste der Karten unten“ ließe sich auch als zusätzliche Karte darunter lesen.
+34. **Import, beschädigte eigene Datei:** statt `import_failed` erscheint der Dialog zur Datei (`e.file != DataBundle.NAME`);
+    „Diese Datei ist kein bekanntes Backup“ wäre falsch. Zu groß oder nicht lesbar: `import_failed`.
+35. **Export gescheitert:** Das leere Dokument wird gelöscht, soweit der Anbieter das kann.
+36. **App zurücksetzen** leert vorher auch die Zeilen des Widgets (es behielte sonst die alten Zahlen). Gesperrt mit neuem Text
+    `reset_blocked`.
+37. **Problem melden** hat rechts kein Symbol: Bei 200 % trennte es „mel-den“.
+38. **Einstellungen zurücksetzen** ruft auch `RecordingService.refresh` auf: Es schaltet damit das automatische Aufnehmen aus
+    und beendet eine laufende automatische Aufnahme.
+39. **Zusätzlich:** `UpdateCheck.NEW_ISSUE`, `DataBundle.NAME`, Symbole der Wegarten (`ic_road_variant`, `ic_vector_line`,
+    `ic_walk`, `ic_train`), `ic_shield_check_outline` für Hardcore. Beim Import wird gefeiert wie beim GPX-Import.
+
+## Paket 13: mögliche Schwächen
+40. **`movement_title`** auf der Seite „Aufnahme“ heißt „Womit warst du unterwegs?“, gemeint ist dort die nächste Fahrt (Text
+    aus der Anleitung).
+41. **Umrisse der Kreise:** `districts.attribution` endet auch auf Deutsch mit „simplified“.
+42. **Großes Backup:** Bis 100 MB wird als ein Text gelesen; auf einem Handy könnte der Speicher vorher ausgehen.
+43. **Verlassen der Seite** während Export oder Import: Die Arbeit läuft weiter, die Meldung sieht man nicht mehr.
+
+## Paket 13: nicht geprüft
+44. Echtes Handy, Android 10, TalkBack. Update-Karte und Neuigkeiten nur mit Testwerten, es gibt noch keine Version.
+    „Auf GitHub ansehen“ und der Quellcode-Link nicht angetippt; bei „Problem melden“ nur gesehen, dass der Browser aufgeht.
+45. Genauigkeit während einer Aufnahme ändern (nur im Code). `import_newer`, `import_partial`, `export_failed`,
+    `export_unreadable` und Export mit Strecken. „Behalten“ und „Abbrechen“ beim Ausschalten von „Strecken speichern“.
+    Rang als App-Symbol und Widget nach „App zurücksetzen“.
+46. Hardcore nur umgeschaltet, die Wirkung nicht gesehen. Update-Suche beim Start mit eingeschaltetem Schalter; die Schalter
+    Online-Karten, Updates und automatisches Laden nicht angetippt. Einstellungen zurücksetzen mit eingeschaltetem
+    automatischem Aufnehmen. Das (i) bei Schienen nicht geöffnet. Hell auf Deutsch nicht angesehen.
+
+## Paket 13: Prüfaufträge
+Nicht nachgestellt und nicht bewertet.
+
+47. **Wegart löschen und offene Aufnahme:** `removeKind` räumt Kreise und die vorgemerkte Aufnahme, nicht `recording.json`. Eine
+    laufende oder unterbrochene Aufnahme bringt die gelöschte Art beim Beenden vermutlich wieder mit (ausgeblendet).
+48. **Fremde oder kaputte Backup-Datei:** Kommt jede als `JsonException` oder `StorageException` an? Ansehen:
+    `IllegalArgumentException` aus `DataStore` bei falschen Kennungen, sehr tief verschachteltes JSON, sehr große Datei.
+49. **Einstellungen zurücksetzen:** „Strecken speichern“ geht aus, vorhandene Strecken bleiben ohne Nachfrage; der Dialogtext
+    nennt sie nicht.
+50. **Beschädigte Datei:** `setDamagedAside` bei laufendem Dienst (`recording.json`, `pending.json`); nach „Schließen“ kommt der
+    Dialog erst beim nächsten Lesen wieder; mehrere beschädigte Dateien nacheinander.
+51. **Datenschutz und Netz:** Update-Prüfung nur mit Schalter oder Knopf, der Text von „Problem melden“, Backup mit und ohne
+    Strecken, keine Pfade oder Kreise in Meldungen und Log.
 
 Danach: Was entschieden ist nach `docs/STATUS.md`, diese Datei löschen, wenn nichts offen bleibt.
