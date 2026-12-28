@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Sonnet**, Effort medium, neue Sitzung. Danach je eine
-Sitzung: Teil 4 bis 6 und Teil 7 bis 8 mit **Opus**, Effort xhigh, Teil 9 mit **Sonnet**, Effort medium. Teil 0 ist erledigt.
+**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Danach je eine
+Sitzung, ebenso mit Opus, xhigh: Teil 4 bis 6, Teil 7 und 8, Teil 9. Teil 0 ist erledigt.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
