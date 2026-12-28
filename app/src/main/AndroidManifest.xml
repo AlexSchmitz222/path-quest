@@ -3,6 +3,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for loading road data, the optional online map and the optional check for a newer release. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Brought along by MapLibre, which asks whether there is a network before it loads the online map. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Only while the map is open (to show the position), while a recording runs and, with automatic recording, for a short
          search after the motion sensor noticed movement. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

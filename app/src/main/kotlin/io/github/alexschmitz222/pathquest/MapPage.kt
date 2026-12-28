@@ -5,11 +5,17 @@ import android.location.Location
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -193,9 +199,8 @@ fun MapPage(open: (Page) -> Unit) {
     val description = stringResource(R.string.map_description)
     Box(Modifier.fillMaxSize()) {
         RoadMap(state, Modifier.semantics { contentDescription = description }, ::tap)
-        // One column, so that a tall card (large font) scrolls below the buttons instead of covering them.
-        Column(Modifier.fillMaxSize()) {
-            Column(Modifier.align(Alignment.End).statusBarsPadding().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        MapOverlay(
+            tools = {
                 ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
                 ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
                 ToolButton(
@@ -220,17 +225,41 @@ fun MapPage(open: (Page) -> Unit) {
                     },
                     active = showGaps,
                 )
-            }
-            Column(Modifier.weight(1f).fillMaxWidth().padding(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.Bottom)) {
+            },
+            notes = {
                 SnackbarHost(snackbar)
                 MapAttribution(online)
                 Box(Modifier.weight(1f, fill = false).fillMaxWidth()) {
-                    Reveal(card != null) { shownCard?.invoke() }
+                    Reveal(card != null, Modifier.pageWidth()) { shownCard?.invoke() }
                 }
-            }
-        }
+            },
+        )
     }
     dialog?.let { off -> LocationDialog(off) { dialog = null } }
+}
+
+/**
+ * [tools] at the top right, [notes] at the bottom. Never one over the other: a tall card (large font) scrolls instead of covering
+ * the tools. Where the map is wider than high (turned, split screen) they stand side by side, or below the tools nothing would be
+ * left for a card.
+ */
+@Composable
+private fun MapOverlay(tools: @Composable () -> Unit, notes: @Composable ColumnScope.() -> Unit) {
+    val toolColumn: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) { tools() }
+    }
+    val noteColumn: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.padding(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.Bottom), content = notes)
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        if (maxWidth > maxHeight) Row {
+            noteColumn(Modifier.weight(1f).fillMaxHeight())
+            toolColumn(Modifier)
+        } else Column {
+            toolColumn(Modifier.align(Alignment.End))
+            noteColumn(Modifier.weight(1f).fillMaxWidth())
+        }
+    }
 }
 
 /** Moves the map to a district, close enough to see roads. */

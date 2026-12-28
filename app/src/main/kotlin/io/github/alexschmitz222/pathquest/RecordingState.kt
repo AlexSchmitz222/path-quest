@@ -26,7 +26,11 @@ class RecordingState {
         internal set
     var meters by mutableDoubleStateOf(0.0)
         internal set
+    /** Up to the newest point. */
     var seconds by mutableLongStateOf(0L)
+        internal set
+    /** When [seconds] last changed, as elapsed real time; null before the first point of this session, nothing counts until then. */
+    var secondsAt: Long? = null
         internal set
     var speed: Double? by mutableStateOf(null)
         internal set

@@ -30,6 +30,9 @@ class DataStore(private val dir: File) {
     /** Told before a file or folder is written or deleted; a test lets it fail there. */
     internal var beforeWrite: (String) -> Unit = {}
 
+    /** By file name, until the file changes: reading hundreds of tracks takes seconds. */
+    private val trackInfos = HashMap<String, TrackInfo>()
+
     fun state(): State = synchronized(lock) { read(STATE, UserDataJson::readState) ?: State() }
 
     /** Empty if there is no file. */
@@ -197,14 +200,26 @@ class DataStore(private val dir: File) {
     /** Null if there is none or it cannot be read; then [unreadable] names it. */
     fun track(id: String): Track? = synchronized(lock) { readable { readTrack(id) } }
 
+    /** Like [track], but remembered. */
+    fun trackInfo(id: String): TrackInfo? = synchronized(lock) {
+        val name = trackFile(id)
+        trackInfos[name] ?: track(id)?.let(::TrackInfo)?.also { trackInfos[name] = it }
+    }
+
     /**
      * Tracks and waiting points that [tracks] and [waiting] leave out, sorted by file name. One damaged file must not take
      * the whole list, the deadlines and the next recording with it, but it must not vanish silently either.
      */
-    fun unreadable(): List<Unreadable> = synchronized(lock) {
-        val tracks = ids(TRACKS, UserDataJson.FILE_ID).mapNotNull { problem(trackFile(it)) { readTrack(it) } }
-        val waiting = ids(WAITING, UserDataJson.FILE_ID).mapNotNull { problem(waitingFile(it)) { readWaiting(it) } }
-        (tracks + waiting).sortedBy { it.file }
+    fun unreadable(): List<Unreadable> = synchronized(lock) { unreadableTracks() + unreadableWaiting() }
+
+    /** Quick after [trackInfo] of all tracks: what it remembers can be read. */
+    fun unreadableTracks(): List<Unreadable> = synchronized(lock) {
+        ids(TRACKS, UserDataJson.FILE_ID).filter { trackFile(it) !in trackInfos }
+            .mapNotNull { problem(trackFile(it)) { readTrack(it) } }
+    }
+
+    fun unreadableWaiting(): List<Unreadable> = synchronized(lock) {
+        ids(WAITING, UserDataJson.FILE_ID).mapNotNull { problem(waitingFile(it)) { readWaiting(it) } }
     }
 
     /** Only for names that [unreadable] returned; anything else does nothing. */
@@ -255,8 +270,8 @@ class DataStore(private val dir: File) {
      */
     fun applyDeadlines(nowMillis: Long, today: Long): Unit = synchronized(lock) {
         deleteLeftovers()
-        unreadable()
-            .filter { it.file.startsWith("$WAITING/") && nowMillis - File(dir, it.file).lastModified() >= WAITING_MILLIS }
+        unreadableWaiting()
+            .filter { nowMillis - File(dir, it.file).lastModified() >= WAITING_MILLIS }
             .forEach { delete(it.file) }
         waiting()
             .filter { today - it.epochDay >= WAITING_DAYS || it.epochDay > today + 1 }
@@ -375,6 +390,7 @@ class DataStore(private val dir: File) {
     }
 
     private fun writing(name: String, change: () -> Unit) {
+        if (name == TRACKS) trackInfos.clear() else trackInfos.remove(name)
         try {
             beforeWrite(name)
             change()

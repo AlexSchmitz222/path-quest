@@ -34,6 +34,8 @@ class AppActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Before the window is shown, or Android leaves a black strip beside the camera while the phone is held sideways.
+        enableEdgeToEdge()
         if (savedInstanceState == null) receive(intent)
         // A running recording needs its page; the report waits for the next start.
         if (!app.recording.active) crash = CrashLog.files.unseen()

@@ -43,7 +43,7 @@ import java.util.Date
 internal fun CrashScreen(report: CrashReport, onContinue: () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(
-            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Spacing.medium),
+            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).pageWidth().padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             SymbolIcon(R.drawable.ic_bug_outline, null, tint = MaterialTheme.colorScheme.primary)

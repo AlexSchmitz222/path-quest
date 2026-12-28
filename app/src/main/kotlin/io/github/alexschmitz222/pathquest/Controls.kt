@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 
 /**
@@ -255,10 +257,14 @@ internal fun SettingToggle(
 
 /**
  * Round symbol button for tools in headers (back, settings, search, filter). A tonal fill makes it recognisable as a
- * button; [active] switches to the primary fill (e.g. a filter that is on).
+ * button. One that switches something passes [active]: on, it has another shape and the primary fill, and TalkBack says so.
  */
 @Composable
-fun ToolButton(icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, active: Boolean = false, enabled: Boolean = true) {
-    if (active) androidx.compose.material3.FilledIconButton(onClick, modifier, enabled = enabled) { SymbolIcon(icon, description) }
-    else androidx.compose.material3.FilledTonalIconButton(onClick, modifier, enabled = enabled) { SymbolIcon(icon, description) }
+fun ToolButton(icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, active: Boolean? = null, enabled: Boolean = true) {
+    val button = if (active == null) modifier else modifier.semantics { toggleableState = ToggleableState(active) }
+    if (active == true) {
+        androidx.compose.material3.FilledIconButton(onClick, button, enabled, MaterialTheme.shapes.medium) { SymbolIcon(icon, description) }
+    } else {
+        androidx.compose.material3.FilledTonalIconButton(onClick, button, enabled) { SymbolIcon(icon, description) }
+    }
 }

@@ -148,7 +148,7 @@ internal fun Onboarding(intro: Intro) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding()) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.small),
+                Modifier.pageWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Spacer(Modifier.weight(1f))
@@ -167,7 +167,7 @@ internal fun Onboarding(intro: Intro) {
                 stringResource(R.string.onboarding_step, page + 1, steps.size, stepTitle(step)),
                 Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.medium),
             )
-            Row(Modifier.fillMaxWidth().padding(Spacing.medium), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.pageWidth().padding(Spacing.medium), verticalAlignment = Alignment.CenterVertically) {
                 if (page > 0) PillButton(stringResource(R.string.back), { go(page - 1) }, Modifier)
                 Spacer(Modifier.weight(1f))
                 PillButton(
@@ -213,7 +213,7 @@ private fun StepPage(
     onJump: (IntroStep) -> Unit,
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.medium, vertical = Spacing.small),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = Spacing.medium, vertical = Spacing.small),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
         StepIcon(step)

@@ -20,16 +20,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import io.github.alexschmitz222.pathquest.core.Dates
 import io.github.alexschmitz222.pathquest.core.Gpx
 import io.github.alexschmitz222.pathquest.core.MapJson
@@ -131,13 +136,18 @@ private fun TrackMap(json: String, bounds: BoundingBox, length: String) {
 @Composable
 private fun RenameDialog(track: Track, onClose: () -> Unit) {
     val app = LocalContext.current.app
-    var name by rememberSaveable { mutableStateOf(track.name.orEmpty()) }
+    // Typing goes on behind the name, not in front of it.
+    var name by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(track.name.orEmpty().let { TextFieldValue(it, TextRange(it.length)) })
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.track_rename)) },
         text = {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
             OutlinedTextField(
-                name, { name = it.take(MAX_NAME) }, Modifier.fillMaxWidth(), singleLine = true,
+                name, { name = it.copy(text = it.text.take(MAX_NAME)) }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
                 label = { Text(stringResource(R.string.track_name)) },
             )
         },
@@ -145,7 +155,7 @@ private fun RenameDialog(track: Track, onClose: () -> Unit) {
             TextButton({
                 onClose()
                 app.scope.launch {
-                    app.read(Unit) { app.store.saveTrack(track.copy(name = name.trim().ifEmpty { null })) }
+                    app.read(Unit) { app.store.saveTrack(track.copy(name = name.text.trim().ifEmpty { null })) }
                     app.changes++
                 }
             }) { Text(stringResource(R.string.save)) }

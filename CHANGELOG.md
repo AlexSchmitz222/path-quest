@@ -32,13 +32,13 @@ All notable changes to this project are documented here. The format follows
 - Loading, checking and tidying of the road data, and one place for all changes to the collection, so that numbers, stickers
   and rank always follow.
 - Page "Regions": load, keep, update and delete the road data of each district, with a search, progress and cancel, and
-  optionally load what a journey still needs by itself.
+  optionally load what a journey still needs by itself. A search for newer road data says what it found.
 - Map close up: collected roads and the missing ones, a tap on a district or a road, removing what was collected by mistake
   (with undo), gaps of nearly finished streets, your own position, and loading missing road data right from the map.
 - Import of GPX files: their roads are collected without counting towards the totals, with the choice of how they were
   travelled, progress and cancel, and a button for road data that is still missing.
 - Page "Tracks": stored tracks with their map and numbers; rename, delete (with undo) and share as GPX, by default with 200 m
-  around start and end left out.
+  around start and end left out. While many tracks are read for the first time, a bar shows how far it is.
 - A message instead of a crash when something cannot be saved or opened. It names the real reason, such as a full storage or
   refused access, and what helps.
 - Recording: collects roads also with the screen off, asks for positions less often or not at all while standing still, ends
@@ -71,6 +71,10 @@ All notable changes to this project are documented here. The format follows
 - Settings to choose what you collect (four kinds of roads, hardcore mode), how recordings are made (means of travel,
   accuracy, automatic recording, saving tracks) and what goes online (road data, online map, update check).
 - Page "Import & export": your collection as a backup file, merged again without counting anything twice, and GPX import.
+- Wide windows, such as a phone held sideways, a tablet or a split screen: the tabs stand at the side, pages stay narrow enough
+  to read, and on the map the cards stand beside the buttons.
+- The buttons for your position and the gaps show by their shape that they are on, and tell it to TalkBack.
+- The list of the tracks opens at once also with hundreds of them, except for the first time after the start of the app.
 - Pages "Licences" and "What's new", a link to report a problem, and resetting the settings or the whole app.
 - A notice on the map when a newer version exists, only if you turned the update check on.
 - A damaged file of the collection is named and can be set aside instead of staying in the way.

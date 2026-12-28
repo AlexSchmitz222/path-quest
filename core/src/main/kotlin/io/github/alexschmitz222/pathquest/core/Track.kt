@@ -23,4 +23,18 @@ data class TrackPoint(val lat: Double, val lon: Double, val millis: Long?, val a
 /** Points between two segments were not recorded (pause, gap): never draw or measure across. */
 typealias Segment = List<TrackPoint>
 
-data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>)
+data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>) {
+    /** The first time, null if there is none. */
+    val start: Long? get() = segments.firstNotNullOfOrNull { segment -> segment.firstNotNullOfOrNull { it.millis } }
+
+    /** Milliseconds, null if the times do not say how long it took. */
+    val duration: Long? get() = Tracks.duration(segments)?.takeIf { it > 0 }
+}
+
+/** What a list shows of a track, without its points. */
+data class TrackInfo(
+    val id: String, val movement: Movement, val name: String?, val start: Long?, val meters: Double, val duration: Long?,
+) {
+    internal constructor(track: Track) :
+        this(track.id, track.movement, track.name, track.start, Tracks.length(track.segments), track.duration)
+}

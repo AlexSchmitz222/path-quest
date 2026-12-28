@@ -39,6 +39,7 @@ private val LightColors = lightColorScheme(
     surface = Color(0xFFFFF8F5), onSurface = Color(0xFF3C3026),
     surfaceVariant = Color(0xFFF4DFD0), onSurfaceVariant = Color(0xFF6B5C51),
     outline = Color(0xFF88786C), outlineVariant = Color(0xFFC1AEA1),
+    inverseSurface = Color(0xFF3C3026), inverseOnSurface = Color(0xFFFFF1E8), inversePrimary = Color(0xFFF2BC90),
     surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFFFF1E8),
     surfaceContainer = Color(0xFFFDEBDF), surfaceContainerHigh = Color(0xFFF8E5D8),
     surfaceContainerHighest = Color(0xFFF4DFD0),
@@ -65,6 +66,7 @@ private val DarkColors = darkColorScheme(
     surface = Color(0xFF130D09), onSurface = Color(0xFFF7E2D3),
     surfaceVariant = Color(0xFF2F231A), onSurfaceVariant = Color(0xFFBAA89B),
     outline = Color(0xFF837267), outlineVariant = Color(0xFF53453B),
+    inverseSurface = Color(0xFFF7E2D3), inverseOnSurface = Color(0xFF3C3026), inversePrimary = Color(0xFF855426),
     surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF19120C),
     surfaceContainer = Color(0xFF211811), surfaceContainerHigh = Color(0xFF271E16),
     surfaceContainerHighest = Color(0xFF2F231A),
@@ -127,6 +129,12 @@ object Spacing {
     val medium = 16.dp
     val large = 24.dp
 }
+
+/** From this width of the window on, the tabs stand at its side: a phone held sideways, a tablet. */
+val ExpandedWidth = 840.dp
+
+/** No page gets wider: longer lines are hard to read. Only the map fills the window. */
+val PageWidth = 720.dp
 
 /** The symbols and the dots of the introduction. */
 object IntroSizes {

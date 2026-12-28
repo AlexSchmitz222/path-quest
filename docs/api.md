@@ -15,7 +15,8 @@ object Json { fun parse(text: String): Any?; fun parse(text, lists: Set<String>,
 enum class Movement(val id: String, val maxSpeed: Double, val maxGap: Int) { CAR, BIKE, WALK, TRAIN; companion { fun of(id): Movement? } }
 data class TrackPoint(val lat: Double, val lon: Double, val millis: Long?, val accuracy: Float? = null)
 typealias Segment = List<TrackPoint>
-data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>)
+data class Track(val id: String, val movement: Movement, val name: String?, val segments: List<Segment>) { val start: Long?; val duration: Long? }
+data class TrackInfo(val id, val movement, val name: String?, val start: Long?, val meters: Double, val duration: Long?)   // a row of a list
 object Geo { const val EARTH_RADIUS; fun distance(lat1, lon1, lat2, lon2): Double; fun distance(a: TrackPoint, b: TrackPoint): Double }
 
 // Tracks.kt
@@ -166,6 +167,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun addLines(region, lines: Set<Line>);  fun removeLines(region, lines: Set<Line>);  fun removeKind(kind)
     fun addPending(lines: Map<String, Set<Line>>)   // does nothing without a pending recording
     fun unreadable(): List<Unreadable>;  fun removeUnreadable(file)   // tracks() and waiting() leave these out
+    fun unreadableTracks(): List<Unreadable>;  fun unreadableWaiting(): List<Unreadable>   // only the one or the other, quicker
     fun setAside(file: String)   // damaged state, pending, recording or district file -> "<file>.damaged"; other names: nothing
     fun replaceRegion(data);  fun setDone(region, done: Map<String, AreaSum>);  fun addStickers(ids: Set<String>)
     fun nextRecording(): Long;  fun pending(): Pending?;  fun setPending(pending);  fun keepPending();  fun discardPending()
@@ -174,6 +176,7 @@ class DataStore(dir: File) {   // JSON packed with gzip, plain JSON is read too;
     fun waiting(): List<Waiting>;  fun addWaiting(waiting);  fun removeWaiting(id)
     fun tracks(): List<Track>;  fun saveTrack(track);  fun deleteTrack(id);  fun deleteAllTracks()
     fun trackIds(): List<String>;  fun track(id: String): Track?   // one at a time, so that not all points are held
+    fun trackInfo(id: String): TrackInfo?   // remembered until the track changes
     fun applyDeadlines(nowMillis: Long, today: Long)   // also removes left over temporary files
 }
 object DataBundle { const val NAME; fun export(store, includeTracks: Boolean): String;  fun import(store, text: String) }   // StorageException (file NAME: about the text), JsonException
@@ -202,7 +205,8 @@ object MapLines {
 
 // AreaKeys.kt, Measures.kt
 object AreaKeys { fun district(municipality: String): String; fun state(area: String): String; fun country(area: String): String }
-object Measures { fun length(meters: Double, locale): String; fun speed(metersPerSecond: Double, locale): String; fun duration(millis: Long): String }
+object Measures { fun length(meters: Double, locale): String; fun goal(kilometers: Int, locale): String; fun speed(metersPerSecond: Double, locale): String
+    fun duration(millis: Long): String }
 
 // RoadIndex.kt, RoadLibrary.kt
 data class Municipality(val name: String, val total: AreaSum)
@@ -287,7 +291,7 @@ object RoadServerHttp : RoadServer
 class RoadLoader(app) {   // main thread; queue, progress, problem, failed and searching are Compose state
     val queue: List<String>; val progress: Float; val problem: RoadProblem?; val failed: List<String>; val searching: Boolean
     fun load(districts: Collection<String>, keep: Boolean);  fun cancel();  fun retry();  fun dismiss()
-    fun refreshIndex();  fun automatic();  fun keep(district: String);  fun delete(district: String)
+    fun refreshIndex(onFound: (Int) -> Unit = {});  fun automatic();  fun keep(district: String);  fun delete(district: String)
 }
 RegionsPage(onBack);  problemText(problem: RoadProblem): Int
 ProgressPage(open: (Page) -> Unit);  AreasPage(open, onBack);  StickerBook(onBack);  ReachedDialog()   // in MainScreen
@@ -306,11 +310,11 @@ object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSU
 SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(modifier) { … };  rowColors()
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String;  kindName(kind): Int
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
-PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active, enabled)
+PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more)
 InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
 ProgressBar(fraction);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)
-Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode)
+Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  ExpandedWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 
 // Celebrations.kt, RankMapView.kt, SettingsPage.kt: they follow the settings themselves
 class Celebrations { fun big(); fun small(); fun glow(great = false); var roads: suspend () -> Collection<Line> }   // package 8 sets roads
@@ -355,6 +359,7 @@ class StandbyReceiver : BroadcastReceiver   // boot and update; debug builds als
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
     val active; val automatic: Boolean; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
+    val secondsAt: Long?   // when seconds last changed (elapsed real time), null before the first point
     val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start by hand; result: of one by hand or stopped in the app
     var watched: Boolean   // the page "Record" is visible: no batching
 }

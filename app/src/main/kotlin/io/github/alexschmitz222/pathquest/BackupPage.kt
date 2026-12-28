@@ -50,7 +50,7 @@ private fun ExportCard() {
     val stored by produceState(StoredParts(), app.changes) {
         value = app.read(value) {
             StoredParts(
-                app.store.trackIds().isNotEmpty(), app.store.unreadable().any { it.file.startsWith("tracks/") },
+                app.store.trackIds().isNotEmpty(), app.store.unreadableTracks().isNotEmpty(),
                 app.store.waiting().isNotEmpty(),
             )
         }

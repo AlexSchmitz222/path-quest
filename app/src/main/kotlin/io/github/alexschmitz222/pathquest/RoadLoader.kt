@@ -68,7 +68,6 @@ class RoadLoader(private val app: PathQuestApp) {
 
     fun retry() {
         if (failed.isEmpty()) {
-            dismiss()
             refreshIndex()
         } else {
             enqueue(failedOrders.mapValues { it.value.copy(automatic = false) })
@@ -81,15 +80,17 @@ class RoadLoader(private val app: PathQuestApp) {
         failedOrders = emptyMap()
     }
 
-    fun refreshIndex() {
+    /** [onFound] gets the number of loaded districts with newer road data, unless the search fails. */
+    fun refreshIndex(onFound: (Int) -> Unit = {}) {
         if (searching) return
         searching = true
+        // What failed to load stays on show.
+        if (failed.isEmpty()) problem = null
         app.scope.launch {
             try {
                 withContext(Dispatchers.IO) { app.library.loadIndex() }
-                // What failed to load stays on show.
-                if (failed.isEmpty()) problem = null
                 app.changes++
+                onFound(withContext(Dispatchers.IO) { app.library.loaded().count { app.library.current(it.district) == false } })
                 // Other totals can bring a sticker.
                 app.celebrate(withContext(Dispatchers.IO) { app.book.settle() })
             } catch (e: RoadLoadException) {

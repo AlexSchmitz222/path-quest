@@ -7,7 +7,9 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -19,9 +21,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -29,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -68,7 +74,7 @@ private fun PathQuestApp.readRegions(): Regions {
         loaded.keys.filterTo(HashSet()) { library.current(it) == false },
         book.needed(),
         store.waiting().groupBy { it.region }.mapValues { (_, parts) -> parts.minOf { it.epochDay } },
-        store.unreadable().map { it.file }.filter { it.startsWith("waiting/") },
+        store.unreadableWaiting().map { it.file },
         library.host,
     )
 }
@@ -86,9 +92,33 @@ fun RegionsPage(onBack: () -> Unit) {
         value = app.read(value) { app.readRegions() }
     }
     val names = districtNames(data?.districts.orEmpty())
-    AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "regions") { id ->
-        if (id == null) RegionList(data, names, listState, query, { query = it }, onBack) { open = it }
-        else RegionDetail(data, id, names[id] ?: id) { open = null }
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+
+    fun search() = app.loader.refreshIndex { newer ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(
+                if (newer == 0) resources.getString(R.string.regions_none_newer)
+                else resources.getQuantityString(R.plurals.regions_newer, newer, newer),
+            )
+        }
+    }
+
+    // The list keeps its place when a card comes in above the first row, which would leave the card out of sight.
+    val loading = app.loader.queue.isNotEmpty()
+    val problem = app.loader.problem
+    LaunchedEffect(loading, problem, app.loader.searching) {
+        if (open == null && (loading || problem != null)) listState.requestScrollToItem(0)
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "regions") { id ->
+            if (id == null) RegionList(data, names, listState, query, { query = it }, ::search, onBack) { open = it }
+            else RegionDetail(data, id, names[id] ?: id) { open = null }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(Spacing.small))
     }
 }
 
@@ -124,6 +154,7 @@ private fun RegionList(
     listState: LazyListState,
     query: String,
     onQuery: (String) -> Unit,
+    onSearchNew: () -> Unit,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
@@ -142,7 +173,7 @@ private fun RegionList(
     ListPage(
         stringResource(R.string.page_regions), onBack, state = listState,
         actions = {
-            ToolButton(R.drawable.ic_refresh, stringResource(R.string.regions_search_new), loader::refreshIndex, active = loader.searching)
+            ToolButton(R.drawable.ic_refresh, stringResource(R.string.regions_search_new), onSearchNew, enabled = !loader.searching)
         },
     ) {
         if (data == null) return@ListPage

@@ -192,6 +192,33 @@ class DataStoreTest : StorageTest() {
         assertNull(store.track("t4"))
     }
 
+    @Test fun `what a list shows of a track is remembered until the track changes`() {
+        store.saveTrack(track("t1"))
+        store.saveTrack(track("t2"))
+        assertEquals(TrackInfo(track("t1")), store.trackInfo("t1"))
+        // Not read again, or this would be noticed.
+        file("tracks/t1.json").writeText("{")
+        assertEquals(TrackInfo(track("t1")), store.trackInfo("t1"))
+
+        store.saveTrack(track("t2").copy(name = "other"))
+        assertEquals("other", store.trackInfo("t2")!!.name)
+        store.deleteTrack("t2")
+        assertNull(store.trackInfo("t2"))
+        store.deleteAllTracks()
+        assertNull(store.trackInfo("t1"))
+    }
+
+    @Test fun `tracks and waiting points that cannot be read are named apart`() {
+        store.saveTrack(track("t1"))
+        file("tracks/t2.json").writeText("{")
+        file("waiting").mkdirs()
+        file("waiting/w1.json").writeText("{")
+        assertNull(store.trackInfo("t2"))
+        assertEquals(listOf("tracks/t2.json"), store.unreadableTracks().map { it.file })
+        assertEquals(listOf("waiting/w1.json"), store.unreadableWaiting().map { it.file })
+        assertEquals(listOf("tracks/t2.json", "waiting/w1.json"), store.unreadable().map { it.file })
+    }
+
     @Test fun `a waiting file of a newer app does not block recording`() {
         store.addWaiting(waiting("w1"))
         file("waiting/w2.json").writeText("""{"version":99}""")

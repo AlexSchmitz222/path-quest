@@ -20,14 +20,21 @@ Speicher, „Keine Reaktion“, Kachel, PIN und TalkBack sind schon ausprobiert.
 - **Wegedaten in `pq_test37`:** Der Debug-Bau erreicht `tools/emu.sh roads` dort nicht (`ACCESS_LOCAL_NETWORK` fehlt). `index-1.json`,
   `09162.roads.gz` und `09182.roads.gz` aus `~/.cache/path-quest/oby/` mit `run-as` nach `files/roads/` kopieren.
 - **Dateiauswahl:** `tools/emu.sh ui` bricht dort oft ab; dann `shot` und Koordinaten.
-- **Wegwerf-Bau:** Änderungen nur zum Ausprobieren. Danach zurücknehmen, `git diff` zeigt nichts mehr davon, die richtige App ist wieder
-  installiert.
+- **Wegwerf-Bau:** Änderungen nur zum Ausprobieren, am besten in einer Kopie des Projekts unter `build/` (`rsync` ohne `build`, `.git`,
+  `.gradle`); sonst danach zurücknehmen, `git diff` zeigt nichts mehr davon. Am Ende ist die richtige App wieder installiert. Mit
+  `applicationIdSuffix` im Debug-Bau laufen mehrere nebeneinander, und das Warten fällt nur einmal an.
+- **Positionen im Hintergrund:** Geht die App bei einer Aufnahme nach hinten, liefert der Emulator 90 bis 160 s lang nichts (Bündelung). Erst
+  warten, bis `dumpsys location` für sie kein `maxUpdateDelay` mehr zeigt, dann die Fahrt abspielen, sonst fehlt ein Stück.
+- **Kein Empfang:** `adb shell appops set com.android.shell android:mock_location allow`, dann `cmd location providers add-test-provider gps`
+  und `set-test-provider-enabled gps true`: ein Empfänger, der nie eine Position hat. Danach `remove-test-provider gps`, `appops … default`.
+- **Ohne Bewegungssensor** gibt es bei einer Aufnahme von Hand keine Pause. Für den Emulator im Wegwerf-Bau `canWake` und `awaitMotion` auf
+  `BuildConfig.DEBUG` setzen.
 
 ## Teil 0: Großes Review der Pakete 12 bis 13c (erledigt am 28.12.2026)
 Umgesetzt in `5a0f756`; was gilt, steht in `docs/STATUS.md`. Die Liste mit allen 66 Punkten: `git show 5a0f756:docs/steps/14-review.md`.
 Was dort ungeprüft blieb, steckt in den Teilen unten.
 
-## Teil 1: Breite Bildschirme (`MainScreen.kt`, `Theme.kt`)
+## Teil 1: Breite Bildschirme (`MainScreen.kt`, `Theme.kt`) (erledigt am 28.12.2026)
 - `ExpandedWidth = 840.dp`, `PageWidth = 720.dp`. Ab 840 dp Fensterbreite (`LocalWindowInfo.current.containerSize`)
   `NavigationRail` links statt `NavigationBar`, sonst unverändert.
 - Alle Seiten außer der Karte bekommen höchstens `PageWidth`, zentriert, an **einer** Stelle in `MainScreen`; ebenso die Karten
@@ -35,7 +42,7 @@ Was dort ungeprüft blieb, steckt in den Teilen unten.
 - Ansehen: Handy quer, `adb shell wm size 1600x2560` mit `wm density 320` hoch und quer, geteilter Bildschirm. Danach
   `wm size reset`, `wm density reset`. Keine neue Abhängigkeit.
 
-## Teil 2: Aufräumen
+## Teil 2: Aufräumen (erledigt am 28.12.2026, offen nur der Blick in die Release-APK)
 - `tools/build.sh lint` ohne unbenutzte Symbole, Texte und Farben. Unbenutztes löschen, nicht unterdrücken.
 - Bleiben dürfen in der Design-Galerie: „Collect a sample“ (8) und „Crash“ (13b). Beide nur im Debug-Bau: im Release-Bau mit
   `grep` über die entpackte APK prüfen, dass ihre Texte fehlen (`tools/build.sh release` nur, wenn der Inhaber es erlaubt; sonst
@@ -43,7 +50,7 @@ Was dort ungeprüft blieb, steckt in den Teilen unten.
 - Überall suchen und klären: `page_empty`, `TODO`, `Log.`. In Protokollen stehen keine Orte, Kreise, Längen oder Dateinamen.
 - Manifest: nur die Rechte aus `docs/plan.md` 5.2, nichts exportiert außer Startsymbolen, Kachel und Widget; `allowBackup=false`.
 
-## Teil 3: Jede Seite
+## Teil 3: Jede Seite (erledigt am 28.12.2026)
 Seiten: Karte (weit, mittel, nah), Aufnehmen (bereit, läuft, unterbrochen, Zusammenfassung), Strecken und eine Strecke, Regionen
 und ein Kreis, Fortschritt, Gebiete, Plakettenheft, Rang, jede Einstellungsseite, Einführung, Absturzbericht, Widget. Eine Tabelle
 im Bericht, je Seite abgehakt:
@@ -72,7 +79,7 @@ Dazu einzeln ansehen, das hat bisher niemand gesehen:
 - **Teilen** bis in eine Ziel-App (in `pq_test` gibt es Gmail, Nachrichten und Fotos): Bild, Strecke als GPX, Absturzbericht. Nur bis zum
   Entwurf, nichts absenden, kein Konto anmelden.
 
-## Teil 4: Alte Daten und Updates
+## Teil 4: Alte Daten und Updates (erledigt am 28.12.2026)
 - Der Test mit dem alten Datensatz (`core/src/test/resources/storage-v1`) ist grün und unverändert.
 - Vor Beginn die Debug-APK des Stands vor diesem Paket beiseitelegen. Mit ihr sammeln, die neue darüber installieren: gleiche
   Zahlen, Plaketten, Einstellungen, Regionen.
@@ -84,7 +91,7 @@ Dazu einzeln ansehen, das hat bisher niemand gesehen:
 - **Update über einen Stand vor 13c** (Debug-APK aus `071c699` in einem eigenen `git worktree` unter `build/` bauen): Die volle Einführung kommt,
   Zahlen und Einstellungen bleiben.
 
-## Teil 5: Ein ganzer Tag, simuliert
+## Teil 5: Ein ganzer Tag, simuliert (erledigt am 28.12.2026, statt über einer Stunde nur kurz, siehe `docs/STATUS.md`)
 `journeyGpx` (9) mit `tools/emu.sh gps`: Auto über eine Kreisgrenze mit fehlendem Kreis, Pause über 2 Minuten, Bahn mit Tunnel, zu
 Fuß. Automatisch laden an: Nach der Aufnahme lädt die App den fehlenden Kreis. Prüfen: neue Wege plausibel, nichts doppelt gefragt,
 Plaketten erst nach „Behalten“, Verwerfen lässt nichts zurück (`run-as … ls -R files cache`), `tools/emu.sh log` leer. Flugmodus: Alles außer
@@ -104,7 +111,7 @@ Automatisch aufnehmen (11c), auslösen mit `tools/emu.sh move`:
   kommt `location_needed_title`, automatisch läuft kein Dienst, und der Schalter sagt, was fehlt.
 - Danach ausschalten: kein Dienst, kein Recht mehr nötig, von Hand geht alles weiter.
 
-## Teil 6: Lange Fristen, verkürzt
+## Teil 6: Lange Fristen, verkürzt (erledigt am 28.12.2026)
 Ein Wegwerf-Bau, in dem Stunden Minuten sind; die Regeln selbst haben Tests in `core/`, hier geht es um Dienst, Wecker und
 Benachrichtigung. Immer nur die Frist einer Zeile auf 1 bis 3 min kürzen, sonst kommt eine andere ihr zuvor. `REST_MILLIS` (2 min,
 Titel „Pause“) bleibt; `PAUSE_MILLIS` deshalb nicht unter 3 min:
@@ -134,7 +141,10 @@ Titel „Pause“) bleibt; `PAUSE_MILLIS` deshalb nicht unter 3 min:
 - **Kachel und Sperrbildschirm:** `adb shell cmd statusbar add-tile P/.RecordingTile`, `expand-settings`, `click-tile`, `remove-tile`. Mit PIN
   (`adb shell locksettings set-pin 1234`, danach `locksettings clear --old 1234`): Bei gesperrtem Bildschirm startet die Kachel nichts ohne
   Entsperren; „Stopp“ in der Benachrichtigung geht, und sie nennt keine Orte.
-- **Release-Bau,** nur wenn der Inhaber ihn erlaubt (zusammen mit Teil 2): Er startet, sammelt und zeigt einen lesbaren Absturzbericht.
+- **Release-Bau,** vom Inhaber zum Prüfen erlaubt am 28.12.2026 (zusammen mit Teil 2, nichts veröffentlichen): Er startet, sammelt und zeigt
+  einen lesbaren Absturzbericht. `tools/build.sh release` geht dafür nicht: `keystore.properties` und der Abschnitt 0.1.0 im CHANGELOG
+  fehlen, und die APK ist nur für arm64. Deshalb in einer Kopie (siehe „Wegwerf-Bau“) `:app:assembleRelease` mit dem Debug-Schlüssel und
+  `x86_64` in `abiFilters`. Wegedaten kommen dort nicht vom lokalen Server; ohne Netz als ungeprüft nennen oder in der Kopie umstellen.
 
 ## Teil 8: TalkBack und Android 17 (`pq_test37`)
 **Einmal durch alle Seiten** aus Teil 3 mit den Hauptwegen: Einführung, Aufnahme von Hand und automatisch, Import und Export, Widget, Teilen.
@@ -167,8 +177,8 @@ time.sleep(0.2)
 Je Seite: Reihenfolge sinnvoll, jedes Element mit Name und Art, Zustand wird gesagt (an, aus, ausgewählt, offen), nichts doppelt, kein Bild
 ohne Text, Überschriften als Überschrift. Besonders Karte und ihre Karten unten, Plakettenheft, Dialoge, laufende Aufnahme.
 
-**Android 10** (älteste unterstützte Version) nur, wenn der Inhaber das Systemabbild erlaubt
-(`system-images;android-29;google_apis;x86_64`, großer Download, neues AVD `pq_test29`; nicht ausprobiert): Rechte für den Standort,
+**Android 10** (älteste unterstützte Version), vom Inhaber erlaubt am 28.12.2026
+(`RQ_AVD=pq_test29 tools/emu.sh start`; Abbild und AVD sind da, die App startet dort, mehr ist nicht angesehen): Rechte für den Standort,
 Aufnahme, automatisches Aufnehmen, Widget, Farben ohne dynamische, Dateiauswahl, Absturzberichte (Android 10 merkt sich keine Abstürze). Sonst
 in `docs/STATUS.md` als ungeprüft nennen.
 

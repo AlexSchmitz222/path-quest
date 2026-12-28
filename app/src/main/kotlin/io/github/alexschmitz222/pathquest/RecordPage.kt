@@ -206,17 +206,15 @@ private fun Running() {
     val movement = recording.movement ?: return
 
     // The recorder counts up to the newest point; in between the page counts on, so that the time runs.
-    val ahead = remember(recording.seconds) { mutableLongStateOf(0L) }
+    fun ahead() = recording.secondsAt?.let { minOf(SystemClock.elapsedRealtime() - it, AHEAD_MILLIS) } ?: 0L
+    val ahead = remember(recording.seconds) { mutableLongStateOf(if (recording.phase == RecordingPhase.RUNNING) ahead() else 0L) }
     var receiverOff by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ahead) {
-        val since = SystemClock.elapsedRealtime()
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 receiverOff = !context.receiverOn()
-                if (recording.phase == RecordingPhase.RUNNING) {
-                    ahead.longValue = minOf(SystemClock.elapsedRealtime() - since, AHEAD_MILLIS)
-                }
+                if (recording.phase == RecordingPhase.RUNNING) ahead.longValue = ahead()
                 delay(TICK_MILLIS)
             }
         }

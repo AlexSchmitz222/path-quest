@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Danach je eine
-Sitzung, ebenso mit Opus, xhigh: Teil 4 bis 6, Teil 7 und 8, Teil 9. Teil 0 ist erledigt.
+**Als Nächstes:** Paket **14**, Teil 7 und 8 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Danach Teil 9 in
+einer eigenen Sitzung, ebenso mit Opus, xhigh. Teil 0 bis 6 sind erledigt. Release-Bau zum Prüfen und Android 10 hat der Inhaber erlaubt.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -35,7 +35,7 @@ Sitzung, ebenso mit Opus, xhigh: Teil 4 bis 6, Teil 7 und 8, Teil 9. Teil 0 ist 
 | 13b | Absturzberichte | fertig |
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
-| 14 | Abschlussprüfung | **als Nächstes** |
+| 14 | Abschlussprüfung | Teil 0 bis 6 fertig, Teil 7 und 8 **als Nächstes** |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -95,7 +95,6 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Leere Gebiete** (kein Index, nichts gesammelt) zeigen `progress_empty` statt einer leeren Seite.
 - **Plaketten** für Nacht und Grenze (nur eine Stufe) sind gold.
 - **Serie aus:** ihre Plaketten fehlen auch in Dialog, Zusammenfassung und Konfetti; vergeben werden sie trotzdem.
-- **Design-Galerie:** neuer Knopf „Hardcore“, bis die Einstellungen ihn haben.
 
 ## Einstellungen: was gilt (13)
 - **Neue Einstellung:** Jede `stored`-Eigenschaft wird von `reset()` erfasst; wer bleiben soll, bekommt `reset = false`.
@@ -127,8 +126,37 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Gemeinden** beurteilt `Progress.judged`: nach Straßen, ohne Straßen nach allen gewählten Arten.
 - **Fortschritt nicht lesbar:** `overviewFailed`; „Erneut versuchen“ liest neu und bringt den Dialog zurück.
 
+## Abschlussprüfung: was gilt (14, Teil 1 bis 3)
+- **Breite Fenster:** `Modifier.pageWidth()` begrenzt jede Seite, für die Reiter-Seiten an einer Stelle in `MainScreen`. Auf der Karte stellt
+  `MapOverlay` Knöpfe und Hinweise nebeneinander, sobald die Kartenfläche breiter als hoch ist (gedreht, geteilter Bildschirm).
+- **`ToolButton(active = …)`** nur für Knöpfe, die etwas ein- und ausschalten: andere Form und der Zustand für TalkBack
+  (nur im Baum der Bedienungshilfen geprüft, nicht gehört).
+- **Strecken:** Die Liste liest `DataStore.trackInfo`, das sich jede Zeile bis zur nächsten Änderung merkt. Mit 300 Strecken steht sie
+  sofort, beim ersten Mal nach dem Start nach etwa 3 s (Emulator, Debug-Bau; vorher jedes Mal knapp 4 s).
+  Dauert das Lesen länger als 0,3 s, zeigt eine Karte mit Balken, wie weit es ist.
+- **Liste „Regionen“:** Karten über der ersten Zeile (Laden, Fehler) blieben außer Sicht, weil eine `LazyColumn` ihre Stelle hält. Die Seite
+  rollt deshalb nach oben, wenn eine erscheint. Wer in einer `ListPage` oben etwas einfügt, muss das auch tun.
+- **Dauer der laufenden Aufnahme:** zählt ab der ersten Position; dazwischen zählt die Seite ab `RecordingState.secondsAt` weiter, auch nach
+  Drehen und Seitenwechsel ohne Sprung zurück.
+- **Karte mit 15 000 gesammelten Linien in München:** Nach einem Sprung stehen sie beim ersten Mal nach 3,6 s, danach nach 1,7 s.
+- **Zahl und Einheit** trennt ein geschütztes Leerzeichen, in `Measures` und in den Texten (`\u00A0`).
+- **`ACCESS_NETWORK_STATE`** bringt MapLibre mit und braucht es; es steht sichtbar im Manifest und in `docs/plan.md` 5.2.
+- **Exportiert** sind außer Startsymbolen und Kachel auch `AppActivity` (die Startsymbole führen ohnehin dorthin; ohne das startet
+  `tools/emu.sh` sie nicht) und `ProfileInstallReceiver` aus AndroidX, den nur das System aufrufen darf (`DUMP`).
+- **Importierte Linien**, die zu keinem Weg der geladenen Daten passen, verwirft die Zählung. Testdaten brauchen deshalb echte Wege.
+
+## Abschlussprüfung: was gilt (14, Teil 4 bis 6)
+- **Updates:** über den Stand vor Paket 14 und über einen vor 13c geprüft, auch der Export von dort in eine frische Installation. Wären alle
+  Wege vom 1.1.2026 gesammelt, blieben nach dem Wechsel auf die Daten vom 24.12.2026 je Wegart 95 bis 100 % (Miesbach und München, gerechnet).
+- **Simulierte Fahrten:** Kommen alle Positionen an, sammeln eine Aufnahme von Hand und eine automatische 5,1 von 5,1 km und nichts Falsches,
+  über eine Kreisgrenze mit fehlendem Kreis, bei dunklem Bildschirm und erzwungenem Ruhezustand.
+- **Speicher bei der Aufnahme** mit München und bis zu drei Fortbewegungsarten: 100 bis 175 MB (PSS, Emulator, Debug-Bau).
+- **Fristen:** Die Wecker kommen bis zu 75 % der Restzeit später als bestellt, auch im Ruhezustand. Die Aufnahme endet dann eben später.
+- **Neue Plaketten**, die eine automatische Aufnahme brachte: Läuft beim Öffnen schon die nächste, kommt nur das Konfetti; der Dialog wartet
+  auf ihr Ende.
+
 ## Noch nicht geprüft
-Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 3 bis 8, nach der
+Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 7 und 8, nach der
 Veröffentlichung unter „Danach“, Punkt 5. Abgehakte Punkte dort brauchen hier keine Zeile; was beim Prüfen offen bleibt, kommt hierher.
 
 **Nur ein Handy zeigt es, und ein Test auf einem Handy ist nicht möglich** (Inhaber, 28.12.2026). Das Wichtigste davon steht im README unter
@@ -140,6 +168,18 @@ den Grenzen:
 - Echte Bündel und `requestFlush` damit; Hersteller, die Dienste beenden.
 - Fingergesten auf der Karte, Klang und Vibration.
 
+**Aus Teil 1 bis 3 offen:**
+- Release-Bau: ob die Texte der Design-Galerie dort fehlen. Zum Prüfen erlaubt; wie, steht in Teil 7.
+- GPX bis in den Entwurf einer Ziel-App: Gmail bekommt die Datei, zeigt ohne Konto aber keinen Entwurf. Bild und Absturzbericht kamen in
+  „Nachrichten“ an.
+- Die Antwort von GitHub auf die Update-Suche; angesehen ist nur die Meldung ohne Netz.
+- Neuere Versionen laut Lint: activity-compose 1.13.1, maplibre-compose 0.22.0. Nicht umgestellt, das wäre vor dem Release zu entscheiden.
+
+**Aus Teil 4 bis 6 offen:**
+- Eine Aufnahme über eine volle Stunde am Stück: im Ruhezustand liefen 10 min. Pause und Wecken dort sind mit auf 3 min verkürzter Frist gesehen.
+- „Beenden“ nach 2 h, Pause, vergebliche Suche und Ruhe nach „Stopp“ sind nur mit verkürzten Fristen gesehen, die Pause einer Aufnahme von Hand
+  nur mit vorgetäuschtem Bewegungssensor.
+
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.
 - Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
@@ -148,8 +188,12 @@ den Grenzen:
 ## Bekannte Grenzen, so belassen
 - **Automatisch aufnehmen:** Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang kann fehlen. Nach „Stopp“
   verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
+- **Umstieg ohne Fußweg** (automatisch): Wer vom Auto ohne einen Weg von mindestens 60 s und 80 m in die Bahn steigt, dabei über 2 min steht und die
+  Wegedaten erst später lädt, bekommt manchmal rund 1 km Bahnfahrt als Straße oder Feldweg daneben. Mit Fußweg dazwischen: 97 bis 98 % gefunden,
+  0,4 bis 3 % falsch (je 40 simulierte Fahrten).
 - **Karte bei Zoom 12 und 13:** Antippen trifft nur die Wege, die dort als fehlend gezeichnet werden; gesammelte Feld- und Fußwege
   (bei 12 auch Nebenstraßen) lassen sich erst näher dran antippen und entfernen.
+- **Eigener Standort auf der Karte** ist nach dem Drehen und nach einem Seitenwechsel wieder aus.
 - **Leuchten** ruckelt im Emulator (Debug-Build, Median 32 ms je Bild).
 - **Widget:** zählt nur behaltene Aufnahmen; nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
 - **Export und Import** laufen weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.

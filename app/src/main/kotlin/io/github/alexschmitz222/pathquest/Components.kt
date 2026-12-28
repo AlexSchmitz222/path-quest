@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -64,6 +66,9 @@ fun SymbolIcon(
     size: Dp = 24.dp,
     tint: Color = LocalContentColor.current,
 ) = Icon(painterResource(id), description, modifier.size(size), tint)
+
+/** As wide as there is room, but at most [PageWidth], and then in the middle. */
+fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = PageWidth).fillMaxWidth()
 
 /** A scrolling page: its title, a back button if [onBack] is set, [actions] (each a [ToolButton]) and its blocks. */
 @Composable

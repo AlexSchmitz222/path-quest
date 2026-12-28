@@ -251,7 +251,8 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - **Schnellstart:** Kachel in den Schnelleinstellungen (`TileService`). Sie öffnet die App und startet dort die
   Aufnahme, ohne Standortrecht im Hintergrund.
 - Rechte im Manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (muss mit angefragt werden),
-  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`. Nur für das automatische Aufnehmen:
+  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`, dazu
+  `ACCESS_NETWORK_STATE`, das MapLibre mitbringt und braucht. Nur für das automatische Aufnehmen:
   `ACCESS_BACKGROUND_LOCATION` und `RECEIVE_BOOT_COMPLETED`. Von Hand braucht es beide nicht: Die Aufnahme beginnt bei sichtbarer App und
   läuft mit Bildschirm aus weiter.
 - **Pflicht ist nur der genaue Standort.** Fehlt er oder wurde nur der ungefähre erlaubt, bleibt die Aufnahme aus, mit

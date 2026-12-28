@@ -77,13 +77,13 @@ fun AppSettings.shows(family: StickerFamily): Boolean = family != StickerFamily.
 /** One entry per municipality, as [Stickers.value] wants it; only those with something collected can count. */
 fun Overview.municipalities(): List<AreaProgress> = Progress.areas(done, total?.filterKeys(done::containsKey)) { it }
 
-private fun Resources.kilometres(kilometres: Double): String = Measures.length(kilometres * 1000, configuration.locales[0])
+private fun Resources.goal(sticker: Sticker): String = Measures.goal(sticker.step, configuration.locales[0])
 
 private fun Resources.counted(@PluralsRes id: Int, count: Int): String = getQuantityString(id, count, count)
 
 fun Resources.stickerTitle(sticker: Sticker): String {
     val step = sticker.step
-    fun distance(@StringRes id: Int) = getString(id, kilometres(step.toDouble()))
+    fun distance(@StringRes id: Int) = getString(id, goal(sticker))
     return when (sticker.family) {
         StickerFamily.RECORDINGS -> counted(R.plurals.sticker_recordings, step)
         StickerFamily.DISTANCE -> distance(R.string.sticker_distance)
@@ -105,7 +105,7 @@ fun Resources.stickerProgress(sticker: Sticker, value: Double): String {
     val reached = min(value, sticker.step.toDouble())
     return when (sticker.family) {
         StickerFamily.DISTANCE, StickerFamily.LONGEST, StickerFamily.NETWORK ->
-            getString(R.string.sticker_of, kilometres(reached), kilometres(sticker.step.toDouble()))
+            getString(R.string.sticker_of, Measures.length(reached * 1000, configuration.locales[0]), goal(sticker))
         StickerFamily.MUNICIPALITY ->
             getString(R.string.sticker_of, getString(R.string.percent, reached.toInt()), getString(R.string.percent, sticker.step))
         else -> getString(R.string.progress_format, reached.toInt(), sticker.step)

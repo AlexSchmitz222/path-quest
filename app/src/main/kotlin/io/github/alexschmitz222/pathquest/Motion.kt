@@ -57,9 +57,6 @@ object Motion {
     fun <T> spatialFast() = spring<T>(stiffness = Spring.StiffnessMedium)
     /** Something appears (unfolds) or goes away (folds): bars, search field, results. */
     fun revealIn(): EnterTransition = fadeIn(tween(FADE_IN, DELAY)) + androidx.compose.animation.expandVertically(spatial())
-    /** The same sideways, for a control that slips out of a row and leaves its neighbours wider (list tools next to the list/map switch). */
-    fun slideAwayIn(): EnterTransition = fadeIn(tween(FADE_IN, DELAY)) + androidx.compose.animation.expandHorizontally(spatial())
-    fun slideAwayOut(): ExitTransition = fadeOut(tween(FADE_OUT)) + androidx.compose.animation.shrinkHorizontally(spatialFast())
     fun revealOut(): ExitTransition = fadeOut(tween(FADE_OUT)) + androidx.compose.animation.shrinkVertically(spatialFast())
 }
 
@@ -99,11 +96,6 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
         LinearProgressIndicator(progress = { shown }, modifier.fillMaxWidth().height(6.dp), gapSize = 0.dp, drawStopIndicator = {})
     }
 }
-
-/** The chevron of a foldable row turns instead of jumping. */
-@Composable
-fun animatedRotation(open: Boolean): Float =
-    animateFloatAsState(if (open) 90f else 0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium), label = "chevron").value
 
 /** Shows [content] with a fade and a soft unfolding, and takes it away the same way, instead of popping in or out. */
 @Composable

@@ -20,7 +20,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Eine versteckte Überraschung.
 - Zeigt das App-Symbol den Rang, tragen die Punkte der Ränge die Farben des Symbols.
 - Seite „Regionen“: Wegedaten je Kreis laden, behalten, aktualisieren und löschen, mit Suche, Fortschritt und Abbrechen. Auf
-  Wunsch lädt die App selbst, was einer Fahrt noch fehlt.
+  Wunsch lädt die App selbst, was einer Fahrt noch fehlt. Die Suche nach neueren Wegedaten sagt, was sie gefunden hat.
 - Karte aus der Nähe mit gesammelten und fehlenden Wegen. Kreise und Wege lassen sich antippen, falsch Gesammeltes lässt sich
   entfernen (mit „Rückgängig“). Dazu Lücken in fast fertigen Straßen, der eigene Standort und „Wege laden“ direkt auf der Karte.
 - GPX-Dateien importieren: Ihre Wege werden gesammelt, ohne zu den Summen zu zählen.
@@ -52,6 +52,10 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   Genauigkeit, automatisch aufnehmen, Strecken speichern) und was ins Internet geht (Wegedaten, Online-Karte, Updates).
 - Seite „Import & Export“: die Sammlung als Backup-Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt, und
   GPX importieren.
+- Breite Fenster (Handy quer, Tablet, geteilter Bildschirm): Die Leiste steht am Rand, Seiten bleiben schmal genug zum Lesen,
+  und auf der Karte stehen die Hinweise neben den Knöpfen.
+- Die Knöpfe für Standort und Lücken zeigen auch an ihrer Form, dass sie an sind, und sagen es TalkBack.
+- Die Liste der Strecken öffnet sich auch mit Hunderten Strecken sofort, außer beim ersten Mal nach dem Start der App.
 - Seiten „Lizenzen“ und „Neuigkeiten“, ein Link zum Melden von Problemen und Zurücksetzen der Einstellungen oder der App.
 - Ein Hinweis auf der Karte, wenn es eine neuere Version gibt, nur mit eingeschalteter Update-Suche.
 - Ist eine Datei der Sammlung beschädigt, lässt sie sich beiseitelegen, statt im Weg zu stehen.

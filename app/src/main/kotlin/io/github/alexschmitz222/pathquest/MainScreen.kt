@@ -6,12 +6,22 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,15 +34,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.flow.drop
 
-/** So far a label of the bar may shrink; at 200 % font size it is then still larger than normal. */
+/** So far a label of the tabs may shrink; at 200 % font size it is then still larger than normal. */
 private const val LABEL_SHRINK = 0.7f
 
-/** The pages. Those with [tab] stand in the bar at the bottom; the others are opened from a page and lead back to it. */
+/** The pages. Those with [tab] stand in the bar at the bottom, or at the side of a wide window; the others are opened from a page and lead back to it. */
 enum class Page(@param:StringRes val title: Int, @param:DrawableRes val icon: Int, val tab: Boolean) {
     MAP(R.string.page_map, R.drawable.ic_map, true),
     RECORD(R.string.page_record, R.drawable.ic_record_circle_outline, true),
@@ -72,35 +85,30 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     }
     // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
     Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
-        Scaffold(
-            bottomBar = {
-                if (pages.last().tab) NavigationBar {
-                    for (page in Page.entries.filter { it.tab }) NavigationBarItem(
-                        selected = page == pages.last(),
-                        onClick = { open(page) },
-                        icon = { SymbolIcon(page.icon, null) },
-                        // One line always: with a large font the label shrinks a little instead of splitting a word.
-                        label = {
-                            Text(
-                                stringResource(page.title), Modifier.padding(horizontal = Spacing.tiny), maxLines = 1, softWrap = false,
-                                autoSize = TextAutoSize.StepBased(
-                                    MaterialTheme.typography.labelSmall.fontSize * LABEL_SHRINK, MaterialTheme.typography.labelMedium.fontSize,
-                                ),
-                            )
-                        },
-                    )
-                }
-            },
-        ) { insets ->
-            AnimatedContent(pages.last(), transitionSpec = slideTransition(motion) { it.ordinal }, label = "page") { page ->
-                Box(Modifier.fillMaxSize().padding(bottom = insets.calculateBottomPadding())) {
-                    when (page) {
-                        Page.MAP -> mapState.SaveableStateProvider(page) { MapPage(open) }
-                        Page.SETTINGS -> SettingsPage(back)
-                        Page.REGIONS -> RegionsPage(back)
-                        Page.TRACKS -> TracksPage(back)
-                        Page.RECORD -> RecordPage(open)
-                        Page.PROGRESS -> ProgressPage(open)
+        val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= ExpandedWidth
+        Scaffold(bottomBar = { if (shown.tab && !wide) TabBar(shown, open) }) { insets ->
+            Row {
+                val rail = shown.tab && wide
+                if (rail) TabRail(shown, open)
+                val taken = if (rail) WindowInsets.safeDrawing.only(WindowInsetsSides.Start) else WindowInsets()
+                AnimatedContent(
+                    shown, Modifier.weight(1f).consumeWindowInsets(taken),
+                    transitionSpec = slideTransition(motion) { it.ordinal }, label = "page",
+                ) { page ->
+                    // Below the map nothing stays empty: without the bar it reaches the edge, and only its buttons keep away.
+                    val bottom = PaddingValues(bottom = if (page == Page.MAP && wide) 0.dp else insets.calculateBottomPadding())
+                    Box(Modifier.fillMaxSize().padding(bottom).consumeWindowInsets(bottom)) {
+                        if (page == Page.MAP) mapState.SaveableStateProvider(page) { MapPage(open) }
+                        else Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).pageWidth()) {
+                            when (page) {
+                                Page.MAP -> Unit
+                                Page.SETTINGS -> SettingsPage(back)
+                                Page.REGIONS -> RegionsPage(back)
+                                Page.TRACKS -> TracksPage(back)
+                                Page.RECORD -> RecordPage(open)
+                                Page.PROGRESS -> ProgressPage(open)
+                            }
+                        }
                     }
                 }
             }
@@ -113,4 +121,26 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     // One dialog at a time.
     if (failed != null) StorageDialog(failed) { app.storageFailed = null }
     else if (damaged != null) DamagedDialog(damaged, app::setDamagedAside) { app.damaged = null }
+}
+
+private val tabs = Page.entries.filter { it.tab }
+
+@Composable
+private fun TabBar(shown: Page, open: (Page) -> Unit) = NavigationBar {
+    for (page in tabs) NavigationBarItem(page == shown, { open(page) }, { SymbolIcon(page.icon, null) }, label = { TabLabel(page) })
+}
+
+@Composable
+private fun TabRail(shown: Page, open: (Page) -> Unit) = NavigationRail {
+    for (page in tabs) NavigationRailItem(page == shown, { open(page) }, { SymbolIcon(page.icon, null) }, label = { TabLabel(page) })
+}
+
+/** One line always: with a large font the label shrinks a little instead of splitting a word. */
+@Composable
+private fun TabLabel(page: Page) {
+    val style = MaterialTheme.typography
+    Text(
+        stringResource(page.title), Modifier.padding(horizontal = Spacing.tiny), maxLines = 1, softWrap = false,
+        autoSize = TextAutoSize.StepBased(style.labelSmall.fontSize * LABEL_SHRINK, style.labelMedium.fontSize),
+    )
 }

@@ -82,6 +82,11 @@
     <string name="glow_running">Your collected roads light up</string>
     <string name="glow_running_empty">A little map lights up</string>
     <string name="regions_search_new">Look for new road data</string>
+    <string name="regions_none_newer">There is no newer road data at the moment.</string>
+    <plurals name="regions_newer">
+        <item quantity="one">There is newer road data for %d district.</item>
+        <item quantity="other">There is newer road data for %d districts.</item>
+    </plurals>
     <string name="regions_host">The road data now comes from %1$s. Its operator sees your IP address and which district you load.</string>
     <string name="regions_host_agree">Agree</string>
     <string name="regions_loading">Loading %1$s</string>
@@ -111,7 +116,7 @@
     <string name="delete">Delete</string>
     <string name="auto_roads">Load road data automatically</string>
     <string name="auto_roads_short">When a journey needs them</string>
-    <string name="auto_roads_hint">After a recording, the app loads the districts you came through, about 1 MB each, and only while it is open. GitHub, where the data lies, then sees your IP address and which districts you load. Automatically loaded data takes up at most 50 MB; what you do not keep is cleared away again. Your collection stays.</string>
+    <string name="auto_roads_hint">After a recording, the app loads the districts you came through, about 1\u00A0MB each, and only while it is open. GitHub, where the data lies, then sees your IP address and which districts you load. Automatically loaded data takes up at most 50\u00A0MB; what you do not keep is cleared away again. Your collection stays.</string>
     <string name="search">Search</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_none">Nothing found.</string>
@@ -120,7 +125,7 @@
     <string name="region_automatic">Loaded automatically</string>
     <string name="region_not_loaded">Not loaded</string>
     <string name="region_newer">New road data available</string>
-    <string name="region_size_unknown">About 1 MB</string>
+    <string name="region_size_unknown">About 1\u00A0MB</string>
     <string name="region_load">Load roads</string>
     <string name="region_update">Update</string>
     <string name="region_keep">Keep</string>
@@ -181,6 +186,7 @@
     <string name="movement_title">How did you travel?</string>
     <string name="movement_next">How are you travelling?</string>
 
+    <string name="tracks_reading">Reading your tracks</string>
     <string name="tracks_empty">No tracks yet. New recordings appear here.</string>
     <string name="tracks_off">Tracks are not saved. You can change that in the settings under Recording.</string>
     <plurals name="tracks_unreadable">
@@ -203,7 +209,7 @@
     <string name="track_share">Share as GPX</string>
     <string name="share">Share</string>
     <string name="track_trim">Shorten start and end</string>
-    <string name="track_trim_short">Hides 200 m around both, such as your home</string>
+    <string name="track_trim_short">Hides 200\u00A0m around both, such as your home</string>
     <string name="track_too_short">Nothing would be left of this track.</string>
 
     <string name="gpx_title">Import GPX</string>
@@ -224,7 +230,7 @@
     <string name="gpx_unreadable">%1$s could not be opened.</string>
     <string name="gpx_not_gpx">%1$s is not a GPX file.</string>
     <string name="gpx_no_track">There is no track in %1$s.</string>
-    <string name="gpx_too_large">%1$s is larger than 50 MB.</string>
+    <string name="gpx_too_large">%1$s is larger than 50\u00A0MB.</string>
 
     <string name="no_app_for_link">No app on this device can open the link.</string>
     <string name="no_app_for_action">No app on this device can do this.</string>
@@ -388,8 +394,8 @@
     <string name="kind_off_text">%1$s: %2$s collected. If you keep it, it is hidden and back when you switch it on again.</string>
     <string name="keep">Keep</string>
     <string name="hardcore">Hardcore mode</string>
-    <string name="hardcore_short">Complete only at 100 %</string>
-    <string name="hardcore_hint">Normally a district or municipality is complete at 95 %. In hardcore mode really nothing may be missing. Closed roads and gaps in reception can make 100 % impossible, and new road data can open a district again. Stickers and ranks stay the same.</string>
+    <string name="hardcore_short">Complete only at 100%</string>
+    <string name="hardcore_hint">Normally a district or municipality is complete at 95%. In hardcore mode really nothing may be missing. Closed roads and gaps in reception can make 100% impossible, and new road data can open a district again. Stickers and ranks stay the same.</string>
     <string name="settings_recording">Recording</string>
     <string name="next_recording">Changes apply from the next recording on.</string>
     <string name="accuracy_title">Accuracy</string>
@@ -501,7 +507,7 @@
     <string name="welcome_start">Let\'s go</string>
     <string name="onboarding_welcome_privacy">Everything stays on this device: no account, no cloud, no tracking. The next steps set up the app, one decision each. All of them are optional and can be changed later.</string>
     <string name="onboarding_kinds_text">Choose what counts. If you switch a kind on later, it starts at zero.</string>
-    <string name="onboarding_kinds_size">For each district you load about 1 MB once, whatever you choose.</string>
+    <string name="onboarding_kinds_size">For each district you load about 1\u00A0MB once, whatever you choose.</string>
     <string name="onboarding_location_title">Your location</string>
     <string name="onboarding_location_text">The app only uses it while you record or look at your position on the map. It compares the recording with the map and keeps which roads you travelled, without time or order.</string>
     <string name="onboarding_location_details">Recording needs the precise location; Android asks for it. A running recording always shows a notification. The app only needs the location in the background if you choose automatic recording on the next page. If road data is missing, points wait without their time of day until it is loaded, at most 30 days. Complete tracks are only kept if you switch that on in the settings.</string>
@@ -510,7 +516,7 @@
     <string name="onboarding_auto_title">Record automatically?</string>
     <string name="onboarding_auto_text">The app can start by itself when you set off, even when it is closed. A notification tells you every time. Android then asks for the location “all the time” and shows a quiet notification while the app waits.</string>
     <string name="onboarding_roads_title">Load road data?</string>
-    <string name="onboarding_roads_text">To know which roads you travelled, the app needs the road data of the district, about 1 MB each. If you like, it loads it by itself after a recording. GitHub then sees your IP address and which districts you load. Otherwise you load it yourself under “Regions”.</string>
+    <string name="onboarding_roads_text">To know which roads you travelled, the app needs the road data of the district, about 1\u00A0MB each. If you like, it loads it by itself after a recording. GitHub then sees your IP address and which districts you load. Otherwise you load it yourself under “Regions”.</string>
     <string name="onboarding_maps_title">Online maps?</string>
     <string name="onboarding_maps_text">Without them, the map shows only the districts and your roads. With them, a detailed map with rivers, forests and towns lies beneath.</string>
     <string name="onboarding_maps_details">The map comes from VersaTiles, with data from OpenStreetMap. Their server then sees your IP address and which area you look at.</string>

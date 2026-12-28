@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -36,34 +37,24 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.alexschmitz222.pathquest.core.Measures
-import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.Track
-import io.github.alexschmitz222.pathquest.core.Tracks
+import io.github.alexschmitz222.pathquest.core.TrackInfo
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** What a row shows of a track: its points are not held. */
-private class TrackItem(
-    val id: String, val movement: Movement, val name: String?, val start: Long?, val meters: Double, val duration: Long?,
-)
+/** Reading that takes less time shows no progress, it would only flash. */
+private const val PROGRESS_AFTER_MILLIS = 300L
 
-private class TrackList(val tracks: List<TrackItem>, val damaged: List<String>, val newer: Int)
+private class TrackList(val tracks: List<TrackInfo>, val damaged: List<String>, val newer: Int)
 
-/** The first time of a track, null if it has none. */
-internal val Track.start: Long? get() = segments.firstNotNullOfOrNull { segment -> segment.firstNotNullOfOrNull { it.millis } }
-
-/** Null if the times do not say how long it took. */
-internal val Track.duration: Long? get() = Tracks.duration(segments)?.takeIf { it > 0 }
-
-private fun Track.item() = TrackItem(id, movement, name, start, Tracks.length(segments), duration)
-
-/** Newest first, those without a time last. Reads one track after the other. */
-private fun PathQuestApp.readTracks(): TrackList {
-    val unreadable = store.unreadable().filter { it.file.startsWith("tracks/") }
-    return TrackList(
-        store.trackIds().mapNotNull { store.track(it)?.item() }.sortedByDescending { it.start ?: Long.MIN_VALUE },
-        unreadable.filterNot { it.newer }.map { it.file },
-        unreadable.count { it.newer },
-    )
+/** Newest first, those without a time last. Reads one track after the other and tells [onProgress] how far it is, 0 to 1. */
+private fun PathQuestApp.readTracks(onProgress: (Float) -> Unit): TrackList {
+    val ids = store.trackIds()
+    val tracks = ids
+        .mapIndexedNotNull { index, id -> store.trackInfo(id).also { onProgress((index + 1f) / ids.size) } }
+        .sortedByDescending { it.start ?: Long.MIN_VALUE }
+    val (newer, damaged) = store.unreadableTracks().partition { it.newer }
+    return TrackList(tracks, damaged.map { it.file }, newer.size)
 }
 
 /** The list of the stored tracks, or the one that is open. */
@@ -77,7 +68,12 @@ fun TracksPage(onBack: () -> Unit) {
     val listState = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
     BackHandler(open != null) { open = null }
-    val data by produceState<TrackList?>(null, app.changes) { value = app.read(value) { app.readTracks() } }
+    var progress by remember { mutableFloatStateOf(0f) }
+    val data by produceState<TrackList?>(null, app.changes) { value = app.read(value) { app.readTracks { progress = it } } }
+    val slow by produceState(false) {
+        delay(PROGRESS_AFTER_MILLIS)
+        value = true
+    }
 
     fun say(text: Int) {
         scope.launch {
@@ -109,7 +105,7 @@ fun TracksPage(onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "tracks") { id ->
-            if (id == null) TrackRows(data, listState, onBack) { open = it }
+            if (id == null) TrackRows(data, { progress }, slow, listState, onBack) { open = it }
             else TrackPage(id, { open = null }, ::delete, ::say)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(Spacing.small))
@@ -117,11 +113,16 @@ fun TracksPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TrackRows(data: TrackList?, listState: LazyListState, onBack: () -> Unit, onOpen: (String) -> Unit) {
+private fun TrackRows(
+    data: TrackList?, progress: () -> Float, slow: Boolean, listState: LazyListState, onBack: () -> Unit, onOpen: (String) -> Unit,
+) {
     val app = LocalContext.current.app
     ListPage(stringResource(R.string.page_tracks), onBack, state = listState) {
         item("import") { GpxImportCard() }
-        if (data == null) return@ListPage
+        if (data == null) {
+            if (slow) item("reading") { TitledCard(stringResource(R.string.tracks_reading)) { ProgressBar(progress()) } }
+            return@ListPage
+        }
         if (data.damaged.isNotEmpty()) item("damaged") { Damaged(data.damaged) }
         if (data.newer > 0) item("newer") {
             InfoRow(R.drawable.ic_information_outline, pluralStringResource(R.plurals.tracks_newer, data.newer, data.newer))
@@ -137,7 +138,7 @@ private fun TrackRows(data: TrackList?, listState: LazyListState, onBack: () -> 
 }
 
 @Composable
-private fun TrackRow(track: TrackItem, onClick: () -> Unit) {
+private fun TrackRow(track: TrackInfo, onClick: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val date = track.start?.let { formatDate(it) }
     val movement = stringResource(movementName(track.movement))

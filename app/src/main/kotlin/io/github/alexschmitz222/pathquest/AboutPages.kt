@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
 import io.github.alexschmitz222.pathquest.core.Changelog
 import io.github.alexschmitz222.pathquest.core.ChangelogRelease
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +53,10 @@ internal fun Licences() {
 }
 
 @Composable
-private fun Licence(title: String, text: String) = TitledCard(title) { Text(text, style = MaterialTheme.typography.bodyMedium) }
+private fun Licence(title: String, text: String) = TitledCard(title) {
+    // Not hyphenated: a hyphen inside an address would look like a part of it.
+    Text(text, style = MaterialTheme.typography.bodyMedium.copy(hyphens = Hyphens.None))
+}
 
 /** The released versions from the changelog in the language of the app. */
 @Composable

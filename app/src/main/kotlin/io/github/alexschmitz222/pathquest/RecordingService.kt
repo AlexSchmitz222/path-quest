@@ -340,6 +340,7 @@ class RecordingService : Service() {
             phase = RecordingPhase.RUNNING
             meters = 0.0
             seconds = 0
+            secondsAt = null
             speed = null
             reception = false
             problem = null
@@ -509,6 +510,7 @@ class RecordingService : Service() {
         main.post {
             if (!app.recording.active) return@post
             app.recording.reception = true
+            if (app.recording.secondsAt == null) app.recording.secondsAt = SystemClock.elapsedRealtime()
             main.removeCallbacks(receptionLost)
             main.postDelayed(receptionLost, RECEPTION_MILLIS)
         }
@@ -636,7 +638,10 @@ class RecordingService : Service() {
             state.phase = phase
             state.movement = movement
             state.meters = meters
-            state.seconds = seconds
+            if (state.seconds != seconds) {
+                state.seconds = seconds
+                if (state.secondsAt != null) state.secondsAt = SystemClock.elapsedRealtime()
+            }
             state.speed = speed
         }
     }

@@ -30,11 +30,12 @@ object CrashLog {
     fun install(context: Application) {
         app = context
         // A fault in the log itself must never keep the app from starting.
-        runCatching { collectExits() }.onFailure { Log.w(TAG, "could not read earlier exits", it) }
+        // Only the kind of an error is logged: its message can name a file.
+        runCatching { collectExits() }.onFailure { Log.w(TAG, "could not read earlier exits: ${it.javaClass.simpleName}") }
         val system = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { files.save(report(System.currentTimeMillis(), CrashReport.Kind.CRASH, trail.snapshot(), error.stackTraceToString())) }
-                .onFailure { Log.e(TAG, "could not store the crash", it) }
+                .onFailure { Log.e(TAG, "could not store the crash: ${it.javaClass.simpleName}") }
             // The system still has to end the process and show its own message.
             system?.uncaughtException(thread, error)
         }

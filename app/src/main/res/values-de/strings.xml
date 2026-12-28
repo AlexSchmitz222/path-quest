@@ -82,6 +82,11 @@
     <string name="glow_running">Deine gesammelten Wege leuchten auf</string>
     <string name="glow_running_empty">Eine kleine Karte leuchtet auf</string>
     <string name="regions_search_new">Nach neuen Wegedaten suchen</string>
+    <string name="regions_none_newer">Zurzeit gibt es keine neueren Wegedaten.</string>
+    <plurals name="regions_newer">
+        <item quantity="one">Für %d Kreis gibt es neuere Wegedaten.</item>
+        <item quantity="other">Für %d Kreise gibt es neuere Wegedaten.</item>
+    </plurals>
     <string name="regions_host">Die Wegedaten kommen jetzt von %1$s. Der Betreiber sieht deine IP-Adresse und welchen Kreis du lädst.</string>
     <string name="regions_host_agree">Einverstanden</string>
     <string name="regions_loading">%1$s wird geladen</string>
@@ -111,7 +116,7 @@
     <string name="delete">Löschen</string>
     <string name="auto_roads">Wegedaten automatisch laden</string>
     <string name="auto_roads_short">Wenn eine Fahrt sie braucht</string>
-    <string name="auto_roads_hint">Nach einer Aufnahme lädt die App die Kreise, durch die du gekommen bist, je etwa 1 MB und nur, solange sie offen ist. GitHub, wo die Daten liegen, sieht dann deine IP-Adresse und welche Kreise du lädst. Automatisch Geladenes belegt höchstens 50 MB; was du nicht behältst, wird wieder aufgeräumt. Deine Sammlung bleibt.</string>
+    <string name="auto_roads_hint">Nach einer Aufnahme lädt die App die Kreise, durch die du gekommen bist, je etwa 1\u00A0MB und nur, solange sie offen ist. GitHub, wo die Daten liegen, sieht dann deine IP-Adresse und welche Kreise du lädst. Automatisch Geladenes belegt höchstens 50\u00A0MB; was du nicht behältst, wird wieder aufgeräumt. Deine Sammlung bleibt.</string>
     <string name="search">Suchen</string>
     <string name="search_clear">Suche leeren</string>
     <string name="search_none">Nichts gefunden.</string>
@@ -120,7 +125,7 @@
     <string name="region_automatic">Automatisch geladen</string>
     <string name="region_not_loaded">Nicht geladen</string>
     <string name="region_newer">Neue Wegedaten verfügbar</string>
-    <string name="region_size_unknown">Etwa 1 MB</string>
+    <string name="region_size_unknown">Etwa 1\u00A0MB</string>
     <string name="region_load">Wege laden</string>
     <string name="region_update">Aktualisieren</string>
     <string name="region_keep">Behalten</string>
@@ -158,7 +163,7 @@
     <string name="area_empty">Noch nichts gesammelt</string>
     <string name="area_started">Angefangen</string>
     <string name="area_complete">Abgeschlossen</string>
-    <string name="percent">%1$d %%</string>
+    <string name="percent">%1$d\u00A0%%</string>
     <string name="map_no_numbers">Die Anteile erscheinen, sobald du einmal Wegedaten geladen hast.</string>
     <string name="map_view">Ansehen</string>
     <string name="road_collected">Gesammelt</string>
@@ -181,6 +186,7 @@
     <string name="movement_title">Womit warst du unterwegs?</string>
     <string name="movement_next">Womit bist du unterwegs?</string>
 
+    <string name="tracks_reading">Deine Strecken werden gelesen</string>
     <string name="tracks_empty">Noch keine Strecken. Neue Aufnahmen erscheinen hier.</string>
     <string name="tracks_off">Strecken werden nicht gespeichert. Das kannst du in den Einstellungen unter „Aufnahme“ ändern.</string>
     <plurals name="tracks_unreadable">
@@ -203,7 +209,7 @@
     <string name="track_share">Als GPX teilen</string>
     <string name="share">Teilen</string>
     <string name="track_trim">Anfang und Ende kürzen</string>
-    <string name="track_trim_short">Verbirgt 200 m um beide, etwa dein Zuhause</string>
+    <string name="track_trim_short">Verbirgt 200\u00A0m um beide, etwa dein Zuhause</string>
     <string name="track_too_short">Von dieser Strecke bliebe nichts übrig.</string>
 
     <string name="gpx_title">GPX importieren</string>
@@ -224,7 +230,7 @@
     <string name="gpx_unreadable">%1$s konnte nicht geöffnet werden.</string>
     <string name="gpx_not_gpx">%1$s ist keine GPX-Datei.</string>
     <string name="gpx_no_track">In %1$s ist keine Strecke.</string>
-    <string name="gpx_too_large">%1$s ist größer als 50 MB.</string>
+    <string name="gpx_too_large">%1$s ist größer als 50\u00A0MB.</string>
 
     <string name="no_app_for_link">Keine App auf diesem Gerät kann den Link öffnen.</string>
     <string name="no_app_for_action">Keine App auf diesem Gerät kann das.</string>
@@ -355,7 +361,7 @@
         <item quantity="one">%d fertige Straße</item>
         <item quantity="other">%d fertige Straßen</item>
     </plurals>
-    <string name="sticker_municipality">%1$d %% der Straßen einer Gemeinde</string>
+    <string name="sticker_municipality">%1$d\u00A0%% der Straßen einer Gemeinde</string>
     <string name="sticker_municipality_done">Eine ganze Gemeinde</string>
     <plurals name="sticker_visited">
         <item quantity="one">%d Gemeinde besucht</item>
@@ -388,8 +394,8 @@
     <string name="kind_off_text">%1$s: %2$s gesammelt. Behältst du es, wird es ausgeblendet und ist wieder da, wenn du es einschaltest.</string>
     <string name="keep">Behalten</string>
     <string name="hardcore">Hardcore-Modus</string>
-    <string name="hardcore_short">Abgeschlossen erst bei 100 %</string>
-    <string name="hardcore_hint">Normalerweise gilt ein Kreis oder eine Gemeinde ab 95 % als abgeschlossen. Im Hardcore-Modus darf wirklich nichts fehlen. Gesperrte Wege und Empfangslücken können 100 % unmöglich machen, und neue Wegedaten können einen Kreis wieder öffnen. Plaketten und Ränge bleiben gleich.</string>
+    <string name="hardcore_short">Abgeschlossen erst bei 100\u00A0%</string>
+    <string name="hardcore_hint">Normalerweise gilt ein Kreis oder eine Gemeinde ab 95\u00A0% als abgeschlossen. Im Hardcore-Modus darf wirklich nichts fehlen. Gesperrte Wege und Empfangslücken können 100\u00A0% unmöglich machen, und neue Wegedaten können einen Kreis wieder öffnen. Plaketten und Ränge bleiben gleich.</string>
     <string name="settings_recording">Aufnahme</string>
     <string name="next_recording">Änderungen gelten ab der nächsten Aufnahme.</string>
     <string name="accuracy_title">Genauigkeit</string>
@@ -501,7 +507,7 @@
     <string name="welcome_start">Los geht\'s</string>
     <string name="onboarding_welcome_privacy">Alles bleibt auf diesem Gerät: kein Konto, keine Cloud, kein Tracking. Die nächsten Schritte richten die App ein, eine Entscheidung pro Seite. Alle sind freiwillig und später änderbar.</string>
     <string name="onboarding_kinds_text">Wähle, was zählt. Schaltest du eine Wegart später ein, beginnt sie bei null.</string>
-    <string name="onboarding_kinds_size">Je Landkreis lädst du einmal etwa 1 MB, egal was du wählst.</string>
+    <string name="onboarding_kinds_size">Je Kreis lädst du einmal etwa 1\u00A0MB, egal was du wählst.</string>
     <string name="onboarding_location_title">Dein Standort</string>
     <string name="onboarding_location_text">Die App nutzt ihn nur, solange du aufnimmst oder auf der Karte deinen Standort ansiehst. Sie vergleicht die Aufnahme mit der Karte und merkt sich, welche Wege du genommen hast, ohne Zeit und Reihenfolge.</string>
     <string name="onboarding_location_details">Zum Aufnehmen braucht die App den genauen Standort; Android fragt danach. Eine laufende Aufnahme zeigt immer eine Benachrichtigung. Den Standort im Hintergrund braucht die App nur, wenn du auf der nächsten Seite das automatische Aufnehmen wählst. Fehlen Wegedaten, warten Punkte ohne Uhrzeit, bis sie geladen sind, höchstens 30 Tage. Ganze Strecken bewahrt die App nur auf, wenn du das in den Einstellungen einschaltest.</string>
@@ -510,7 +516,7 @@
     <string name="onboarding_auto_title">Automatisch aufnehmen?</string>
     <string name="onboarding_auto_text">Die App kann von selbst starten, wenn du aufbrichst, auch wenn sie geschlossen ist. Eine Benachrichtigung sagt es dir jedes Mal. Android fragt dafür nach dem Standort „immer“ und zeigt eine leise Benachrichtigung, solange die App wartet.</string>
     <string name="onboarding_roads_title">Wegedaten laden?</string>
-    <string name="onboarding_roads_text">Um zu wissen, welche Wege du genommen hast, braucht die App die Wegedaten des Kreises, je etwa 1 MB. Auf Wunsch lädt sie sie nach einer Aufnahme selbst. GitHub sieht dann deine IP-Adresse und welche Kreise du lädst. Sonst lädst du sie selbst unter „Regionen“.</string>
+    <string name="onboarding_roads_text">Um zu wissen, welche Wege du genommen hast, braucht die App die Wegedaten des Kreises, je etwa 1\u00A0MB. Auf Wunsch lädt sie sie nach einer Aufnahme selbst. GitHub sieht dann deine IP-Adresse und welche Kreise du lädst. Sonst lädst du sie selbst unter „Regionen“.</string>
     <string name="onboarding_maps_title">Online-Karten?</string>
     <string name="onboarding_maps_text">Ohne sie zeigt die Karte nur die Kreise und deine Wege. Mit ihnen liegt darunter eine genaue Karte mit Flüssen, Wäldern und Orten.</string>
     <string name="onboarding_maps_details">Die Karte kommt von VersaTiles, mit Daten von OpenStreetMap. Deren Server sieht dann deine IP-Adresse und welche Gegend du ansiehst.</string>

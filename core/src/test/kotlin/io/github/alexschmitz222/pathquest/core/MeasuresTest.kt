@@ -10,25 +10,31 @@ class MeasuresTest {
 
     @Test fun `lengths in German and English`() {
         assertEquals(
-            listOf("0 m", "850 m", "1,0 km", "12,3 km", "100 km", "1.235 km"),
+            listOf("0\u00A0m", "850\u00A0m", "1,0\u00A0km", "12,3\u00A0km", "100\u00A0km", "1.235\u00A0km"),
             meters.map { Measures.length(it, Locale.GERMANY) },
         )
         assertEquals(
-            listOf("0 m", "850 m", "1.0 km", "12.3 km", "100 km", "1,235 km"),
+            listOf("0\u00A0m", "850\u00A0m", "1.0\u00A0km", "12.3\u00A0km", "100\u00A0km", "1,235\u00A0km"),
             meters.map { Measures.length(it, Locale.US) },
         )
     }
 
     @Test fun `halves round up, nonsense is nothing`() {
-        assertEquals("1.3 km", Measures.length(1250.0, Locale.US))
-        assertEquals("0 m", Measures.length(-5.0, Locale.US))
-        assertEquals("0 m", Measures.length(Double.NaN, Locale.US))
-        assertEquals("0 m", Measures.length(Double.POSITIVE_INFINITY, Locale.US))
+        assertEquals("1.3\u00A0km", Measures.length(1250.0, Locale.US))
+        assertEquals("0\u00A0m", Measures.length(-5.0, Locale.US))
+        assertEquals("0\u00A0m", Measures.length(Double.NaN, Locale.US))
+        assertEquals("0\u00A0m", Measures.length(Double.POSITIVE_INFINITY, Locale.US))
+    }
+
+    @Test fun `a goal has no decimal place`() {
+        assertEquals("10\u00A0km", Measures.goal(10, Locale.GERMANY))
+        assertEquals("1.000\u00A0km", Measures.goal(1000, Locale.GERMANY))
+        assertEquals("1,000\u00A0km", Measures.goal(1000, Locale.US))
     }
 
     @Test fun `speed in kilometres per hour`() {
-        assertEquals("52 km/h", Measures.speed(14.5, Locale.GERMANY))
-        assertEquals("0 km/h", Measures.speed(Double.NaN, Locale.GERMANY))
+        assertEquals("52\u00A0km/h", Measures.speed(14.5, Locale.GERMANY))
+        assertEquals("0\u00A0km/h", Measures.speed(Double.NaN, Locale.GERMANY))
     }
 
     @Test fun durations() {
