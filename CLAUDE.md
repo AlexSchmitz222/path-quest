@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Path Quest – notes for Claude Code
 
-Android app (Kotlin, Compose) that collects the roads and paths a user travelled. German name: Streckensammler.
+Android app (Kotlin, Compose) that collects the roads and paths a user travelled. German name: Wegeatlas.
 Speak German with the owner. Code, comments, tests, README and CHANGELOG are English; `docs/plan.md` and `docs/steps/` German.
 
 ## How to work

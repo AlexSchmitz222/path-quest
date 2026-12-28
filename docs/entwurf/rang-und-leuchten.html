@@ -189,7 +189,7 @@ map.onclick=()=>{place(shown,!rare&&Math.random()<.25);sing('hop')};$('km').onin
 $('play').onclick=async()=>{$('km').value=0;show();for(let i=1;i<7;i++){await go(i,2600);const id=run;if(!await scene?.done||id!=run)return}};
 const hash=/^#r([\d.]+)b?(@.*)?$/.exec(location.hash);if(hash)$('km').value=hash[1];show();const shot=/^#r[\d.]+(b?)(?:@([\d.]+))?$/.exec(location.hash);if(shot&&(shot[1]||shot[2])){map.classList.add('still');addEventListener('pointerdown',()=>map.classList.remove('still'),{once:true});rare=!!shot[1];visitors();pose(shown,rare,shot[2]?+shot[2]:null)}
 
-$('rows').innerHTML=[['Dynamische Farben','Farben deines Hintergrundbilds'],['Ränge und Plaketten zeigen',''],['Rang als App-Symbol','Das Symbol trägt die Farbe deines Rangs'],['Konfetti','Für neue Plaketten und fertige Kreise'],['Streckensammler','Version 0.1.0']].map(([a,b],i)=>`<div${i==4?' class="ver"':''}>${a}<span>${b}</span></div>`).join('');
+$('rows').innerHTML=[['Dynamische Farben','Farben deines Hintergrundbilds'],['Ränge und Plaketten zeigen',''],['Rang als App-Symbol','Das Symbol trägt die Farbe deines Rangs'],['Konfetti','Für neue Plaketten und fertige Kreise'],['Wegeatlas','Version 0.1.0']].map(([a,b],i)=>`<div${i==4?' class="ver"':''}>${a}<span>${b}</span></div>`).join('');
 const cv=$('cv'),cx=cv.getContext('2d');
 // Lines of a net become rings around its middle: only the distance decides when a road lights up.
 function net(lines,grey,mid,near,all){const r=[];for(const l of lines)for(let i=0;i+3<l.length;i+=2){const n=Math.floor(Math.hypot((l[i]+l[i+2])/2-mid[0],(l[i+1]+l[i+3])/2-mid[1])/8);const p=r[n]??=new Path2D();p.moveTo(l[i],l[i+1]);p.lineTo(l[i+2],l[i+3])}

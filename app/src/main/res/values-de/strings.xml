@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <resources>
-    <string name="app_name">Streckensammler</string>
+    <string name="app_name">Wegeatlas</string>
     <string name="back">Zurück</string>
     <string name="close">Schließen</string>
     <string name="more_about">Mehr dazu: %1$s</string>
@@ -173,7 +173,7 @@
     <string name="undo">Rückgängig</string>
     <string name="map_no_roads">Für %1$s sind keine Wege geladen.</string>
     <string name="location_needed_title">Genauer Standort nötig</string>
-    <string name="location_needed_text">Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt, beim automatischen Aufnehmen auch kurz, nachdem sich das Gerät bewegt hat. Er verlässt dieses Gerät nie.</string>
+    <string name="location_needed_text">Der Wegeatlas braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt, beim automatischen Aufnehmen auch kurz, nachdem sich das Gerät bewegt hat. Er verlässt dieses Gerät nie.</string>
     <string name="location_off_title">Standort ist ausgeschaltet</string>
     <string name="location_off_text">Schalte den Standort in den Einstellungen von Android ein.</string>
     <string name="open_settings">Einstellungen öffnen</string>
@@ -484,7 +484,7 @@
         <item quantity="other">Du hast %d gespeicherte Strecken.</item>
     </plurals>
 
-    <string name="crash_title">Der Streckensammler ist zuletzt abgestürzt</string>
+    <string name="crash_title">Der Wegeatlas ist zuletzt abgestürzt</string>
     <string name="crash_text">Du kannst den Absturz melden, damit er behoben wird. Die App sendet selbst nichts: Du siehst den Bericht vorher. Er nennt dein Gerät, die Android-Version und was die App gerade getan hat, aber keine Wege, Strecken oder Orte. Ein Issue auf GitHub ist öffentlich.</string>
     <string name="crash_continue">Weiter zur App</string>
     <string name="crash_reports">Absturzberichte</string>
@@ -508,7 +508,7 @@
     <string name="onboarding_new">Neu in dieser Version</string>
     <string name="onboarding_update_title">Willkommen in Version %1$s</string>
     <string name="onboarding_update_text">Das hat sich geändert, seit du die App zuletzt geöffnet hast.</string>
-    <string name="welcome_title">Willkommen beim Streckensammler</string>
+    <string name="welcome_title">Willkommen beim Wegeatlas</string>
     <string name="welcome_text">Sammle die Wege, auf denen du unterwegs bist, mit Auto, Bahn, Fahrrad oder zu Fuß: Jeder neue färbt deine Karte.</string>
     <string name="welcome_start">Los geht\'s</string>
     <string name="onboarding_welcome_privacy">Alles bleibt auf diesem Gerät: kein Konto, keine Cloud, kein Tracking. Die nächsten Schritte richten die App ein, eine Entscheidung pro Seite. Alle sind freiwillig und später änderbar.</string>
@@ -527,14 +527,14 @@
     <string name="onboarding_maps_text">Ohne sie zeigt die Karte nur die Kreise und deine Wege. Mit ihnen liegt darunter eine genaue Karte mit Flüssen, Wäldern und Orten.</string>
     <string name="onboarding_maps_details">Die Karte kommt von VersaTiles, mit Daten von OpenStreetMap. Deren Server sieht dann deine IP-Adresse und welche Gegend du ansiehst.</string>
     <string name="onboarding_updates_title">Nach Updates suchen?</string>
-    <string name="onboarding_updates_text">Der Streckensammler liegt in keinem App-Store und kann dir deshalb nicht von selbst sagen, dass es eine neue Version gibt. Auf Wunsch fragt er bei jedem Start bei GitHub nach einer neueren Version und zeigt dann eine Karte mit Link. In den Einstellungen kannst du auch von Hand nachsehen.</string>
+    <string name="onboarding_updates_text">Der Wegeatlas liegt in keinem App-Store und kann dir deshalb nicht von selbst sagen, dass es eine neue Version gibt. Auf Wunsch fragt er bei jedem Start bei GitHub nach einer neueren Version und zeigt dann eine Karte mit Link. In den Einstellungen kannst du auch von Hand nachsehen.</string>
     <string name="onboarding_updates_details">GitHub sieht dann deine IP-Adresse. Es wird nichts heruntergeladen oder installiert: Ein Update installierst du selbst von der Release-Seite.</string>
     <string name="onboarding_look_title">Aussehen</string>
     <string name="onboarding_look_text">Hell, dunkel oder wie das System, und auf Wunsch mit den Farben deines Hintergrundbilds (ab Android 12).</string>
     <string name="onboarding_play_title">Dein Spielstil</string>
     <string name="onboarding_play_text">Beim Sammeln gibt es Ränge, Plaketten und eine Tagesserie. Schalte alles aus, wenn du nur die Karte willst, oder behalte das Spiel und lass nur die Serie weg.</string>
     <string name="onboarding_import_title">Bring deine Wege mit</string>
-    <string name="onboarding_import_text">Hast du schon ein Backup vom Streckensammler oder Strecken aus einer anderen App als GPX? Importiere sie jetzt, dann beginnt deine Sammlung gefüllt. Das geht auch jederzeit in den Einstellungen.</string>
+    <string name="onboarding_import_text">Hast du schon ein Backup vom Wegeatlas oder Strecken aus einer anderen App als GPX? Importiere sie jetzt, dann beginnt deine Sammlung gefüllt. Das geht auch jederzeit in den Einstellungen.</string>
     <string name="onboarding_tips_title">Tipps</string>
     <string name="tip_shortcut">Halte das App-Symbol gedrückt und wähle „%1$s“ oder füge die Kachel zu den Schnelleinstellungen hinzu, um gleich loszulegen.</string>
     <string name="tip_train">Setz dich in der Bahn ans Fenster: Dort ist der Empfang besser.</string>

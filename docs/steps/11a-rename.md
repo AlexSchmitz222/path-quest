@@ -5,7 +5,7 @@
 Datei, `CLAUDE.md`, `settings.gradle.kts`, `app/build.gradle.kts`, das Manifest, `LauncherIcon.kt`, `UpdateCheck.kt` und `tools/emu.sh`.
 
 ## Ziel
-Die App heißt auf Englisch überall **Path Quest**. Auf Deutsch bleibt sie der **Streckensammler**. Am Verhalten ändert sich nichts.
+Die App heißt auf Englisch überall **Path Quest**. Auf Deutsch bleibt sie der **Streckensammler** (seit 29.12.2026 „Wegeatlas“). Am Verhalten ändert sich nichts.
 Der Zeitpunkt ist bewusst vor dem ersten Release: Danach wäre eine andere App-ID für Android eine andere App.
 
 ## Teil 1: Im Projekt

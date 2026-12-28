@@ -169,7 +169,7 @@ fun Context.positions(seconds: Int): Flow<Location>
 | `undo` | Undo | Rückgängig |
 | `map_no_roads` | No roads are loaded for %1$s. | Für %1$s sind keine Wege geladen. |
 | `location_needed_title` | Precise location needed | Genauer Standort nötig |
-| `location_needed_text` | Path Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device. | Der Streckensammler braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie. |
+| `location_needed_text` | Path Quest needs your precise location to tell which road you are on. It is only used while the map is open or a recording runs, and never leaves this device. | Der Wegeatlas braucht deinen genauen Standort, um zu erkennen, auf welchem Weg du bist. Er wird nur bei offener Karte und während einer Aufnahme benutzt und verlässt dieses Gerät nie. |
 | `location_off_title` | Location is switched off | Standort ist ausgeschaltet |
 | `location_off_text` | Switch on location in the settings of Android. | Schalte den Standort in den Einstellungen von Android ein. |
 | `open_settings` | Open settings | Einstellungen öffnen |

@@ -223,7 +223,7 @@ private fun StepPage(
             Text(stringResource(R.string.onboarding_new), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         val title = stepTitle(step)
-        // A headline wraps between words, not inside "Strecken-sammler".
+        // A headline wraps between words, not inside "Wege-atlas".
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.copy(hyphens = Hyphens.None))
         when (step) {
             IntroStep.UPDATED -> News((intro as? Intro.Update)?.since)

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Das Review vor dem Release ist fertig. Weiter geht es nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, ab
-Punkt 2 (Name prüfen).
+**Als Nächstes:** Weiter nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, ab Punkt 3 (Repo mit den Wegedaten). Ein Blick ins
+Markenregister ist freiwillig (Anleitung in `docs/plan.md`, Abschnitt 11).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -37,6 +37,7 @@ Punkt 2 (Name prüfen).
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | 14 | Abschlussprüfung | fertig |
 | – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
+| – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 

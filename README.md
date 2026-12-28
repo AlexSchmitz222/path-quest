@@ -4,7 +4,7 @@
 
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-*German name: Streckensammler.* An Android app that collects the roads and paths you travel, by car, by train, by bicycle or on foot,
+*German name: Wegeatlas.* An Android app that collects the roads and paths you travel, by car, by train, by bicycle or on foot,
 and colours them on a map of Germany. It shows which streets are still missing and how much of each municipality, district and state
 you already know. Everything stays on the phone.
 

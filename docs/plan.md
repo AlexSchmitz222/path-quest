@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Streckensammler (Path Quest) – Projektplan
+# Wegeatlas (Path Quest) – Projektplan
 
 Stand 2026-12-25. Dieser Plan ist ohne den Chat verständlich, in dem er entstanden ist. Die persönlichen Regeln des
 Inhabers (`~/.claude/CLAUDE.md`) gelten zusätzlich und werden hier nicht wiederholt.
@@ -17,7 +17,7 @@ sein.
 
 | Thema | Entscheidung |
 |---|---|
-| Name | Deutsch **Streckensammler**, Englisch **Path Quest** (entschieden am 27.12.2026; früher „Route Quest“) |
+| Name | Deutsch **Wegeatlas** (seit 29.12.2026, vorher „Streckensammler“), Englisch **Path Quest** (seit 27.12.2026, früher „Route Quest“); Abschnitt 11 |
 | Application ID | `io.github.alexschmitz222.pathquest` |
 | Ordner | `~/Documents/Projects/Android/path-quest` (`route-quest` und `route-atlas` sind nur noch Links darauf) |
 | Repos | `path-quest` (App) und `path-quest-roads` (nur Wegedaten, ODbL) |
@@ -506,6 +506,18 @@ Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
 
 ## 11. Vor dem ersten Release
 
-- Name „Path Quest“ gründlich prüfen, auch in den Markenregistern (noch nicht geschehen). Eine kurze Suche am 2026-12-27 fand keine
-  gleichnamige Android-App, nur ein kleines Browser- und Mac-Spiel „Path Quest“ auf itch.io und ähnlich benannte Spiele.
+- **Namen, vom Inhaber entschieden am 29.12.2026:** Deutsch **Wegeatlas** (vorher „Streckensammler“), Englisch bleibt **Path Quest**. Gesucht
+  wurde in App Store, Play Store, F-Droid, GitHub, Steam, bei Domains und im Netz:
+  - **„Streckensammler“ ist vergeben:** seit Juni 2026 eine gepflegte App für iPhone und Android mit eigener Domain, mit der man unterwegs
+    Bahnstrecken sammelt, mit Punkten und Lücken. Gleicher Name, gleiche Sprache, fast derselbe Zweck: nicht mehr verwenden.
+  - **„Wegeatlas“** passt zu „Kennzeichenatlas“, und keine App heißt so. wegeatlas.de ist seit etwa November 2026 ein kostenpflichtiges
+    Angebot einer GmbH, das Familiengeschichten auf einer Karte zeigt.
+  - **„Path Quest“** heißen auch „PathQuest: Walking Adventures“ (iPhone, seit Mai 2026, Schritte auf gezeichneten Routen), „PathQuest BI/AP“
+    (Finanzen, laut Verzeichnissen mit US-Marke „PATHQUEST“) und Rätselspiele. Der Inhaber bleibt dabei, weil die Inhalte sich
+    deutlich unterscheiden.
+  - **Ausweichname „Route Quest“** (Inhaber, 29.12.2026), falls es mit „Path Quest“ Ärger gibt: keine gleichnamige App gefunden, nur Spiele wie
+    „Draw Route Quest“. Auch nach dem Release ginge das, wenn nur der angezeigte Name wechselt und die App-ID bleibt.
+- **Freiwillig, hält den Release nicht auf** (Hobbyprojekt ohne Gewinnabsicht): **die Markenregister** für „Wegeatlas“,
+  „Path Quest“ und „PathQuest“. Sie lassen keine automatische Abfrage zu, das geht nur von Hand: `register.dpma.de`, Marken, Basisrecherche,
+  mit deutschen, EU- und internationalen Marken; wichtig sind die Klassen 9, 39, 41 und 42.
 - Kein Commit, Tag, Push, GitHub-Repo oder Release ohne ausdrückliche Bitte des Inhabers.

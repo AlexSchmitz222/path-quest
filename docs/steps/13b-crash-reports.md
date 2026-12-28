@@ -33,7 +33,7 @@ selbst gesendet, und nie steht ein Ort darin.**
 
 | Schlüssel | en | de |
 |---|---|---|
-| `crash_title` | Path Quest crashed last time | Der Streckensammler ist zuletzt abgestürzt |
+| `crash_title` | Path Quest crashed last time | Der Wegeatlas ist zuletzt abgestürzt |
 | `crash_text` | You can report it, so it gets fixed. The app sends nothing by itself: you see the report first. It names your device, the Android version and what the app was doing, but no roads, tracks or places. An issue on GitHub is public. | Du kannst den Absturz melden, damit er behoben wird. Die App sendet selbst nichts: Du siehst den Bericht vorher. Er nennt dein Gerät, die Android-Version und was die App gerade getan hat, aber keine Wege, Strecken oder Orte. Ein Issue auf GitHub ist öffentlich. |
 | `crash_continue` | Continue to the app | Weiter zur App |
 | `crash_reports` | Crash reports | Absturzberichte |
