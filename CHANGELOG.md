@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
   settings keep the last five. Nothing is sent by itself; what leaves the device has no error messages and only the day.
 - App frame with the pages map, record and progress, in light and dark, English and German.
 - Map of Germany that shows only the districts from far away: outlined, hatched or filled.
+- Tapping the tab "Map" while the map is open shows all of Germany again.
 - Settings in groups, each on a page of its own: theme, dynamic colours, language, gamification, day streak, confetti, sounds and
   vibration; the app icon can show the rank.
 - Road data for German districts, built from OpenStreetMap, and the matching of recorded points to roads.
@@ -41,6 +42,8 @@ All notable changes to this project are documented here. The format follows
   around start and end left out. While many tracks are read for the first time, a bar shows how far it is.
 - A message instead of a crash when something cannot be saved or opened. It names the real reason, such as a full storage or
   refused access, and what helps.
+- A setting that cannot be saved, such as "Save tracks" switched off while the storage is full, says so and is tried again when
+  the app comes back.
 - Recording: collects roads also with the screen off, asks for positions less often or not at all while standing still, ends
   by itself after 2 hours without movement, survives a crash and leaves a recording to keep or discard. A notification with a
   stop button shows that it runs, without places or distances.
@@ -68,18 +71,21 @@ All notable changes to this project are documented here. The format follows
 - Share your progress as a picture: kilometres, rank, countries and stickers, without a map or any place.
 - A widget for the home screen with your rank, the collected kilometres and what is missing for the next rank; where there
   is room also a bar for it and your next goal.
+- The widget follows the dark theme of the device.
 - Settings to choose what you collect (four kinds of roads, hardcore mode), how recordings are made (means of travel,
   accuracy, automatic recording, saving tracks) and what goes online (road data, online map, update check).
 - Page "Import & export": your collection as a backup file, merged again without counting anything twice, and GPX import.
 - Wide windows, such as a phone held sideways, a tablet or a split screen: the tabs stand at the side, pages stay narrow enough
   to read, and on the map the cards stand beside the buttons.
 - The buttons for your position and the gaps show by their shape that they are on, and tell it to TalkBack.
+- TalkBack reads every row as one element with its name and state, says a percentage once, and announces the card on the map.
 - The list of the tracks opens at once also with hundreds of them, except for the first time after the start of the app.
 - Pages "Licences" and "What's new", a link to report a problem, and resetting the settings or the whole app.
 - A notice on the map when a newer version exists, only if you turned the update check on.
 - A damaged file of the collection is named and can be set aside instead of staying in the way.
-- A backup that cannot be saved never removes an older one in its place. Large backups are read district by district, one that
-  is too large or broken gives a message, and the page says when journeys that wait for road data are missing in a backup.
+- A backup that cannot be saved never removes an older one in its place, and a full memory card or stick is reported instead of
+  leaving a cut-off file. Large backups are read district by district, one that is too large or broken gives a message, and the
+  page says when journeys that wait for road data are missing in a backup.
 - The app icon follows the rank once you leave the app, because Android closes an app whose icon changes.
 - Deleting what was collected of a kind of road also holds for a running or interrupted recording.
 - With automatic recording the app can run for days: it still checks for updates once a day, if you turned that on, and shows

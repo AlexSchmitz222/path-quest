@@ -301,19 +301,19 @@ StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion }
+    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
-SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(modifier) { … };  rowColors()
+SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(action) { action -> … };  rowColors()   // the content puts action on its outermost element (ListItem(modifier = it)), or TalkBack finds a button without a name; clickable needs Role.Button
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String;  kindName(kind): Int
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more)
 InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
-ProgressBar(fraction);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)
+ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)   // silent: the value stands beside the bar as text
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  ExpandedWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 
 // Celebrations.kt, RankMapView.kt, SettingsPage.kt: they follow the settings themselves

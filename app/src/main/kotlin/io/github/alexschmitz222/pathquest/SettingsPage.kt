@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.alexschmitz222.pathquest.core.Gain
@@ -100,7 +101,7 @@ fun SettingsPage(onBack: () -> Unit) {
                     SettingsGroup.BACKUP -> BackupSettings()
                     SettingsGroup.LICENCES -> Licences()
                     SettingsGroup.CHANGELOG, SettingsGroup.CRASHES -> Unit
-                    SettingsGroup.GALLERY -> DesignGallery()
+                    SettingsGroup.GALLERY -> if (BuildConfig.DEBUG) DesignGallery()
                 }
             }
         }
@@ -303,13 +304,14 @@ private fun Feedback() {
     val context = LocalContext.current
     SectionTitle(R.string.feedback_section)
     FilledRow(
-        Modifier.clickable {
+        Modifier.clickable(role = Role.Button) {
             val device = "Path Quest ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
             context.openLink("${UpdateCheck.NEW_ISSUE}?body=${Uri.encode(device)}")
         },
     ) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.report_problem)) },
+            modifier = it,
             supportingContent = { Text(stringResource(R.string.report_problem_short)) },
             leadingContent = { SymbolIcon(R.drawable.ic_bug_outline, null) },
             colors = rowColors(),

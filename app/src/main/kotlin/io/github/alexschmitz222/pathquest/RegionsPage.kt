@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import io.github.alexschmitz222.pathquest.core.District
 import io.github.alexschmitz222.pathquest.core.DistrictType
 import io.github.alexschmitz222.pathquest.core.LoadedRoads
@@ -223,9 +224,10 @@ private fun DistrictRow(data: Regions, id: String, name: String, onClick: () -> 
         if (roads?.kept == false) stringResource(R.string.region_automatic) else null,
         if (id in data.outdated) stringResource(R.string.region_newer) else null,
     ).joinToString(" · ")
-    FilledRow(Modifier.clickable(onClick = onClick)) {
+    FilledRow(Modifier.clickable(role = Role.Button, onClick = onClick)) {
         ListItem(
             headlineContent = { Text(name) },
+            modifier = it,
             supportingContent = if (details.isEmpty()) null else { { Text(details) } },
             trailingContent = roads?.let { { SymbolIcon(R.drawable.ic_check_circle, stringResource(R.string.region_loaded)) } },
             colors = rowColors(),

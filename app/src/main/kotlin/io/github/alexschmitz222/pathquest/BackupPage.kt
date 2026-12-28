@@ -3,6 +3,9 @@ package io.github.alexschmitz222.pathquest
 
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -27,7 +30,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 
 private const val MAX_BACKUP_BYTES = 100 * 1024 * 1024
 private const val BACKUP_NAME = "path-quest-backup.json"
@@ -97,6 +102,7 @@ private suspend fun PathQuestApp.export(uri: Uri, tracks: Boolean): Boolean {
             contentResolver.openOutputStream(uri, "wt")?.use {
                 begun = true
                 it.write(text)
+                it.sync()
                 true
             } ?: false
         } catch (e: OutOfMemoryError) {
@@ -113,6 +119,17 @@ private suspend fun PathQuestApp.export(uri: Uri, tracks: Boolean): Boolean {
         runCatching { if (begun || isEmpty(uri)) DocumentsContract.deleteDocument(contentResolver, uri) }
     }
     return written
+}
+
+/** A full card or stick can take everything at first and fail only here; closing would hide that. */
+private fun OutputStream.sync() {
+    val descriptor = (this as? FileOutputStream)?.fd ?: return
+    try {
+        Os.fsync(descriptor)
+    } catch (e: ErrnoException) {
+        // Not a file but a pipe to the app that stores it: there is nothing to wait for.
+        if (e.errno != OsConstants.EINVAL && e.errno != OsConstants.EROFS) throw IOException(e)
+    }
 }
 
 private fun PathQuestApp.isEmpty(uri: Uri): Boolean = contentResolver.openInputStream(uri)?.use { it.read() } == -1

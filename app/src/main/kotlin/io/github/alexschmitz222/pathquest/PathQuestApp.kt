@@ -36,6 +36,8 @@ import kotlinx.io.files.Path
 import org.maplibre.compose.map.DefaultMapRuntime
 import org.maplibre.compose.util.ExperimentalMaplibreComposeApi
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.net.URI
 import java.time.LocalDate
 import java.time.ZoneId
@@ -43,10 +45,11 @@ import java.util.Locale
 
 private const val INTERRUPTED_MILLIS = 24 * 60 * 60_000L
 private const val UPDATE_MILLIS = 24 * 60 * 60_000L
+private const val WRITE_TEST_BYTES = 4096
 
 /** Holds what the pages and the recording service share. */
 class PathQuestApp : Application() {
-    val settings by lazy { AppSettings(getSharedPreferences("settings", MODE_PRIVATE)) }
+    val settings by lazy { AppSettings(getSharedPreferences("settings", MODE_PRIVATE), ::saveSettings) }
 
     /** Takes a moment to read: first use it off the main thread. */
     val districts by lazy { Districts.parse(assets.open("districts.json").bufferedReader().use { it.readText() }) }
@@ -138,6 +141,29 @@ class PathQuestApp : Application() {
         // Neither has a path or a content.
         Log.w("PathQuest", "${e.javaClass.simpleName}: ${e.systemMessage}")
         if (e.problem != null) storageFailed = e else damaged = e
+    }
+
+    /** Says it if a setting could not be stored, such as that no tracks are to be saved. */
+    private fun saveSettings() {
+        scope.launch {
+            read(Unit) { if (!settings.save()) throw StorageException("settings", newer = false, writeError(), failedWrite = true) }
+        }
+    }
+
+    /** Android does not tell why settings could not be stored. A small file beside them meets the same error. */
+    private fun writeError(): IOException {
+        val file = File(filesDir, "write-test")
+        return try {
+            FileOutputStream(file).use {
+                it.write(ByteArray(WRITE_TEST_BYTES))
+                it.fd.sync()
+            }
+            IOException("unknown")
+        } catch (e: IOException) {
+            e
+        } finally {
+            file.delete()
+        }
     }
 
     /** The damaged file is renamed, nothing is deleted, and the app goes on without it. */
@@ -234,6 +260,8 @@ class PathQuestApp : Application() {
     /** Every time the app comes to the front, and when a recording ends while it is there. */
     fun opened() {
         followOverview()
+        // There may be space again for what could not be stored.
+        saveSettings()
         // Once per start of the app, and only if the user chose it. A process that lives on for days asks once a day.
         val now = SystemClock.elapsedRealtime()
         if (settings.updateCheck && updateChecked.let { it == null || now - it >= UPDATE_MILLIS }) {

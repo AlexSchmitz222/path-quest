@@ -44,6 +44,7 @@ import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.RoadFile
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -57,9 +58,9 @@ private const val POSITION_SECONDS = 5
 private const val POSITION_ZOOM = 15.0
 private const val TARGET_MARGIN = 0.1
 
-/** The start page: the map with what was collected and what is missing. */
+/** The start page: the map with what was collected and what is missing. [home]: show all of Germany again. */
 @Composable
-fun MapPage(open: (Page) -> Unit) {
+fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     val context = LocalContext.current
     val app = context.app
     val resources = LocalResources.current
@@ -110,6 +111,10 @@ fun MapPage(open: (Page) -> Unit) {
             view(state, target)
             app.mapTarget = null
         }
+    }
+    LaunchedEffect(state, home) {
+        // In a coroutine of its own: a finger on the map ends the movement, and the next tap must work all the same.
+        home.collect { scope.launch { state.animateCamera(CameraUpdate(GERMANY.center, zoom = GERMANY.zoom, bearing = GERMANY.bearing)) } }
     }
     // What the card says about a road is no longer true after a change.
     LaunchedEffect(app.changes) { tappedRoad = null }

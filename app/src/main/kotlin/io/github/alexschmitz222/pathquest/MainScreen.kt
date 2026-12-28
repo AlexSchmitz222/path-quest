@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.drop
 
 /** So far a label of the tabs may shrink; at 200 % font size it is then still larger than normal. */
@@ -71,6 +73,9 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     LifecycleEventEffect(Lifecycle.Event.ON_START) { app.opened() }
     val shown = pages.last()
     LaunchedEffect(shown) { CrashLog.mark("page ${shown.name}") }
+    val home = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
+    // Tapped while it is open, the tab of the map leads back to the whole of it: one swipe can move Germany off the screen.
+    val openTab: (Page) -> Unit = { page -> if (page == Page.MAP && page == shown) home.tryEmit(Unit) else open(page) }
     // The page "Record" takes [PathQuestApp.request]; it must be open for that.
     LaunchedEffect(requested) {
         if (requested != null) {
@@ -86,10 +91,10 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
     Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
         val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= ExpandedWidth
-        Scaffold(bottomBar = { if (shown.tab && !wide) TabBar(shown, open) }) { insets ->
+        Scaffold(bottomBar = { if (shown.tab && !wide) TabBar(shown, openTab) }) { insets ->
             Row {
                 val rail = shown.tab && wide
-                if (rail) TabRail(shown, open)
+                if (rail) TabRail(shown, openTab)
                 val taken = if (rail) WindowInsets.safeDrawing.only(WindowInsetsSides.Start) else WindowInsets()
                 AnimatedContent(
                     shown, Modifier.weight(1f).consumeWindowInsets(taken),
@@ -98,7 +103,7 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                     // Below the map nothing stays empty: without the bar it reaches the edge, and only its buttons keep away.
                     val bottom = PaddingValues(bottom = if (page == Page.MAP && wide) 0.dp else insets.calculateBottomPadding())
                     Box(Modifier.fillMaxSize().padding(bottom).consumeWindowInsets(bottom)) {
-                        if (page == Page.MAP) mapState.SaveableStateProvider(page) { MapPage(open) }
+                        if (page == Page.MAP) mapState.SaveableStateProvider(page) { MapPage(open, home) }
                         else Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).pageWidth()) {
                             when (page) {
                                 Page.MAP -> Unit

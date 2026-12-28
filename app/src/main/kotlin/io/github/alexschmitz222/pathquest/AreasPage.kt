@@ -156,7 +156,7 @@ private fun KindShare(kind: RoadKind, percent: Int?, share: Double?, length: Str
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        share?.let { ProgressBar(it.toFloat()) }
+        share?.let { ProgressBar(it.toFloat(), silent = true) }
     }
 }
 
@@ -185,6 +185,7 @@ private fun Rest(count: Int, names: @Composable () -> List<String>) {
         FilledRow(Modifier.clickable(role = Role.Button) { shown = !shown }.semantics { stateDescription = state }) {
             ListItem(
                 headlineContent = { Text(pluralStringResource(R.plurals.areas_rest, count, count)) },
+                modifier = it,
                 trailingContent = { SymbolIcon(if (shown) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down, null) },
                 colors = rowColors(),
             )

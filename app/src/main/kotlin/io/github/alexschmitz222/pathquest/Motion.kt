@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -85,11 +86,13 @@ fun animatedFraction(target: Float): Float {
 
 /**
  * The one progress bar of the app: the Material 3 Expressive wavy bar while something is under way, flat at 0 and 100 %.
- * The wave stands still (waveSpeed 0); only the fill animates, and not at all when animations are off.
+ * The wave stands still (waveSpeed 0); only the fill animates, and not at all when animations are off. [silent]: its value stands
+ * beside it as text, so TalkBack does not stop at the bar.
  */
 @Composable
-fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
+fun ProgressBar(fraction: Float, silent: Boolean = false) {
     val shown = animatedFraction(fraction)
+    val modifier = if (silent) Modifier.clearAndSetSemantics {} else Modifier
     if (rememberMotion() && shown > 0.001f && shown < 0.999f) {
         androidx.compose.material3.LinearWavyProgressIndicator(progress = { shown }, modifier = modifier.fillMaxWidth(), waveSpeed = 0.dp)
     } else {

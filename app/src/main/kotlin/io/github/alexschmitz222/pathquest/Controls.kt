@@ -11,7 +11,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -196,14 +195,15 @@ fun InfoRow(
             trailing?.invoke()
         }
     }
-    if (onClick == null) row(modifier) else FilledRow(Modifier.clickable(onClick = onClick)) { row(modifier.padding(horizontal = Spacing.medium)) }
+    if (onClick == null) row(modifier) else FilledRow(Modifier.clickable(role = Role.Button, onClick = onClick)) { row(it.then(modifier).padding(horizontal = Spacing.medium)) }
 }
 
 /** A row that only opens another page: a symbol, the title and an arrow. */
 @Composable
-fun LinkRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) = FilledRow(Modifier.clickable(onClick = onClick)) {
+fun LinkRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) = FilledRow(Modifier.clickable(role = Role.Button, onClick = onClick)) {
     ListItem(
         headlineContent = { Text(stringResource(title)) },
+        modifier = it,
         leadingContent = { SymbolIcon(icon, null) },
         trailingContent = { SymbolIcon(R.drawable.ic_chevron_right, null) },
         colors = rowColors(),
@@ -228,12 +228,12 @@ internal fun SettingToggle(
     val name = stringResource(title)
     val action = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
     // In the introduction the toggle already sits inside a card; there it stays flat.
-    val frame: @Composable (@Composable () -> Unit) -> Unit = { body -> if (compact) Box(action) { body() } else FilledRow(action) { body() } }
+    val frame: @Composable (@Composable (Modifier) -> Unit) -> Unit = { body -> if (compact) body(action) else FilledRow(action, body) }
     val info: @Composable () -> Unit = { if (!compact && more != null) InfoButton(name, stringResource(more)) }
     // With a large font the title would be squeezed between symbol, (i) and switch and split mid-word ("Kar-te"):
     // then title and line get the whole width and (i) and switch sit under them.
     if (LocalDensity.current.fontScale > MAX_THUMB_FONT_SCALE) frame {
-        Column(Modifier.fillMaxWidth().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
+        Column(it.fillMaxWidth().padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
             Text(name, style = MaterialTheme.typography.bodyLarge)
             if (!compact && short != null) Text(stringResource(short), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
@@ -243,6 +243,7 @@ internal fun SettingToggle(
         }
     } else frame { ListItem(
         headlineContent = { Text(name) },
+        modifier = it,
         supportingContent = if (!compact && short != null) { { Text(stringResource(short)) } } else null,
         leadingContent = icon?.let { { SymbolIcon(it, null) } },
         trailingContent = {

@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -174,14 +175,14 @@ private fun TotalCard(overview: Overview, started: Boolean, onRank: () -> Unit) 
                 )
             }
             if (LocalContext.current.app.settings.game) Column(
-                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.ranks_title), onClick = onRank),
+                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.ranks_title), role = Role.Button, onClick = onRank),
                 verticalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
                 Text(
                     stringResource(R.string.rank_current, stringResource(rankName(overview.rank))),
                     Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium,
                 )
-                if (Ranks.missingMeters(overview.meters) != null) ProgressBar(Ranks.share(overview.meters))
+                if (Ranks.missingMeters(overview.meters) != null) ProgressBar(Ranks.share(overview.meters), silent = true)
                 Text(wayToGo(overview.meters), style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -272,7 +273,7 @@ private fun NextGoalCard(overview: Overview, onOpen: () -> Unit) {
         Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
             Text(stringResource(R.string.next_goal), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             Text(resources.stickerTitle(sticker), style = MaterialTheme.typography.bodyLarge)
-            ProgressBar(share.toFloat())
+            ProgressBar(share.toFloat(), silent = true)
             Text(
                 resources.stickerProgress(sticker, value), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -284,9 +285,10 @@ private fun NextGoalCard(overview: Overview, onOpen: () -> Unit) {
 /** A row that opens a page and says where that stands. */
 @Composable
 private fun ValueRow(@DrawableRes icon: Int, title: String, value: String, onClick: () -> Unit) =
-    FilledRow(Modifier.clickable(onClick = onClick)) {
+    FilledRow(Modifier.clickable(role = Role.Button, onClick = onClick)) {
         ListItem(
             headlineContent = { Text(title) },
+            modifier = it,
             supportingContent = { Text(value) },
             leadingContent = { SymbolIcon(icon, null) },
             trailingContent = { SymbolIcon(R.drawable.ic_chevron_right, null) },

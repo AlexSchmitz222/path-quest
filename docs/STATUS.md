@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **14**, Teil 7 und 8 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Danach Teil 9 in
-einer eigenen Sitzung, ebenso mit Opus, xhigh. Teil 0 bis 6 sind erledigt. Release-Bau zum Prüfen und Android 10 hat der Inhaber erlaubt.
+**Als Nächstes:** Paket **14**, Teil 9 (`docs/steps/14-final-check.md`), mit **Opus**, Effort xhigh, neue Sitzung. Teil 0 bis 8 sind erledigt.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -35,7 +34,7 @@ einer eigenen Sitzung, ebenso mit Opus, xhigh. Teil 0 bis 6 sind erledigt. Relea
 | 13b | Absturzberichte | fertig |
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
-| 14 | Abschlussprüfung | Teil 0 bis 6 fertig, Teil 7 und 8 **als Nächstes** |
+| 14 | Abschlussprüfung | Teil 0 bis 8 fertig, Teil 9 **als Nächstes** |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -129,8 +128,7 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 ## Abschlussprüfung: was gilt (14, Teil 1 bis 3)
 - **Breite Fenster:** `Modifier.pageWidth()` begrenzt jede Seite, für die Reiter-Seiten an einer Stelle in `MainScreen`. Auf der Karte stellt
   `MapOverlay` Knöpfe und Hinweise nebeneinander, sobald die Kartenfläche breiter als hoch ist (gedreht, geteilter Bildschirm).
-- **`ToolButton(active = …)`** nur für Knöpfe, die etwas ein- und ausschalten: andere Form und der Zustand für TalkBack
-  (nur im Baum der Bedienungshilfen geprüft, nicht gehört).
+- **`ToolButton(active = …)`** nur für Knöpfe, die etwas ein- und ausschalten: andere Form und der Zustand für TalkBack.
 - **Strecken:** Die Liste liest `DataStore.trackInfo`, das sich jede Zeile bis zur nächsten Änderung merkt. Mit 300 Strecken steht sie
   sofort, beim ersten Mal nach dem Start nach etwa 3 s (Emulator, Debug-Bau; vorher jedes Mal knapp 4 s).
   Dauert das Lesen länger als 0,3 s, zeigt eine Karte mit Balken, wie weit es ist.
@@ -155,6 +153,29 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Neue Plaketten**, die eine automatische Aufnahme brachte: Läuft beim Öffnen schon die nächste, kommt nur das Konfetti; der Dialog wartet
   auf ihr Ende.
 
+## Abschlussprüfung: was gilt (14, Teil 7 und 8)
+- **Export:** `BackupPage` wartet nach dem Schreiben mit `fsync`. Ein voller Stick oder eine volle Karte meldet den Fehler erst dort; ohne
+  das hieß es „Backup gespeichert“ über einer abgeschnittenen Datei.
+- **Voller Speicher:** Import, Behalten, Laden und Export melden es, nichts geht verloren, und ein zweiter Versuch mit Platz gelingt. Bei
+  0 Byte stürzt die Dateiauswahl von Android selbst ab.
+- **Release-Bau** (verkleinert, x86_64, Debug-Schlüssel, lokaler Server): startet, lädt, nimmt auf und zeigt lesbare Absturzberichte. Die
+  Design-Galerie war darin enthalten und ist jetzt an `BuildConfig.DEBUG` gebunden; übrig ist nur der Titel ihrer Seite.
+- **Zeilen für TalkBack:** `FilledRow` reicht den Klick an den Inhalt weiter, der ihn an sein äußerstes Element setzt (`ListItem(modifier = it)`).
+  Sonst liest TalkBack einen Knopf ohne Namen und daneben den Text. `clickable` bekommt `Role.Button`.
+- **Balken** neben einer Zahl sind stumm (`ProgressBar(silent = true)`); Ladebalken nicht.
+- **Einführung:** Die Zahl der Schritte steht von Anfang an fest. TalkBack hat sie sonst zweimal gesagt, erst 11, dann 12.
+- **Angesehen auf Android 17 und 10:** Einführung mit allen Rechten, Aufnahme von Hand und automatisch im Hintergrund, Benachrichtigungen,
+  Import und Export, GPX, Widget, Teilen (bis zur Auswahl der App), Absturzseite. Auf 10 auch das Laden der Wegedaten.
+
+**Vom Inhaber entschieden (28.12.2026), umgesetzt:**
+- **Einstellungen bei vollem Speicher:** Nach jeder Änderung prüft `PathQuestApp.saveSettings` im Hintergrund mit `AppSettings.save()`, ob sie auf
+  dem Speicher ist; sonst kommt der Speicher-Dialog. Kommt die App wieder nach vorn, versucht sie es erneut. Gelingt es bis zum Ende des
+  Prozesses nicht, gilt beim nächsten Start der alte Wert.
+- **Reiter „Karte“:** Ist die Karte schon offen, zeigt ein Tippen darauf wieder ganz Deutschland. Ein kräftiger Wisch schiebt es sonst aus dem
+  Bild. Von einer anderen Seite aus öffnet er die Karte an ihrer letzten Stelle.
+- **Widget:** folgt dem Dunkelmodus des Geräts, nicht dem Design der App. Die Farben stehen in `values`, `values-night`, `values-v31` und
+  `values-night-v31`; ein eigenes Layout für Android 12 gibt es nicht mehr.
+
 ## Noch nicht geprüft
 Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 7 und 8, nach der
 Veröffentlichung unter „Danach“, Punkt 5. Abgehakte Punkte dort brauchen hier keine Zeile; was beim Prüfen offen bleibt, kommt hierher.
@@ -169,7 +190,6 @@ den Grenzen:
 - Fingergesten auf der Karte, Klang und Vibration.
 
 **Aus Teil 1 bis 3 offen:**
-- Release-Bau: ob die Texte der Design-Galerie dort fehlen. Zum Prüfen erlaubt; wie, steht in Teil 7.
 - GPX bis in den Entwurf einer Ziel-App: Gmail bekommt die Datei, zeigt ohne Konto aber keinen Entwurf. Bild und Absturzbericht kamen in
   „Nachrichten“ an.
 - Die Antwort von GitHub auf die Update-Suche; angesehen ist nur die Meldung ohne Netz.
@@ -179,6 +199,12 @@ den Grenzen:
 - Eine Aufnahme über eine volle Stunde am Stück: im Ruhezustand liefen 10 min. Pause und Wecken dort sind mit auf 3 min verkürzter Frist gesehen.
 - „Beenden“ nach 2 h, Pause, vergebliche Suche und Ruhe nach „Stopp“ sind nur mit verkürzten Fristen gesehen, die Pause einer Aufnahme von Hand
   nur mit vorgetäuschtem Bewegungssensor.
+
+**Aus Teil 7 und 8 offen:**
+- Release-Bau für arm64, mit dem echten Schlüssel und vom echten Server; und noch einmal mit den drei zuletzt umgesetzten Entscheidungen.
+- TalkBack: Der Dialog über neue Plaketten ist nicht gehört; er besteht aus denselben Teilen wie der gehörte Dialog „Verwerfen“.
+- TalkBack auf Deutsch: gehört ist es auf Englisch, die deutschen Texte sind nur angesehen.
+- Die Karte bleibt beim ersten Sprung nach dem Start 3 bis 4 s leer, ohne Hinweis (Android 10, Emulator, Debug-Bau).
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.

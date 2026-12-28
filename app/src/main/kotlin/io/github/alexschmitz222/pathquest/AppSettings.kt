@@ -16,9 +16,9 @@ import kotlin.reflect.KProperty
 
 /**
  * All settings, readable from Compose (a change redraws) and stored at once. The names and values in quotes are stored on
- * phones: never change them. An unknown stored value counts as not set.
+ * phones: never change them. An unknown stored value counts as not set. [onChange] is told after every change, to ask [save].
  */
-class AppSettings(private val prefs: SharedPreferences) {
+class AppSettings(private val prefs: SharedPreferences, private val onChange: () -> Unit) {
     /** Filled by every [stored] property that [reset] sets back, so it must stand before all of them. */
     private val resets = mutableListOf<() -> Unit>()
 
@@ -81,7 +81,16 @@ class AppSettings(private val prefs: SharedPreferences) {
     var widgetLines: String by stored("widget_lines", "", { it }, { it }, reset = false)
 
     /** All settings back to their defaults, but not what the app only remembers, such as that the introduction was seen. */
-    fun reset() = resets.forEach { it() }
+    fun reset() {
+        resets.forEach { it() }
+        onChange()
+    }
+
+    /**
+     * Whether everything is on the storage; what is not is tried again. Blocks. Without asking nobody would know that the storage
+     * is full, and after the next start the old values would be back.
+     */
+    fun save(): Boolean = prefs.edit().commit()
 
     private fun flag(key: String, default: Boolean = false, reset: Boolean = true) =
         stored(key, default, String::toBooleanStrictOrNull, Boolean::toString, reset)
@@ -104,6 +113,7 @@ class AppSettings(private val prefs: SharedPreferences) {
             override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
                 this.value = value
                 prefs.edit { putString(key, write(value)) }
+                onChange()
             }
         }
 }

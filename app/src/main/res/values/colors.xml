@@ -10,7 +10,7 @@
     <color name="ic_launcher_rank4">#EF6C00</color>
     <color name="ic_launcher_rank5">#E53935</color>
     <color name="ic_launcher_rank6">#B8860B</color>
-    <!-- The widget before Android 12; from there on it takes the colours of the system. -->
+    <!-- The widget before Android 12; values-v31 takes the colours of the system. The two for dark: values-night. -->
     <color name="widget_background">#F3E3D3</color>
     <color name="widget_text">#3B2410</color>
     <color name="widget_text_soft">#5E4630</color>

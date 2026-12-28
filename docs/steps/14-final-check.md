@@ -19,6 +19,8 @@ Speicher, „Keine Reaktion“, Kachel, PIN und TalkBack sind schon ausprobiert.
   `RQ_AVD=pq_test37 tools/emu.sh start`. Immer nur einer, beide auf demselben Port.
 - **Wegedaten in `pq_test37`:** Der Debug-Bau erreicht `tools/emu.sh roads` dort nicht (`ACCESS_LOCAL_NETWORK` fehlt). `index-1.json`,
   `09162.roads.gz` und `09182.roads.gz` aus `~/.cache/path-quest/oby/` mit `run-as` nach `files/roads/` kopieren.
+- **Volles Ziel für den Export:** `adb shell sm set-virtual-disk true` gibt eine kleine Karte, die sich füllen lässt; danach `false`.
+- **TalkBack und `ui`:** `tools/emu.sh ui` schaltet TalkBack kurz ab; dabei `shot` nehmen. `input tap` geht an TalkBack vorbei.
 - **Dateiauswahl:** `tools/emu.sh ui` bricht dort oft ab; dann `shot` und Koordinaten.
 - **Wegwerf-Bau:** Änderungen nur zum Ausprobieren, am besten in einer Kopie des Projekts unter `build/` (`rsync` ohne `build`, `.git`,
   `.gradle`); sonst danach zurücknehmen, `git diff` zeigt nichts mehr davon. Am Ende ist die richtige App wieder installiert. Mit
@@ -42,7 +44,7 @@ Was dort ungeprüft blieb, steckt in den Teilen unten.
 - Ansehen: Handy quer, `adb shell wm size 1600x2560` mit `wm density 320` hoch und quer, geteilter Bildschirm. Danach
   `wm size reset`, `wm density reset`. Keine neue Abhängigkeit.
 
-## Teil 2: Aufräumen (erledigt am 28.12.2026, offen nur der Blick in die Release-APK)
+## Teil 2: Aufräumen (erledigt am 28.12.2026)
 - `tools/build.sh lint` ohne unbenutzte Symbole, Texte und Farben. Unbenutztes löschen, nicht unterdrücken.
 - Bleiben dürfen in der Design-Galerie: „Collect a sample“ (8) und „Crash“ (13b). Beide nur im Debug-Bau: im Release-Bau mit
   `grep` über die entpackte APK prüfen, dass ihre Texte fehlen (`tools/build.sh release` nur, wenn der Inhaber es erlaubt; sonst
@@ -126,7 +128,7 @@ Titel „Pause“) bleibt; `PAUSE_MILLIS` deshalb nicht unter 3 min:
 | `INTERRUPTED_MILLIS` (`PathQuestApp.kt`) | 24 h | eine alte unterbrochene Aufnahme wird beim Öffnen beendet |
 | `UPDATE_MILLIS` (ebenda) | 24 h | zweite Update-Suche im selben Prozess, sichtbar an einer Log-Zeile nur in diesem Bau |
 
-## Teil 7: Fehler und Grenzfälle
+## Teil 7: Fehler und Grenzfälle (erledigt am 28.12.2026)
 - **Voller Speicher:** freie MB mit `adb shell df -k /data`, dann `adb shell fallocate -l <frei minus 5>M /data/local/tmp/fill`; danach
   **immer** `rm /data/local/tmp/fill`. Ansehen: Import (`import_partial`; mit Platz noch einmal: nichts doppelt), Strecken behalten,
   Wegedaten laden, Einstellung ändern. Export: Ein halb geschriebenes Backup wird entfernt, mit `export_failed`. `/sdcard/Download` nimmt trotz
@@ -146,7 +148,7 @@ Titel „Pause“) bleibt; `PAUSE_MILLIS` deshalb nicht unter 3 min:
   fehlen, und die APK ist nur für arm64. Deshalb in einer Kopie (siehe „Wegwerf-Bau“) `:app:assembleRelease` mit dem Debug-Schlüssel und
   `x86_64` in `abiFilters`. Wegedaten kommen dort nicht vom lokalen Server; ohne Netz als ungeprüft nennen oder in der Kopie umstellen.
 
-## Teil 8: TalkBack und Android 17 (`pq_test37`)
+## Teil 8: TalkBack und Android 17 (`pq_test37`) (erledigt am 28.12.2026)
 **Einmal durch alle Seiten** aus Teil 3 mit den Hauptwegen: Einführung, Aufnahme von Hand und automatisch, Import und Export, Widget, Teilen.
 
 **TalkBack** bedienen; was es spricht, steht als Text unten im Bild (`shot`; im AVD schon eingeschaltet, in den

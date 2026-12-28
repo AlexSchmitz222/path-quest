@@ -136,14 +136,12 @@ fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 /**
  * The one look of a tappable list row (settings, links, switches): a filled, rounded surface, so that a row is recognised as
- * a button. [modifier] is the clickable or toggleable of the row.
+ * a button. [action] is the clickable or toggleable of the row; [content] has to put it on its outermost element. Around a
+ * [ListItem], which keeps its texts to itself, TalkBack would find a button without a name and beside it the texts.
  */
 @Composable
-fun FilledRow(modifier: Modifier, content: @Composable () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth()
-            .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).then(modifier),
-    ) { content() }
+fun FilledRow(action: Modifier, content: @Composable (Modifier) -> Unit) {
+    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)) { content(action) }
 }
 
 /** The one card of the app: flat, in the low container colour, with the large shape. */
@@ -156,7 +154,7 @@ fun AppCard(
 ) {
     val shape = MaterialTheme.shapes.large
     Card(
-        if (onClick == null) modifier else modifier.clip(shape).clickable(onClickLabel = onClickLabel, onClick = onClick),
+        if (onClick == null) modifier else modifier.clip(shape).clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         content = content,
@@ -200,6 +198,7 @@ fun MovementChoice(selected: Movement, onSelect: (Movement) -> Unit) {
             FilledRow(Modifier.selectable(movement == selected, role = Role.RadioButton) { onSelect(movement) }) {
                 ListItem(
                     headlineContent = { Text(stringResource(movementName(movement))) },
+                    modifier = it,
                     supportingContent = if (movement != Movement.TRAIN) null else {
                         { Text(stringResource(R.string.movement_train_short)) }
                     },

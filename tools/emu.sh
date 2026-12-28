@@ -53,6 +53,8 @@ case "${1:-}" in
         echo "not ready after 3 minutes, see build/emulator.log" >&2; exit 1 ;;
     stop)
         [ -f "$pidfile" ] || { echo "not started from here"; exit 0; }
+        # It is killed: files that Android has not written to the disk yet would be empty at the next start.
+        timeout 10 "$sdk/platform-tools/adb" -s "emulator-$port" shell sync 2>/dev/null || true
         kill "$(cat "$pidfile")" 2>/dev/null || true
         rm -f "$pidfile" ;;
     install | fresh)

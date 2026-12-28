@@ -565,7 +565,7 @@ fun RankView(
         RankMapPicture(rank, share, shown, onShown, Modifier.fillMaxWidth())
         Text(stringResource(rankName(rank)), style = MaterialTheme.typography.headlineSmall)
         Text(collected, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        ProgressBar(share)
+        ProgressBar(share, silent = true)
         missing?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         AppCard { RankDots(rank) }
     }

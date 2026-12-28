@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.alexschmitz222.pathquest.core.MapDetail
@@ -86,7 +88,8 @@ fun rememberRoadMapState(content: RoadMapContent, online: Boolean, start: Camera
 fun RoadMap(state: MapState, modifier: Modifier = Modifier, onTap: (Position) -> Unit = {}) {
     val tapped by rememberUpdatedState(onTap)
     MaplibreMap(
-        modifier, state,
+        // The library tells there whether the keys move the map, in English only.
+        modifier.semantics { stateDescription = "" }, state,
         cameraConstraints = CameraConstraints { minZoom = 4.0; maxZoom = 18.0; maxPitch = 0.0 },
         interactions = MapInteractions { callbacks { click { onUnhandled { event -> event.position?.let { tapped(it) }; ClickResult.Consume } } } },
         uiOptions = MapUiOptions { loadColor = Color.Transparent },

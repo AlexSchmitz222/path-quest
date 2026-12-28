@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Track
 import io.github.alexschmitz222.pathquest.core.TrackInfo
@@ -147,9 +148,10 @@ private fun TrackRow(track: TrackInfo, onClick: () -> Unit) {
         Measures.length(track.meters, locale),
         track.duration?.let(Measures::duration),
     ).joinToString(" · ")
-    FilledRow(Modifier.clickable(onClick = onClick)) {
+    FilledRow(Modifier.clickable(role = Role.Button, onClick = onClick)) {
         ListItem(
             headlineContent = { Text(track.name ?: date ?: movement) },
+            modifier = it,
             supportingContent = { Text(details) },
             leadingContent = { SymbolIcon(movementIcon(track.movement), movement) },
             colors = rowColors(),

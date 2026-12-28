@@ -49,6 +49,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -87,7 +88,8 @@ internal fun Onboarding(intro: Intro) {
         }
     }
     val sensor = remember { context.hasMotionSensor() }
-    val steps = Introduction.steps(intro, sensor, nothingCollected == true)
+    // Until it is known, the first start is taken for a new one: the number of steps must not change while TalkBack reads it.
+    val steps = Introduction.steps(intro, sensor, nothingCollected ?: (intro == Intro.First))
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     val page = pager.currentPage.coerceAtMost(steps.lastIndex)
@@ -377,9 +379,9 @@ private fun Summary(steps: List<IntroStep>, jump: (IntroStep) -> Unit) {
     SectionTitle(R.string.onboarding_summary)
     // Each row leads back to its step, to change the choice.
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        for (row in rows) FilledRow(Modifier.clickable(onClickLabel = stringResource(R.string.sum_change)) { jump(row.step) }) {
+        for (row in rows) FilledRow(Modifier.clickable(onClickLabel = stringResource(R.string.sum_change), role = Role.Button) { jump(row.step) }) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Spacing.medium, vertical = Spacing.small),
+                it.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Spacing.medium, vertical = Spacing.small),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.CenterVertically,
             ) {
                 SymbolIcon(row.icon, null, tint = MaterialTheme.colorScheme.primary)

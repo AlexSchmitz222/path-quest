@@ -14,6 +14,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   kann; die Einstellungen heben die letzten fünf auf. Von selbst wird nichts gesendet, und kein Bericht nennt Wege oder Orte.
 - Grundgerüst der App mit den Seiten Karte, Aufnehmen und Fortschritt, hell und dunkel, deutsch und englisch.
 - Deutschlandkarte, die von weit weg nur die Kreise zeigt: leer, schraffiert oder farbig.
+- Tippst du bei offener Karte auf „Karte“, zeigt sie wieder ganz Deutschland.
 - Einstellungen in Gruppen, jede auf einer eigenen Seite: Design, dynamische Farben, Sprache, Gamification, Tagesserie, Konfetti,
   Töne und Vibration. Das App-Symbol kann den Rang zeigen.
 - Eine erfundene Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst.
@@ -28,6 +29,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   auf Wunsch ohne die 200 m um Start und Ziel (vorausgewählt).
 - Lässt sich etwas nicht speichern oder lesen, nennt die App den Grund (etwa voller Speicher oder verweigerter Zugriff) und was
   hilft, statt abzustürzen.
+- Auch eine Einstellung, die sich nicht speichern lässt, meldet die App, und versucht es erneut, wenn du zurückkommst.
 - Aufnahme: sammelt auch bei ausgeschaltetem Bildschirm, spart im Stillstand Akku, endet nach 2 Stunden ohne Bewegung von selbst
   und übersteht einen Absturz. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
 - Seite „Aufnehmen“: Fortbewegungsart wählen, starten, Länge, Dauer und Tempo verfolgen, stoppen. Danach zeigt eine
@@ -48,6 +50,7 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Deinen Fortschritt als Bild teilen: Kilometer, Rang, Länder und Plaketten, ohne Karte und ohne Orte.
 - Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt; wo Platz ist, auch
   mit einem Balken dafür und dem nächsten Ziel.
+- Das Widget wird dunkel, wenn das Gerät im Dunkelmodus ist.
 - Einstellungen dafür, was du sammelst (vier Wegarten, Hardcore-Modus), wie aufgenommen wird (Fortbewegungsart,
   Genauigkeit, automatisch aufnehmen, Strecken speichern) und was ins Internet geht (Wegedaten, Online-Karte, Updates).
 - Seite „Import & Export“: die Sammlung als Backup-Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt, und
@@ -55,11 +58,14 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Breite Fenster (Handy quer, Tablet, geteilter Bildschirm): Die Leiste steht am Rand, Seiten bleiben schmal genug zum Lesen,
   und auf der Karte stehen die Hinweise neben den Knöpfen.
 - Die Knöpfe für Standort und Lücken zeigen auch an ihrer Form, dass sie an sind, und sagen es TalkBack.
+- TalkBack liest jede Zeile als ein Element mit Name und Zustand, nennt Prozente nur einmal und sagt die Karte unten auf der
+  Landkarte an.
 - Die Liste der Strecken öffnet sich auch mit Hunderten Strecken sofort, außer beim ersten Mal nach dem Start der App.
 - Seiten „Lizenzen“ und „Neuigkeiten“, ein Link zum Melden von Problemen und Zurücksetzen der Einstellungen oder der App.
 - Ein Hinweis auf der Karte, wenn es eine neuere Version gibt, nur mit eingeschalteter Update-Suche.
 - Ist eine Datei der Sammlung beschädigt, lässt sie sich beiseitelegen, statt im Weg zu stehen.
-- Scheitert ein Backup, bleibt ein älteres an derselben Stelle erhalten. Auch große Backups lassen sich einspielen; ist eines
-  zu groß oder kaputt, sagt es die App. Warten Fahrten noch auf Wegedaten, steht dabei, dass sie im Backup fehlen.
+- Scheitert ein Backup, etwa auf einer vollen Speicherkarte, sagt es die App, und ein älteres an derselben Stelle bleibt
+  erhalten. Auch große Backups lassen sich einspielen; ist eines zu groß oder kaputt, sagt es die App. Warten Fahrten noch auf
+  Wegedaten, steht dabei, dass sie im Backup fehlen.
 - Zeigt das App-Symbol den Rang, wechselt es, sobald du die App verlässt.
 - Löschst du das Gesammelte einer Wegart, gilt das auch für eine laufende oder unterbrochene Aufnahme.

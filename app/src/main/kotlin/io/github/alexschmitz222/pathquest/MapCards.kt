@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import io.github.alexschmitz222.pathquest.core.AreaKeys
 import io.github.alexschmitz222.pathquest.core.AreaState
@@ -64,9 +65,14 @@ fun PathQuestApp.roadAt(lat: Double, lon: Double, zoom: Double): TappedRoad? {
     )
 }
 
-/** The frame of the card at the bottom of the map: a heading and a cross that stay, and what [content] adds below, which scrolls. */
+/**
+ * The frame of the card at the bottom of the map: a heading and a cross that stay, and what [content] adds below, which scrolls.
+ * TalkBack says the title when the card appears.
+ */
 @Composable
-private fun MapCard(title: String, onClose: () -> Unit, content: @Composable () -> Unit) = AppCard(Modifier.fillMaxWidth()) {
+private fun MapCard(title: String, onClose: () -> Unit, content: @Composable () -> Unit) = AppCard(
+    Modifier.fillMaxWidth().semantics { paneTitle = title },
+) {
     Row(Modifier.fillMaxWidth().padding(start = Spacing.medium, top = Spacing.small, end = Spacing.small), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         IconButton(onClose) { SymbolIcon(R.drawable.ic_close, stringResource(R.string.close)) }
@@ -117,12 +123,12 @@ fun DistrictCard(district: District, onView: () -> Unit, onClose: () -> Unit) {
         } else if (area != null) {
             for (kind in RoadKind.entries.filter { it in kinds }) {
                 val percent = area.percent(kind) ?: continue
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
+                Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
                         Text(stringResource(kindName(kind)), Modifier.weight(1f))
                         Text(stringResource(R.string.percent, percent))
                     }
-                    ProgressBar(area.share(kind)?.toFloat() ?: 0f)
+                    ProgressBar(area.share(kind)?.toFloat() ?: 0f, silent = true)
                 }
             }
         }
