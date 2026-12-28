@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Sonnet**, Effort medium, neue Sitzung. Teil 0 ist erledigt.
+**Als Nächstes:** Paket **14**, Teil 1 bis 3 (`docs/steps/14-final-check.md`), mit **Sonnet**, Effort medium, neue Sitzung. Danach Teil 4
+bis 6 und Teil 7 bis 9, je eine Sitzung. Teil 0 ist erledigt.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -33,7 +34,7 @@
 | 13 | Einstellungen, Import & Export, Lizenzen, Neuigkeiten | fertig |
 | 13b | Absturzberichte | fertig |
 | 13c | Einführung, „Neu in dieser Version“ | fertig |
-| – | Großes Review von 12 bis 13c mit **Opus** (`docs/steps/14-review.md`); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
+| – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | 14 | Abschlussprüfung | **als Nächstes** |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
@@ -127,44 +128,30 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Fortschritt nicht lesbar:** `overviewFailed`; „Erneut versuchen“ liest neu und bringt den Dialog zurück.
 
 ## Noch nicht geprüft
-- Review von 12 bis 13c: halb geschriebenes Backup (Fehler mitten im Schreiben), die zweite Update-Suche nach 24 h, der Dialog, der auf eine
-  Ankunft wartet, bevor die Zahlen neu gelesen sind. Alles nur im Code; kein Handy.
-- Einführung (13c): siehe `docs/steps/14-review.md`, Punkte 61 bis 66.
-- Absturzberichte (13b): siehe `docs/steps/14-review.md`, Punkte 58 bis 60.
-- Einstellungen, Backup, Lizenzen, Neuigkeiten (13): siehe `docs/steps/14-review.md`, Punkte 44 und 45.
-- Seite „Fortschritt“ (12): kein Handy, TalkBack nicht angehört. Im Emulator nicht ausprobiert: Gemeinden ohne Index; Sortierung mit
-  Umlauten am Anfang.
-- Automatisch aufnehmen, für die ersten echten Fahrten: Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang
-  kann fehlen. Nach „Stopp“ verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
-- Automatisch aufnehmen, im Emulator nicht ausprobiert: Ausschalten während einer automatischen Aufnahme (dorthin führt erst 13),
-  Ende nach 20 min Stillstand im Dienst (nur `RecorderTest`), Start von Hand während einer Suche, Rechte über die Systemeinstellungen
-  entzogen (nur `pm revoke`).
-- Automatisch aufnehmen (11c): kein Handy. Akku in Bereitschaft, wie schnell der echte Bewegungssensor meldet, ob das Gerät nach
-  seinem Signal lange genug wach bleibt, Handys, deren Hersteller Dienste beenden, Android 10, TalkBack, Sperrbildschirm.
-  Das Konfetti für die von selbst behaltene Aufnahme beim nächsten Öffnen nicht wahrgenommen.
-- Automatisch aufnehmen (11b): nur Tests, simulierte Fahrten und der Emulator. Alle Schwellen in `AutoStart` und `MovementGuess` sind geschätzt oder
-  an der Simulation eingestellt; echte Fahrten, Straßenbahnen im Straßenverkehr und Rechenzeit auf einem Handy fehlen. Im Speicher liegen bis zu
-  drei Wegenetze gleichzeitig (München zusammen rund 60 MB, vorher höchstens 33).
-- Seite „Aufnehmen“ (11): TalkBack nicht angehört, Vibration und Konfetti nicht wahrgenommen, Android 10 und 17, nur ungefährer
-  Standort, Kachel bei gesperrtem Bildschirm.
-- Wegedaten laden: im Emulator nur vom Rechner (`tools/emu.sh roads`), kein echter Server, keine Weiterleitung.
-- Seite „Regionen“: „Aktualisieren“ bei neuer Fassung, „Alle laden“, „Jetzt löschen“ der wartenden Punkte und TalkBack nicht
-  angesehen. Automatisches Laden mit importierten, simulierten Fahrten geprüft; mit Aufnahmen in 10.
-- Strecken (9): TalkBack nicht angehört. Karte einer Strecke nur ohne Online-Karte (den Schalter bringt 13). Teilen nur bis
-  zum Auswahlfenster, keine Ziel-App. Liste mit Hunderten Strecken: Tempo nicht gemessen (sie liest nach jeder Änderung alle).
-- Speicherfehler: Weg entfernen mit Schreibfehler im Emulator. Voller Speicher ist nur beim Stoppen einer Aufnahme ausprobiert.
-- Kartentempo, Akkuverbrauch und eine echte Fahrt auf einem Handy.
-- Wachsende Karte und Leuchten: Klang, Vibration und Akku auf einem Handy; TalkBack nur an den Beschriftungen, nicht angehört.
-- Leuchten mit den Beispielwegen: läuft im Emulator, ruckelt dort aber (Debug-Build, Median 32 ms je Bild); Handy ungeprüft.
-- Karte (8): Zeit bis die Linien gezeichnet sind nicht gemessen (nur die Rechenzeit: München erstes Mal 1,5 s, danach unter
-  0,7 s), TalkBack nicht angehört, Zoomen nur per Tastatur, Ziehen und Fingergesten nicht ausprobiert. Kreisgrenze mitten im
-  Bild und Kreise mit sehr viel Gesammeltem (über 10 000 Linien) nicht angesehen.
-- Karte bei Zoom 12 und 13: Antippen trifft nur die Wege, die dort als fehlend gezeichnet werden; gesammelte Feld- und Fußwege
-  (bei 12 auch Nebenstraßen) lassen sich erst näher dran antippen und entfernen.
-- Android 17 (API 37): Der Debug-Build erreicht den Rechner (`tools/emu.sh roads`) nicht, weil die Berechtigung
-  `ACCESS_LOCAL_NETWORK` fehlt; geprüft wurde auf API 34.
-- GPS-Empfang im Zug und in Tunneln: nur simuliert.
+Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 3 bis 8, nach der
+Veröffentlichung unter „Danach“, Punkt 5. Abgehakte Punkte dort brauchen hier keine Zeile; was beim Prüfen offen bleibt, kommt hierher.
+
+**Nur ein Handy zeigt es, und ein Test auf einem Handy ist nicht möglich** (Inhaber, 28.12.2026). Das Wichtigste davon steht im README unter
+den Grenzen:
+- Akkuverbrauch bei Aufnahme und in Bereitschaft; Tempo von Karte, Leuchten und Abgleich.
+- Eine echte Fahrt: Empfang, auch im Zug und in Tunneln, Straßenbahnen im Straßenverkehr. Alle Schwellen in `AutoStart` und `MovementGuess`
+  sind geschätzt oder an der Simulation eingestellt.
+- Der echte Bewegungssensor: wie schnell er meldet, ob das Gerät danach lange genug wach bleibt, Pause und Titel danach.
+- Echte Bündel und `requestFlush` damit; Hersteller, die Dienste beenden.
+- Fingergesten auf der Karte, Klang und Vibration.
+
+**Nur mit Tests oder im Code geprüft, dabei bleibt es:**
+- Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.
 - Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
-- Aufnahme (10): Akkuverbrauch, echte Bündel und `requestFlush` damit, Bewegungssensor und Pause samt Titel danach (der Emulator hat
-  keinen Sensor), echter Empfang, Ende nach 2 h und 30 min ohne Empfang (nur Tests in `core/`), Benachrichtigung
-  `recording_ended`, Android 10, TalkBack, automatisches Laden nach einer Aufnahme. Android 17 ist im Emulator geprüft.
+- Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
+
+## Bekannte Grenzen, so belassen
+- **Automatisch aufnehmen:** Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang kann fehlen. Nach „Stopp“
+  verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
+- **Karte bei Zoom 12 und 13:** Antippen trifft nur die Wege, die dort als fehlend gezeichnet werden; gesammelte Feld- und Fußwege
+  (bei 12 auch Nebenstraßen) lassen sich erst näher dran antippen und entfernen.
+- **Leuchten** ruckelt im Emulator (Debug-Build, Median 32 ms je Bild).
+- **Widget:** zählt nur behaltene Aufnahmen; nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
+- **Export und Import** laufen weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.
+- **Absturzbericht:** Die Karte zeigt die Uhrzeit; dass sie beim Senden fehlt, steht erst bei den Details.
+- **„Neu in dieser Version“:** Solange die Seite offen ist, läuft keine Bereitschaft.
