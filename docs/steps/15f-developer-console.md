@@ -23,8 +23,8 @@ auch Updates. Mit Anmeldung ändert sich für die Nutzer nichts.
 
 1. **Paketname endgültig?** Er ist es, auch wenn der angezeigte Name einmal wechselt (`docs/plan.md`, Abschnitt 11). Ein anderer
    Paketname wäre für Android eine andere App.
-2. **Release-Schlüssel erstellen.** Es gibt noch keinen für Path Quest, und auch Version 0.1.0 braucht ihn. Nicht den von Plate Quest nehmen. `keytool` fragt
-   nach einem neuen Passwort. Im Zertifikat steht nur der Name der App, denn jeder kann es aus der APK lesen.
+2. **Release-Schlüssel erstellen. Erledigt am 29.12.2026** (auf Wunsch des Inhabers von der Sitzung, Passwort zufällig), nicht noch einmal ausführen. Nicht den von
+   Plate Quest nehmen. `keytool` fragt nach einem neuen Passwort. Im Zertifikat steht nur der Name der App, denn jeder kann es aus der APK lesen.
 
    ```
    cd ~/.android
@@ -32,7 +32,7 @@ auch Updates. Mit Anmeldung ändert sich für die Nutzer nichts.
        -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Path Quest"
    chmod 600 pathquest-release.jks
    ```
-3. **`keystore.properties`** im Projektordner anlegen (steht in `.gitignore`), dann `chmod 600 keystore.properties`. Beide Passwörter sind dasselbe:
+3. **`keystore.properties`, erledigt am 29.12.2026:** im Projektordner anlegen (steht in `.gitignore`), dann `chmod 600 keystore.properties`. Beide Passwörter sind dasselbe:
 
    ```
    storeFile=/home/NAME/.android/pathquest-release.jks
@@ -40,7 +40,7 @@ auch Updates. Mit Anmeldung ändert sich für die Nutzer nichts.
    keyAlias=pathquest
    keyPassword=…
    ```
-4. **Schlüssel und Passwort sichern**, an zwei Orten. Ohne sie gibt es weder Updates noch eine Anmeldung; Google kann einen verlorenen Schlüssel nicht
+4. **Schlüssel und Passwort sichern (offen, macht der Inhaber)**, an zwei Orten. Ohne sie gibt es weder Updates noch eine Anmeldung; Google kann einen verlorenen Schlüssel nicht
    ersetzen.
 
 ## Werte zum Eintragen
@@ -52,7 +52,7 @@ auch Updates. Mit Anmeldung ändert sich für die Nutzer nichts.
 | Developer name | frei wählbar, z. B. `Alex Schmitz` wie im README. Er dient laut Hilfe vor allem dazu, eigene Konten zu unterscheiden |
 | Package name | `io.github.alexschmitz222.pathquest` |
 | Friendly name | `Path Quest` |
-| SHA-256 certificate fingerprint | erst nach Schritt 2 bekannt, siehe unten |
+| SHA-256 certificate fingerprint | `E0:00:86:6C:DC:98:F6:90:DC:BC:72:C9:12:7D:A1:66:03:E4:54:3B:DA:E3:64:8C:B3:54:C9:2F:D4:E5:FA:70` |
 
 Den Fingerabdruck zeigt dieser Befehl in der Zeile `SHA256:`. Er ist nicht geheim.
 

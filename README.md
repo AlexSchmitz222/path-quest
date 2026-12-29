@@ -21,6 +21,17 @@ journeys; what that leaves open is listed under [Known limitations](#known-limit
 
 The pictures show simulated journeys. Map data: © OpenStreetMap contributors (ODbL), © BKG (VG250), simplified.
 
+## Installation
+
+1. On the phone, download `path-quest-<version>.apk` from the [latest release](https://github.com/AlexSchmitz222/path-quest/releases/latest).
+2. Open the file. The first time, Android asks whether your browser or file manager may install apps: allow it.
+3. The introduction asks what the app may do. "Skip" leaves everything off.
+
+For a new version install its APK over the old one; your collection stays. The app looks for new versions only if you turn that on.
+
+To check that an APK is the original, compare its certificate (`apksigner verify --print-certs`, Android SDK) with this SHA-256:
+`e000866cdc98f690dcbc72c9127da16603e4543bdae3648cb354c92fd4e5fa70`
+
 ## Features
 
 - **Map:** from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer the roads

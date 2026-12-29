@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 15 (`docs/steps/15-quality.md`), ganz und vor dem Release (Inhaber, 29.12.2026); 15a bis 15e und 15g sind
-abgenommen (dort „Abnahme“). Es fehlt 15f, das eine andere Sitzung abnimmt als die, die es gemacht hat.
-Erst danach „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0). Dafür braucht es den Release-Schlüssel, den es noch nicht gibt (`docs/steps/15f-developer-console.md`, „Vorher“).
+**Als Nächstes:** „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0), nur mit dem
+Inhaber. Paket 15 ist ganz abgenommen (`docs/steps/15-quality.md`, „Abnahme“). Den
+Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-console.md`, „Vorher“); der Inhaber muss ihn noch sichern.
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -40,7 +40,7 @@ Erst danach „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-
 | – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), im Repo `path-quest-roads` veröffentlicht (Release `DE-2026-12-27`) | fertig |
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
-| 15 | Qualität nach dem Vergleich mit Plate Quest: abgenommen bis auf 15f | in Arbeit |
+| 15 | Qualität nach dem Vergleich mit Plate Quest: alle Teile abgenommen | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -334,13 +334,17 @@ den Grenzen:
   Geräteübertragung: Belegt sind die Regeln selbst und dass nichts in die Cloud geht.
 
 **Aus 15f offen:**
-- Ein Mitschnitt der Release-APK mit den echten Servern. Mitgeschnitten ist eine Testkopie des Debug-Baus mit eigenen Servern.
+- Ob der Fingerabdruck im README zum Release-Schlüssel gehört: beim Release mit `apksigner` an der fertigen APK vergleichen.
 - Die Erklärung nennt keine private Adresse für Fragen, nur die Issues: Die anonyme Adresse von GitHub kann keine Post empfangen (Bericht 15f).
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.
 - Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
 - Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
+
+## Wunsch für später
+- **Fehlenden Weg von Hand eintragen** (Inhaber, 29.12.2026), um zu korrigieren, was die Aufnahme nicht erkannt hat. Vorschlag: nach 0.1.0; auf der
+  Karte antippen, eintragen, „Rückgängig“, als Gegenstück zum Entfernen. Noch keine Anleitung.
 
 ## Bekannte Grenzen, so belassen
 - **Automatisch aufnehmen:** Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang kann fehlen. Nach „Stopp“

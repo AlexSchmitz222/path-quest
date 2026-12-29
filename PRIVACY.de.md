@@ -24,8 +24,9 @@ Der Wegeatlas (englisch: Path Quest) ist ein Hobbyprojekt von Alex Schmitz. Frag
 | Einstellungen | Deine Auswahl und was die App sich merken muss, etwa Kreise, deren Wegedaten du gelöscht hast | Bis du die App zurücksetzt |
 | Absturzberichte | Siehe [unten](#absturzberichte) | Die letzten fünf |
 
-Diese Fristen prüft die App, wenn du sie öffnest oder eine Aufnahme beginnt. Auch eine beschädigte Aufnahme, die du beiseitelegst, wird nach
-30 Tagen gelöscht. Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht gespeichert.
+Diese Fristen prüft die App, wenn du sie öffnest oder eine Aufnahme beginnt. Auch eine beschädigte laufende Aufnahme, die du beiseitelegst,
+wird nach 30 Tagen gelöscht; andere beschädigte Dateien, die du beiseitelegst, bleiben, bis du die App zurücksetzt.
+Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht gespeichert.
 
 ## Dein Standort
 
@@ -58,8 +59,8 @@ Bevor du die Einführung beendet oder übersprungen hast, geht nichts ins Intern
 
 ## Was du selbst weitergibst
 
-- **Eine Strecke als GPX** enthält Positionen, Uhrzeiten und ihren Namen. Alles im Umkreis von 200 m um Anfang und Ende fehlt darin, außer du
-  schaltest das aus.
+- **Eine Strecke als GPX** enthält Positionen, Uhrzeiten, die Fortbewegungsart und ihren Namen. Alles im Umkreis von 200 m um Anfang und Ende
+  fehlt darin, außer du schaltest das aus.
 - **Ein Backup** enthält deine gesammelten Wege, Summen und Plaketten, gespeicherte Strecken nur auf Wunsch. Wo es liegt, bestimmst du.
 - **Dein Fortschritt als Bild** zeigt Kilometer, Zahl der Aufnahmen, Rang, Staaten und Plaketten, aber keine Karte und keine kleineren Orte.
 

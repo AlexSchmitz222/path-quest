@@ -24,7 +24,8 @@ Issues are public, so leave out anything personal.
 | Settings | Your choices, and what the app has to remember, such as districts whose road data you deleted | Until you reset the app |
 | Crash reports | See [below](#crash-reports) | The last five |
 
-The app checks these deadlines when you open it or a recording starts. A damaged recording that you set aside is deleted after 30 days too.
+The app checks these deadlines when you open it or a recording starts. A damaged running recording that you set aside is deleted after
+30 days too; other damaged files that you set aside stay until you reset the app.
 What you type into the search and which part of the map you look at is not stored.
 
 ## Your location
@@ -56,8 +57,8 @@ Nothing goes online before you have finished or skipped the introduction. After 
 
 ## What you pass on yourself
 
-- **A track as GPX** holds positions, times and its name. Everything within 200 m of the start and the end is left out unless you
-  turn that off.
+- **A track as GPX** holds positions, times, the means of travel and its name. Everything within 200 m of the start and the end is left
+  out unless you turn that off.
 - **A backup** holds your collected roads, totals and stickers, and your saved tracks only if you choose so. You decide where it is stored.
 - **Your progress as a picture** shows kilometres, number of recordings, rank, countries and stickers, but no map and no smaller places.
 

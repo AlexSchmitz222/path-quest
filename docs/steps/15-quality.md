@@ -23,7 +23,7 @@ eigenen Kontroll-Sitzung, die mit eigenen Werkzeugen nachmisst.
 | 15c | GPX aus anderen Apps öffnen | Sonnet, high | – | vor 0.1.0 | abgenommen |
 | 15d | Zu Fuß bei schlechtem Empfang | Opus, xhigh | – | vor 0.1.0 | abgenommen |
 | 15e | Wegedaten aktuell halten | Sonnet, medium | Repo mit den Wegedaten | vor 0.1.0 | abgenommen |
-| 15f | Verbreitung | Opus, xhigh | – (E2 entschieden: nur Teil 1) | vor 0.1.0 | bereit |
+| 15f | Verbreitung | Opus, xhigh | – (E2 entschieden: nur Teil 1) | vor 0.1.0 | abgenommen |
 
 Stand: `offen`, `in Arbeit`, `bereit`, `abgenommen`, `zurück` (Grund unter „Bericht“). **Inhaber, 29.12.2026:** Das ganze Paket 15 wird vor 0.1.0
 abgeschlossen. Die Wegedaten sind veröffentlicht (`DE-2026-12-27`), 15e kann also beginnen.
@@ -181,6 +181,38 @@ Stand der Regeln vom 29.12.2026; vor Beginn neu nachlesen.
 ## Bericht
 
 Neuestes oben: Teil, Datum, was gelaufen ist mit Zahlen, was nicht geprüft wurde, offene Fragen.
+
+### Abnahme von 15f, 29.12.2026
+
+Andere Sitzung als die, die 15f gemacht hat. **Abgenommen: 15f**, damit ist Paket 15 fertig. `test` (509 und 52, 0 Fehler; `check_ui` 1) und `lint` grün; danach nur Texte in
+`docs/` und der Datenschutzerklärung geändert.
+
+**Gefunden und in beiden Sprachen berichtigt (Datenschutzerklärung):**
+1. Eine geteilte GPX-Datei enthält auch die Fortbewegungsart (`Gpx.kt` `write`, `<type>`).
+2. Nur die beiseitegelegte **laufende** Aufnahme wird nach 30 Tagen gelöscht (`DataStore.kt` `applyDeadlines`). Andere beiseitegelegte Dateien, auch die letzte Aufnahme mit dem
+   Zeitpunkt ihres Endes, bleiben bis zum Zurücksetzen der App. Am Verhalten ist nichts geändert.
+
+Alle übrigen Aussagen der Erklärung am Code nachgelesen, sie stimmen.
+
+**Mitschnitt mit den echten Servern** (Android 17; Release-Bau mit Wegwerf-Schlüssel, eigener Kennung und zusätzlich x86_64, sonst unverändert; nur die Pakete dieser App):
+
+| Lage | Ergebnis |
+|---|---|
+| Erster Start; Einführung bis Schritt 6 von 11, Online-Karte und Update-Suche dort eingeschaltet | 0 Pakete |
+| Einführung übersprungen, beide an | `api.github.com`, `tiles.versatiles.org` |
+| Alles aus, einen Kreis geladen | `github.com`, `release-assets.githubusercontent.com` |
+| Alles aus, sieben Seiten geöffnet | 0 Pakete |
+
+Alle Verbindungen verschlüsselt (TCP 443). Namensanfragen stellt das System, sie sind nicht enthalten.
+
+**Release-APK:** Berechtigungen wie in der Erklärung, dazu nur eine interne von AndroidX. `EmojiCompatInitializer` fehlt. Fremde Adressen darin sind nur die Vorgabe von MapLibre
+(`demotiles.maplibre.org`, im Mitschnitt nicht aufgerufen) und Verweise in Texten.
+
+**Anmeldung bei Google:** Zeitplan, Kosten, Nachweise und Ablauf am selben Tag auf Googles Seiten nachgelesen, sie stimmen. Dass die Bestätigung in zwei Schritten beim kleinen Konto Pflicht ist, stand auf
+keiner der gelesenen Seiten. Schlüssel und `keystore.properties` sind da, nur für den Inhaber lesbar und nicht in git. Der Fingerabdruck ist im README und in der Anleitung derselbe.
+
+**Nicht geprüft:** Ob dieser Fingerabdruck zum Schlüssel gehört: Dafür braucht es das Passwort; beim Release mit `apksigner` vergleichen (Befehl in der Anleitung). Der Inhalt der verschlüsselten Anfragen.
+Der Mitschnitt auf Android 10. Eintragen und Hochladen bei Google. Die Links auf das Repo `path-quest`, solange es nicht öffentlich ist (jetzt 404).
 
 ### Abnahme, 29.12.2026
 
