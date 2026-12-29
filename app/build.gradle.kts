@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.alexschmitz222.pathquest"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     // The changelog is shown in the app: it is copied into the assets at build time, so there is one source.

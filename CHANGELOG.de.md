@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-29
+
 ### Geändert
 
 - „Nach Updates suchen“ ist jetzt standardmäßig an. Die Einführung zeigt dir den Schalter, bevor GitHub zum ersten Mal gefragt wird, auch

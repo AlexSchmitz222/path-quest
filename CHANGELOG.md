@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-29
+
 ### Changed
 
 - "Check for updates" is on by default. The introduction shows the switch before GitHub is asked for the first time, also once after this

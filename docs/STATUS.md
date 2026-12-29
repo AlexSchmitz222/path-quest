@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme in 0.1.1 (Abschnitt „Nach dem ersten Release“). 0.1.0 und 0.1.1 sind
+**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme in 0.1.1 (Abschnitt „Nach dem ersten Release“). 0.1.0 bis 0.1.2 sind
 seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
@@ -355,6 +355,10 @@ Mit der von GitHub geladenen APK auf Android 17 (Emulator, übersetzt von arm64)
 **0.1.1** (29.12.2026): SHA-256 der APK `1ecaabadd5321961f889229b14311e910cd15a8addc307cbaea809ed166c2b5f`. Über die veröffentlichte 0.1.0 installiert:
 „Neu in dieser Version“ erscheint, Aufnahme, Zahlen und Rang bleiben. Automatisch aufnehmen lässt sich mit der Release-APK im Emulator nicht
 prüfen, weil ihm der Sensor fehlt.
+
+**0.1.2** (29.12.2026): SHA-256 der APK `66b0ec3d5ce7a093a0f5ba9508819f01dfc7a6c4d3472c4817cfd35045ae94e0`. Über die veröffentlichte 0.1.1 installiert:
+„Neu in dieser Version“ und die Seite mit dem Schalter (an) erscheinen, danach antwortet GitHub „neueste Version“. Dass 0.1.2 eine spätere
+Version von selbst ankündigt, ist nur mit dem nachgestellten Server geprüft, das zeigt erst das nächste Release.
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.
