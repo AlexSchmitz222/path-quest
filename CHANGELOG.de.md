@@ -9,7 +9,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 - **Karte** von Deutschland, die sich füllt, während du unterwegs bist. Von weit weg zeigt sie die Kreise: leer (nichts gesammelt),
   schraffiert (angefangen) oder farbig (abgeschlossen). Aus der Nähe zeigt sie die Wege selbst, gesammelte und fehlende.
-- Auf der Karte tippst du Kreise und Wege an, entfernst falsch Gesammeltes (mit „Rückgängig“), siehst Lücken in fast fertigen Straßen und
+- Auf der Karte tippst du Kreise und Wege an, markierst Wege als gesammelt, die eine Aufnahme nicht erkannt hat, oder entfernst falsch
+  Gesammeltes (beides mit „Rückgängig“), siehst Lücken in fast fertigen Straßen und
   deinen Standort und lädst fehlende Wege. Tippst du auf „Karte“, zeigt sie wieder ganz Deutschland.
 - **Ort suchen:** Kreise und Gemeinden findest du mit ihrem Namen, auch ohne Netz. Was du eintippst, bleibt auf deinem Gerät.
 - Knöpfe zum Zoomen, auch für TalkBack oder mit einer Hand, und eine Erklärung, was die Karte zeigt.

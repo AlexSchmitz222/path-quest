@@ -35,7 +35,8 @@ To check that an APK is the original, compare its certificate (`apksigner verify
 ## Features
 
 - **Map:** from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer the roads
-  themselves, collected and missing. Tap a road or a district for details, remove what was collected by mistake, and show the gaps in
+  themselves, collected and missing. Tap a road or a district for details, mark a road that a recording missed as collected or remove
+  what was collected by mistake, and show the gaps in
   nearly finished streets. Find any district or municipality by its name, also offline.
 - **Recording:** runs with the screen off, asks for positions less often while you stand still and ends by itself after 2 hours without
   movement. Afterwards you see what is new and keep or discard it. A tile in the quick settings and a shortcut at the app icon start it.
@@ -74,7 +75,7 @@ All details, what is stored for how long and who learns what: [privacy policy](P
 - Germany only. The outlines of the districts are simplified.
 - Matching was measured with simulated journeys and normal reception: by car and bicycle about 99 % of the roads are found and at
   most 0.5 % wrong, on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. Poor reception makes it worse, on foot in
-  cities about 5 % wrong, and short dead ends are often missed then. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
+  cities about 5 % wrong, and short dead ends are often missed then; what is missing can be marked as collected on the map. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
 - Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
 - Automatic recording needs a motion sensor, notifications and “Allow all the time”. The first few hundred metres can be missing. After
   you stop one, the next starts only once you have not moved for 20 minutes. Some makers of phones end background services; then it

@@ -4,6 +4,7 @@ package io.github.alexschmitz222.pathquest
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -12,6 +13,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -146,6 +148,9 @@ object IntroSizes {
     val dotStretch = 16.dp
 }
 
+/** What is missing in a nearly finished street. Fixed: the error colour is too close to the one of the collected roads. */
+val ColorScheme.gap: Color get() = if (surface.luminance() < 0.5f) Color(0xFFFF5252) else Color(0xFFD50000)
+
 /** The lines and areas of the map. Collected roads differ by width too, never by colour alone. */
 object MapSizes {
     val missing = 1.dp
@@ -155,7 +160,7 @@ object MapSizes {
     val hatchGap = 8.dp
     val hatchLine = 1.5.dp
     val selected = 10.dp
-    val gap = 3.dp
+    val gap = 4.dp
     val position = 8.dp
     val positionEdge = 3.dp
     val track = 4.dp

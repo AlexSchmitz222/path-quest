@@ -41,6 +41,7 @@ Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-consol
 | – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), im Repo `path-quest-roads` veröffentlicht (Release `DE-2026-12-27`) | fertig |
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
 | 15 | Qualität nach dem Vergleich mit Plate Quest: alle Teile abgenommen | fertig |
+| – | Fehlenden Weg auf der Karte als gesammelt markieren; Ergebnis im Abschnitt unten | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -232,6 +233,18 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Knöpfe** stehen in zwei Spalten, jede ist für TalkBack eine Gruppe. „Näher“ und „Weiter weg“ sagen, was die Karte danach zeigt.
 - **Vor dem Release** `docs/screenshots/` neu aufnehmen: Dort fehlen die Knöpfe aus 15a und 15b.
 
+## Weg von Hand als gesammelt markieren: was gilt
+- **Zweck** (Inhaber, 29.12.2026): korrigieren, was eine Aufnahme nicht erkannt hat. Deshalb nur einzeln auf der Karte, keine ganzen Straßen,
+  Gemeinden oder Kreise auf einmal.
+- **Zählt wie ein GPX-Import:** für Länge, Fortschritt, Rang und Plaketten, nicht für Aufnahmen, Strecke, Aktivtage und Serie. Gespeichert wird nicht,
+  dass es von Hand war.
+- **Auswahl:** `MapLines.section` nimmt auch bei fehlenden Wegen alles bis zur nächsten Kreuzung oder bis dahin, wo Gesammeltes beginnt. Die Karte
+  nennt die Länge, weil der Abschnitt über den Bildschirm hinausgehen kann.
+- **„Rückgängig“** ist `RoadBook.remove`. Plaketten bleiben dabei, wie bei jedem Entfernen.
+- **Lücken sind rot** (Inhaber, 29.12.2026) und weiter gestrichelt. `ColorScheme.gap` ist ein festes Rot, weil `error` den gesammelten Wegen zu ähnlich sieht.
+- **Angesehen** auf Android 14: markieren, rückgängig, entfernen, Lücke hell und dunkel, 200 % Schrift. Nicht angesehen: Englisch, über der Online-Karte,
+  mit den Farben des Hintergrundbilds.
+
 ## GPX aus anderen Apps: was gilt (15c)
 
 - **Eingang** ist der exportierte `activity-alias` `.OpenGpx`. Er nimmt nur Adressen mit `content://` aus `data` und `clipData`; alles andere, auch Extras, wird
@@ -341,10 +354,6 @@ den Grenzen:
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.
 - Abgleich über Kreisgrenzen mit fehlenden Wegedaten (`Collector`): nur mit simulierten Fahrten rund um München.
 - Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
-
-## Wunsch für später
-- **Fehlenden Weg von Hand eintragen** (Inhaber, 29.12.2026), um zu korrigieren, was die Aufnahme nicht erkannt hat. Vorschlag: nach 0.1.0; auf der
-  Karte antippen, eintragen, „Rückgängig“, als Gegenstück zum Entfernen. Noch keine Anleitung.
 
 ## Bekannte Grenzen, so belassen
 - **Automatisch aufnehmen:** Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang kann fehlen. Nach „Stopp“

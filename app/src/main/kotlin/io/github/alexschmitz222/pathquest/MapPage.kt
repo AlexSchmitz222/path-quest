@@ -184,15 +184,29 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
         scope.launch { tappedRoad = app.read(null) { app.roadAt(place.latitude, place.longitude, zoom) } }
     }
 
+    /** Says [text] and waits; whether the user wants it undone. */
+    suspend fun undoAsked(text: Int): Boolean {
+        snackbar.currentSnackbarData?.dismiss()
+        return snackbar.showSnackbar(
+            resources.getString(text), resources.getString(R.string.undo), duration = SnackbarDuration.Long,
+        ) == SnackbarResult.ActionPerformed
+    }
+
+    /** For what a recording missed. It counts like an imported track: not as a recording. */
+    fun add(road: TappedRoad) {
+        tappedRoad = null
+        scope.launch {
+            val gain = app.read(null) { app.book.add(mapOf(road.district to road.lines)) } ?: return@launch
+            app.celebrate(gain)
+            if (undoAsked(R.string.road_added)) app.read(Unit) { app.book.remove(road.district, road.lines) }
+        }
+    }
+
     fun remove(road: TappedRoad) {
         tappedRoad = null
         scope.launch {
             val removed = app.read(null) { app.book.remove(road.district, road.lines) } ?: return@launch
-            snackbar.currentSnackbarData?.dismiss()
-            val answer = snackbar.showSnackbar(
-                resources.getString(R.string.road_removed), resources.getString(R.string.undo), duration = SnackbarDuration.Long,
-            )
-            if (answer == SnackbarResult.ActionPerformed) app.read(Unit) { app.book.undo(removed) }
+            if (undoAsked(R.string.road_removed)) app.read(Unit) { app.book.undo(removed) }
         }
     }
 
@@ -216,7 +230,7 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     }
     val update = app.availableUpdate
     val card: (@Composable () -> Unit)? = when {
-        road != null -> { { RoadCard(road, { remove(road) }) { tappedRoad = null } } }
+        road != null -> { { RoadCard(road, { add(road) }, { remove(road) }) { tappedRoad = null } } }
         district != null -> { {
             DistrictCard(
                 district,

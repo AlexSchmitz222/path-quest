@@ -10,7 +10,8 @@ All notable changes to this project are documented here. The format follows
 
 - **Map** of Germany that fills up as you travel. From far away it shows the districts: outlined (nothing collected), hatched
   (started) or filled (complete). Closer it shows the roads themselves, collected and missing.
-- On the map you tap a district or a road for details, remove what was collected by mistake (with undo), show the gaps in nearly finished
+- On the map you tap a district or a road for details, mark a road that a recording missed as
+  collected or remove what was collected by mistake (both with undo), show the gaps in nearly finished
   streets and your own position, and load missing road data. Tapping the tab "Map" shows all of Germany again.
 - Find a district or municipality by its name and go there on the map. The search works offline, and what you type stays on your device.
 - Buttons to zoom, also for TalkBack or with one hand, and an explanation of what the map shows.

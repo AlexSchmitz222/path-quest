@@ -180,7 +180,7 @@
     <string name="map_shows_streets">Zeigt auch alle fehlenden Straßen</string>
     <string name="map_shows_all">Zeigt alle Wege</string>
     <string name="map_legend">Was die Karte zeigt</string>
-    <string name="map_legend_text">Von weit weg siehst du die Kreise. Leer: noch nichts gesammelt. Schraffiert: angefangen. Gefüllt: abgeschlossen.\n\nNäher dran erscheinen statt der Kreise die Wege: erst die gesammelten als kräftige Linien, dann als dünne auch die fehlenden, zuerst die großen Straßen und ganz nah alle Wege. Fehlende gibt es nur in Kreisen, deren Wegedaten geladen sind.\n\n„Lücken zeigen“ markiert gestrichelt, was in fast fertigen Straßen noch fehlt.\n\nTippe auf einen Kreis oder einen Weg, um mehr zu erfahren.</string>
+    <string name="map_legend_text">Von weit weg siehst du die Kreise. Leer: noch nichts gesammelt. Schraffiert: angefangen. Gefüllt: abgeschlossen.\n\nNäher dran erscheinen statt der Kreise die Wege: erst die gesammelten als kräftige Linien, dann als dünne auch die fehlenden, zuerst die großen Straßen und ganz nah alle Wege. Fehlende gibt es nur in Kreisen, deren Wegedaten geladen sind.\n\n„Lücken zeigen“ markiert rot gestrichelt, was in fast fertigen Straßen noch fehlt.\n\nTippe auf einen Kreis oder einen Weg, um mehr zu erfahren. Dort markierst du auch einen Weg als gesammelt, den eine Aufnahme nicht erkannt hat, oder entfernst einen.</string>
     <string name="area_empty">Noch nichts gesammelt</string>
     <string name="area_started">Angefangen</string>
     <string name="area_complete">Abgeschlossen</string>
@@ -189,6 +189,8 @@
     <string name="map_view">Ansehen</string>
     <string name="road_collected">Gesammelt</string>
     <string name="road_missing">Noch nicht gesammelt</string>
+    <string name="road_add">Als gesammelt markieren</string>
+    <string name="road_added">Zu deiner Sammlung hinzugefügt.</string>
     <string name="road_remove">Entfernen</string>
     <string name="road_removed">Aus deiner Sammlung entfernt.</string>
     <string name="undo">Rückgängig</string>

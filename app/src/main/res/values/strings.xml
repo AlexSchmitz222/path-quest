@@ -180,7 +180,7 @@
     <string name="map_shows_streets">Shows all missing streets too</string>
     <string name="map_shows_all">Shows all roads</string>
     <string name="map_legend">What the map shows</string>
-    <string name="map_legend_text">From far away you see the districts. Empty: nothing collected yet. Hatched: started. Filled: complete.\n\nCloser, roads appear instead of the districts: first the collected ones as bold lines, then the missing ones as thin lines, the main streets first and all roads when you are very close. Missing roads are only shown in districts whose road data is loaded.\n\n\"Show gaps\" marks with dashes what is still missing in streets you have nearly finished.\n\nTap a district or a road to learn more.</string>
+    <string name="map_legend_text">From far away you see the districts. Empty: nothing collected yet. Hatched: started. Filled: complete.\n\nCloser, roads appear instead of the districts: first the collected ones as bold lines, then the missing ones as thin lines, the main streets first and all roads when you are very close. Missing roads are only shown in districts whose road data is loaded.\n\n\"Show gaps\" marks with red dashes what is still missing in streets you have nearly finished.\n\nTap a district or a road to learn more. There you can also mark a road that a recording missed as collected, or remove one.</string>
     <string name="area_empty">Nothing collected yet</string>
     <string name="area_started">Started</string>
     <string name="area_complete">Complete</string>
@@ -189,6 +189,8 @@
     <string name="map_view">View</string>
     <string name="road_collected">Collected</string>
     <string name="road_missing">Not collected yet</string>
+    <string name="road_add">Mark as collected</string>
+    <string name="road_added">Added to your collection.</string>
     <string name="road_remove">Remove</string>
     <string name="road_removed">Removed from your collection.</string>
     <string name="undo">Undo</string>

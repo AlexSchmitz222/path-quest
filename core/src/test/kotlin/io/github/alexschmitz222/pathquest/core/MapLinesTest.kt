@@ -149,11 +149,22 @@ class MapLinesTest {
         assertEquals(0, near(7, 20.0))
     }
 
-    @Test fun `a section ends at the next gap`() {
+    @Test fun `a section ends where collected and missing meet`() {
         val file = RoadFixture().apply { road(*Array(11) { 50 * it to 0 }) }.file()
         val collected = setOf(2, 3, 4, 5, 7)
         assertEquals(setOf(2, 3, 4, 5), MapLines.section(file, 3, collected))
         assertEquals(setOf(7), MapLines.section(file, 7, collected))
-        assertEquals(setOf(9), MapLines.section(file, 9, collected))
+        assertEquals(setOf(6), MapLines.section(file, 6, collected))
+        assertEquals(setOf(0, 1), MapLines.section(file, 1, collected))
+        assertEquals(setOf(8, 9), MapLines.section(file, 9, collected))
+    }
+
+    @Test fun `a section of a missing road ends at the junction`() {
+        val file = RoadFixture().apply {
+            road(*Array(5) { 50 * it to 0 })
+            road(*Array(5) { 200 + 50 * it to 0 })
+        }.file()
+        assertEquals(file.pieces(0).toSet(), MapLines.section(file, 1, emptySet()))
+        assertEquals(file.pieces(1).toSet(), MapLines.section(file, file.pieces(1).last, emptySet()))
     }
 }

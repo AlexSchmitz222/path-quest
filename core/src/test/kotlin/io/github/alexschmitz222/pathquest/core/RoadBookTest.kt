@@ -256,6 +256,24 @@ class RoadBookTest : StorageTest() {
         assertEquals(collected, book.overview().meters)
     }
 
+    @Test fun `a road added by hand counts, but not as a recording, and can be taken back`() {
+        publishAndLoad()
+        val (recorded, missed) = street.toList()
+        record(setOf(recorded))
+        val before = book.overview()
+        book.add(mapOf(A to setOf(missed)))
+        assertEquals(setOf(recorded, missed), book.lines(A).all)
+        assertTrue(book.overview().meters > before.meters)
+        assertEquals(before.totals, book.overview().totals)
+        // Discarding the recording does not take it along.
+        book.remove(A, setOf(missed))
+        assertEquals(setOf(recorded), book.lines(A).pending)
+        assertEquals(before.meters, book.overview().meters)
+        book.add(mapOf(A to setOf(missed)))
+        book.discard()
+        assertEquals(setOf(missed), book.lines(A).all)
+    }
+
     @Test fun `removing without the road file also empties the numbers`() {
         publishAndLoad()
         book.add(mapOf(A to street))

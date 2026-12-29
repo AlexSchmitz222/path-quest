@@ -140,7 +140,7 @@ private fun RoadLayers(content: RoadMapContent, colors: ColorScheme) {
     )
     // Dashed, so that they differ from collected roads by more than the colour.
     LineLayer(
-        "road-gaps", gaps, minZoom = from, color = const(colors.tertiary), width = const(MapSizes.gap),
+        "road-gaps", gaps, minZoom = from, color = const(colors.gap), width = const(MapSizes.gap),
         dasharray = const(listOf(2f, 1.5f)),
     )
 }

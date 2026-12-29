@@ -230,14 +230,14 @@ object MapLines {
         }
     }
 
-    /** The collected pieces around [piece] on the same edge without a gap between them; only [piece] if it is not collected. */
+    /** The pieces around [piece] on the same edge, so up to the next junctions, that are collected like it, or missing like it. */
     fun section(file: RoadFile, piece: Int, collected: Set<Int>): Set<Int> {
-        if (piece !in collected) return setOf(piece)
+        val state = piece in collected
         val edge = file.pieces(file.edge(piece))
         var first = piece
         var last = piece
-        while (first - 1 >= edge.first && first - 1 in collected) first--
-        while (last + 1 <= edge.last && last + 1 in collected) last++
+        while (first - 1 >= edge.first && (first - 1 in collected) == state) first--
+        while (last + 1 <= edge.last && (last + 1 in collected) == state) last++
         return (first..last).toSet()
     }
 

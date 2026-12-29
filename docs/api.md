@@ -204,7 +204,7 @@ object MapLines {
     fun collected(lines: Collection<Line>, area, tolerance): List<List<Int>>
     fun missing(file, kinds, detail: MapDetail, area, tolerance): List<List<Int>>;  fun gaps(file, collected: Set<Int>, area): List<List<Int>>
     fun nearest(file, kinds, detail, lat, lon, within): Int?;  fun distance(file, piece, lat, lon): Double
-    fun section(file, piece, collected: Set<Int>): Set<Int>
+    fun section(file, piece, collected: Set<Int>): Set<Int>   // up to the next junctions, collected or missing like the piece
 }
 
 // AreaKeys.kt, Measures.kt
@@ -381,7 +381,7 @@ MainScreen(requested: Page?, onRequested: () -> Unit)
 // VisibleRoads.kt, MapCards.kt
 class VisibleRoads(app) { var content: RoadMapContent; var withoutRoads: District?; var gapsFound: Boolean?; suspend fun follow(state: MapState, gaps: () -> Boolean) }
 fun PathQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
-DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onRemove, onClose);  NoRoadsCard(district, onClose)
+DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onAdd, onRemove, onClose);  NoRoadsCard(district, onClose)
 
 // LocationAccess.kt
 enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationAccess();  fun Context.receiverOn(): Boolean

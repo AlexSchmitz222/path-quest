@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,13 +32,14 @@ import io.github.alexschmitz222.pathquest.core.Line
 import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapLines
+import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Progress
 import io.github.alexschmitz222.pathquest.core.RoadKind
 
 /** A road that was tapped: the [lines] of the section around it and their GeoJSON. */
 class TappedRoad(
     val district: String, val name: String?, val kind: RoadKind, val municipality: String, val collected: Boolean,
-    val lines: Set<Line>, val json: String,
+    val meters: Double, val lines: Set<Line>, val json: String,
 )
 
 /** How far a tap may miss a road. */
@@ -63,7 +65,7 @@ fun PathQuestApp.roadAt(lat: Double, lon: Double, zoom: Double): TappedRoad? {
     return TappedRoad(
         district.id, file.name(edge), file.kind(edge),
         library.index?.municipalities?.get(municipality)?.name ?: district.name,
-        piece in collected, section.mapTo(HashSet(), file::line), MapJson.lines(listOf(points)),
+        piece in collected, section.sumOf(file::meters), section.mapTo(HashSet(), file::line), MapJson.lines(listOf(points)),
     )
 }
 
@@ -148,16 +150,18 @@ fun DistrictCard(district: District, onView: () -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-fun RoadCard(road: TappedRoad, onRemove: () -> Unit, onClose: () -> Unit) {
+fun RoadCard(road: TappedRoad, onAdd: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit) {
+    val length = Measures.length(road.meters, LocalConfiguration.current.locales[0])
     MapCard(road.name ?: stringResource(kindName(road.kind)), onClose) {
         Text(road.municipality)
         InfoRow(
             if (road.collected) R.drawable.ic_check_circle else R.drawable.ic_road_variant,
-            stringResource(if (road.collected) R.string.road_collected else R.string.road_missing),
+            // The length, because the section can be longer than the part on the screen.
+            listOf(stringResource(if (road.collected) R.string.road_collected else R.string.road_missing), length).joinToString(" · "),
         )
         if (road.collected) PillButton(
             stringResource(R.string.road_remove), onRemove, kind = PillKind.Danger, icon = R.drawable.ic_delete_outline,
-        )
+        ) else PillButton(stringResource(R.string.road_add), onAdd, icon = R.drawable.ic_check)
     }
 }
 
