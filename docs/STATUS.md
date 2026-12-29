@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme in 0.1.1 (Abschnitt „Nach dem ersten Release“). 0.1.0 bis 0.1.2 sind
+**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme (Abschnitte „Nach dem ersten Release“ und „Hintergrundverbrauch“). 0.1.0 bis 0.1.3 sind
 seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
@@ -377,6 +377,10 @@ prüfen, weil ihm der Sensor fehlt.
 **0.1.2** (29.12.2026): SHA-256 der APK `66b0ec3d5ce7a093a0f5ba9508819f01dfc7a6c4d3472c4817cfd35045ae94e0`. Über die veröffentlichte 0.1.1 installiert:
 „Neu in dieser Version“ und die Seite mit dem Schalter (an) erscheinen, danach antwortet GitHub „neueste Version“. Dass 0.1.2 eine spätere
 Version von selbst ankündigt, ist nur mit dem nachgestellten Server geprüft, das zeigt erst das nächste Release.
+
+**0.1.3** (29.12.2026): SHA-256 der APK `6a84c2a1d165a11bb0280b068fe32d8847192dfdac7374c1b87e4cfb45221d1a`. Über die veröffentlichte 0.1.2 installiert:
+„Neu in dieser Version“ erscheint, Aufnehmen von Hand geht. Die neue Regel und die Zählung sind nur mit dem Debug-Bau geprüft (dem Emulator
+fehlt der Sensor).
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.

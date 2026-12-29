@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-29
+
 ### Neu
 
 - Die Seite „Aufnehmen“ sagt, wie oft und wie lange das automatische Aufnehmen heute nach deinem Standort gesucht hat. In den Einstellungen

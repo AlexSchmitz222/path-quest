@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-29
+
 ### Added
 
 - The page "Record" says how often automatic recording looked for your position today and for how long; the settings under "Recording" also
