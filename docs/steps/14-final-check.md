@@ -201,9 +201,10 @@ Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
    „Wegeatlas“, Englisch bleibt „Path Quest“. Ein Blick in die Markenregister ist freiwillig.
 3. Repo `path-quest-roads` mit Index und allen Kreisen veröffentlichen: ohne es lädt der Release-Bau keine Wegedaten.
    **Erledigt am 29.12.2026:** Release `DE-2026-12-27`, Ergebnis in `docs/STATUS.md`.
-4. Repo `path-quest`, Version 0.1.0, Tag, Release.
+4. Repo `path-quest`, Version 0.1.0, Tag, Release. **Erledigt am 29.12.2026.**
 5. Was erst danach geht: Wegedaten vom echten Server samt Weiterleitung, Update-Suche beim Start und die Karte dazu, „Auf GitHub
    ansehen“, der Quellcode-Link, „Problem melden“ und ein Absturzbericht mit gefülltem Formular auf GitHub.
+   **Erledigt am 29.12.2026** bis auf das Formular nach der Anmeldung, Ergebnis in `docs/STATUS.md`.
 
 ## Fertig wenn
 Alle Teile abgehakt oder in `docs/STATUS.md` als ungeprüft genannt, `tools/build.sh test` und `lint` grün, `docs/STATUS.md` aktuell. Nicht committen.

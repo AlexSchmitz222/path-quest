@@ -1,9 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** „Danach“ in `docs/steps/14-final-check.md`, Punkt 4: Version 0.1.0 ist gebaut und committet (29.12.2026). Es fehlen
-Tag `v0.1.0`, Push, GitHub-Release und das öffentliche Repo, nur mit dem Inhaber; danach Punkt 5. Paket 15 ist ganz abgenommen (`docs/steps/15-quality.md`, „Abnahme“). Den
-Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-console.md`, „Vorher“); der Inhaber muss ihn noch sichern.
+**Als Nächstes:** nichts offen. Version 0.1.0 ist seit dem 29.12.2026 öffentlich (Tag `v0.1.0`, Release mit APK), alle Pakete sind
+abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -43,6 +42,7 @@ Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-consol
 | 15 | Qualität nach dem Vergleich mit Plate Quest: alle Teile abgenommen | fertig |
 | – | Fehlenden Weg auf der Karte als gesammelt markieren; Ergebnis im Abschnitt unten | fertig |
 | – | Kopfzeile und weniger Knöpfe auf der Karte; Ergebnis unter „Karte: was gilt“ | fertig |
+| – | Version 0.1.0 veröffentlicht und danach im Emulator geprüft; Ergebnis unter „Release 0.1.0“ | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -319,9 +319,24 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 **Dem Inhaber genannt, so belassen:**
 - Wer von Hand startet, solange eine letzte Aufnahme wartet, behält sie ohne Konfetti und Dialog.
 
+## Release 0.1.0: geprüft am 29.12.2026
+Mit der von GitHub geladenen APK auf Android 17 (Emulator, übersetzt von arm64), wo nichts anderes steht:
+- **APK:** SHA-256 `d2ebe6f890d0c6f3054fd7f60f17719961ca3a209ebdfaab4efb7edc84a52650`, auf GitHub und in `dist/` gleich. Das Zertifikat ist das im
+  README. Als Git-Stand steht in der APK der Commit vor `Release 0.1.0`, weil das Skript vor dem Committen baut.
+- **Wegedaten:** Ein Kreis lädt vom echten Server.
+- **Update-Suche:** 0.1.0 meldet „neueste Version“. Ein Wegwerf-Bau mit Version 0.0.9 (Debug) findet 0.1.0 über den Knopf und beim Start; die
+  Karte erscheint, „Auf GitHub ansehen“ öffnet an beiden Stellen das Release, „Ausblenden“ nimmt sie weg.
+- **Quellcode-Link** öffnet das Repo. **„Neuigkeiten“** zeigt 0.1.0 auf Englisch, auf Deutsch im Wegwerf-Bau.
+- **„Problem melden“ und Absturzbericht** öffnen ein neues Issue mit Text und Titel in der Adresse. Der Bericht nennt nur den Tag.
+  Ohne Konto kommt zuerst die Anmeldung; GitHub behält Text und Titel dabei in der Adresse.
+- **README auf GitHub** in Firefox, hell und dunkel: Die Bilder wechseln mit. Angesehen ist der obere Teil bis „Features“.
+
 ## Noch nicht geprüft
-Alles, was sich noch prüfen lässt, steht als Auftrag in `docs/steps/14-final-check.md`: im Emulator in Teil 7 und 8, nach der
-Veröffentlichung unter „Danach“, Punkt 5. Abgehakte Punkte dort brauchen hier keine Zeile; was beim Prüfen offen bleibt, kommt hierher.
+Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.
+
+**Aus dem Release 0.1.0 offen:**
+- Das gefüllte Formular selbst auf GitHub: Es erscheint erst nach der Anmeldung, und im Emulator ist kein Konto angemeldet.
+- Ein Update über die installierte 0.1.0 mit dem echten Schlüssel: geht erst mit der nächsten Version.
 
 **Nur ein Handy zeigt es, und ein Test auf einem Handy ist nicht möglich** (Inhaber, 28.12.2026). Das Wichtigste davon steht im README unter
 den Grenzen:
@@ -335,7 +350,6 @@ den Grenzen:
 **Aus Teil 1 bis 3 offen:**
 - GPX bis in den Entwurf einer Ziel-App: Gmail bekommt die Datei, zeigt ohne Konto aber keinen Entwurf. Bild und Absturzbericht kamen in
   „Nachrichten“ an.
-- Die Antwort von GitHub auf die Update-Suche; angesehen ist nur die Meldung ohne Netz.
 - Neuere Versionen laut Lint: activity-compose 1.13.1, maplibre-compose 0.22.0. Nicht umgestellt, das wäre vor dem Release zu entscheiden.
 
 **Aus Teil 4 bis 6 offen:**
@@ -344,14 +358,10 @@ den Grenzen:
   nur mit vorgetäuschtem Bewegungssensor.
 
 **Aus Teil 7 und 8 offen:**
-- Release-Bau für arm64 und mit dem echten Schlüssel. Mit Wegwerf-Schlüssel startet er auf Android 17 und lädt einen Kreis vom echten Server.
+- Release-Bau auf einem echten arm64-Prozessor; im Emulator läuft er übersetzt.
 - TalkBack: Der Dialog über neue Plaketten ist nicht gehört; er besteht aus denselben Teilen wie der gehörte Dialog „Verwerfen“.
 - TalkBack auf Deutsch: gehört ist es auf Englisch, die deutschen Texte sind nur angesehen.
 - Die Karte bleibt beim ersten Sprung nach dem Start 3 bis 4 s leer, ohne Hinweis (Android 10, Emulator, Debug-Bau).
-
-**Aus Teil 9 offen:**
-- Seite „Neuigkeiten“ mit dem neuen Text: Sie zeigt nur fertige Versionen, also erst ab dem Abschnitt 0.1.0 etwas.
-- Das README ist nicht auf GitHub angesehen, auch nicht der Wechsel der Bilder zwischen hell und dunkel.
 
 **Aus 15g offen:**
 - Die Übertragung zwischen zwei echten Geräten; geprüft ist sie mit dem Testdienst von Android 14 und 17. Android 10 kennt dort keine
