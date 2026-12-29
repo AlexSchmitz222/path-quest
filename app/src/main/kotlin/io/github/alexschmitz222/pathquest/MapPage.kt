@@ -223,9 +223,9 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
     fun add(road: TappedRoad) {
         tappedRoad = null
         scope.launch {
-            val gain = app.read(null) { app.book.add(mapOf(road.district to road.lines)) } ?: return@launch
-            app.celebrate(gain)
-            if (undoAsked(R.string.road_added)) app.read(Unit) { app.book.remove(road.district, road.lines) }
+            val marked = app.read(null) { app.book.mark(road.district, road.lines) } ?: return@launch
+            app.celebrate(marked.gain)
+            if (undoAsked(R.string.road_added)) app.read(Unit) { app.book.undo(marked) }
         }
     }
 

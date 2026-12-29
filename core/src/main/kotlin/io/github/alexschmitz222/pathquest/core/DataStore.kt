@@ -27,6 +27,9 @@ class DataStore(private val dir: File) {
     /** Told under [lock] which district was written, so that [RoadBook] can forget what it remembers of it. */
     internal var regionWritten: (String) -> Unit = {}
 
+    /** Told under [lock] what [addLines] was given, also if it was there already; [RoadBook.Marked] needs it. */
+    internal var linesAdded: (String, Set<Line>) -> Unit = { _, _ -> }
+
     /** Told before a file or folder is written or deleted; a test lets it fail there. */
     internal var beforeWrite: (String) -> Unit = {}
 
@@ -47,6 +50,7 @@ class DataStore(private val dir: File) {
     fun addLines(region: String, lines: Set<Line>): Unit = synchronized(lock) {
         val data = region(region)
         if (!data.lines.containsAll(lines)) writeRegion(data.copy(lines = data.lines + lines))
+        linesAdded(region, lines)
     }
 
     /** The user removed these lines from the map; also takes them out of the pending recording. */

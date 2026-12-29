@@ -182,6 +182,38 @@ Stand der Regeln vom 29.12.2026; vor Beginn neu nachlesen.
 
 Neuestes oben: Teil, Datum, was gelaufen ist mit Zahlen, was nicht geprüft wurde, offene Fragen.
 
+### Kontroll-Sitzung, 29.12.2026 (Stand `a593b4f`)
+
+Die Abnahmen darunter stammen aus Sitzungen des Projekts selbst. Die Kontroll-Sitzung hat unabhängig davon neu gemessen, auch die zwei Änderungen danach (`69d1b9a` Wege von Hand
+eintragen, `a593b4f` Titelleiste auf der Karte). **Bestätigt: 15a bis 15g abgenommen.** Nichts geht zurück.
+
+**Bau und Tests:** `core` 514, Python 52, 0 Fehler; `check_ui` 1 (unverändert); `lint` 0 Fehler, 15 Warnungen; Release-Bau in Ordnung. Alle Geräteprüfungen mit dem Release-Bau
+(zusätzlich x86_64, Debug-Schlüssel) im Emulator.
+
+| Teil | Selbst gemessen |
+|---|---|
+| 15g | Android 14: Cloud 0 Dateien; Umzug überträgt nur `data` (20 Kreise, `state.json`) und `settings.xml`; danach Export Byte für Byte gleich, „Alle laden“ holt die Wege vom echten Server. Android 17 mit sichtbarem Widget: 3 von 3; Gegenprobe mit `493a14f` (vor der Korrektur): 0 von 3, Absturz in `RankWidget.onUpdate`. Android 10: Cloud 0 Dateien; Gegenprobe ohne `requireFlags`: 20 Kreise und die Einstellungen gingen hinaus |
+| 15a | Einstellungen auf allen Tabs, Erklärung bleibt beim Drehen offen, alle Bedienelemente benannt, bei 200 % Schrift hoch und quer keine Überdeckung. `build.sh release` bricht vor dem Bauen ab ohne Schlüsseldatei, ohne Abschnitt im CHANGELOG und wenn APK oder Mapping schon da sind |
+| 15b | „muenchen“, „St. Wendel“, „Neustadt“, „Bad Toelz“ gefunden, Unsinn meldet „nichts gefunden“, der Sprung zum Ort geht |
+| 15c | Angeboten für GPX, nicht für Foto, PDF, `.bin` und `file://`; kaputte Datei gibt eine Meldung; Import aus der Dateien-App geht |
+| 15d | München, Gehen, schlecht, alle 3 s, vier eigene Startwerte mit je rund 300 Wegen: 4,4 bis 4,9 % falsch, 95,9 bis 96,0 % gefunden. Alle 3 s in Ingolstadt 3,0 bis 4,0 %. Übrige Fortbewegungsarten höchstens 0,3 Punkte schlechter; 61 echte Spuren unverändert (96,1 %) |
+| 15e | `release.py` lehnt ein verändertes Byte, eine fehlende Datei und eine falsche Kreisdatei mit passender Prüfsumme ab |
+| 15f | Berechtigungen im APK wie in der Datenschutzerklärung; Netz nur an den drei genannten Stellen; Schlüsseldateien Modus 600 und nicht in git |
+
+Kaltstart, abwechselnd gemessen (vor der Korrektur unten): `fe6f664` 197 bis 290 ms, jetzt 174 bis 213 ms. Von Hand eintragen: Entfernen und Rückgängig stellen den Export jeweils Byte für Byte wieder her.
+
+**Gefunden und behoben:** „Rückgängig“ nach „Als gesammelt eintragen“ entfernte alle Stücke des Weges, auch solche, die in diesen Sekunden eine endende Aufnahme oder ein Import gesammelt
+hatte. Jetzt nimmt `RoadBook.undo(Marked)` nur zurück, was `mark` neu gebracht hat und seitdem nichts anderes gesammelt hat. Vier neue Tests; drei davon scheitern mit dem alten Verhalten. Danach `core` 518, Python 52,
+0 Fehler, `lint` in Ordnung; Eintragen und „Rückgängig“ im Release-Bau auf Android 14 angesehen, der Export ist danach Byte für Byte gleich. Das Zusammentreffen mit einer Aufnahme
+ist nur im Test nachgestellt.
+
+**Ebenso behoben, das Gegenstück beim Entfernen:** Wurde ein Weg aus einer noch nicht behaltenen Aufnahme entfernt und die Aufnahme behalten, bevor „Rückgängig“ getippt wurde, kam er nicht
+zurück. Jetzt folgt er der Aufnahme: noch wartend, behalten oder mit ihr verworfen. Drei neue Tests, zwei davon scheiterten vorher. Danach `core` 521, Python 52, 0 Fehler, `lint` in Ordnung;
+nur mit Tests geprüft, nicht in der App.
+
+**Nicht geprüft:** TalkBack mit Ton; echte Geräte; Android 11 bis 13, 15 und 16; der Umzug selbst auf Android 10 (das Prüfwerkzeug kann ihn dort nicht nachstellen, nur die gelesenen
+Regeln stimmen); die Zurück-Vorschau; die 5-%-Grenze von `release.py` und das Veröffentlichen; die Regeln von Google und der eingetragene Fingerabdruck.
+
 ### Abnahme von 15f, 29.12.2026
 
 Andere Sitzung als die, die 15f gemacht hat. **Abgenommen: 15f**, damit ist Paket 15 fertig. `test` (509 und 52, 0 Fehler; `check_ui` 1) und `lint` grün; danach nur Texte in

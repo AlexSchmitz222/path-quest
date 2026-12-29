@@ -239,6 +239,7 @@ class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kin
     fun overview(): Overview;  fun regions(): Set<String>;  fun lines(region: String): RegionLines
     fun preview(): Gain?;  fun keep(): Gain;  fun discard()
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
+    fun mark(region, lines: Set<Line>): Marked;  fun undo(marked: Marked)   // by hand; Marked.gain; undo leaves what anything else collected
     fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
     fun replace(before: RoadFile?, after: RoadFile);  fun export(includeTracks: Boolean): String;  fun import(text: String, includeTracks: Boolean): Gain   // export keeps first
     fun importTrack(segments: List<Segment>, movement: Movement, today: Long): TrackImport   // GPX; totals stay

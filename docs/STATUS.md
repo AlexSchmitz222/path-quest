@@ -248,7 +248,9 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   dass es von Hand war.
 - **Auswahl:** `MapLines.section` nimmt auch bei fehlenden Wegen alles bis zur nächsten Kreuzung oder bis dahin, wo Gesammeltes beginnt. Die Karte
   nennt die Länge, weil der Abschnitt über den Bildschirm hinausgehen kann.
-- **„Rückgängig“** ist `RoadBook.remove`. Plaketten bleiben dabei, wie bei jedem Entfernen.
+- **„Rückgängig“** nimmt nur zurück, was `RoadBook.mark` neu gebracht hat. Was schon da war oder seitdem eine Aufnahme oder ein Import gesammelt hat,
+  bleibt (`Marked`, `DataStore.linesAdded`). Plaketten bleiben auch, wie bei jedem Entfernen.
+- **„Rückgängig“ nach dem Entfernen:** Was zu einer wartenden Aufnahme gehörte, folgt ihr: weiter wartend, inzwischen behalten oder mit ihr verworfen (`Removed.recording`).
 - **Lücken sind rot** (Inhaber, 29.12.2026) und weiter gestrichelt. `ColorScheme.gap` ist ein festes Rot, weil `error` den gesammelten Wegen zu ähnlich sieht.
 - **Angesehen** auf Android 14: markieren, rückgängig, entfernen, Lücke hell und dunkel, 200 % Schrift. Nicht angesehen: Englisch, über der Online-Karte,
   mit den Farben des Hintergrundbilds.

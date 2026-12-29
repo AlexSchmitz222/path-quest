@@ -274,6 +274,86 @@ class RoadBookTest : StorageTest() {
         assertEquals(setOf(missed), book.lines(A).all)
     }
 
+    @Test fun `undoing a removal after the recording was kept`() {
+        publishAndLoad()
+        val (removedOne, other) = street.toList()
+        record(setOf(removedOne, other))
+        val removed = book.remove(A, setOf(removedOne))
+        book.keep()
+        book.undo(removed)
+        assertEquals(setOf(removedOne, other), store.region(A).lines)
+    }
+
+    @Test fun `undoing a removal after the next recording ended`() {
+        publishAndLoad()
+        val (removedOne, other) = street.toList()
+        record(setOf(removedOne))
+        val removed = book.remove(A, setOf(removedOne))
+        // Keeps the first one.
+        record(setOf(other), recording = 2)
+        book.undo(removed)
+        assertEquals(setOf(removedOne), store.region(A).lines)
+        assertEquals(setOf(other), book.lines(A).pending)
+    }
+
+    @Test fun `undoing a removal does not bring back a discarded recording`() {
+        publishAndLoad()
+        val (stored, recorded) = street.toList()
+        book.add(mapOf(A to setOf(stored)))
+        record(setOf(recorded))
+        val removed = book.remove(A, setOf(stored, recorded))
+        book.discard()
+        book.undo(removed)
+        assertEquals(setOf(stored), book.lines(A).all)
+    }
+
+    @Test fun `undoing a mark leaves what was there before`() {
+        publishAndLoad()
+        val (collected, missed) = street.toList()
+        book.add(mapOf(A to setOf(collected)))
+        val before = book.overview().meters
+        val marked = book.mark(A, setOf(collected, missed))
+        assertTrue(marked.gain.meters > 0)
+        assertEquals(setOf(collected, missed), store.region(A).lines)
+        book.undo(marked)
+        assertEquals(setOf(collected), store.region(A).lines)
+        assertNear(before, book.overview().meters)
+    }
+
+    @Test fun `undoing a mark leaves what a recording collected meanwhile`() {
+        publishAndLoad()
+        val (both, onlyMarked) = street.toList()
+        val waiting = book.mark(A, setOf(both, onlyMarked))
+        record(setOf(both))
+        book.undo(waiting)
+        assertTrue(store.region(A).lines.isEmpty())
+        assertEquals(setOf(both), book.lines(A).pending)
+
+        val kept = book.mark(A, setOf(both, onlyMarked))
+        book.keep()
+        book.undo(kept)
+        assertEquals(setOf(both), store.region(A).lines)
+    }
+
+    @Test fun `undoing a mark leaves what an import collected meanwhile`() {
+        publishAndLoad()
+        val marked = book.mark(A, street)
+        assertEquals(street, store.region(A).lines)
+        import(alongStreet)
+        book.undo(marked)
+        assertEquals(street, store.region(A).lines)
+        assertNear(1000.0, book.overview().meters)
+    }
+
+    @Test fun `undoing a mark without the road file also empties the numbers`() {
+        publishAndLoad()
+        val marked = book.mark(A, street)
+        library.delete(A)
+        book.undo(marked)
+        assertTrue(store.region(A).lines.isEmpty())
+        assertTrue(book.overview().done.isEmpty())
+    }
+
     @Test fun `removing without the road file also empties the numbers`() {
         publishAndLoad()
         book.add(mapOf(A to street))

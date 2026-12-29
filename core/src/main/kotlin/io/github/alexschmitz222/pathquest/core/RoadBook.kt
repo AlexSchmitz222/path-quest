@@ -48,8 +48,16 @@ class RoadBook(
     private val store: DataStore, private val districts: Districts, private val library: RoadLibrary,
     private val kinds: () -> Set<RoadKind>, private val hardcore: () -> Boolean, private val changed: () -> Unit,
 ) {
-    /** What [remove] took away, for [undo]. */
-    class Removed internal constructor(internal val region: String, internal val stored: Set<Line>, internal val pending: Set<Line>)
+    /** What [remove] took away, for [undo]. [pending]: from the pending recording with the number [recording]. */
+    class Removed internal constructor(
+        internal val region: String, internal val stored: Set<Line>, internal val pending: Set<Line>, internal val recording: Long?,
+    )
+
+    /**
+     * What only the latest [mark] collected, for [undo]. [lines] shrinks when something else collects one of them too, such as a
+     * recording that ends meanwhile: undoing must not take that away.
+     */
+    class Marked internal constructor(val gain: Gain, internal val region: String, internal val lines: MutableSet<Line>)
 
     /** What is needed of a district without reading it again: its stored numbers and the length of its lines per kind. */
     private class Numbers(val done: Map<String, AreaSum>, val meters: Map<RoadKind, Double>)
@@ -60,9 +68,13 @@ class RoadBook(
     /** Guarded by the lock of the store, under which it also says what was written. */
     private val remembered = HashMap<String, Numbers>()
 
+    /** Guarded like [remembered]. */
+    private var marked: Marked? = null
+
     init {
         // Also writes that do not come through this class, such as an export that keeps the pending recording.
         store.regionWritten = { remembered.remove(it) }
+        store.linesAdded = { region, lines -> marked?.let { if (it.region == region) it.lines -= lines } }
     }
 
     /** At every start: deadlines, then [settle]. */
@@ -141,6 +153,23 @@ class RoadBook(
         award(before)
     }
 
+    /** A road that the user marked by hand. */
+    @Synchronized
+    fun mark(region: String, lines: Set<Line>): Marked = synchronized(store.lock) {
+        val missing = lines - store.region(region).lines
+        val gain = add(mapOf(region to lines))
+        Marked(gain, region, missing.toMutableSet()).also { marked = it }
+    }
+
+    /** Stickers stay. So does what the pending recording collected. */
+    @Synchronized
+    fun undo(marked: Marked): Unit = change {
+        synchronized(store.lock) {
+            val data = store.region(marked.region)
+            save(data, count(data.copy(lines = data.lines - marked.lines)))
+        }
+    }
+
     /**
      * Collects the roads of an imported track. Totals, streak and active days stay as they are: a second import of the same
      * file would count twice. Not locked while matching, which takes long for a long track; [add] and [wait] are.
@@ -159,21 +188,32 @@ class RoadBook(
     /** Stickers stay. */
     @Synchronized
     fun remove(region: String, lines: Set<Line>): Removed = change {
+        val pending = store.pending()
         val removed = Removed(
             region,
             store.region(region).lines.intersect(lines),
-            store.pending()?.lines?.get(region).orEmpty().intersect(lines),
+            pending?.lines?.get(region).orEmpty().intersect(lines),
+            pending?.recording,
         )
         store.removeLines(region, lines)
         recount(region)
         removed
     }
 
+    /** What belonged to a recording follows it: still pending, kept meanwhile, or discarded and gone. */
     @Synchronized
     fun undo(removed: Removed): Unit = change {
-        store.addLines(removed.region, removed.stored)
-        if (removed.pending.isNotEmpty()) store.addPending(mapOf(removed.region to removed.pending))
-        recount(removed.region)
+        synchronized(store.lock) {
+            store.addLines(removed.region, removed.stored)
+            if (removed.recording != null && removed.pending.isNotEmpty()) {
+                if (store.pending()?.recording == removed.recording) {
+                    store.addPending(mapOf(removed.region to removed.pending))
+                } else if (store.state().lastRecording >= removed.recording) {
+                    store.addLines(removed.region, removed.pending)
+                }
+            }
+            recount(removed.region)
+        }
     }
 
     @Synchronized
