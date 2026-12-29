@@ -192,7 +192,8 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Bilder** in `docs/screenshots/`, dunkel in `dark/`; das README zeigt je nach Design des Lesers die passenden. Neu machen:
   `build/demo-backup-screenshots.json` importieren (nur simulierte Fahrten aus dem Simulator von `journeyGpx`, Rosenheim vollständig),
   Wegedaten aus `~/.cache/path-quest/de/` nach `files/roads/`, Demo-Modus (`com.android.systemui.demo`, 10:00 Uhr), danach ohne Metadaten
-  und mit 256 Farben speichern.
+  und mit 256 Farben speichern. Auf Android 17 blendet der Demo-Modus Benachrichtigungen nicht aus: vorher „Set a screen lock“ mit
+  `cmd notification snooze` weglegen. Für die laufende Aufnahme einen fließenden Teil von `build/drive-09182.gpx` abspielen (ab Punkt 343).
 - **Zahlen ab 1000** gliedert die Sprache: in Texten `%,d`, sonst `Measures.count`.
 - **Changelogs:** jeder Punkt beginnt mit dem, was man bekommt. Wie es dazu kam, steht nur in der Git-Geschichte.
 
@@ -239,7 +240,7 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Ganz Deutschland** richtet sich nach dem Platz (`germany`, `MapFit`), höchstens Zoom 4,7. Quer auf 360 dp Höhe fehlt unten ein schmaler Rand, weil bei Zoom 4 Schluss ist.
 - **Angesehen** auf Android 17: 360 × 640 dp hoch und quer, 411 dp, hell und dunkel, Deutsch und Englisch, 200 % Schrift, Blatt offen beim Drehen, TalkBack an.
   Nicht angesehen: Tablet, geteilter Bildschirm, Online-Karte unter der Kopfzeile.
-- **Vor dem Release** `docs/screenshots/` neu aufnehmen: Dort fehlen Kopfzeile und Knöpfe der Karte.
+- **Bilder im README** neu aufgenommen am 29.12.2026 auf Android 17, mit diesem Stand der Oberfläche.
 
 ## Weg von Hand als gesammelt markieren: was gilt
 - **Zweck** (Inhaber, 29.12.2026): korrigieren, was eine Aufnahme nicht erkannt hat. Deshalb nur einzeln auf der Karte, keine ganzen Straßen,
