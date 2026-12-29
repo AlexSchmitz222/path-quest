@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The page "Record" says what automatic recording is doing: waiting, checking whether you travel, or taking a break and until when. It also
+  says when the motion sensor last noticed movement, how the last search ended, and when the sensor cannot be switched on.
+- By car and train a recording asks for positions more often the faster you are, and more often still on a charger. Bends are no longer cut
+  off, so fewer roads are missing and the distance is closer to the truth.
+
+### Changed
+
+- After "Stop" the next automatic recording starts 20 minutes later at the earliest, even if you moved in between. Until now every movement
+  made the break longer, so for people who carry their phone it could last all day.
+
+### Fixed
+
+- Automatic recording also starts on short walks, such as round the block: 100 m from where you set off are enough with good reception
+  instead of 200 m. The search goes on while you keep moving, and after a search in vain the app looks again after 5 minutes at the latest
+  instead of 15, on a charger at once.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

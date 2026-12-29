@@ -78,7 +78,7 @@ All details, what is stored for how long and who learns what: [privacy policy](P
   cities about 5 % wrong, and short dead ends are often missed then; what is missing can be marked as collected on the map. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
 - Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
 - Automatic recording needs a motion sensor, notifications and “Allow all the time”. The first few hundred metres can be missing. After
-  you stop one, the next starts only once you have not moved for 20 minutes. Some makers of phones end background services; then it
+  you stop one, the next starts 20 minutes later at the earliest. The page "Record" says what it waits for. Some makers of phones end background services; then it
   waits again only after the app was opened.
 - If the phone switches off or the app crashes, a recording loses up to its last 5 minutes. One that you started yourself goes on only
   after you resume it in the app.

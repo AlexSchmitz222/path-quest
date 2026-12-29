@@ -320,9 +320,19 @@
     <string name="auto_started_channel">Recording started automatically</string>
     <string name="standby_channel">Ready to record</string>
     <string name="standby_title">Ready, starts when you set off</string>
-    <string name="standby_held">Starts again after a rest</string>
-    <string name="standby_held_text">You ended a recording. The next one starts by itself once you have been still for 20 minutes and then set off.</string>
+    <string name="standby_held">Taking a break after “Stop”</string>
+    <string name="standby_held_text">You ended a recording. The next one starts by itself 20 minutes later at the earliest.</string>
     <string name="standby_interrupted">Until you resume or finish it, nothing starts by itself. Tap to open.</string>
+    <string name="standby_no_sensor">The motion sensor cannot be switched on</string>
+    <string name="standby_no_sensor_text">Nothing starts by itself until it works again. Restarting the device may help.</string>
+    <string name="standby_waiting">Waiting for movement</string>
+    <string name="standby_probing">Movement noticed. The app checks whether you are travelling.</string>
+    <string name="standby_held_until">After “Stop”, nothing starts by itself before %1$s.</string>
+    <string name="standby_resting_until">You were not travelling. The app looks again after %1$s at the earliest.</string>
+    <string name="standby_moved">Movement last noticed at %1$s</string>
+    <string name="standby_never_moved">The motion sensor has not noticed anything yet</string>
+    <string name="standby_no_reception">The last search found no position</string>
+    <string name="standby_not_far">In the last search you did not get far enough away</string>
     <string name="standby_off">Turn off</string>
 
     <string name="progress_collected">of roads collected</string>
@@ -432,8 +442,8 @@
     <string name="accuracy_saving">Saving</string>
     <string name="accuracy_balanced">Balanced</string>
     <string name="accuracy_precise">Precise</string>
-    <string name="accuracy_saving_text">A position every 5 to 10 seconds. Finds almost as much and is easiest on the battery.</string>
-    <string name="accuracy_balanced_text">A position every 3 to 5 seconds. Needs more battery.</string>
+    <string name="accuracy_saving_text">A position every 5 to 10 seconds, in a fast car or train and on a charger more often. Finds almost as much and is easiest on the battery.</string>
+    <string name="accuracy_balanced_text">A position every 3 to 5 seconds, in a fast car or train and on a charger more often. Needs more battery.</string>
     <string name="accuracy_precise_text">A position every 1 to 2 seconds. Saved tracks look smoother, but it needs the most battery.</string>
     <string name="save_tracks">Save tracks</string>
     <string name="save_tracks_short">With times, for the list and GPX export</string>

@@ -99,11 +99,13 @@ private class GuessReport(private val files: List<RoadFile>, private val distric
                 each(leg, found)
             }
         }
+        val pace = Pace(Accuracy.SAVING)
         var next = 0L
         for (point in points) {
             if (point.millis!! < next) continue
             take(recorder.add(point))
-            next = point.millis + Accuracy.SAVING.seconds(recorder.movement) * 1000
+            pace.heard(recorder.speed, point.millis)
+            next = point.millis + pace.seconds(recorder.movement, charging = false) * 1000
         }
         take(recorder.finish())
         return Result(lines, seconds)

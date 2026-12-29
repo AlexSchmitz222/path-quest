@@ -10,8 +10,21 @@ import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RoadKind
+import io.github.alexschmitz222.pathquest.core.SearchEnd
+import io.github.alexschmitz222.pathquest.core.StandbyPhase
 
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
+
+/** What standby does right now. Times are those of the device clock; nothing of it is stored. */
+data class StandbyState(
+    val phase: StandbyPhase,
+    /** The motion sensor could be switched on. */
+    val sensor: Boolean,
+    /** Until then the motion sensor is ignored. */
+    val ignoredUntil: Long?,
+    val lastMoved: Long?,
+    val lastSearch: SearchEnd?,
+)
 
 /** What the pages see of the recording; Compose state, one instance in [PathQuestApp]. Written on the main thread only. */
 class RecordingState {
@@ -39,6 +52,10 @@ class RecordingState {
     var reception by mutableStateOf(false)
         internal set
     var problem: RecordingProblem? by mutableStateOf(null)
+        internal set
+
+    /** Null while nothing waits for a journey. */
+    var standby: StandbyState? by mutableStateOf(null)
         internal set
 
     /** Of the last recording, until the page has shown it. */

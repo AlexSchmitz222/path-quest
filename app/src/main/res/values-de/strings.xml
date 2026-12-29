@@ -320,9 +320,19 @@
     <string name="auto_started_channel">Aufnahme automatisch gestartet</string>
     <string name="standby_channel">Bereit zum Aufnehmen</string>
     <string name="standby_title">Bereit, startet, wenn du aufbrichst</string>
-    <string name="standby_held">Startet nach einer Ruhepause wieder</string>
-    <string name="standby_held_text">Du hast eine Aufnahme beendet. Die nächste startet von selbst, sobald du 20 Minuten still warst und dann aufbrichst.</string>
+    <string name="standby_held">Macht nach „Stopp“ eine Pause</string>
+    <string name="standby_held_text">Du hast eine Aufnahme beendet. Die nächste startet frühestens 20 Minuten später von selbst.</string>
     <string name="standby_interrupted">Bis du sie fortsetzt oder beendest, startet nichts von selbst. Tippe zum Öffnen.</string>
+    <string name="standby_no_sensor">Der Bewegungssensor lässt sich nicht einschalten</string>
+    <string name="standby_no_sensor_text">Bis er wieder geht, startet nichts von selbst. Ein Neustart des Geräts kann helfen.</string>
+    <string name="standby_waiting">Wartet auf Bewegung</string>
+    <string name="standby_probing">Bewegung bemerkt. Die App prüft, ob du unterwegs bist.</string>
+    <string name="standby_held_until">Nach „Stopp“ startet vor %1$s nichts von selbst.</string>
+    <string name="standby_resting_until">Du warst nicht unterwegs. Die App sucht frühestens um %1$s wieder.</string>
+    <string name="standby_moved">Bewegung zuletzt um %1$s bemerkt</string>
+    <string name="standby_never_moved">Der Bewegungssensor hat noch nichts bemerkt</string>
+    <string name="standby_no_reception">Die letzte Suche fand keinen Standort</string>
+    <string name="standby_not_far">Bei der letzten Suche warst du nicht weit genug unterwegs</string>
     <string name="standby_off">Ausschalten</string>
 
     <string name="progress_collected">Wege gesammelt</string>
@@ -432,8 +442,8 @@
     <string name="accuracy_saving">Sparsam</string>
     <string name="accuracy_balanced">Ausgewogen</string>
     <string name="accuracy_precise">Genau</string>
-    <string name="accuracy_saving_text">Alle 5 bis 10 Sekunden eine Position. Findet fast genauso viel und schont den Akku am meisten.</string>
-    <string name="accuracy_balanced_text">Alle 3 bis 5 Sekunden eine Position. Braucht mehr Akku.</string>
+    <string name="accuracy_saving_text">Alle 5 bis 10 Sekunden eine Position, in schnellen Autos und Bahnen und am Ladegerät öfter. Findet fast genauso viel und schont den Akku am meisten.</string>
+    <string name="accuracy_balanced_text">Alle 3 bis 5 Sekunden eine Position, in schnellen Autos und Bahnen und am Ladegerät öfter. Braucht mehr Akku.</string>
     <string name="accuracy_precise_text">Alle 1 bis 2 Sekunden eine Position. Gespeicherte Strecken sehen glatter aus, der Akku leert sich am schnellsten.</string>
     <string name="save_tracks">Strecken speichern</string>
     <string name="save_tracks_short">Mit Uhrzeiten, für Liste und GPX-Export</string>

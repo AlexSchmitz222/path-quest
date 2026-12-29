@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest.core
 
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Places are metres east of 48° N, 11° E, times are seconds. */
 class AutoStartTest {
@@ -15,22 +18,27 @@ class AutoStartTest {
     private fun moved(seconds: Long) = start.moved(seconds * 1000)
     private fun check(seconds: Long) = start.check(seconds * 1000)
 
-    /** Trembling by 30 m from [from] until the search is over. */
+    /** Trembling by 30 m from [from] until the search is over, three minutes after its first point. */
     private fun tremble(from: Long) {
-        for (second in from until from + 5 * MINUTE step 10) {
+        for (second in from until from + 3 * MINUTE step 10) {
             assertNull(start.add(point(if (second % 20 == 0L) 0.0 else 30.0, second)))
             assertEquals(StandbyPhase.PROBING, start.phase)
         }
-        assertEquals((from + 5 * MINUTE) * 1000, start.nextCheck())
-        check(from + 5 * MINUTE)
+        assertEquals((from + 3 * MINUTE) * 1000, start.nextCheck())
+        check(from + 3 * MINUTE)
         assertEquals(StandbyPhase.WAITING, start.phase)
+        assertEquals(SearchEnd.NOT_FAR, start.lastSearch)
         assertEquals(Long.MAX_VALUE, start.nextCheck())
     }
 
     /** The sensor is ignored for [minutes] after [from], then it begins a search. */
     private fun assertRests(from: Long, minutes: Long): Long {
+        val end = (from + minutes * MINUTE) * 1000
+        assertEquals(end, start.ignoredUntil(from * 1000))
         moved(from + minutes * MINUTE - 1)
         assertEquals(StandbyPhase.WAITING, start.phase)
+        assertEquals(end - 1000, start.lastMoved)
+        assertNull(start.ignoredUntil(end))
         moved(from + minutes * MINUTE)
         assertEquals(StandbyPhase.PROBING, start.phase)
         return from + minutes * MINUTE
@@ -39,9 +47,9 @@ class AutoStartTest {
     @Test fun `trembling at one place begins nothing, and the sensor rests longer every time`() {
         var now = 0L
         moved(now)
-        for (minutes in listOf(2L, 4, 8, 15, 15)) {
+        for (minutes in listOf(2L, 4, 5, 5)) {
             tremble(now)
-            now = assertRests(now + 5 * MINUTE, minutes)
+            now = assertRests(now + 3 * MINUTE, minutes)
         }
     }
 
@@ -51,13 +59,51 @@ class AutoStartTest {
         assertEquals(StandbyPhase.PROBING, start.phase)
         check(2 * MINUTE)
         assertEquals(StandbyPhase.WAITING, start.phase)
+        assertEquals(SearchEnd.NO_RECEPTION, start.lastSearch)
+    }
+
+    @Test fun `who keeps moving is looked for longer, but not forever`() {
+        for (minute in 0L..3) moved(minute * MINUTE)
+        assertEquals(4 * MINUTE * 1000, start.nextCheck())
+        start.add(point(0.0, 3 * MINUTE))
+        for (minute in 4L..7) moved(minute * MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        assertEquals(8 * MINUTE * 1000, start.nextCheck())
+        moved(8 * MINUTE)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+    }
+
+    @Test fun `who walks through the house first and leaves then is recorded`() {
+        for (second in 0L..180 step 20) moved(second)
+        // The first position comes only outside, more than two minutes after the first movement.
+        val found = (190L..400 step 10).firstNotNullOf { moved(it); start.add(point((it - 180) * 1.3, it)) }
+        assertTrue(found.last().millis!! < 300_000)
+    }
+
+    /** Never further than 180 m away: with 200 m needed, such a walk was never recorded. */
+    @Test fun `a walk round the block is recorded`() {
+        moved(0)
+        val found = (30L..400 step 5).firstNotNullOf { second ->
+            val angle = second * 1.3 / 90
+            start.add(TrackPoint(48 + 90 * sin(angle) / 111_195, 11 + 90 * (1 - cos(angle)) / (111_195 * 0.6691306), second * 1000, 8f))
+        }
+        assertTrue(found.last().millis!! < 180_000)
+    }
+
+    @Test fun `the worse the reception, the further away it has to be`() {
+        for ((accuracy, needed) in listOf(5f to 100.0, 25f to 100.0, 40f to 160.0, null to 200.0)) {
+            for ((far, begins) in listOf(needed - 5 to false, needed + 5 to true)) {
+                val start = AutoStart()
+                start.moved(0)
+                val points = listOf(0.0, 0.0, far, far).mapIndexed { i, x -> point(x, i * 10L, accuracy) }
+                assertEquals(begins, points.mapNotNull(start::add).isNotEmpty(), "$accuracy at $far m")
+            }
+        }
     }
 
     /** The alarm is not on time. Whoever drives the receiver has to see it and switch it off. */
     @Test fun `a movement ends a search whose time is over, too`() {
         moved(0)
-        moved(2 * MINUTE - 1)
-        assertEquals(StandbyPhase.PROBING, start.phase)
         moved(2 * MINUTE)
         assertEquals(StandbyPhase.WAITING, start.phase)
         assertRests(2 * MINUTE, 2)
@@ -66,7 +112,7 @@ class AutoStartTest {
     @Test fun `an inaccurate point is reception but no movement`() {
         moved(0)
         for (second in 10L..100 step 10) assertNull(start.add(point(second * 20.0, second, accuracy = 80f)))
-        assertEquals(5 * MINUTE * 1000, start.nextCheck())
+        assertEquals((10 + 3 * MINUTE) * 1000, start.nextCheck())
     }
 
     @Test fun `a single outlier begins nothing, not even as the first point`() {
@@ -74,12 +120,13 @@ class AutoStartTest {
             start.hold(0)
             check(20 * MINUTE)
             moved(30 * MINUTE)
-            for (i in 0..20) assertNull(start.add(point(if (i == outlier) 500.0 else i % 2 * 10.0, 30 * MINUTE + i * 10)))
+            for (i in 0..15) assertNull(start.add(point(if (i == outlier) 500.0 else i % 2 * 10.0, 30 * MINUTE + i * 10)))
+            assertEquals(StandbyPhase.PROBING, start.phase)
         }
     }
 
-    @Test fun `who travels 200 metres begins a recording with all points so far`() {
-        for ((speed, points) in listOf(1.4 to 18, 14.0 to 5)) {
+    @Test fun `who travels 100 metres begins a recording with all points so far`() {
+        for ((speed, points) in listOf(1.4 to 11, 14.0 to 4)) {
             val start = AutoStart()
             start.moved(0)
             val given = generateSequence(0L) { it + 10 }.map { point(it * speed, it) }
@@ -91,15 +138,28 @@ class AutoStartTest {
         }
     }
 
+    @Test fun `on a charger there is no rest, but the break after stopping stays`() {
+        moved(0)
+        tremble(0)
+        assertNull(start.ignoredUntil(4 * MINUTE * 1000, charging = true))
+        start.moved(4 * MINUTE * 1000, charging = true)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        start.hold(5 * MINUTE * 1000)
+        start.moved(6 * MINUTE * 1000, charging = true)
+        assertEquals(StandbyPhase.HELD, start.phase)
+        assertEquals(25 * MINUTE * 1000, start.ignoredUntil(6 * MINUTE * 1000, charging = true))
+    }
+
     @Test fun `a real journey ends the long rests`() {
         moved(0)
         tremble(0)
-        val now = assertRests(5 * MINUTE, 2)
+        val now = assertRests(3 * MINUTE, 2)
         for (i in 0..3L) start.add(point(i * 300.0, now + i * 10))
+        assertNull(start.lastSearch)
         moved(now + 60)
         assertEquals(StandbyPhase.PROBING, start.phase)
         tremble(now + 60)
-        assertRests(now + 60 + 5 * MINUTE, 2)
+        assertRests(now + 60 + 3 * MINUTE, 2)
     }
 
     @Test fun `points from before the search do not count`() {
@@ -108,19 +168,18 @@ class AutoStartTest {
         assertEquals((1000 + 2 * MINUTE) * 1000, start.nextCheck())
     }
 
-    @Test fun `after stopping by hand nothing begins until twenty minutes are quiet`() {
+    /** Who carries the phone moves it all day: a break that every movement makes longer would never end. */
+    @Test fun `after stopping by hand nothing begins for twenty minutes, however much somebody moves`() {
         start.hold(0)
-        for (now in 5 * MINUTE..120 * MINUTE step 5 * MINUTE) {
+        for (now in MINUTE until 20 * MINUTE step MINUTE) {
             moved(now)
             assertNull(start.add(point(now * 20.0, now)))
             assertEquals(StandbyPhase.HELD, start.phase)
+            assertEquals(20 * MINUTE * 1000, start.ignoredUntil(now * 1000))
         }
-        check(140 * MINUTE - 1)
-        assertEquals(StandbyPhase.HELD, start.phase)
-        check(140 * MINUTE)
-        assertEquals(StandbyPhase.WAITING, start.phase)
-        moved(140 * MINUTE)
+        moved(20 * MINUTE)
         assertEquals(StandbyPhase.PROBING, start.phase)
+        assertNull(start.ignoredUntil(20 * MINUTE * 1000))
     }
 
     private companion object {

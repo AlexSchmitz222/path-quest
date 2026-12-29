@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,9 @@ import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
+import io.github.alexschmitz222.pathquest.core.SearchEnd
+import io.github.alexschmitz222.pathquest.core.StandbyPhase
+import java.util.Date
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -193,6 +197,7 @@ fun RecordPage(open: (Page) -> Unit) {
                         icon = R.drawable.ic_record_circle_outline,
                     )
                     AutoRecordToggle()
+                    recording.standby?.let { StandbyNow(it) }
                 }
             }
         }
@@ -264,6 +269,50 @@ private fun Running() {
         stringResource(R.string.recording_stop), { RecordingService.stop(context) },
         kind = PillKind.Danger, icon = R.drawable.ic_stop,
     )
+}
+
+/** What automatic recording waits for, so that nobody has to guess why nothing begins. */
+@Composable
+private fun StandbyNow(standby: StandbyState) {
+    val context = LocalContext.current
+    val clock = remember(context) { DateFormat.getTimeFormat(context) }
+    var now by remember(standby) { mutableLongStateOf(System.currentTimeMillis()) }
+    var receiverOff by remember { mutableStateOf(!context.receiverOn()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Neither the end of a rest nor the switch of the receiver is told by the service: it sleeps then.
+    LaunchedEffect(standby) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                receiverOff = !context.receiverOn()
+                delay(TICK_MILLIS)
+            }
+        }
+    }
+    val until = standby.ignoredUntil?.takeIf { it > now }?.let { clock.format(Date(it)) }
+    val state = when {
+        receiverOff -> stringResource(R.string.recording_no_location)
+        !standby.sensor -> stringResource(R.string.standby_no_sensor)
+        standby.phase == StandbyPhase.PROBING -> stringResource(R.string.standby_probing)
+        until == null -> stringResource(R.string.standby_waiting)
+        standby.phase == StandbyPhase.HELD -> stringResource(R.string.standby_held_until, until)
+        else -> stringResource(R.string.standby_resting_until, until)
+    }
+    val icon = if (receiverOff || !standby.sensor) R.drawable.ic_alert_outline else R.drawable.ic_information_outline
+    Column {
+        InfoRow(icon, state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        InfoRow(
+            R.drawable.ic_history,
+            standby.lastMoved?.let { stringResource(R.string.standby_moved, clock.format(Date(it))) }
+                ?: stringResource(R.string.standby_never_moved),
+        )
+        val search = when (standby.lastSearch) {
+            SearchEnd.NO_RECEPTION -> R.string.standby_no_reception
+            SearchEnd.NOT_FAR -> R.string.standby_not_far
+            null -> null
+        }
+        if (search != null && standby.phase == StandbyPhase.WAITING) InfoRow(R.drawable.ic_crosshairs_gps, stringResource(search))
+    }
 }
 
 /** A number with what it is, read as one by TalkBack. */

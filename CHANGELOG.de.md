@@ -5,6 +5,23 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Neu
+
+- Die Seite „Aufnehmen“ sagt, was das automatische Aufnehmen gerade tut: warten, prüfen, ob du unterwegs bist, oder Pause machen und bis
+  wann. Dazu, wann der Bewegungssensor zuletzt etwas bemerkt hat und wie die letzte Suche ausging.
+- Mit Auto und Bahn fragt eine Aufnahme umso öfter nach der Position, je schneller du bist, und am Ladegerät noch öfter. Kurven werden nicht
+  mehr abgeschnitten: Es fehlen weniger Wege, und die Kilometer stimmen besser.
+
+### Geändert
+
+- Nach „Stopp“ startet die nächste automatische Aufnahme frühestens 20 Minuten später, auch wenn du dich dazwischen bewegst. Bisher
+  verlängerte jede Bewegung die Pause.
+
+### Behoben
+
+- Automatisch aufnehmen startet auch bei kurzen Wegen, etwa einmal um den Block. Die App sucht weiter, solange du dich bewegst, und nach einer
+  vergeblichen Suche spätestens nach 5 statt 15 Minuten wieder.
+
 ## [0.1.0] - 2026-12-29
 
 ### Neu

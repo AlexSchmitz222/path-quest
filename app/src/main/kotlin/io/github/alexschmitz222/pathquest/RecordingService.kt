@@ -8,8 +8,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -17,6 +19,7 @@ import android.hardware.TriggerEvent
 import android.hardware.TriggerEventListener
 import android.location.Location
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -25,6 +28,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
@@ -32,6 +36,7 @@ import io.github.alexschmitz222.pathquest.core.Accuracy
 import io.github.alexschmitz222.pathquest.core.AutoStart
 import io.github.alexschmitz222.pathquest.core.Batching
 import io.github.alexschmitz222.pathquest.core.Movement
+import io.github.alexschmitz222.pathquest.core.Pace
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RecordingSession
@@ -91,8 +96,11 @@ private const val CLOCK_DRIFT_MILLIS = 60_000L
 class RecordingService : Service() {
     private enum class End { ASKED, NOTIFICATION, UNMOVED, DISCARDED }
 
-    /** What standby can do. HELD: not on the journey that was just stopped. INTERRUPTED: one by hand waits to be resumed. */
-    private enum class Standby { READY, HELD, INTERRUPTED }
+    /**
+     * What standby can do. HELD: not on the journey that was just stopped. INTERRUPTED: one by hand waits to be resumed.
+     * NO_SENSOR: Android refused the motion sensor.
+     */
+    private enum class Standby { READY, HELD, INTERRUPTED, NO_SENSOR }
 
     private val main = Handler(Looper.getMainLooper())
 
@@ -102,8 +110,11 @@ class RecordingService : Service() {
     // From here to [motion] only [worker] reads and writes; a start of a recording sets what its first notification shows.
     private var session: RecordingSession? = null
     private var movement = Movement.CAR
-    /** As it was when the recording started. */
-    private var accuracy = Accuracy.DEFAULT
+    /** With the accuracy as it was when the recording started. */
+    private var pace = Pace(Accuracy.DEFAULT)
+
+    /** The seconds between two positions the receiver was last asked for; null while it is off. */
+    private var asked: Int? = null
     private var auto = AutoStart()
 
     /** One clock that never jumps: [startMillis] plus the time since [startElapsed]. */
@@ -125,6 +136,12 @@ class RecordingService : Service() {
 
     /** Why the recording ends, while the last batch is on its way. */
     private var ending: End? = null
+
+    /** The device is on a charger. */
+    @Volatile private var charging = false
+
+    /** The motion sensor could be switched on for standby. */
+    @Volatile private var sensorWorks = true
 
     // These two only the main thread reads and writes.
     /** What the notification of standby says. */
@@ -155,6 +172,13 @@ class RecordingService : Service() {
         }
     }
 
+    private val power = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            charging = intent.action == Intent.ACTION_POWER_CONNECTED
+            onWorker { if (session != null) update() else tellStandby() }
+        }
+    }
+
     private val receptionLost = Runnable { app.recording.reception = false }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -163,6 +187,11 @@ class RecordingService : Service() {
         super.onCreate()
         createChannels()
         anchor()
+        // Android keeps the last state of the battery for whoever asks.
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        val changes = IntentFilter(Intent.ACTION_POWER_CONNECTED).apply { addAction(Intent.ACTION_POWER_DISCONNECTED) }
+        ContextCompat.registerReceiver(this, power, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
         app.recording.onWatched = { onWorker { if (listening) listen() } }
         app.recording.onTracksOff = { onWorker { guarded { session?.dropTrack(now()) } } }
         app.recording.onKindRemoved = { kind -> onWorker { guarded { session?.dropKind(kind, now()) } } }
@@ -206,6 +235,7 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(power)
         app.recording.onWatched = {}
         app.recording.onTracksOff = {}
         app.recording.onKindRemoved = {}
@@ -217,6 +247,7 @@ class RecordingService : Service() {
         worker.shutdown()
         main.removeCallbacks(receptionLost)
         standing = false
+        app.recording.standby = null
         app.recording.active = false
         super.onDestroy()
     }
@@ -234,6 +265,7 @@ class RecordingService : Service() {
     private fun standByOrStop() {
         if (standBy()) return
         standing = false
+        app.recording.standby = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -242,11 +274,11 @@ class RecordingService : Service() {
         if (!autoAllowed() || !foreground(NOTIFICATION_STANDBY, standbyNotification())) return false
         standing = true
         notifications.cancel(NOTIFICATION_STARTED)
-        onWorker {
-            if (session != null) return@onWorker
-            awaitMotion()
-            standbyNow()
-        }
+        // Off first: Android says no as well if it is on already, and only a real no may be told.
+        motionSensor?.let { sensors.cancelTriggerSensor(motion, it) }
+        // The debug build pretends to have one.
+        sensorWorks = awaitMotion() || (BuildConfig.DEBUG && motionSensor == null)
+        onWorker { if (session == null) standbyNow() }
         finishAutomatic()
         return true
     }
@@ -258,16 +290,24 @@ class RecordingService : Service() {
         val now = guarded {
             when {
                 app.store.openRecording()?.automatic == false -> Standby.INTERRUPTED
+                !sensorWorks -> Standby.NO_SENSOR
                 auto.phase == StandbyPhase.HELD -> Standby.HELD
                 else -> Standby.READY
             }
         } ?: return null
+        tellStandby()
         main.post {
             if (standby == now) return@post
             standby = now
             if (standing) notifications.notify(NOTIFICATION_STANDBY, standbyNotification())
         }
         return now
+    }
+
+    /** Tells the page what standby does. On [worker], after everything that can change it. */
+    private fun tellStandby() {
+        val state = StandbyState(auto.phase, sensorWorks, auto.ignoredUntil(now(), charging), auto.lastMoved, auto.lastSearch)
+        main.post { app.recording.standby = state.takeIf { standing } }
     }
 
     /** An automatic recording that was interrupted ends without a question. */
@@ -326,6 +366,7 @@ class RecordingService : Service() {
         batching = Batching()
         if (!foreground(NOTIFICATION_RECORDING, notification())) return false
         standing = false
+        app.recording.standby = null
         return true
     }
 
@@ -361,7 +402,7 @@ class RecordingService : Service() {
         // Ends a search. An automatic recording keeps its clock: the points found are on it.
         release()
         // A change in the settings holds from the next recording on.
-        accuracy = app.settings.accuracy
+        pace = Pace(app.settings.accuracy)
         var failed = true
         val opened = guarded {
             val zone = ZoneId.systemDefault()
@@ -482,7 +523,8 @@ class RecordingService : Service() {
         // While an interrupted recording waits, nothing begins, so looking would only cost battery.
         if (standby == null || standby == Standby.INTERRUPTED) return
         val before = auto.phase
-        auto.moved(now())
+        auto.moved(now(), charging)
+        tellStandby()
         if (auto.phase == before) return
         if (auto.phase == StandbyPhase.PROBING) beganElapsed = SystemClock.elapsedRealtime()
         try {
@@ -524,6 +566,7 @@ class RecordingService : Service() {
         if (found != null) {
             main.post { beginAutomatic(found) }
         } else if (auto.phase != StandbyPhase.PROBING) {
+            tellStandby()
             listen()
         }
     }
@@ -541,7 +584,8 @@ class RecordingService : Service() {
         if (session == null) {
             val before = auto.phase
             auto.check(now())
-            // A search that was given up, or one that has time left because it heard something.
+            tellStandby()
+            // A search that was given up, or one that has time left because it heard something or movement goes on.
             if (auto.phase != before) listen() else setAlarm()
             return
         }
@@ -567,19 +611,25 @@ class RecordingService : Service() {
             if (phase != RecordingPhase.PAUSED) motionSensor?.let { sensors.cancelTriggerSensor(motion, it) }
         }
         movement = recorder.movement
+        pace.heard(recorder.speed, now())
         if (changed) {
             listen()
             show()
+        } else if (phase == RecordingPhase.RUNNING && asked != pace.seconds(movement, charging)) {
+            listen(again = true)
         }
         publish()
     }
 
     private fun awaitMotion(): Boolean = motionSensor?.let { sensors.requestTriggerSensor(motion, it) } ?: false
 
-    /** Asks for positions as often as the phase needs them, not at all in a pause or while standby waits. */
+    /**
+     * Asks for positions as often as the phase needs them, not at all in a pause or while standby waits. [again]: only the time
+     * between them changes; the new request then replaces the old one without a gap.
+     */
     @SuppressLint("MissingPermission") // [start] and [autoAllowed] check it, and Android ends the process if it is taken away.
-    private fun listen() {
-        LocationManagerCompat.removeUpdates(locations, listener)
+    private fun listen(again: Boolean = false) {
+        if (!again) LocationManagerCompat.removeUpdates(locations, listener)
         // Android tells about a change only while somebody listens.
         receiverOff = !receiverOn()
         val seconds = if (session == null) {
@@ -587,12 +637,13 @@ class RecordingService : Service() {
             app.settings.accuracy.seconds(Movement.WALK).takeIf { auto.phase == StandbyPhase.PROBING }
         } else {
             when (phase) {
-                RecordingPhase.RUNNING -> accuracy.seconds(movement)
+                RecordingPhase.RUNNING -> pace.seconds(movement, charging)
                 RecordingPhase.RESTING -> RESTING_SECONDS
                 RecordingPhase.PAUSED, RecordingPhase.ENDED -> null
             }
         }
         listening = seconds != null
+        asked = seconds
         // Android 12 is the first that can; once a minute is too seldom for it.
         batched = session != null && phase == RecordingPhase.RUNNING && batching.allowed && !app.recording.watched &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -754,6 +805,7 @@ class RecordingService : Service() {
             Standby.READY -> R.string.standby_title to null
             Standby.HELD -> R.string.standby_held to R.string.standby_held_text
             Standby.INTERRUPTED -> R.string.record_interrupted to R.string.standby_interrupted
+            Standby.NO_SENSOR -> R.string.standby_no_sensor to R.string.standby_no_sensor_text
         }
         val more = text?.let(localized::getString)
         return NotificationCompat.Builder(localized, STANDBY_CHANNEL)

@@ -80,6 +80,22 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Emulator:** kein Bewegungssensor. Der Debug-Build tut so (`hasMotionSensor`); auslösen mit `tools/emu.sh move` oder
   „Pretend to move“ in der Design-Galerie.
 
+## Nach dem ersten Release: automatische Aufnahme startete nie (29.12.2026)
+- **Gemeldet vom Inhaber** (0.1.0): zeigt von Anfang an „Bereit“, startet aber nie. **Ursache nicht bewiesen.** Belegt ist: Wer sich nie 200 m
+  weit entfernte, etwa einmal um den Block, wurde nach der alten Regel nie aufgenommen, und nach drei Stunden zu Hause nur gut die Hälfte der
+  Wege von 10 min (simuliert). „Bereit“ stand auch da, wenn die App ruhte, der Standort aus war oder der Sensor sich nicht einschalten ließ.
+- **Startregel** (`AutoStart`): 100 m, bei schlechter Genauigkeit das Vierfache davon (höchstens 200 m). Die Frist (3 min, ohne Position 2) zählt ab
+  der letzten Bewegung, höchstens 8 und 4 min. Ruhe 2, 4, 5 min; am Ladegerät keine. `hold` endet nach 20 min, Bewegung verlängert nicht.
+- **Simuliert, alt → neu:** 10 min zu Fuß nach drei Stunden zu Hause 53 → 100 %, um den Block 0 → 100 %, 5 min Auto 41 → 92 %. Preis: Der Empfänger
+  läuft in 8 Stunden drinnen 87 → 88 min, ohne Empfang 38 → 63 min, wer sich ständig bewegt 109 → 155 min. Meldet der Sensor je Bewegung nur
+  einmal, sind es nur 30 → 53 %.
+- **Seite „Aufnehmen“** (`StandbyNow`) zeigt Zustand, letzte Bewegung und letzte Suche, nur aus dem Arbeitsspeicher. **Bleibt es dort bei „hat noch
+  nichts bemerkt“**, schweigt der Sensor des Geräts; dann hilft keine Startregel, und es braucht einen zweiten Auslöser.
+- **Abstand der Positionen** (`Pace`): Auto und Bahn rund 75 m, am Ladegerät 40 m, nie seltener als die Stufe, höchstens alle 2 s. Zu Fuß und mit dem
+  Rad unverändert, denn dort zählt „öfter“ nur das Zittern des Empfangs als Strecke. Zahlen in `docs/plan.md` 5.2.
+- **Im Emulator gesehen** (Android 17, vorgetäuschter Sensor): Start um den Block nach 102 s bei App im Hintergrund, Pause nach „Stopp“, 10 → 5 → 3 s
+  bei 30 und 60 km/h, 2 s am Ladegerät. **Nicht geprüft:** der echte Sensor, die Meldung bei verweigertem Sensor, Akkuverbrauch.
+
 ## Was seit dem Ansehen von 11 gilt
 - **Start von außen:** Nur der nicht exportierte `activity-alias` `.StartRecording` startet eine Aufnahme (Kachel, Verknüpfung);
   `AppActivity` prüft den Namen des Eintrags, nicht die Aktion. Andere Apps können nur eine Seite öffnen.
@@ -376,8 +392,8 @@ den Grenzen:
 - Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
 
 ## Bekannte Grenzen, so belassen
-- **Automatisch aufnehmen:** Nach mehreren vergeblichen Suchen ruht der Sensor bis zu 15 min, so viel vom Anfang kann fehlen. Nach „Stopp“
-  verlängert jede Bewegung die 20 min; wer beim Einkaufen stoppt, wird auf dem Heimweg nicht aufgenommen.
+- **Automatisch aufnehmen:** Nach vergeblichen Suchen ruht der Sensor bis zu 5 min (am Ladegerät nicht), so viel vom Anfang kann fehlen. Nach
+  „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt stoppt, bekommt danach eine neue Aufnahme.
 - **Umstieg ohne Fußweg** (automatisch): Wer vom Auto ohne einen Weg von mindestens 60 s und 80 m in die Bahn steigt, dabei über 2 min steht und die
   Wegedaten erst später lädt, bekommt manchmal rund 1 km Bahnfahrt als Straße oder Feldweg daneben. Mit Fußweg dazwischen: 97 bis 98 % gefunden,
   0,4 bis 3 % falsch (je 40 simulierte Fahrten).

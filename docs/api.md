@@ -72,9 +72,11 @@ class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun
 
 // AutoStart.kt: when an automatic recording begins; same clock as Recorder
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
+enum class SearchEnd { NO_RECEPTION, NOT_FAR }
 class AutoStart {
-    val phase: StandbyPhase
-    fun moved(now);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
+    val phase: StandbyPhase; val lastMoved: Long?; val lastSearch: SearchEnd?
+    fun ignoredUntil(now, charging = false): Long?   // rest after a search in vain (none on a charger), or the break after hold
+    fun moved(now, charging = false);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
     fun check(now);  fun nextCheck(): Long;  fun hold(now)   // hold: after stopping or discarding by hand
 }
 
@@ -85,6 +87,9 @@ class MovementGuess(roads: RoadFit) { fun legs(points, before: Leg?): List<Leg>;
 
 // Accuracy.kt
 enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
+
+// Pace.kt: seconds between two positions; by car and train the faster the shorter, and shorter on a charger
+class Pace(accuracy) { fun heard(speed: Double?, now);  fun seconds(movement, charging): Int }
 
 // RoadPiece.kt
 enum class RoadKind(val id: String) { STREET, TRACK, PATH, RAIL; companion { fun of(id): RoadKind? } }
