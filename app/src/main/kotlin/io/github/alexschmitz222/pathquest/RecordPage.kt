@@ -294,7 +294,10 @@ private fun StandbyNow(standby: StandbyState) {
         receiverOff -> stringResource(R.string.recording_no_location)
         !standby.sensor -> stringResource(R.string.standby_no_sensor)
         standby.phase == StandbyPhase.PROBING -> stringResource(R.string.standby_probing)
-        until == null -> stringResource(R.string.standby_waiting)
+        until == null -> {
+            val doubtful = standby.doubtfulUntil.let { it != null && it > now }
+            stringResource(if (doubtful) R.string.standby_doubts else R.string.standby_waiting)
+        }
         standby.phase == StandbyPhase.HELD -> stringResource(R.string.standby_held_until, until)
         else -> stringResource(R.string.standby_resting_until, until)
     }
@@ -312,6 +315,7 @@ private fun StandbyNow(standby: StandbyState) {
             null -> null
         }
         if (search != null && standby.phase == StandbyPhase.WAITING) InfoRow(R.drawable.ic_crosshairs_gps, stringResource(search))
+        SearchUseToday()
     }
 }
 

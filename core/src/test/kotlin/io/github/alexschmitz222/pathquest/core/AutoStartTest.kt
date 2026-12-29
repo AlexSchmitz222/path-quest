@@ -10,7 +10,8 @@ import kotlin.test.assertTrue
 
 /** Places are metres east of 48° N, 11° E, times are seconds. */
 class AutoStartTest {
-    private val start = AutoStart()
+    private var accuracy = Accuracy.SAVING
+    private val start = AutoStart({ accuracy })
 
     private fun point(x: Double, seconds: Long, accuracy: Float? = 5f) =
         TrackPoint(48.0, 11 + x / (111_195 * 0.6691306), seconds * 1000, accuracy)
@@ -156,10 +157,112 @@ class AutoStartTest {
         val now = assertRests(3 * MINUTE, 2)
         for (i in 0..3L) start.add(point(i * 300.0, now + i * 10))
         assertNull(start.lastSearch)
-        moved(now + 60)
+        val later = now + 5 * MINUTE
+        moved(later)
         assertEquals(StandbyPhase.PROBING, start.phase)
-        tremble(now + 60)
-        assertRests(now + 60 + 3 * MINUTE, 2)
+        tremble(later)
+        assertRests(later + 3 * MINUTE, 2)
+    }
+
+    /** Tells often enough to show that this device tells again while a movement lasts, and ends with a first search in vain. */
+    private fun shortMovement(from: Long): Long {
+        for (second in from..from + 45 step 15) moved(second)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        check(from + 45 + 2 * MINUTE)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        return from + 45 + 2 * MINUTE
+    }
+
+    @Test fun `after a search in vain only a movement that lasts begins the next one`() {
+        val ended = shortMovement(0)
+        assertEquals((ended + 10 * MINUTE) * 1000, start.doubtfulUntil(ended * 1000))
+        // To the kitchen, after the rest of two minutes.
+        val kitchen = ended + 3 * MINUTE
+        for (second in kitchen until kitchen + MINUTE step 15) moved(second)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        val leaves = kitchen + 3 * MINUTE
+        for (second in leaves until leaves + MINUTE step 15) moved(second)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        moved(leaves + MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        assertNull(start.doubtfulUntil((leaves + MINUTE) * 1000))
+    }
+
+    @Test fun `the doubt ends by itself, on a charger at once`() {
+        val ended = shortMovement(0)
+        assertNull(start.doubtfulUntil((ended + MINUTE) * 1000, charging = true))
+        assertNull(start.doubtfulUntil((ended + 10 * MINUTE) * 1000))
+        moved(ended + 10 * MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+    }
+
+    @Test fun `a movement that began during the rest and goes on begins the next search`() {
+        val ended = shortMovement(0)
+        for (second in ended + 15 until ended + 2 * MINUTE step 15) moved(second)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        moved(ended + 2 * MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+    }
+
+    /** Such a device never tells that a movement lasts: to wait for that would lose every journey. */
+    @Test fun `with a sensor that tells once per movement any movement begins a search after the rest`() {
+        moved(0)
+        check(2 * MINUTE)
+        assertNull(start.doubtfulUntil(2 * MINUTE * 1000))
+        moved(4 * MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+    }
+
+    @Test fun `balanced waits half as long`() {
+        accuracy = Accuracy.BALANCED
+        val leaves = shortMovement(0) + 3 * MINUTE
+        for (second in leaves until leaves + 30 step 15) moved(second)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        moved(leaves + 30)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+    }
+
+    @Test fun `precise begins with any movement and searches as long as the first time`() {
+        accuracy = Accuracy.PRECISE
+        val ended = shortMovement(0)
+        assertNull(start.doubtfulUntil(ended * 1000))
+        moved(ended + 2 * MINUTE)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+        assertEquals((ended + 4 * MINUTE) * 1000, start.nextCheck())
+    }
+
+    @Test fun `another accuracy holds at once`() {
+        val ended = shortMovement(0)
+        moved(ended + 3 * MINUTE)
+        assertEquals(StandbyPhase.WAITING, start.phase)
+        accuracy = Accuracy.PRECISE
+        assertNull(start.doubtfulUntil((ended + 3 * MINUTE) * 1000))
+        moved(ended + 3 * MINUTE + 1)
+        assertEquals(StandbyPhase.PROBING, start.phase)
+    }
+
+    @Test fun `later searches end soon after the movement`() {
+        val ended = shortMovement(0)
+        val again = ended + 10 * MINUTE
+        moved(again)
+        assertEquals((again + 100) * 1000, start.nextCheck())
+        assertNull(start.add(point(0.0, again + 10)))
+        assertEquals((again + 110) * 1000, start.nextCheck())
+    }
+
+    @Test fun `every search is told with its length, whatever ended it`() {
+        val told = ArrayList<Long>()
+        val start = AutoStart(searched = told::add)
+        start.moved(0)
+        start.check(2 * MINUTE * 1000)
+        start.moved(5 * MINUTE * 1000)
+        for (i in 0..3) start.add(point(i * 300.0, 5 * MINUTE + i * 10))
+        start.moved(10 * MINUTE * 1000)
+        start.stop(11 * MINUTE * 1000)
+        start.stop(12 * MINUTE * 1000)
+        start.moved(20 * MINUTE * 1000)
+        start.hold(21 * MINUTE * 1000)
+        assertEquals(listOf(120_000L, 30_000, 60_000, 60_000), told)
     }
 
     @Test fun `points from before the search do not count`() {

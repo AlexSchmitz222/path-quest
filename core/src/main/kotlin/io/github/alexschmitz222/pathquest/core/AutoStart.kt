@@ -9,9 +9,13 @@ enum class SearchEnd { NO_RECEPTION, NOT_FAR }
 
 /**
  * Decides when an automatic recording begins. Knows no clock, like [Recorder]. The points of a search are only in memory and
- * gone if nothing comes of it.
+ * gone if nothing comes of it. [accuracy] is asked every time, so that a change holds at once. [searched] is told how long the
+ * receiver ran for every search, whatever came of it.
  */
-class AutoStart {
+class AutoStart(
+    private val accuracy: () -> Accuracy = { Accuracy.DEFAULT },
+    private val searched: (millis: Long) -> Unit = {},
+) {
     var phase = StandbyPhase.WAITING
         private set
 
@@ -34,16 +38,35 @@ class AutoStart {
     /** Whether the search heard anything at all, however inaccurate. */
     private var heard = false
 
-    /** Until then the motion sensor is ignored, longer after every search in vain. */
+    /** Searches in vain in a row: each makes the next times longer. */
+    private var vain = 0
+
+    /** Until then the motion sensor is ignored. */
     private var restUntil = Long.MIN_VALUE
-    private var rest = FIRST_REST_MILLIS
+
+    /** Until then only a movement that lasts begins a search: the way to the kitchen is short, a journey is not. */
+    private var doubtUntil = Long.MIN_VALUE
+
+    /** When the movement that goes on began, and how often the sensor has told about it. */
+    private var movingSince = 0L
+    private var reports = 0
+
+    /** The sensor of this device tells again while a movement lasts. If it tells only once, nobody can know how long it lasts. */
+    private var repeats = false
 
     /** The motion sensor. [charging]: the battery does not matter, so no rest after a search in vain. */
     fun moved(now: Long, charging: Boolean = false) {
         check(now)
+        if (lastMoved.let { it == null || now - it > PAUSE_MILLIS }) {
+            movingSince = now
+            reports = 0
+        }
+        reports++
+        if (reports >= REPEATED_REPORTS) repeats = true
         lastMoved = now
         when (phase) {
-            StandbyPhase.WAITING -> if (charging || now >= restUntil) enter(StandbyPhase.PROBING, now)
+            StandbyPhase.WAITING ->
+                if (charging || now >= restUntil && (doubtfulUntil(now) == null || lasts(now))) enter(StandbyPhase.PROBING, now)
             // Who first walks through the house and then leaves must not lose the search at the door.
             StandbyPhase.PROBING -> stirred = now
             StandbyPhase.HELD -> Unit
@@ -64,8 +87,9 @@ class AutoStart {
         points += point
         if (!travelled()) return null
         val found = points.toList()
-        rest = FIRST_REST_MILLIS
+        vain = 0
         restUntil = Long.MIN_VALUE
+        doubtUntil = Long.MIN_VALUE
         lastSearch = null
         enter(StandbyPhase.WAITING, millis)
         return found
@@ -77,8 +101,9 @@ class AutoStart {
         if (phase == StandbyPhase.PROBING) {
             lastSearch = if (heard) SearchEnd.NOT_FAR else SearchEnd.NO_RECEPTION
             // Or it would look for satellites all day in an office.
-            restUntil = now + rest
-            rest = minOf(rest * 2, LONGEST_REST_MILLIS)
+            restUntil = now + REST_MILLIS[minOf(vain, REST_MILLIS.lastIndex)]
+            doubtUntil = now + DOUBT_MILLIS[minOf(vain, DOUBT_MILLIS.lastIndex)]
+            vain++
         }
         enter(StandbyPhase.WAITING, now)
     }
@@ -86,9 +111,15 @@ class AutoStart {
     /** [Long.MAX_VALUE] while waiting: only the motion sensor ends that. */
     fun nextCheck(): Long = when (phase) {
         StandbyPhase.WAITING -> Long.MAX_VALUE
-        StandbyPhase.PROBING ->
-            if (heard) minOf(stirred + SEARCH_MILLIS, since + LONGEST_SEARCH_MILLIS)
-            else minOf(stirred + SILENT_MILLIS, since + LONGEST_SILENT_MILLIS)
+        StandbyPhase.PROBING -> {
+            val still = when {
+                // The sensor would have told if the movement went on.
+                repeats && vain > 0 && accuracy().lasting != null -> STILL_MILLIS
+                heard -> SEARCH_MILLIS
+                else -> SILENT_MILLIS
+            }
+            minOf(stirred + still, since + if (heard) LONGEST_SEARCH_MILLIS else LONGEST_SILENT_MILLIS)
+        }
         StandbyPhase.HELD -> since + HOLD_MILLIS
     }
 
@@ -99,6 +130,17 @@ class AutoStart {
         StandbyPhase.HELD -> since + HOLD_MILLIS
     }?.takeIf { it > now }
 
+    /** Until when a short movement begins nothing, because the last searches were in vain; null if any movement does. */
+    fun doubtfulUntil(now: Long, charging: Boolean = false): Long? =
+        doubtUntil.takeIf { phase == StandbyPhase.WAITING && repeats && !charging && accuracy().lasting != null && it > now }
+
+    private fun lasts(now: Long): Boolean = now - movingSince >= (accuracy().lasting ?: 0) * 1000L
+
+    /** The receiver goes off for another reason: standby ends, or a recording by hand begins. */
+    fun stop(now: Long) {
+        if (phase == StandbyPhase.PROBING) enter(StandbyPhase.WAITING, now)
+    }
+
     /**
      * The user stopped or discarded a recording: the same journey must not begin the next one at once. Movement does not make it
      * longer, because who carries the phone all day would never be recorded again.
@@ -106,6 +148,7 @@ class AutoStart {
     fun hold(now: Long) = enter(StandbyPhase.HELD, now)
 
     private fun enter(next: StandbyPhase, now: Long) {
+        if (phase == StandbyPhase.PROBING) searched(now - since)
         phase = next
         since = now
         stirred = now
@@ -138,8 +181,19 @@ class AutoStart {
         /** The same without any point. */
         const val SILENT_MILLIS = 2 * 60_000L
         const val LONGEST_SILENT_MILLIS = 4 * 60_000L
-        const val FIRST_REST_MILLIS = 2 * 60_000L
-        const val LONGEST_REST_MILLIS = 5 * 60_000L
+
+        /** The same after a search in vain, if [repeats]. */
+        const val STILL_MILLIS = 100_000L
+
+        /** After the first, the second and every further search in vain. */
+        val REST_MILLIS = longArrayOf(2 * 60_000L, 4 * 60_000L, 5 * 60_000L)
+        val DOUBT_MILLIS = longArrayOf(10 * 60_000L, 20 * 60_000L, 30 * 60_000L)
+
+        /** Reports with less than this between them belong to one movement. */
+        const val PAUSE_MILLIS = 90_000L
+
+        /** Two may be two movements by chance. */
+        const val REPEATED_REPORTS = 3
         const val HOLD_MILLIS = 20 * 60_000L
     }
 }

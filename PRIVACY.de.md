@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Datenschutzerklärung des Wegeatlas
 
-Stand 29. Dezember 2026, für Version 0.1.2. [English version](PRIVACY.md)
+Stand 29. Dezember 2026, für Version 0.1.3. [English version](PRIVACY.md)
 
 **Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
 Entwickler nichts. Ins Internet geht sie nur für drei Dinge: für Wegedaten und die Online-Karte, wenn du es willst, und für die Suche nach
@@ -21,6 +21,7 @@ Der Wegeatlas (englisch: Path Quest) ist ein Hobbyprojekt von Alex Schmitz. Frag
 | Punkte, die auf Wegedaten warten | Positionen mit dem Tag und den Sekunden seit dem Start, aber ohne Uhrzeit | Bis die Wegedaten da sind, höchstens 30 Tage |
 | Gespeicherte Strecken | Positionen mit Uhrzeit, Fortbewegungsart, ein Name, falls es einen gibt | Nur wenn du „Strecken speichern“ einschaltest oder beim Import zustimmst; bis du sie löschst |
 | Wegedaten | Die Dateien der geladenen Kreise | Bis du sie löschst; von selbst geladene räumt die App zum Teil wieder weg |
+| Suchen beim automatischen Aufnehmen | Wie viele es waren und wie lange sie zusammen dauerten, für den letzten Tag mit einer Suche und den Tag davor. Keine Uhrzeit, kein Ort | Bis spätere Tage sie ersetzen oder du die App zurücksetzt |
 | Einstellungen | Deine Auswahl und was die App sich merken muss, etwa Kreise, deren Wegedaten du gelöscht hast | Bis du die App zurücksetzt |
 | Absturzberichte | Siehe [unten](#absturzberichte) | Die letzten fünf |
 

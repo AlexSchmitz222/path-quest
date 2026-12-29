@@ -96,6 +96,24 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Im Emulator gesehen** (Android 17, vorgetäuschter Sensor): Start um den Block nach 102 s bei App im Hintergrund, Pause nach „Stopp“, 10 → 5 → 3 s
   bei 30 und 60 km/h, 2 s am Ladegerät. **Nicht geprüft:** der echte Sensor, die Meldung bei verweigertem Sensor, Akkuverbrauch.
 
+## Hintergrundverbrauch (29.12.2026)
+- **Wunsch des Inhabers:** Es geht um den Verbrauch im Hintergrund. Einen Anteil in Prozent verrät Android keiner App, und seine GPS-Zeit
+  (`UidHealthStats`) trennt Suchen nicht von Aufnahmen. Deshalb zählt die App selbst: `AutoStart(searched)` meldet jede Suche, `SearchUse` behält
+  die Summen von zwei Tagen (`search_use`). Eine Suche zählt zu dem Tag, an dem sie endet. Aufnahmen zählen nicht mit.
+- **Regel:** Nach der 1., 2., 3. vergeblichen Suche löst 10, 20, 30 min lang nur eine Bewegung aus, die anhält (Meldungen mit höchstens 90 s
+  Abstand), und eine Suche endet 100 s nach der letzten Bewegung. Wie lange, sagt die Stufe der Genauigkeit (Wunsch des Inhabers,
+  `Accuracy.lasting`): Sparsam 60 s, Ausgewogen 30 s, Genau gar nicht, also genau wie 0.1.2. Ein Wechsel gilt sofort.
+  Die Regel greift nur, wenn der Sensor des Geräts schon dreimal hintereinander gemeldet
+  hat; sonst wäre bei einem Sensor, der je Bewegung einmal meldet, kaum noch ein Start dabei (15 statt 50 %).
+- **Simuliert** (nach drei Stunden zu Hause, Sensor meldet alle 15 s), Genau (wie 0.1.2) → Sparsam: Empfänger in 8 h drinnen 88 → 33 min, ohne Empfang 63 → 30, wer
+  sich ständig bewegt 155 → 44, bei Hausarbeit (3 bis 12 min am Stück) nur 92 → 85. Gefunden weiter 96 bis 100 % der Wege. Der Beginn kommt
+  meist eine Minute später (zu Fuß 2,3 → 3,1 min, Auto 1,0 → 2,0 min), dafür in den schlechtesten 10 % früher (zu Fuß 5,8 → 4,2, Auto 4,5 → 3,0).
+  Ausgewogen liegt dazwischen: drinnen 47, ohne Empfang 42, ständig bewegt 83 min; Beginn zu Fuß nach 2,6, im Auto nach 1,5 min.
+  Meldet der Sensor seltener als etwa alle 30 s, spart die Regel bei kurzen Wegen nichts und kostet nichts.
+- **Im Emulator gesehen** (Android 17, vorgetäuschter Sensor): vergebliche Suche mit Zählung, kurze Bewegung ohne Suche, nach einer Minute
+  Bewegung Suche und Start der Aufnahme, Wechsel der Stufe während der Bereitschaft, Knopf zu Android, 200 % Schrift. **Nicht geprüft:** der echte Sensor und der Verbrauch in Prozent.
+- **Verworfen:** nur längere Pausen (bis 15 min): 88 → 69 min, aber nur noch rund 60 statt 100 % der Wege.
+
 ## Was seit dem Ansehen von 11 gilt
 - **Start von außen:** Nur der nicht exportierte `activity-alias` `.StartRecording` startet eine Aufnahme (Kachel, Verknüpfung);
   `AppActivity` prüft den Namen des Eintrags, nicht die Aktion. Andere Apps können nur eine Seite öffnen.
@@ -404,7 +422,7 @@ den Grenzen:
 - Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
 
 ## Bekannte Grenzen, so belassen
-- **Automatisch aufnehmen:** Nach vergeblichen Suchen ruht der Sensor bis zu 5 min (am Ladegerät nicht), so viel vom Anfang kann fehlen. Nach
+- **Automatisch aufnehmen:** Nach vergeblichen Suchen ruht der Sensor bis zu 5 min (am Ladegerät nicht), und danach muss die Bewegung bei „Sparsam“ eine Minute anhalten; so viel vom Anfang kann fehlen. Nach
   „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt stoppt, bekommt danach eine neue Aufnahme.
 - **Umstieg ohne Fußweg** (automatisch): Wer vom Auto ohne einen Weg von mindestens 60 s und 80 m in die Bahn steigt, dabei über 2 min steht und die
   Wegedaten erst später lädt, bekommt manchmal rund 1 km Bahnfahrt als Straße oder Feldweg daneben. Mit Fußweg dazwischen: 97 bis 98 % gefunden,

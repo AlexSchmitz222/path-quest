@@ -247,6 +247,9 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   Auto, Stufe „Sparsam“, normaler Empfang, fest → nach Tempo: gefunden 98,3 → 99,0 % (Stadt) und 97,8 → 99,6 % (Land), gezählte Strecke −6,6 → −0,9 %
   und −4,6 → −1,0 %. Am Ladegerät kaum mehr. Zu Fuß und mit dem Rad bleibt der Abstand: Jede Sekunde gemessen wäre die Strecke zu Fuß 2,5-mal so lang.
 
+  Die Stufe sagt auch, wie lange nach einer vergeblichen Suche eine Bewegung anhalten muss, bevor das automatische Aufnehmen wieder sucht
+  (29.12.2026, `Accuracy.lasting`): Sparsam 60 s, Ausgewogen 30 s, Genau gar nicht. Zahlen in `docs/STATUS.md`, „Hintergrundverbrauch“.
+
   Die Trefferquote ist bei allen Stufen fast gleich (4.2), deshalb ist „Sparsam“ der Standard. Der Akkuverbrauch lässt sich ohne echtes Handy
   nicht messen und wird im README als ungemessen genannt.
 - Punkte gebündelt liefern lassen (ab Android 12 möglich, vorher einzeln). Kein dauerhaftes Wachhalten, keine

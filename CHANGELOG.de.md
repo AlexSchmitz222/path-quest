@@ -5,6 +5,17 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Neu
+
+- Die Seite „Aufnehmen“ sagt, wie oft und wie lange das automatische Aufnehmen heute nach deinem Standort gesucht hat. In den Einstellungen
+  unter „Aufnahme“ steht auch gestern, dazu ein Knopf zu den App-Einstellungen von Android mit dem Akkuverbrauch in Prozent.
+
+### Geändert
+
+- Automatisches Aufnehmen braucht zu Hause weniger Akku: Nach einer vergeblichen Suche löst ein kurzer Weg, etwa in die Küche, keine neue
+  mehr aus, erst eine Bewegung, die anhält. Dafür beginnt eine Aufnahme danach etwas später. Wie lange, wählst du mit der „Genauigkeit“:
+  „Sparsam“ (Standard) wartet etwa eine Minute, „Ausgewogen“ eine halbe, „Genau“ startet so früh wie bisher.
+
 ## [0.1.2] - 2026-12-29
 
 ### Geändert

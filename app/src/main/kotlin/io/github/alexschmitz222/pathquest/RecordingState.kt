@@ -22,6 +22,8 @@ data class StandbyState(
     val sensor: Boolean,
     /** Until then the motion sensor is ignored. */
     val ignoredUntil: Long?,
+    /** Until then only a movement that lasts begins a search. */
+    val doubtfulUntil: Long?,
     val lastMoved: Long?,
     val lastSearch: SearchEnd?,
 )

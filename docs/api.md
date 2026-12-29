@@ -73,12 +73,16 @@ class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun
 // AutoStart.kt: when an automatic recording begins; same clock as Recorder
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
 enum class SearchEnd { NO_RECEPTION, NOT_FAR }
-class AutoStart {
+class AutoStart(accuracy: () -> Accuracy = DEFAULT, searched: (millis: Long) -> Unit = {}) {   // accuracy: asked every time; searched: how long the receiver ran, once per search
     val phase: StandbyPhase; val lastMoved: Long?; val lastSearch: SearchEnd?
     fun ignoredUntil(now, charging = false): Long?   // rest after a search in vain (none on a charger), or the break after hold
+    fun doubtfulUntil(now, charging = false): Long?   // until then only a movement that goes on for Accuracy.lasting seconds begins a search
+    fun stop(now)   // the receiver goes off for another reason
     fun moved(now, charging = false);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
     fun check(now);  fun nextCheck(): Long;  fun hold(now)   // hold: after stopping or discarding by hand
 }
+data class SearchUse(days) { fun on(epochDay): Day;  fun plus(epochDay, millis): SearchUse;  fun text(): String;  companion { fun of(text): SearchUse? }
+    data class Day(epochDay, searches, millis) { val minutes: Int } }   // sums of the last day with a search and the one before
 
 // MovementGuess.kt
 class Leg(val movement: Movement, val known: Boolean, val points: List<TrackPoint>) { val segments: List<Segment> }   // cleaned; not known: road data has to tell
@@ -86,7 +90,7 @@ class Fit(val meters: Double, val points: Int, val of: Int);  fun interface Road
 class MovementGuess(roads: RoadFit) { fun legs(points, before: Leg?): List<Leg>;  fun rough(points, before): List<Leg>;  fun late(points, before): List<Leg> }
 
 // Accuracy.kt
-enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
+enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; val lasting: Int?; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }   // lasting: seconds a movement goes on until AutoStart searches again after a search in vain; null: any does
 
 // Pace.kt: seconds between two positions; by car and train the faster the shorter, and shorter on a charger
 class Pace(accuracy) { fun heard(speed: Double?, now);  fun seconds(movement, charging): Int }
@@ -316,7 +320,7 @@ StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck (on once updateOffered; updateProposal is what the introduction shows), zoomButtons, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
+    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion, searchUse; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
 enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS, SEARCH }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks

@@ -306,7 +306,7 @@
 
     <string name="auto_record">Automatisch aufnehmen</string>
     <string name="auto_record_short">Startet, wenn du losfährst oder losgehst, auch bei geschlossener App</string>
-    <string name="auto_record_hint">Der Bewegungssensor merkt, wenn du aufbrichst. Erst dann sucht die App deinen Standort, und wenn du wirklich unterwegs bist, startet eine Aufnahme und eine Benachrichtigung sagt es dir. Sie endet nach 20 Minuten ohne Bewegung. Die ersten paar Hundert Meter können fehlen. Solange die App wartet, zeigt Android eine leise Benachrichtigung. Nichts verlässt dein Gerät.</string>
+    <string name="auto_record_hint">Der Bewegungssensor merkt, wenn du aufbrichst. Erst dann sucht die App deinen Standort, und wenn du wirklich unterwegs bist, startet eine Aufnahme und eine Benachrichtigung sagt es dir. Sie endet nach 20 Minuten ohne Bewegung. Die ersten Minuten können fehlen. Solange die App wartet, zeigt Android eine leise Benachrichtigung. Nichts verlässt dein Gerät.</string>
     <string name="auto_needs_location">Um von selbst zu starten, braucht die App deinen genauen Standort.</string>
     <string name="auto_needs_notifications">Nichts beginnt unbemerkt: Jedes Mal sagt es dir eine Benachrichtigung, deshalb muss die App Benachrichtigungen senden dürfen.</string>
     <string name="auto_always_title">Standort immer zulassen?</string>
@@ -326,6 +326,7 @@
     <string name="standby_no_sensor">Der Bewegungssensor lässt sich nicht einschalten</string>
     <string name="standby_no_sensor_text">Bis er wieder geht, startet nichts von selbst. Ein Neustart des Geräts kann helfen.</string>
     <string name="standby_waiting">Wartet auf Bewegung</string>
+    <string name="standby_doubts">Du warst nicht unterwegs. Die App sucht wieder, wenn du länger in Bewegung bist.</string>
     <string name="standby_probing">Bewegung bemerkt. Die App prüft, ob du unterwegs bist.</string>
     <string name="standby_held_until">Nach „Stopp“ startet vor %1$s nichts von selbst.</string>
     <string name="standby_resting_until">Du warst nicht unterwegs. Die App sucht frühestens um %1$s wieder.</string>
@@ -333,6 +334,17 @@
     <string name="standby_never_moved">Der Bewegungssensor hat noch nichts bemerkt</string>
     <string name="standby_no_reception">Die letzte Suche fand keinen Standort</string>
     <string name="standby_not_far">Bei der letzten Suche warst du nicht weit genug unterwegs</string>
+    <string name="background_title">Akku im Hintergrund</string>
+    <plurals name="background_today">
+        <item quantity="one">Heute im Hintergrund: %1$d Suche nach deinem Standort, %2$d\u00A0min</item>
+        <item quantity="other">Heute im Hintergrund: %1$d Suchen nach deinem Standort, zusammen %2$d\u00A0min</item>
+    </plurals>
+    <plurals name="background_yesterday">
+        <item quantity="one">Gestern: %1$d Suche, %2$d\u00A0min</item>
+        <item quantity="other">Gestern: %1$d Suchen, zusammen %2$d\u00A0min</item>
+    </plurals>
+    <string name="background_text">Außer bei diesen Suchen und bei Aufnahmen ist der Standort im Hintergrund aus und nur der Bewegungssensor an. Den Verbrauch in Prozent zeigt Android in seinen Einstellungen zu dieser App.</string>
+    <string name="background_open">App-Einstellungen von Android</string>
     <string name="standby_off">Ausschalten</string>
 
     <string name="progress_collected">Wege gesammelt</string>
@@ -445,6 +457,9 @@
     <string name="accuracy_saving_text">Alle 5 bis 10 Sekunden eine Position, in schnellen Autos und Bahnen und am Ladegerät öfter. Findet fast genauso viel und schont den Akku am meisten.</string>
     <string name="accuracy_balanced_text">Alle 3 bis 5 Sekunden eine Position, in schnellen Autos und Bahnen und am Ladegerät öfter. Braucht mehr Akku.</string>
     <string name="accuracy_precise_text">Alle 1 bis 2 Sekunden eine Position. Gespeicherte Strecken sehen glatter aus, der Akku leert sich am schnellsten.</string>
+    <string name="accuracy_saving_auto">Automatische Aufnahmen beginnen oft etwa eine Minute später. Dafür sucht die App zu Hause am seltensten nach deinem Standort.</string>
+    <string name="accuracy_balanced_auto">Automatische Aufnahmen beginnen oft etwa eine halbe Minute später. Dafür sucht die App zu Hause seltener nach deinem Standort.</string>
+    <string name="accuracy_precise_auto">Automatische Aufnahmen beginnen so früh wie möglich. Dafür sucht die App zu Hause am häufigsten nach deinem Standort.</string>
     <string name="save_tracks">Strecken speichern</string>
     <string name="save_tracks_short">Mit Uhrzeiten, für Liste und GPX-Export</string>
     <string name="save_tracks_hint">Bewahrt den Verlauf jeder Aufnahme mit Uhrzeiten auf, nur auf diesem Gerät. Ausgeschaltet werden nur die gesammelten Wege gespeichert, ohne Zeit und Reihenfolge.</string>

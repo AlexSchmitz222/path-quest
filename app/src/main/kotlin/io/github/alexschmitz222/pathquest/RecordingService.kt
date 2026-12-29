@@ -115,7 +115,7 @@ class RecordingService : Service() {
 
     /** The seconds between two positions the receiver was last asked for; null while it is off. */
     private var asked: Int? = null
-    private var auto = AutoStart()
+    private var auto = newAutoStart()
 
     /** One clock that never jumps: [startMillis] plus the time since [startElapsed]. */
     private var startMillis = 0L
@@ -242,6 +242,7 @@ class RecordingService : Service() {
         onWorker {
             val open = session
             release()
+            auto.stop(now())
             if (open != null) guarded { open.save(now()) }
         }
         worker.shutdown()
@@ -306,8 +307,20 @@ class RecordingService : Service() {
 
     /** Tells the page what standby does. On [worker], after everything that can change it. */
     private fun tellStandby() {
-        val state = StandbyState(auto.phase, sensorWorks, auto.ignoredUntil(now(), charging), auto.lastMoved, auto.lastSearch)
+        val now = now()
+        val state = StandbyState(
+            auto.phase, sensorWorks, auto.ignoredUntil(now, charging), auto.doubtfulUntil(now, charging),
+            auto.lastMoved, auto.lastSearch,
+        )
         main.post { app.recording.standby = state.takeIf { standing } }
+    }
+
+    private fun newAutoStart() = AutoStart({ app.settings.accuracy }, ::searched)
+
+    /** The receiver ran that long for a search. */
+    private fun searched(millis: Long) {
+        val today = LocalDate.now().toEpochDay()
+        main.post { app.settings.searchUse = app.settings.searchUse.plus(today, millis) }
     }
 
     /** An automatic recording that was interrupted ends without a question. */
@@ -410,7 +423,8 @@ class RecordingService : Service() {
             val nowMillis = System.currentTimeMillis()
             val today = LocalDate.now(zone).toEpochDay()
             if (found == null) {
-                auto = AutoStart()
+                auto.stop(now())
+                auto = newAutoStart()
                 anchor()
                 beganElapsed = startElapsed
             }
@@ -517,7 +531,7 @@ class RecordingService : Service() {
         if (auto.phase == StandbyPhase.WAITING && abs(System.currentTimeMillis() - now()) > CLOCK_DRIFT_MILLIS) {
             // Standby may run for days, and the clock of the system may have been wrong when it began.
             anchor()
-            auto = AutoStart()
+            auto = newAutoStart()
         }
         val standby = standbyNow()
         // While an interrupted recording waits, nothing begins, so looking would only cost battery.

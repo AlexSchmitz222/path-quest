@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Privacy policy of Path Quest
 
-As of 29 December 2026, for version 0.1.2. [Deutsche Fassung](PRIVACY.de.md)
+As of 29 December 2026, for version 0.1.3. [Deutsche Fassung](PRIVACY.de.md)
 
 **In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
 to its developer. It goes online for three things only: road data and the online map, if you want them, and the check for updates, unless
@@ -21,6 +21,7 @@ Issues are public, so leave out anything personal.
 | Points waiting for road data | Positions with the day and the seconds since the start, but no time of day | Until the road data is there, at most 30 days |
 | Saved tracks | Positions with their times, means of travel, a name if there is one | Only if you turn on "Save tracks" or say yes in an import; until you delete them |
 | Road data | The files of the districts that were loaded | Until you delete them; the app clears away some that it loaded by itself |
+| Searches of automatic recording | How many there were and how long they took in all, for the last day with one and the day before. No time of day, no place | Until later days replace them or you reset the app |
 | Settings | Your choices, and what the app has to remember, such as districts whose road data you deleted | Until you reset the app |
 | Crash reports | See [below](#crash-reports) | The last five |
 

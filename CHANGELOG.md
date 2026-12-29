@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The page "Record" says how often automatic recording looked for your position today and for how long; the settings under "Recording" also
+  tell about yesterday and open Android's own settings of the app, which show the use of the battery in percent.
+
+### Changed
+
+- Automatic recording needs less battery at home: after a search in vain, a short movement such as the way to the kitchen starts no new
+  one, only a movement that goes on. How long is part of the setting "Accuracy": "Saving", the default, waits for a minute, "Balanced" for
+  half a minute, "Precise" not at all, as before. In simulated days indoors the receiver ran for 33, 47 and 88 minutes in 8 hours; the
+  recording begins later by the time waited. If the motion sensor of a device does not report repeatedly while you move, nothing changes.
+
 ## [0.1.2] - 2026-12-29
 
 ### Changed
