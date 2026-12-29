@@ -54,11 +54,13 @@ private class Lines(
  */
 class RankWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        if (!context.appRuns) return
         ids.forEach { manager.updateAppWidget(it, views(context, manager.getAppWidgetOptions(it))) }
     }
 
     /** Another size may have room for more or less. */
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (!context.appRuns) return
         manager.updateAppWidget(id, views(context, options))
     }
 

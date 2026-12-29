@@ -17,12 +17,12 @@ eigenen Kontroll-Sitzung, die mit eigenen Werkzeugen nachmisst.
 
 | Teil | Inhalt | Modell, Effort | Wartet auf | Wann | Stand |
 |---|---|---|---|---|---|
-| 15g | Umzug auf ein neues Gerät (als Erstes) | Opus, high | – (E3 entschieden) | vor 0.1.0 | bereit |
-| 15a | Bedienung angleichen, Release-Skript | Sonnet, medium | – | vor 0.1.0 | bereit |
-| 15b | Karte: Ortssuche, Zoomknöpfe, Erklärung | Opus, high | – (E1 entschieden) | vor 0.1.0 | bereit |
-| 15c | GPX aus anderen Apps öffnen | Sonnet, high | – | vor 0.1.0 | bereit |
-| 15d | Zu Fuß bei schlechtem Empfang | Opus, xhigh | – | vor 0.1.0 | bereit |
-| 15e | Wegedaten aktuell halten | Sonnet, medium | Repo mit den Wegedaten | vor 0.1.0 | bereit |
+| 15g | Umzug auf ein neues Gerät (als Erstes) | Opus, high | – (E3 entschieden) | vor 0.1.0 | abgenommen |
+| 15a | Bedienung angleichen, Release-Skript | Sonnet, medium | – | vor 0.1.0 | abgenommen |
+| 15b | Karte: Ortssuche, Zoomknöpfe, Erklärung | Opus, high | – (E1 entschieden) | vor 0.1.0 | abgenommen |
+| 15c | GPX aus anderen Apps öffnen | Sonnet, high | – | vor 0.1.0 | abgenommen |
+| 15d | Zu Fuß bei schlechtem Empfang | Opus, xhigh | – | vor 0.1.0 | abgenommen |
+| 15e | Wegedaten aktuell halten | Sonnet, medium | Repo mit den Wegedaten | vor 0.1.0 | abgenommen |
 | 15f | Verbreitung | Opus, xhigh | – (E2 entschieden: nur Teil 1) | vor 0.1.0 | bereit |
 
 Stand: `offen`, `in Arbeit`, `bereit`, `abgenommen`, `zurück` (Grund unter „Bericht“). **Inhaber, 29.12.2026:** Das ganze Paket 15 wird vor 0.1.0
@@ -181,6 +181,48 @@ Stand der Regeln vom 29.12.2026; vor Beginn neu nachlesen.
 ## Bericht
 
 Neuestes oben: Teil, Datum, was gelaufen ist mit Zahlen, was nicht geprüft wurde, offene Fragen.
+
+### Abnahme, 29.12.2026
+
+Geprüft: Commit `493a14f` und die zwei Korrekturen unten, auf Android 10, 14 und 17. **Abgenommen: 15a bis 15e und 15g.** 15f hat dieselbe Sitzung gemacht, das nimmt eine
+andere ab. Die Korrekturen hat ebenfalls diese Sitzung gemacht und geprüft. Danach `test` (509 und 52, 0 Fehler) und `lint` grün. Werkzeuge und Rohdaten: `~/.cache/path-quest/acceptance-15/`.
+
+**Gefunden und behoben:**
+1. **15g: Umzug scheiterte auf Android 17, wenn das Widget auf dem Startbildschirm lag.** Android startet die App zum Wiederherstellen ohne `PathQuestApp`. Kam dabei eine Nachricht für
+   das Widget, endete die App in `context.app` mit einer `ClassCastException`, und die Sammlung war leer, ohne Meldung. Jetzt fragen `RankWidget`, `StandbyReceiver` und
+   `RecordingTile` zuerst `appRuns`. Gleiches Widget, gleiche Sicherung: vorher 0 von 3, nachher 5 von 5. Android 14 war nicht betroffen (alte Fassung 2 von 2). Plate Quest
+   greift im Widget nicht auf seine App-Klasse zu (nur im Code gelesen).
+2. **15a/15b: „Was die Karte zeigt“ ging beim Drehen ins Querformat zu.** Die Knöpfe der Karte stehen dort in einem anderen Zweig und verloren ihren Zustand. Jetzt hält ihn
+   `MapPage`; `InfoTool` bekommt ihn übergeben. 3 von 3 Mal bleibt das Blatt offen. Eine zweite Stelle dieser Art gibt es nicht.
+
+**Nachgemessen:**
+
+| Teil | Ergebnis |
+|---|---|
+| 15a | Einstellungen auf allen Reitern, bei „Aufnehmen“ und „Fortschritt“ an derselben Stelle, Teilen zuletzt. Leiste ab 600 dp (411, 600, 700 dp, bei 411 und 600 auch 200 % Schrift). Zurück-Geste abgebrochen und losgelassen. `build.sh release` in einer Kopie mit Wegwerf-Schlüssel: APK und `mapping.prt`, alle vier Abbrüche richtig |
+| 15b | Suche mit und ohne Index, auch „Bad Toelz“, „muenchen“, „St. Wendel“; Suchwörter weder im Protokoll noch gespeichert. Zoomknöpfe, am Ende gesperrt. Englisch bei 200 % |
+| 15c | Elf Dateien aus der Dateien-App geteilt: neun importiert, zwei Meldungen. Datei während Aufnahme und Einführung wartet. Acht kaputte oder gesperrte Fälle ohne Absturz. Angebot wie im Bericht. Dass `octet-stream` beim Teilen angenommen wird, ist nötig und in Ordnung |
+| 15d | Ziel erreicht, siehe unten |
+| 15e | Guter Stand geht durch, sechs eigene kaputte abgelehnt, mit Kreis und Grund. Befehle und Adressen der Anleitung stimmen. Datum auf „Regionen“, auch Englisch. Der Release-Bau lädt einen Kreis vom echten Server |
+| 15g | Cloud: nichts (Android 10, 14, 17). Umzug bytegleich, ohne neue Einführung (14, 17). „Alle laden“ mit einem Tipp (10, 14). Update über eine ältere Installation mit Daten bytegleich (14) |
+
+**15d: Abgleich zu Fuß, schlecht, alle 3 s**, Startwerte 7, 2026 und 90417, je 110 Versuche (gefunden / falsch):
+
+| | vorher | jetzt |
+|---|---|---|
+| München | 95,5 bis 96,0 / 8,2 bis 8,7 | 95,8 bis 96,2 / 3,9 bis 4,2 |
+| Ingolstadt | 95,8 bis 96,6 / 6,6 bis 7,3 | 96,3 bis 97,1 / 2,9 bis 4,0 |
+| Stuttgart, Berlin (bisher nie gemessen) | 96,6 bis 97,6 / 6,6 bis 7,3 | 97,0 bis 97,4 / 2,8 bis 3,4 |
+
+- Auto, Rad und Bahn sind gleich. Mehr als 0,3 Punkte schlechter sind nur zwei Zeilen in Berlin (0,5 und 0,4 weniger gefunden bei halb so viel Falschem). Zeit je Punkt nicht höher.
+- **Der Preis, mit eigener Simulation** (Zufallswege, die in Sackgassen umkehren; mehr Sackgassen als im Alltag): bei schlechtem Empfang 92,2 statt 95,8 % gefunden, falsch 2,4 statt
+  3,0 % (München). Meldet ein Handy 12 m, obwohl der Empfang gut ist, sinkt es von 96,9 auf 90,3 %. Kein Verstoß gegen das Ziel, aber der Inhaber sollte es wissen.
+
+**Nicht geprüft:** TalkBack mit Ton (nur Namen und Reihenfolge im Baum), Android 11 bis 13, 15 und 16, zwei echte Geräte, das Aussehen des Widgets nach einem Umzug auf ein anderes Gerät,
+Veröffentlichen und Zurücknehmen der Wegedaten. Ob jemand ohne Vorwissen mit der Anleitung zurechtkommt.
+
+**Für den Emulator:** Auf Android 17 erreicht der Debug-Bau `tools/emu.sh roads` nicht: Mit `targetSdk` 37 sperrt Android das lokale Netz, GitHub ist erreichbar. Wegedaten dort von Hand
+nach `files/roads` legen oder Android 10 bzw. 14 nehmen.
 
 ### 15f, 29.12.2026
 

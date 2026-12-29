@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 15 (`docs/steps/15-quality.md`), ganz und vor dem Release (Inhaber, 29.12.2026); alle Teile sind bereit. Es fehlt die Abnahme in der eigenen
-Kontroll-Sitzung. Erst danach „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0). Dafür braucht es den
-Release-Schlüssel, den es noch nicht gibt (`docs/steps/15f-developer-console.md`, „Vorher“).
+**Als Nächstes:** Paket 15 (`docs/steps/15-quality.md`), ganz und vor dem Release (Inhaber, 29.12.2026); 15a bis 15e und 15g sind
+abgenommen (dort „Abnahme“). Es fehlt 15f, das eine andere Sitzung abnimmt als die, die es gemacht hat.
+Erst danach „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0). Dafür braucht es den Release-Schlüssel, den es noch nicht gibt (`docs/steps/15f-developer-console.md`, „Vorher“).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -40,7 +40,7 @@ Release-Schlüssel, den es noch nicht gibt (`docs/steps/15f-developer-console.md
 | – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), im Repo `path-quest-roads` veröffentlicht (Release `DE-2026-12-27`) | fertig |
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
-| 15 | Qualität nach dem Vergleich mit Plate Quest: 15a bis 15g bereit, Abnahme offen | in Arbeit |
+| 15 | Qualität nach dem Vergleich mit Plate Quest: abgenommen bis auf 15f | in Arbeit |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -211,10 +211,13 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Fehlende Wegedaten:** `needed()` = es wartet etwas darauf; `unloaded()` = dort ist gesammelt, die Daten fehlen. Die Karte weist einmal hin
   (`roadsHinted`) und lädt beides; „Regionen“ zeigt zwei Gruppen. Selbst gelöschte Kreise (`deletedRoads`) werden nicht wieder angeboten.
 - **Von selbst laden** nimmt aus `unloaded()` nur, was in die 50 MB passt (`RoadLibrary.fitting`), sonst würde immer wieder geladen und gelöscht.
+- **Beim Wiederherstellen läuft die App ohne `PathQuestApp`.** Was das System jederzeit aufrufen kann (Widget, Empfänger, Kachel), fragt zuerst `appRuns`.
+  Ein Absturz dort bricht den Umzug ab, und die Sammlung ist leer.
 - Zum Prüfen darf die App nicht mit `force-stop` beendet sein: Android sichert gestoppte Apps nie, das sähe wie „nichts geht hinaus“ aus.
 
 ## Bedienung: was gilt (15a)
-- **Dialoge und Blätter** halten ihren Zustand in `rememberSaveable`, sonst sind sie nach dem Drehen weg.
+- **Dialoge und Blätter** halten ihren Zustand in `rememberSaveable`, sonst sind sie nach dem Drehen weg. Steht
+  der Auslöser quer an anderer Stelle im Aufbau (Knöpfe der Karte), hält die Seite den Zustand, nicht der Knopf.
 - **Zurück auf Unterseiten** immer über `rememberBackSwipe`, das Ergebnis geht an den Behälter der Seiten. `BackHandler` nur, wo keine Seite wechselt
   (Karte unten auf der Karte, Einführung, Leuchten).
 - **Einstellungen** sind in den Kopfzeilen der Reiter der zweite Knopf von rechts; Teilen bleibt der letzte.
@@ -317,7 +320,7 @@ den Grenzen:
   nur mit vorgetäuschtem Bewegungssensor.
 
 **Aus Teil 7 und 8 offen:**
-- Release-Bau für arm64, mit dem echten Schlüssel und vom echten Server; und noch einmal mit den drei zuletzt umgesetzten Entscheidungen.
+- Release-Bau für arm64 und mit dem echten Schlüssel. Mit Wegwerf-Schlüssel startet er auf Android 17 und lädt einen Kreis vom echten Server.
 - TalkBack: Der Dialog über neue Plaketten ist nicht gehört; er besteht aus denselben Teilen wie der gehörte Dialog „Verwerfen“.
 - TalkBack auf Deutsch: gehört ist es auf Englisch, die deutschen Texte sind nur angesehen.
 - Die Karte bleibt beim ersten Sprung nach dem Start 3 bis 4 s leer, ohne Hinweis (Android 10, Emulator, Debug-Bau).
@@ -327,11 +330,11 @@ den Grenzen:
 - Das README ist nicht auf GitHub angesehen, auch nicht der Wechsel der Bilder zwischen hell und dunkel.
 
 **Aus 15g offen:**
-- Die Übertragung zwischen zwei echten Geräten; geprüft ist sie mit dem Testdienst von Android 14. Android 10 kennt dort keine
+- Die Übertragung zwischen zwei echten Geräten; geprüft ist sie mit dem Testdienst von Android 14 und 17. Android 10 kennt dort keine
   Geräteübertragung: Belegt sind die Regeln selbst und dass nichts in die Cloud geht.
 
 **Aus 15f offen:**
-- Die Anfragen der Release-APK an die echten Server. Mitgeschnitten ist eine Testkopie des Debug-Baus mit eigenen Servern.
+- Ein Mitschnitt der Release-APK mit den echten Servern. Mitgeschnitten ist eine Testkopie des Debug-Baus mit eigenen Servern.
 - Die Erklärung nennt keine private Adresse für Fragen, nur die Issues: Die anonyme Adresse von GitHub kann keine Post empfangen (Bericht 15f).
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**

@@ -144,12 +144,14 @@ fun InfoButton(title: String, text: String, modifier: Modifier = Modifier) {
     if (open) InfoSheet(title, text) { open = false }
 }
 
-/** [InfoButton] with the look of a [ToolButton], among others of its kind. */
+/**
+ * [InfoButton] with the look of a [ToolButton], among others of its kind. The page keeps [open]: tools that stand elsewhere after
+ * the device was turned would forget it, and the sheet would close.
+ */
 @Composable
-fun InfoTool(title: String, text: String) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    ToolButton(R.drawable.ic_information_outline, stringResource(R.string.more_about, title), { open = true })
-    if (open) InfoSheet(title, text) { open = false }
+fun InfoTool(title: String, text: String, open: Boolean, setOpen: (Boolean) -> Unit) {
+    ToolButton(R.drawable.ic_information_outline, stringResource(R.string.more_about, title), { setOpen(true) })
+    if (open) InfoSheet(title, text) { setOpen(false) }
 }
 
 /** The same sheet behind a "More" chip where there is no room for a button, e.g. in the introduction. */

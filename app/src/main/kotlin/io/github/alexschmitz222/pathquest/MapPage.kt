@@ -96,6 +96,7 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     var position by remember { mutableStateOf<Location?>(null) }
     // Null: no dialog; else whether it is about the receiver being off.
     var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var legend by rememberSaveable { mutableStateOf(false) }
 
     val online = app.settings.onlineMap
     val content = roads.content.copy(
@@ -282,7 +283,7 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
                     ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
                     ToolButton(R.drawable.ic_magnify, stringResource(R.string.page_search), { open(Page.SEARCH) })
                     ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
-                    InfoTool(stringResource(R.string.map_legend), stringResource(R.string.map_legend_text))
+                    InfoTool(stringResource(R.string.map_legend), stringResource(R.string.map_legend_text), legend) { legend = it }
                 }
             },
             notes = {

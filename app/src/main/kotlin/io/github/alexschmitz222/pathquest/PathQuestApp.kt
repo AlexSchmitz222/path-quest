@@ -399,3 +399,9 @@ class PathQuestApp : Application() {
 }
 
 val Context.app: PathQuestApp get() = applicationContext as PathQuestApp
+
+/**
+ * False while Android restores the app's data, as on a new device: the process then runs without [PathQuestApp]. What the system
+ * can call at any time asks this first, because a crash would end the restoring and leave the collection empty.
+ */
+val Context.appRuns: Boolean get() = applicationContext is PathQuestApp

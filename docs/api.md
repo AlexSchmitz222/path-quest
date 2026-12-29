@@ -278,7 +278,7 @@ by hand (see `core/build.gradle.kts`).
 ## app
 
 ```kotlin
-class PathQuestApp : Application {   // context.app
+class PathQuestApp : Application {   // context.app; context.appRuns: false while Android restores the data
     val settings: AppSettings; val districts: Districts; val celebrations: Celebrations; fun showRankIcon()   // only when the user has left the app, AppActivity does it
     val scope: CoroutineScope; val store: DataStore; val library: RoadLibrary; val book: RoadBook   // the last three never on the main thread
     val recording: RecordingState; var visible: Boolean
@@ -319,7 +319,7 @@ SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String; 
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
-InfoButton(title, text);  InfoTool(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
+InfoButton(title, text);  InfoTool(title, text, open, setOpen);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
 ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order);  rememberBackSwipe(enabled, onBack): Modifier   // for the container of the pages, instead of a BackHandler; silent: the value stands beside the bar as text
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  WideWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 

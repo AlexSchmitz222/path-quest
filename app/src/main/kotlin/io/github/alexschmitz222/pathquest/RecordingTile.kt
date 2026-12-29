@@ -13,16 +13,20 @@ import android.service.quicksettings.TileService
  */
 class RecordingTile : TileService() {
     override fun onStartListening() {
+        if (!appRuns) return
         val tile = qsTile ?: return
         tile.state = if (app.recording.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = inAppLanguage().getString(R.string.tile_record)
         tile.updateTile()
     }
 
-    override fun onClick() = openApp(
-        if (app.recording.active) Intent(this, AppActivity::class.java).setAction(AppActivity.ACTION_SHOW_RECORDING)
-        else Intent().setClassName(this, AppActivity.RECORD_ENTRY),
-    )
+    override fun onClick() {
+        if (!appRuns) return
+        openApp(
+            if (app.recording.active) Intent(this, AppActivity::class.java).setAction(AppActivity.ACTION_SHOW_RECORDING)
+            else Intent().setClassName(this, AppActivity.RECORD_ENTRY),
+        )
+    }
 
     private fun openApp(intent: Intent) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
