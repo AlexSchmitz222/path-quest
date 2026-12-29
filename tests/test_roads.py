@@ -1,10 +1,19 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Tests of tools/roads. Run: python -m unittest discover tests (needs numpy, shapely and osmium)."""
 
+import contextlib
+import hashlib
+import io
+import json
 import math
+import subprocess
 import sys
+import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
+
+import osmium
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "tools" / "roads"))
 
@@ -12,6 +21,7 @@ import build as builder  # noqa: E402
 import classify  # noqa: E402
 import network  # noqa: E402
 import packformat  # noqa: E402
+import release  # noqa: E402
 
 LON = network.METERS_PER_E5 * math.cos(math.radians(48))
 
@@ -300,6 +310,178 @@ class Format(unittest.TestCase):
     def test_same_input_gives_the_same_file(self):
         ways = [way({"highway": "residential", "name": "A"}, (0, 0), (120, 0)), way({"highway": "track"}, (120, 0), (120, 90))]
         self.assertEqual(packformat.write("09182", build(*ways)), packformat.write("09182", build(*ways)))
+
+
+class Extract(unittest.TestCase):
+    """From an extract to files: two square districts side by side with one municipality each, and a road through both."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def extract(self, districts=("09001", "09002"), date="2026-12-28T20:21:22Z") -> str:
+        header = osmium.io.Header()
+        if date:
+            header.set("osmosis_replication_timestamp", date)
+        path = str(self.folder / "extract.osm.pbf")
+        nodes, ways, relations = [], [], []
+
+        def way(points, **tags):
+            for lon, lat in points:
+                nodes.append(osmium.osm.mutable.Node(id=len(nodes) + 1, location=(lon, lat), version=1))
+            refs = range(len(nodes) - len(points) + 1, len(nodes) + 1)
+            ways.append(osmium.osm.mutable.Way(id=len(ways) + 1, nodes=list(refs), tags=tags, version=1))
+            return ways[-1].id
+
+        for i, key in enumerate(districts):
+            west, east = 11 + i / 10, 11.1 + i / 10
+            for area, level in ((key, "6"), (key + "001", "8")):
+                corners = [(west, 48), (east, 48), (east, 48.1), (west, 48.1)]
+                sides = [("w", way([a, b]), "outer") for a, b in zip(corners, corners[1:] + corners[:1])]
+                tags = {"type": "boundary", "boundary": "administrative", "admin_level": level, "name": f"Area {area}",
+                        "de:amtlicher_gemeindeschluessel": area}
+                relations.append(osmium.osm.mutable.Relation(id=len(relations) + 1, members=sides, tags=tags, version=1))
+        way([(11.01, 48.05), (11.19, 48.05)], highway="residential", name="Long Road")
+        way([(11.02, 48.06), (11.03, 48.06)], railway="rail", usage="main")
+        way([(11.04, 48.07), (11.05, 48.07)], building="yes")
+        with osmium.SimpleWriter(path, header=header, overwrite=True) as writer:
+            for thing in (*nodes, *ways, *relations):
+                writer.add(thing)
+        return path
+
+    def build(self, name: str, only=None) -> dict[str, bytes]:
+        with contextlib.redirect_stdout(io.StringIO()):
+            builder.build(str(self.folder / "extract.osm.pbf"), self.folder / name, only, jobs=1)
+        return {f.name: f.read_bytes() for f in (self.folder / name).iterdir()}
+
+    def test_index_and_files(self):
+        self.extract()
+        files = self.build("all")
+        self.assertEqual({"09001.roads.gz", "09002.roads.gz", "index-DE-1.json"}, set(files))
+        index = json.loads(files["index-DE-1.json"])
+        self.assertEqual((1, "2026-12-28", ["09001", "09002"]), (index["version"], index["date"], [d["id"] for d in index["districts"]]))
+        for district in index["districts"]:
+            data = files[district["id"] + ".roads.gz"]
+            self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (district["bytes"], district["sha256"]))
+        name, streets, tracks, paths, rails, names = index["districts"][0]["municipalities"]["09001001"]
+        self.assertEqual(("Area 09001001", 0, 0, 1), (name, tracks, paths, names))
+        self.assertAlmostEqual(6700, streets, delta=100)
+        self.assertAlmostEqual(740, rails, delta=20)
+
+    def test_groups_do_not_change_the_files(self):
+        self.extract()
+        together = self.build("together")
+        with unittest.mock.patch.object(builder, "GROUP", 1), unittest.mock.patch.object(builder, "BATCH", 1):
+            self.assertEqual(together, self.build("apart"))
+
+    def test_only_some(self):
+        self.extract()
+        self.assertEqual({"09002.roads.gz", "index-DE-1.json"}, set(self.build("some", {"09002"})))
+
+    def test_nothing_is_written_without_districts_or_date(self):
+        for extract, only in ((dict(districts=()), None), ({}, {"09003"}), (dict(date=""), None)):
+            self.extract(**extract)
+            with self.assertRaises(SystemExit):
+                self.build("none", only)
+            self.assertEqual([], [f for f in self.folder.glob("none/*")])
+
+
+    def test_check_before_a_release(self):
+        self.extract()
+        self.build("all")
+        folder = self.folder / "all"
+        country, path = release.find_index(folder)
+        index = json.loads(path.read_text())
+        both = {"09001", "09002"}
+        self.assertEqual(("DE", []), (country, release.problems(folder, index, both)))
+        self.assertEqual(["missing: 09003"], release.problems(folder, index, both | {"09003"}))
+        self.assertEqual(["unknown to the app: 09002"], release.problems(folder, index, {"09001"}))
+        (folder / "09001.roads.gz").write_bytes(b"other")
+        (folder / "09002.roads.gz").rename(folder / "09009.roads.gz")
+        self.assertEqual(["not in the index: 09009.roads.gz", "not the file of the index: 09001.roads.gz", "no file: 09002.roads.gz"],
+                         release.problems(folder, index, both))
+
+
+class FakeGitHub:
+    """What release.py uses of `gh`. `failing`: so many uploads break off after their first file."""
+
+    def __init__(self, failing=0):
+        self.releases, self.failing = {}, failing
+
+    def __call__(self, *arguments):
+        command, options = arguments[1], list(arguments[2:])
+        if command == "list":
+            return json.dumps([{"tagName": t, "isDraft": r["draft"], "isLatest": r["latest"]} for t, r in self.releases.items()])
+        tag = options.pop(0)
+        if command == "create":
+            self.releases[tag] = {"draft": "--draft" in options, "latest": False, "files": {}}
+        files = self.releases[tag]["files"]
+        if command == "view":
+            return json.dumps({"assets": [{"name": n, "size": len(d)} for n, d in files.items()]})
+        if command == "upload":
+            paths = options[options.index("--clobber") + 1:]
+            self.failing -= 1
+            for path in map(Path, paths[:1] if self.failing >= 0 else paths):
+                files[path.name] = path.read_bytes()
+            if self.failing >= 0:
+                raise subprocess.CalledProcessError(1, "gh", stderr="slow down")
+        if command == "download":
+            for name, data in files.items():
+                if name.startswith("index-"):
+                    (Path(options[options.index("--dir") + 1]) / name).write_bytes(data)
+        if command == "edit":
+            for other in self.releases.values():
+                other["latest"] = False
+            self.releases[tag].update(draft=False, latest=True)
+        return ""
+
+
+class Release(unittest.TestCase):
+    def publish(self, github, country, date, districts):
+        index = {"version": 1, "date": date, "districts": [{"id": d} for d in districts]}
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            for district in districts:
+                (folder / f"{district}.roads.gz").write_bytes(date.encode())
+            (folder / f"index-{country}-1.json").write_text(json.dumps(index))
+            with (unittest.mock.patch.object(release, "gh", github), unittest.mock.patch.object(release.time, "sleep"),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                release.publish(folder, country, index, f"{country}-{date}")
+
+    def test_the_latest_release_leads_to_every_country(self):
+        github = FakeGitHub()
+        for country, date, districts in (("DE", "2026-12-28", ["09001"]), ("AT", "2027-01-05", ["AT-704"]), ("DE", "2027-03-28", ["09001"])):
+            self.publish(github, country, date, districts)
+        latest = [t for t, r in github.releases.items() if r["latest"]]
+        self.assertEqual(["DE-2027-03-28"], latest)
+        files = github.releases[latest[0]]["files"]
+        self.assertEqual({"09001.roads.gz", "index-DE-1.json", "index-AT-1.json"}, set(files))
+        for country, tag in (("DE", "DE-2027-03-28"), ("AT", "AT-2027-01-05")):
+            index = json.loads(files[f"index-{country}-1.json"])
+            self.assertEqual(f"https://github.com/{release.REPOSITORY}/releases/download/{tag}/", index["files"])
+            self.assertTrue(all(d["id"] + ".roads.gz" in github.releases[tag]["files"] for d in index["districts"]))
+
+    def test_an_interrupted_upload_goes_on(self):
+        github = FakeGitHub(failing=2)
+        self.publish(github, "DE", "2026-12-28", ["09001", "09002", "09003"])
+        self.assertEqual(4, len(github.releases["DE-2026-12-28"]["files"]))
+        self.assertTrue(github.releases["DE-2026-12-28"]["latest"])
+
+    def test_an_incomplete_release_stays_a_draft(self):
+        github = FakeGitHub()
+        self.publish(github, "DE", "2026-12-28", ["09001"])
+        github.failing = 100
+        with self.assertRaises(SystemExit):
+            self.publish(github, "DE", "2027-03-28", [f"09{i:03}" for i in range(20)])
+        self.assertTrue(github.releases["DE-2027-03-28"]["draft"])
+        self.assertTrue(github.releases["DE-2026-12-28"]["latest"])
+
+    def test_a_published_release_is_never_changed(self):
+        github = FakeGitHub()
+        self.publish(github, "DE", "2026-12-28", ["09001"])
+        with self.assertRaises(SystemExit):
+            self.publish(github, "DE", "2026-12-28", ["09001"])
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ Markenregister ist freiwillig (Anleitung in `docs/plan.md`, Abschnitt 11).
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | 14 | Abschlussprüfung | fertig |
 | – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
+| – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), Repo `path-quest-roads` lokal vorbereitet; noch nicht veröffentlicht | fertig |
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
@@ -170,12 +171,22 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Angesehen auf Android 17 und 10:** Einführung mit allen Rechten, Aufnahme von Hand und automatisch im Hintergrund, Benachrichtigungen,
   Import und Export, GPX, Widget, Teilen (bis zur Auswahl der App), Absturzseite. Auf 10 auch das Laden der Wegedaten.
 
+## Wegedaten für ganz Deutschland: was gilt
+- **Stand 27.12.2026** in `~/.cache/path-quest/de/`: 401 Kreise, 10 933 Gemeinden, 317 MB. Alle Dateien mit `RoadFile` gelesen, die Längen
+  je Gemeinde stimmen mit dem Index überein. Im Emulator Potsdam, Berlin (5,6 MB) geladen und Miesbach aktualisiert, vom lokalen Server.
+- **Auszug:** `germany-latest.osm.pbf` vom Spiegel der GWDG (`ftp5.gwdg.de`, unter `pub/misc/openstreetmap/download.geofabrik.de`). Geofabrik
+  selbst erlaubt automatische Abrufe der Auszüge nicht (`robots.txt`).
+- **Veröffentlichen:** `tools/roads/release.py ~/.cache/path-quest/de` prüft, mit `--publish` lädt es hoch. Nur gegen ein nachgestelltes
+  GitHub getestet.
+- **Inseln fehlen in den Umrissen der App** (Hallig Hooge, Gröde, Mainau, Chiemsee): Ihre Wege sind in den Daten, liegen aber bis zu 3,5 km
+  außerhalb. Wer nur dort unterwegs ist, für den findet `Districts.near` den Kreis nicht. Offen.
+
 ## Abschlussprüfung: was gilt (14, Teil 9)
 - **Leuchten:** Es ist eine versteckte Überraschung (Inhaber, 28.12.2026): kein Bild davon, im README gar nicht, in den Changelogs nur als
   „versteckte Überraschung“.
 - **Bilder** in `docs/screenshots/`, dunkel in `dark/`; das README zeigt je nach Design des Lesers die passenden. Neu machen:
   `build/demo-backup-screenshots.json` importieren (nur simulierte Fahrten aus dem Simulator von `journeyGpx`, Rosenheim vollständig),
-  Wegedaten aus `~/.cache/path-quest/oby/` nach `files/roads/`, Demo-Modus (`com.android.systemui.demo`, 10:00 Uhr), danach ohne Metadaten
+  Wegedaten aus `~/.cache/path-quest/de/` nach `files/roads/`, Demo-Modus (`com.android.systemui.demo`, 10:00 Uhr), danach ohne Metadaten
   und mit 256 Farben speichern.
 - **Zahlen ab 1000** gliedert die Sprache: in Texten `%,d`, sonst `Measures.count`.
 - **Changelogs:** jeder Punkt beginnt mit dem, was man bekommt. Wie es dazu kam, steht nur in der Git-Geschichte.

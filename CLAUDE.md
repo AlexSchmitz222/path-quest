@@ -20,7 +20,7 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 - `tools/emu.sh` drives an emulator of its own, in a window the owner can watch (never hidden): `start`, `install`, `fresh`,
   `shot NAME`, `ui`, `tap TEXT`, `log`, `stop`. Prefer
   `ui` to `shot`, it costs less. Never stop or use other running emulators.
-- `tools/emu.sh roads` serves 23 districts of Upper Bavaria as road data to the debug app (09162 Munich, 09182 Miesbach).
+- `tools/emu.sh roads` serves the road data of Germany to the debug app (09162 Munich, 09182 Miesbach).
 
 ## Rules that are easy to break
 

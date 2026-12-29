@@ -17,8 +17,8 @@ Speicher, „Keine Reaktion“, Kachel, PIN und TalkBack sind schon ausprobiert.
   App beenden, Datei nach `/data/local/tmp` schieben, mit `run-as P` die alten Ordner löschen und auspacken.
 - **Zwei Emulatoren:** `pq_test` (Android 14, ohne TalkBack) und `pq_test37` (Android 17, mit TalkBack):
   `RQ_AVD=pq_test37 tools/emu.sh start`. Immer nur einer, beide auf demselben Port.
-- **Wegedaten in `pq_test37`:** Der Debug-Bau erreicht `tools/emu.sh roads` dort nicht (`ACCESS_LOCAL_NETWORK` fehlt). `index-1.json`,
-  `09162.roads.gz` und `09182.roads.gz` aus `~/.cache/path-quest/oby/` mit `run-as` nach `files/roads/` kopieren.
+- **Wegedaten in `pq_test37`:** Der Debug-Bau erreicht `tools/emu.sh roads` dort nicht (`ACCESS_LOCAL_NETWORK` fehlt). `index-DE-1.json`,
+  `09162.roads.gz` und `09182.roads.gz` aus `~/.cache/path-quest/de/` mit `run-as` nach `files/roads/` kopieren.
 - **Volles Ziel für den Export:** `adb shell sm set-virtual-disk true` gibt eine kleine Karte, die sich füllen lässt; danach `false`.
 - **TalkBack und `ui`:** `tools/emu.sh ui` schaltet TalkBack kurz ab; dabei `shot` nehmen. `input tap` geht an TalkBack vorbei.
 - **Dateiauswahl:** `tools/emu.sh ui` bricht dort oft ab; dann `shot` und Koordinaten.
@@ -200,6 +200,8 @@ Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
 2. Name „Path Quest“ gründlich prüfen (Plan, Abschnitt 11). **Erledigt am 29.12.2026:** Deutsch jetzt
    „Wegeatlas“, Englisch bleibt „Path Quest“. Ein Blick in die Markenregister ist freiwillig.
 3. Repo `path-quest-roads` mit Index und allen Kreisen veröffentlichen: ohne es lädt der Release-Bau keine Wegedaten.
+   **Vorbereitet am 29.12.2026:** Daten gebaut und geprüft, Repo liegt lokal in `../path-quest-roads`. Es fehlen: auf GitHub anlegen, pushen,
+   `tools/roads/release.py ~/.cache/path-quest/de --publish`.
 4. Repo `path-quest`, Version 0.1.0, Tag, Release.
 5. Was erst danach geht: Wegedaten vom echten Server samt Weiterleitung, Update-Suche beim Start und die Karte dazu, „Auf GitHub
    ansehen“, der Quellcode-Link, „Problem melden“ und ein Absturzbericht mit gefülltem Formular auf GitHub.

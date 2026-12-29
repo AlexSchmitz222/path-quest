@@ -19,8 +19,8 @@ class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) {
         LinkedHashMap<String, Municipality>().also { all -> regions.values.forEach { all.putAll(it.municipalities) } }
 
     companion object {
-        /** The number is the format version; `docs/data-format.md` describes it. */
-        const val NAME = "index-1.json"
+        /** Every country has an index; the number is the format version. `docs/data-format.md` describes it. */
+        const val NAME = "index-DE-1.json"
         private const val VERSION = 1.0
         private const val MAX_BYTES = 50_000_000.0
         private val HASH = Regex("[0-9a-f]{64}")

@@ -211,7 +211,7 @@ object Measures { fun length(meters: Double, locale): String; fun goal(kilometer
 // RoadIndex.kt, RoadLibrary.kt
 data class Municipality(val name: String, val total: AreaSum)
 data class RoadRegion(val id: String, val name: String, val bytes: Long, val sha256: String, val municipalities: Map<String, Municipality>)
-class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) { val municipalities; companion { const val NAME; fun parse(text) } }   // JsonException
+class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) { val municipalities; companion { const val NAME; fun parse(text) } }   // JsonException; one index per country, NAME is the German one
 fun interface RoadServer { fun open(url: String): InputStream }   // FileNotFoundException if missing, else IOException
 enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception;  class RoadHostException(val host: String) : Exception
 data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)

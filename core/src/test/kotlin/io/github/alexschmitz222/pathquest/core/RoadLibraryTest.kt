@@ -51,14 +51,14 @@ class RoadLibraryTest : StorageTest() {
         assertTrue(library.has("09182"))
         assertEquals(listOf(LoadedRoads("09182", bytes, kept = true)), library.loaded())
         assertEquals(0L, File(kept, "09182.roads.gz").lastModified())
-        assertEquals(listOf("09182.roads.gz", "index-1.json"), names(kept))
+        assertEquals(listOf("09182.roads.gz", "index-DE-1.json"), names(kept))
         assertEquals(true, library.current("09182"))
     }
 
     @Test fun `the stored index carries no date, also after loading it again`() {
         repeat(2) {
             library.loadIndex()
-            assertEquals(0L, File(kept, "index-1.json").lastModified())
+            assertEquals(0L, File(kept, "index-DE-1.json").lastModified())
         }
     }
 
@@ -117,7 +117,7 @@ class RoadLibraryTest : StorageTest() {
         server.content.remove(server.url("09182"))
         fails(RoadProblem.NO_DATA) { library.load("09182", keep = true) }
         fails(RoadProblem.NO_DATA) { library.load("09999", keep = true) }
-        assertEquals(listOf("index-1.json"), names(kept))
+        assertEquals(listOf("index-DE-1.json"), names(kept))
         assertFalse(library.has("09182"))
     }
 
@@ -148,7 +148,7 @@ class RoadLibraryTest : StorageTest() {
         server.broken += server.url("09182")
         fails(RoadProblem.OFFLINE) { library.load("09182", keep = true) }
         assertTrue(before.contentEquals(File(kept, "09182.roads.gz").readBytes()))
-        assertEquals(listOf("09182.roads.gz", "index-1.json"), names(kept))
+        assertEquals(listOf("09182.roads.gz", "index-DE-1.json"), names(kept))
     }
 
     @Test fun `progress can cancel`() {
@@ -159,7 +159,7 @@ class RoadLibraryTest : StorageTest() {
         val thrown = assertFails { library().load("09182", keep = true, progress = { throw cancel }) }
         assertSame(cancel, thrown)
         assertTrue(before.contentEquals(File(kept, "09182.roads.gz").readBytes()))
-        assertEquals(listOf("09182.roads.gz", "index-1.json"), names(kept))
+        assertEquals(listOf("09182.roads.gz", "index-DE-1.json"), names(kept))
     }
 
     @Test fun `if the replacing fails, the old file stays`() {
@@ -168,7 +168,7 @@ class RoadLibraryTest : StorageTest() {
         server.publish(roads(length = 200))
         assertFailsWith<IllegalStateException> { library.load("09182", keep = true, replace = { _, _ -> error("no") }) }
         assertSame(old, library.file("09182"))
-        assertEquals(listOf("09182.roads.gz", "index-1.json"), names(kept))
+        assertEquals(listOf("09182.roads.gz", "index-DE-1.json"), names(kept))
     }
 
     @Test fun `an automatic file can be kept, and a kept one stays kept`() {

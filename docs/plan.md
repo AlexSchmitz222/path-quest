@@ -107,9 +107,13 @@ was geladen wird. Fehlen die Wege, ordnet der Abgleich einen Spaziergang im Park
 dann zu Fuß 11 bis 18 % der gesammelten Straßen falsch statt höchstens etwa 2 %. Gespart würden je Kreis nur 0,4 bis 0,9 MB.
 
 **Verteilung.** Anhänge der Releases im eigenen Repo `path-quest-roads`. Es muss getrennt sein: Die Update-Prüfung
-der App fragt nach dem neuesten Release und bekäme sonst die Wegedaten. Die Formatversion steht im Namen des Index
-(`index-1.json`); findet eine ältere App ihren Index nicht mehr, bittet sie um ein App-Update. Geladene Regionen
+der App fragt nach dem neuesten Release und bekäme sonst die Wegedaten. Land und Formatversion stehen im Namen des Index
+(`index-DE-1.json`); findet eine ältere App ihren Index nicht mehr, bittet sie um ein App-Update. Geladene Regionen
 funktionieren weiter. Beide Repos müssen öffentlich sein. Neu gebaut wird etwa vierteljährlich.
+
+**Weitere Länder** (Wunsch des Inhabers, 29.12.2026) gehen später, ohne Veröffentlichtes zu ändern: ein Index und eigene Releases je Land
+(`DE-2026-12-27`), Schlüssel mit Länderkürzel (`AT-70416`). Das neueste Release trägt immer die Indexe aller Länder. Was ein neues Land
+braucht, steht in `docs/data-format.md`.
 
 **Warum Dateien statt JSON-API:** Miesbach hat als Datei 0,7 MB, dieselben Daten als JSON 1,7 MB gepackt und 9,2 MB entpackt. GitHub Pages
 erlaubt je Seite 1 GB und etwa 100 GB Datenverkehr im Monat, Releases haben keine solche Gesamtgrenze. Die App braucht nur statische
@@ -512,6 +516,8 @@ Release lohnt ein Review mit Opus (Dienst, Rechte, Datenschutz).
     Bahnstrecken sammelt, mit Punkten und Lücken. Gleicher Name, gleiche Sprache, fast derselbe Zweck: nicht mehr verwenden.
   - **„Wegeatlas“** passt zu „Kennzeichenatlas“, und keine App heißt so. wegeatlas.de ist seit etwa November 2026 ein kostenpflichtiges
     Angebot einer GmbH, das Familiengeschichten auf einer Karte zeigt.
+  - **„Streckenatlas“** erwogen und verworfen (Inhaber, 29.12.2026): keine App, aber mehrere Eisenbahnatlanten heißen so, streckenatlas.de führt
+    zu einem Eisenbahn-Buchshop, und „Strecke“ heißt in der App die einzelne Fahrt.
   - **„Path Quest“** heißen auch „PathQuest: Walking Adventures“ (iPhone, seit Mai 2026, Schritte auf gezeichneten Routen), „PathQuest BI/AP“
     (Finanzen, laut Verzeichnissen mit US-Marke „PATHQUEST“) und Rätselspiele. Der Inhaber bleibt dabei, weil die Inhalte sich
     deutlich unterscheiden.

@@ -17,7 +17,7 @@ Usage: tools/emu.sh COMMAND
   tap TEXT | X Y   tap an element by its text or description, or a point
   back             the back button
   log              crashes and errors of the app since the last "log"
-  roads            serve ~/.cache/path-quest/oby as road data for the debug app (runs until Ctrl+C)
+  roads            serve ~/.cache/path-quest/de as road data for the debug app (runs until Ctrl+C)
   gps FILE [SPEED] play the points of a GPX file as the position, SPEED times faster (default 1)
   move             pretend that the motion sensor noticed movement (debug build; the emulator has no sensor)
   adb ARGS         anything else
@@ -85,7 +85,7 @@ PY
     log)
         adb logcat -d -v brief '*:E' | grep -E "AndroidRuntime|$app|PathQuest" | grep -v 'beginning of' | tail -40 || true
         adb logcat -c ;;
-    roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/path-quest/oby" ;;
+    roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/path-quest/de" ;;
     gps) python3 tools/play_gpx.py "$port" "${2:?GPX file}" "${3:-1}" ;;
     move) adb shell am broadcast -n "$app/.PretendMoveReceiver" | grep -E 'completed|Error' ;;
     adb) shift; adb "$@" ;;

@@ -8,11 +8,17 @@ ODbL, "© OpenStreetMap contributors", and are published apart from the app.
 tools/roads/build.py EXTRACT.osm.pbf OUTPUT_DIR [--only 09162,09182] [--jobs 8]
 ```
 
-Needs Python with `osmium`, `shapely` and `numpy`. Tests: `python -m unittest discover tests`.
+Needs Python with `osmium`, `shapely` and `numpy`. Tests: `python -m unittest discover tests`. All of Germany (an extract of
+4.9 GB) takes about 27 minutes, 8 GB of memory and 5 GB on the disk while it runs: the roads are copied out of the extract first, then
+the districts are built in groups. The result has 317 MB, the index 0.6 MB.
+
+`tools/roads/release.py OUTPUT_DIR` checks the result against the hashes and the districts the app knows; with `--publish` it uploads
+it as a release of `path-quest-roads`.
 
 ## Terms
 
-- **Area keys** are the official German ones: municipality 8 digits, district the first 5, state the first 2.
+- **Area keys** are the official German ones: municipality 8 digits, district the first 5, state the first 2. Keys of other
+  countries start with their ISO code (`AT-70416`), so they never meet a German one.
 - **Edge**: a road from junction to junction inside one municipality. Edges meet where their end points have the same
   coordinates; there are no node ids. This also joins the files of neighbouring districts.
 - **Piece**: an edge is cut into equal pieces of at most 50 m. Pieces are numbered through the file; the number is only
@@ -32,17 +38,29 @@ Left out: driveways, car park aisles, everything closed to the public, squares, 
 undergrounds (no satellites in the tunnel), yards, spurs, disused lines, and tracks only for freight, industry or the military.
 Railways and roads never share a junction, so a level crossing does not split a road.
 
-## `index-1.json`
+## `index-DE-1.json`
 
-The number is the format version. An app that does not find its index asks for an update of the app.
+One index per country. The number is the format version. An app that does not find its index asks for an update of the app.
 
 ```
-{"version": 1, "districts": [{"id": "09182", "name": "Landkreis Miesbach", "bytes": 683600, "sha256": "…",
+{"version": 1, "date": "2026-12-27", "districts": [{"id": "09182", "name": "Landkreis Miesbach", "bytes": 683600, "sha256": "…",
   "municipalities": {"09182132": ["Name", metres of streets, of tracks, of paths, of railways, number of named streets]}}]}
 ```
 
+`date` is the day of the OpenStreetMap data; the app does not read it.
+
 Optional: `"files": "https://example.org/roads/"`, the folder of the road files if they are not beside the index. Only `https`,
-ending in `/`. The hashes still come from the index, so another host cannot change a file unnoticed. `build.py` does not write it yet.
+ending in `/`. The hashes still come from the index, so another host cannot change a file unnoticed. `release.py` writes it.
+
+## Releases and further countries
+
+The files are attached to the releases of `path-quest-roads`, one release per country and day of the data (`DE-2026-12-27`). The app
+asks the latest release for the index of a country. `release.py` therefore copies the indexes of all other countries into every new
+release, and `files` leads each of them to the release with its files. Countries can be renewed one by one, an app only ever
+reads the countries it knows, and the limit of GitHub (1000 files per release) holds for each country alone.
+
+A new country needs: its keys in `build.py` (`COUNTRY`, `KEY_TAG`, `KEY`, `district_of`) and `AreaKeys.kt`, its outlines beside
+`districts.json`, the names of its states, and an app that asks for more than one index. Stored data, road files and releases stay as they are.
 
 ## `<district>.roads.gz`
 
