@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Added
 
 - **Map** of Germany that fills up as you travel. From far away it shows the districts: outlined (nothing collected), hatched

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0), nur mit dem
-Inhaber. Paket 15 ist ganz abgenommen (`docs/steps/15-quality.md`, „Abnahme“). Den
+**Als Nächstes:** „Danach“ in `docs/steps/14-final-check.md`, Punkt 4: Version 0.1.0 ist gebaut und committet (29.12.2026). Es fehlen
+Tag `v0.1.0`, Push, GitHub-Release und das öffentliche Repo, nur mit dem Inhaber; danach Punkt 5. Paket 15 ist ganz abgenommen (`docs/steps/15-quality.md`, „Abnahme“). Den
 Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-console.md`, „Vorher“); der Inhaber muss ihn noch sichern.
 
 | Paket | Inhalt | Stand |
@@ -358,7 +358,6 @@ den Grenzen:
   Geräteübertragung: Belegt sind die Regeln selbst und dass nichts in die Cloud geht.
 
 **Aus 15f offen:**
-- Ob der Fingerabdruck im README zum Release-Schlüssel gehört: beim Release mit `apksigner` an der fertigen APK vergleichen.
 - Die Erklärung nennt keine private Adresse für Fragen, nur die Issues: Die anonyme Adresse von GitHub kann keine Post empfangen (Bericht 15f).
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**

@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Neu
 
 - **Karte** von Deutschland, die sich füllt, während du unterwegs bist. Von weit weg zeigt sie die Kreise: leer (nichts gesammelt),
