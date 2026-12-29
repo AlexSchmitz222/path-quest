@@ -194,6 +194,7 @@ object MapJson { const val EMPTY; fun districts(districts, state: (District) -> 
 
 // MapLines.kt: what the map draws close up; lines are like Line.e5
 data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double); fun around(lines: Collection<Line>): MapArea? } }
+object MapFit { fun zoom(south, west, north, east, width, height): Double }   // degrees and dp; the zoom at which it just fits
 data class MapTarget(val area: MapArea, val lat: Int, val lon: Int, val detail: MapDetail = COLLECTED) { companion { fun of(lines: Collection<Line>): MapTarget?;  fun of(file: RoadFile, municipality: String): MapTarget? } }   // the point on a line nearest to the middle; shown at least so close that detail shows
 // PlaceSearch.kt
 data class Place(val name: String, val district: String, val municipality: String?)   // municipality null: the district itself
@@ -306,7 +307,7 @@ fun Resources.stickerTitle(sticker: Sticker): String;  fun Resources.stickerProg
 fun AppSettings.shows(family: StickerFamily): Boolean;  fun Overview.municipalities(): List<AreaProgress>   // for Stickers.value and next
 StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
-class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, introduced,
+class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, zoomButtons, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
     autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
@@ -314,12 +315,13 @@ enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS, SEARCH }    
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
-SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(action) { action -> … };  rowColors()   // the content puts action on its outermost element (ListItem(modifier = it)), or TalkBack finds a button without a name; clickable needs Role.Button
+SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  PageHeader(title, onBack, actions)   // both bring it along; only the map puts it above itself
+  stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(action) { action -> … };  rowColors()   // the content puts action on its outermost element (ListItem(modifier = it)), or TalkBack finds a button without a name; clickable needs Role.Button
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String;  kindName(kind): Int
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
-InfoButton(title, text);  InfoTool(title, text, open, setOpen);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
+InfoButton(title, text);  InfoSheet(title, text, onDismiss);  AppSheet(title, onDismiss) { … };  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
 ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order);  rememberBackSwipe(enabled, onBack): Modifier   // for the container of the pages, instead of a BackHandler; silent: the value stands beside the bar as text
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  WideWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 
@@ -334,6 +336,8 @@ SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = 
 NextRecordingHint();  KeepOrDeleteDialog(title, text, onKeep, onDelete, onCancel);  TitledCard(title) { … };  AutoRoadsToggle()
 DamagedDialog(error, onSetAside, onClose)   // StorageDialog.kt
 UpdateCard(version, onClose)   // MapCards.kt
+MapOptions(gaps, onGaps, zoomButtons: Boolean?, onZoomButtons, onRegions, onLegend, onClose);  rememberTouchExploration(): Boolean   // MapOptions.kt
+germany(width: Dp, height: Dp): CameraPosition   // RoadMap.kt
 AppSettings.reset()   // all but introduced, lastVersion, shownRank, roadsHost, askedNotifications, widgetLines
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 

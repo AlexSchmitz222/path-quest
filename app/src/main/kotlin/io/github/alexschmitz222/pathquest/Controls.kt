@@ -12,6 +12,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -144,16 +145,6 @@ fun InfoButton(title: String, text: String, modifier: Modifier = Modifier) {
     if (open) InfoSheet(title, text) { open = false }
 }
 
-/**
- * [InfoButton] with the look of a [ToolButton], among others of its kind. The page keeps [open]: tools that stand elsewhere after
- * the device was turned would forget it, and the sheet would close.
- */
-@Composable
-fun InfoTool(title: String, text: String, open: Boolean, setOpen: (Boolean) -> Unit) {
-    ToolButton(R.drawable.ic_information_outline, stringResource(R.string.more_about, title), { setOpen(true) })
-    if (open) InfoSheet(title, text) { setOpen(false) }
-}
-
 /** The same sheet behind a "More" chip where there is no room for a button, e.g. in the introduction. */
 @Composable
 fun InfoLink(title: String, text: String, modifier: Modifier = Modifier) = InfoChip(stringResource(R.string.more_info), title, text, modifier)
@@ -169,8 +160,16 @@ fun InfoChip(label: String, title: String, text: String, modifier: Modifier = Mo
     if (open) InfoSheet(title, text) { open = false }
 }
 
+/** The sheet of an [InfoButton], for a page that opens it from something else. */
 @Composable
-private fun InfoSheet(title: String, text: String, onDismiss: () -> Unit) {
+fun InfoSheet(title: String, text: String, onDismiss: () -> Unit) = AppSheet(title, onDismiss) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    PillButton(stringResource(R.string.close), onDismiss)
+}
+
+/** The one look of a sheet from the bottom: a title and its blocks. */
+@Composable
+fun AppSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     // Opens fully: with a stop halfway, "back" would only lower it after the device was turned.
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -178,8 +177,7 @@ private fun InfoSheet(title: String, text: String, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PillButton(stringResource(R.string.close), onDismiss)
+            content()
         }
     }
 }

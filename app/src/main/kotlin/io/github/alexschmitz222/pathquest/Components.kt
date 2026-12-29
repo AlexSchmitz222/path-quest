@@ -109,8 +109,9 @@ fun ListPage(
     }
 }
 
+/** The first line of a page. [SubPage] and [ListPage] bring it along; only the map puts it above itself. */
 @Composable
-private fun PageHeader(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit) {
+fun PageHeader(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = Spacing.small),
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.CenterVertically,

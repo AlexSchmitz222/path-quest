@@ -42,6 +42,7 @@ Release-Schlüssel gibt es seit dem 29.12.2026 (`docs/steps/15f-developer-consol
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
 | 15 | Qualität nach dem Vergleich mit Plate Quest: alle Teile abgenommen | fertig |
 | – | Fehlenden Weg auf der Karte als gesammelt markieren; Ergebnis im Abschnitt unten | fertig |
+| – | Kopfzeile und weniger Knöpfe auf der Karte; Ergebnis unter „Karte: was gilt“ | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -221,7 +222,7 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   der Auslöser quer an anderer Stelle im Aufbau (Knöpfe der Karte), hält die Seite den Zustand, nicht der Knopf.
 - **Zurück auf Unterseiten** immer über `rememberBackSwipe`, das Ergebnis geht an den Behälter der Seiten. `BackHandler` nur, wo keine Seite wechselt
   (Karte unten auf der Karte, Einführung, Leuchten).
-- **Einstellungen** sind in den Kopfzeilen der Reiter der zweite Knopf von rechts; Teilen bleibt der letzte.
+- **Einstellungen** sind auf allen drei Reitern der letzte Knopf der Kopfzeile, wie in Plate Quest (seit die Karte eine Kopfzeile hat; in 15a war es noch Teilen).
 - **Release:** `dist/` bekommt neben der APK die `mapping.prt`. Ohne sie lassen sich Absturzberichte genau dieses Baus nicht lesen:
   `retrace --partition-map DATEI bericht.txt` (Android SDK, `cmdline-tools`). Sie gehört aufgehoben, `dist/` ist nicht im Repo.
 
@@ -230,8 +231,15 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Suche** (`core/PlaceSearch`) kennt Kreise und, mit Index, Gemeinden. Suchwörter werden weder gespeichert noch protokolliert.
 - **Ein Treffer** bewegt die Karte: eine Gemeinde in einem geladenen Kreis zu ihren Wegen (mindestens Zoom 12, sonst wäre die Karte leer), alles
   andere zum Umriss des Kreises mit seiner Karte (`PathQuestApp.mapDistrict`). Die Lage einer Gemeinde ohne Wege kennt die App nicht.
-- **Knöpfe** stehen in zwei Spalten, jede ist für TalkBack eine Gruppe. „Näher“ und „Weiter weg“ sagen, was die Karte danach zeigt.
-- **Vor dem Release** `docs/screenshots/` neu aufnehmen: Dort fehlen die Knöpfe aus 15a und 15b.
+- **Kopfzeile** mit dem Namen der App und den Einstellungen, auch auf der Karte (Wunsch des Inhabers, 29.12.2026).
+- **Knöpfe:** Auf der Karte stehen nur Suche, Standort und „Kartenoptionen“ (`MapOptions`: Lücken, Zoomknöpfe, Regionen, Erklärung). Auf 360 × 640 dp
+  nahmen acht Knöpfe ein Drittel der Breite. Neues kommt in das Blatt, nicht auf die Karte. „Lücken zeigen“ steht nur auf der Karte, solange es an ist.
+- **Zoomknöpfe** sind aus (`zoom_buttons`) und mit TalkBack immer da, in einer eigenen Spalte. Sie sagen, was die Karte danach zeigt. `tools/emu.sh ui`
+  schaltet TalkBack kurz ab; dann fehlen sie in der Liste, ein `shot` zeigt sie.
+- **Ganz Deutschland** richtet sich nach dem Platz (`germany`, `MapFit`), höchstens Zoom 4,7. Quer auf 360 dp Höhe fehlt unten ein schmaler Rand, weil bei Zoom 4 Schluss ist.
+- **Angesehen** auf Android 17: 360 × 640 dp hoch und quer, 411 dp, hell und dunkel, Deutsch und Englisch, 200 % Schrift, Blatt offen beim Drehen, TalkBack an.
+  Nicht angesehen: Tablet, geteilter Bildschirm, Online-Karte unter der Kopfzeile.
+- **Vor dem Release** `docs/screenshots/` neu aufnehmen: Dort fehlen Kopfzeile und Knöpfe der Karte.
 
 ## Weg von Hand als gesammelt markieren: was gilt
 - **Zweck** (Inhaber, 29.12.2026): korrigieren, was eine Aufnahme nicht erkannt hat. Deshalb nur einzeln auf der Karte, keine ganzen Straßen,

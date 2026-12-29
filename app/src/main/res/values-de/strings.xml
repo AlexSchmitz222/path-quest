@@ -169,7 +169,10 @@
     <string name="kind_path">Fuß-, Rad- und Wanderwege</string>
     <string name="kind_rail">Schienen</string>
     <string name="map_my_position">Meinen Standort zeigen</string>
+    <string name="map_options">Kartenoptionen</string>
+    <string name="map_zoom_buttons">Zoomknöpfe zeigen</string>
     <string name="map_gaps">Lücken zeigen</string>
+    <string name="map_gaps_short">Zeigt, was in fast fertigen Straßen noch fehlt</string>
     <string name="map_gaps_none">Hier gibt es keine Lücken: Sie erscheinen bei Straßen, die fast fertig sind.</string>
     <string name="map_zoom_in">Zoome näher heran, um Wege zu sehen.</string>
     <string name="map_closer">Näher</string>
@@ -180,7 +183,7 @@
     <string name="map_shows_streets">Zeigt auch alle fehlenden Straßen</string>
     <string name="map_shows_all">Zeigt alle Wege</string>
     <string name="map_legend">Was die Karte zeigt</string>
-    <string name="map_legend_text">Von weit weg siehst du die Kreise. Leer: noch nichts gesammelt. Schraffiert: angefangen. Gefüllt: abgeschlossen.\n\nNäher dran erscheinen statt der Kreise die Wege: erst die gesammelten als kräftige Linien, dann als dünne auch die fehlenden, zuerst die großen Straßen und ganz nah alle Wege. Fehlende gibt es nur in Kreisen, deren Wegedaten geladen sind.\n\n„Lücken zeigen“ markiert rot gestrichelt, was in fast fertigen Straßen noch fehlt.\n\nTippe auf einen Kreis oder einen Weg, um mehr zu erfahren. Dort markierst du auch einen Weg als gesammelt, den eine Aufnahme nicht erkannt hat, oder entfernst einen.</string>
+    <string name="map_legend_text">Von weit weg siehst du die Kreise. Leer: noch nichts gesammelt. Schraffiert: angefangen. Gefüllt: abgeschlossen.\n\nNäher dran erscheinen statt der Kreise die Wege: erst die gesammelten als kräftige Linien, dann als dünne auch die fehlenden, zuerst die großen Straßen und ganz nah alle Wege. Fehlende gibt es nur in Kreisen, deren Wegedaten geladen sind.\n\n„Lücken zeigen“ in den Kartenoptionen markiert rot gestrichelt, was in fast fertigen Straßen noch fehlt.\n\nTippe auf einen Kreis oder einen Weg, um mehr zu erfahren. Dort markierst du auch einen Weg als gesammelt, den eine Aufnahme nicht erkannt hat, oder entfernst einen.</string>
     <string name="area_empty">Noch nichts gesammelt</string>
     <string name="area_started">Angefangen</string>
     <string name="area_complete">Abgeschlossen</string>

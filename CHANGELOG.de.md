@@ -13,7 +13,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   Gesammeltes (beides mit „Rückgängig“), siehst Lücken in fast fertigen Straßen und
   deinen Standort und lädst fehlende Wege. Tippst du auf „Karte“, zeigt sie wieder ganz Deutschland.
 - **Ort suchen:** Kreise und Gemeinden findest du mit ihrem Namen, auch ohne Netz. Was du eintippst, bleibt auf deinem Gerät.
-- Knöpfe zum Zoomen, auch für TalkBack oder mit einer Hand, und eine Erklärung, was die Karte zeigt.
+- Wenige Knöpfe auf der Karte: Ort suchen, dein Standort und die Kartenoptionen mit den Lücken, den Regionen und einer Erklärung, was
+  die Karte zeigt. Dort schaltest du auch Knöpfe zum Zoomen mit einer Hand ein; mit TalkBack sind sie immer da.
 - **Vier Wegarten** zum Sammeln: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege und Schienen. Jede lässt sich weglassen. Zu den
   Schienen gehören Züge, Straßenbahnen und Schmalspurbahnen, aber keine U-Bahnen.
 - **Aufnahme** mit Auto, Fahrrad, Bahn oder zu Fuß, auch bei ausgeschaltetem Bildschirm. Im Stillstand spart sie Akku, nach 2 Stunden ohne

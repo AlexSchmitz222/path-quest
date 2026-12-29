@@ -81,9 +81,9 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
         stringResource(R.string.page_progress), null,
         actions = {
             ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
-            // The second from the end, as on the page "Record".
-            ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
             ShareButton()
+            // The last one, as on every tab.
+            ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
         },
     ) {
         val overview = app.overview

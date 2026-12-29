@@ -14,7 +14,8 @@ All notable changes to this project are documented here. The format follows
   collected or remove what was collected by mistake (both with undo), show the gaps in nearly finished
   streets and your own position, and load missing road data. Tapping the tab "Map" shows all of Germany again.
 - Find a district or municipality by its name and go there on the map. The search works offline, and what you type stays on your device.
-- Buttons to zoom, also for TalkBack or with one hand, and an explanation of what the map shows.
+- Few buttons on the map: find a place, your position and the map options with the gaps, the regions and an explanation of what the map
+  shows. Buttons to zoom with one hand can be turned on there; with TalkBack they are always shown.
 - **Four kinds of roads** to collect: streets, field and forest tracks, footpaths with cycleways and hiking trails, and railways. Each can be
   left out. Railways are trains, trams and narrow gauge railways, but no undergrounds; parallel tracks count once.
 - **Recording** by car, bicycle, train or on foot, also with the screen off. It asks for positions less often or not at all while you stand

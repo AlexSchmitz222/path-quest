@@ -162,8 +162,8 @@ fun RecordPage(open: (Page) -> Unit) {
         SubPage(
             stringResource(R.string.page_record), null,
             actions = {
-                ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
                 ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
+                ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
             },
         ) {
             when {

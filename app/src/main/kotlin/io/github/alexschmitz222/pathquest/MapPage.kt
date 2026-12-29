@@ -10,12 +10,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -70,9 +77,24 @@ private const val OUTLINE_ZOOM = 9.5
 /** About the width of a phone at that zoom, so that a small district is shown in one go. */
 private const val OUTLINE_DEGREES = 0.45
 
-/** The start page: the map with what was collected and what is missing. [home]: show all of Germany again. */
+/** The start page: the name of the app and the map. [home]: show all of Germany again. */
 @Composable
-fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
+fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) = Column(Modifier.fillMaxSize()) {
+    val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+    Box(Modifier.windowInsetsPadding(top.union(sides)).padding(horizontal = Spacing.medium)) {
+        PageHeader(stringResource(R.string.app_name), null) {
+            ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
+        }
+    }
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(top)) {
+        CollectionMap(open, home, germany(maxWidth, maxHeight))
+    }
+}
+
+/** The map with what was collected and what is missing, its buttons and cards. [germany]: where all of it is in sight. */
+@Composable
+private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: CameraPosition) {
     val context = LocalContext.current
     val app = context.app
     val resources = LocalResources.current
@@ -86,7 +108,7 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     }
 
     // Latitude, longitude, zoom: kept while another page is open, never stored.
-    val camera = rememberSaveable { doubleArrayOf(GERMANY.center.latitude, GERMANY.center.longitude, GERMANY.zoom) }
+    val camera = rememberSaveable { doubleArrayOf(germany.center.latitude, germany.center.longitude, germany.zoom) }
     val roads = remember { VisibleRoads(app) }
     var showGaps by rememberSaveable { mutableStateOf(false) }
     var tappedDistrict by remember { mutableStateOf<District?>(null) }
@@ -96,7 +118,11 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     var position by remember { mutableStateOf<Location?>(null) }
     // Null: no dialog; else whether it is about the receiver being off.
     var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // Here and not at their buttons, which stand elsewhere after the device was turned and would forget it.
+    var options by rememberSaveable { mutableStateOf(false) }
     var legend by rememberSaveable { mutableStateOf(false) }
+    val touchExploration = rememberTouchExploration()
+    val zoomButtons = touchExploration || app.settings.zoomButtons
 
     val online = app.settings.onlineMap
     val content = roads.content.copy(
@@ -133,9 +159,10 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
         outline(state, found)
         app.mapDistrict = null
     }
+    val whole by rememberUpdatedState(germany)
     LaunchedEffect(state, home) {
         // In a coroutine of its own: a finger on the map ends the movement, and the next tap must work all the same.
-        home.collect { scope.launch { state.animateCamera(CameraUpdate(GERMANY.center, zoom = GERMANY.zoom, bearing = GERMANY.bearing)) } }
+        home.collect { scope.launch { state.animateCamera(CameraUpdate(whole.center, zoom = whole.zoom, bearing = whole.bearing)) } }
     }
     // What the card says about a road is no longer true after a change.
     LaunchedEffect(app.changes) { tappedRoad = null }
@@ -267,9 +294,10 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
         RoadMap(state, Modifier.semantics { contentDescription = description }, ::tap)
         MapOverlay(
             tools = {
-                // What moves or changes the map stands beside what opens something. In one column they would not fit below each other.
+                // The zoom buttons stand beside the others: in one column they would not fit below each other.
+                if (zoomButtons) ToolColumn { ZoomButtons(state, ::zoom) }
                 ToolColumn {
-                    ZoomButtons(state, ::zoom)
+                    ToolButton(R.drawable.ic_magnify, stringResource(R.string.page_search), { open(Page.SEARCH) })
                     ToolButton(
                         R.drawable.ic_crosshairs_gps, stringResource(R.string.map_my_position),
                         {
@@ -284,20 +312,9 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
                         },
                         active = locating,
                     )
-                    ToolButton(
-                        R.drawable.ic_vector_line, stringResource(R.string.map_gaps),
-                        {
-                            showGaps = !showGaps
-                            if (showGaps && state.cameraPosition.zoom < MapDetail.MAJOR_STREETS.from) hint(R.string.map_zoom_in)
-                        },
-                        active = showGaps,
-                    )
-                }
-                ToolColumn {
-                    ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
-                    ToolButton(R.drawable.ic_magnify, stringResource(R.string.page_search), { open(Page.SEARCH) })
-                    ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
-                    InfoTool(stringResource(R.string.map_legend), stringResource(R.string.map_legend_text), legend) { legend = it }
+                    // Only while they are shown: it says so and turns them off with one tap.
+                    if (showGaps) ToolButton(R.drawable.ic_vector_line, stringResource(R.string.map_gaps), { showGaps = false }, active = true)
+                    ToolButton(R.drawable.ic_dots_vertical, stringResource(R.string.map_options), { options = true })
                 }
             },
             notes = {
@@ -309,6 +326,28 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
             },
         )
     }
+    if (options) MapOptions(
+        showGaps,
+        {
+            options = false
+            showGaps = it
+            if (it && state.cameraPosition.zoom < MapDetail.MAJOR_STREETS.from) hint(R.string.map_zoom_in)
+        },
+        app.settings.zoomButtons.takeUnless { touchExploration },
+        {
+            options = false
+            app.settings.zoomButtons = it
+        },
+        onRegions = {
+            options = false
+            open(Page.REGIONS)
+        },
+        onLegend = {
+            options = false
+            legend = true
+        },
+    ) { options = false }
+    if (legend) InfoSheet(stringResource(R.string.map_legend), stringResource(R.string.map_legend_text)) { legend = false }
     dialog?.let { off -> LocationDialog(off) { dialog = null } }
 }
 
@@ -328,7 +367,8 @@ private fun MapOverlay(tools: @Composable () -> Unit, notes: @Composable ColumnS
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (maxWidth > maxHeight) Row {
             noteColumn(Modifier.weight(1f).fillMaxHeight())
-            toolBlock(Modifier)
+            // In a very low window (split screen) not even the tools fit.
+            toolBlock(Modifier.verticalScroll(rememberScrollState()))
         } else Column {
             toolBlock(Modifier.align(Alignment.End))
             noteColumn(Modifier.weight(1f).fillMaxWidth())
@@ -341,7 +381,7 @@ private fun MapOverlay(tools: @Composable () -> Unit, notes: @Composable ColumnS
 private fun ToolColumn(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.semantics { isTraversalGroup = true }, verticalArrangement = Arrangement.spacedBy(Spacing.small), content = content)
 
-/** For everyone who cannot use two fingers. TalkBack says after a tap what the map shows now. */
+/** For everyone who cannot use two fingers: on by choice, and always with TalkBack, which says after a tap what the map shows now. */
 @Composable
 private fun ZoomButtons(state: MapState, zoom: (levels: Int) -> Unit) {
     // Derived: the camera moves with every frame.

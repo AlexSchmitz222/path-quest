@@ -46,6 +46,9 @@ class AppSettings(private val prefs: SharedPreferences, private val onChange: ()
     /** The two switches that go online stay off until the introduction asked. */
     var onlineMap: Boolean by flag("online_map")
     var updateCheck: Boolean by flag("update_check")
+
+    /** Buttons to zoom the map; with TalkBack they are there anyway. */
+    var zoomButtons: Boolean by flag("zoom_buttons")
     var introduced: Boolean by flag("introduced", reset = false)
 
     /** The version that was last on the screen: after an update the introduction shows what is new since then. */

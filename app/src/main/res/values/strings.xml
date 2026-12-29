@@ -169,7 +169,10 @@
     <string name="kind_path">Footpaths, cycleways and hiking trails</string>
     <string name="kind_rail">Railways</string>
     <string name="map_my_position">Show my position</string>
+    <string name="map_options">Map options</string>
+    <string name="map_zoom_buttons">Show zoom buttons</string>
     <string name="map_gaps">Show gaps</string>
+    <string name="map_gaps_short">Shows what is still missing in nearly finished streets</string>
     <string name="map_gaps_none">No gaps here: they appear for streets you have nearly finished.</string>
     <string name="map_zoom_in">Zoom in to see roads.</string>
     <string name="map_closer">Closer</string>
@@ -180,7 +183,7 @@
     <string name="map_shows_streets">Shows all missing streets too</string>
     <string name="map_shows_all">Shows all roads</string>
     <string name="map_legend">What the map shows</string>
-    <string name="map_legend_text">From far away you see the districts. Empty: nothing collected yet. Hatched: started. Filled: complete.\n\nCloser, roads appear instead of the districts: first the collected ones as bold lines, then the missing ones as thin lines, the main streets first and all roads when you are very close. Missing roads are only shown in districts whose road data is loaded.\n\n\"Show gaps\" marks with red dashes what is still missing in streets you have nearly finished.\n\nTap a district or a road to learn more. There you can also mark a road that a recording missed as collected, or remove one.</string>
+    <string name="map_legend_text">From far away you see the districts. Empty: nothing collected yet. Hatched: started. Filled: complete.\n\nCloser, roads appear instead of the districts: first the collected ones as bold lines, then the missing ones as thin lines, the main streets first and all roads when you are very close. Missing roads are only shown in districts whose road data is loaded.\n\n\"Show gaps\" in the map options marks with red dashes what is still missing in streets you have nearly finished.\n\nTap a district or a road to learn more. There you can also mark a road that a recording missed as collected, or remove one.</string>
     <string name="area_empty">Nothing collected yet</string>
     <string name="area_started">Started</string>
     <string name="area_complete">Complete</string>

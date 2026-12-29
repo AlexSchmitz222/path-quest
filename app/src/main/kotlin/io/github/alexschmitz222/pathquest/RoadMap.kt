@@ -18,8 +18,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.alexschmitz222.pathquest.core.MapDetail
+import io.github.alexschmitz222.pathquest.core.MapFit
 import io.github.alexschmitz222.pathquest.core.MapJson
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.asString
@@ -179,5 +181,15 @@ private fun hatchTile(color: Color, density: Density): ImageBitmap {
 /** How far the map can be zoomed. */
 val MAP_ZOOMS = 4.0..18.0
 
-/** All of Germany on a phone held upright. */
-val GERMANY = CameraPosition(center = Position(10.45, 51.16), zoom = 4.7)
+/** All of Germany on a phone of the usual size. */
+private val GERMANY = CameraPosition(center = Position(10.46, 51.34), zoom = 4.7)
+
+/** All of Germany in a map of this size: from further away than [GERMANY] if need be, but never closer. */
+fun germany(width: Dp, height: Dp): CameraPosition {
+    val margin = Spacing.small * 2
+    val zoom = MapFit.zoom(
+        south = 47.27, west = 5.87, north = 55.06, east = 15.05,
+        width = (width - margin).value.coerceAtLeast(1f).toDouble(), height = (height - margin).value.coerceAtLeast(1f).toDouble(),
+    )
+    return CameraPosition(center = GERMANY.center, zoom = zoom.coerceIn(MAP_ZOOMS.start, GERMANY.zoom))
+}
