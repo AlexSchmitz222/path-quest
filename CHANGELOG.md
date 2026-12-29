@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Added
 
 - The page "Record" says what automatic recording is doing: waiting, checking whether you travel, or taking a break and until when. It also

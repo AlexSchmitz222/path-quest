@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** nichts offen. Version 0.1.0 ist seit dem 29.12.2026 öffentlich (Tag `v0.1.0`, Release mit APK), alle Pakete sind
-abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme in 0.1.1 (Abschnitt „Nach dem ersten Release“). 0.1.0 und 0.1.1 sind
+seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -347,12 +347,15 @@ Mit der von GitHub geladenen APK auf Android 17 (Emulator, übersetzt von arm64)
   Ohne Konto kommt zuerst die Anmeldung; GitHub behält Text und Titel dabei in der Adresse.
 - **README auf GitHub** in Firefox, hell und dunkel: Die Bilder wechseln mit. Angesehen ist der obere Teil bis „Features“.
 
+**0.1.1** (29.12.2026): SHA-256 der APK `1ecaabadd5321961f889229b14311e910cd15a8addc307cbaea809ed166c2b5f`. Über die veröffentlichte 0.1.0 installiert:
+„Neu in dieser Version“ erscheint, Aufnahme, Zahlen und Rang bleiben. Automatisch aufnehmen lässt sich mit der Release-APK im Emulator nicht
+prüfen, weil ihm der Sensor fehlt.
+
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.
 
 **Aus dem Release 0.1.0 offen:**
 - Das gefüllte Formular selbst auf GitHub: Es erscheint erst nach der Anmeldung, und im Emulator ist kein Konto angemeldet.
-- Ein Update über die installierte 0.1.0 mit dem echten Schlüssel: geht erst mit der nächsten Version.
 
 **Nur ein Handy zeigt es, und ein Test auf einem Handy ist nicht möglich** (Inhaber, 28.12.2026). Das Wichtigste davon steht im README unter
 den Grenzen:

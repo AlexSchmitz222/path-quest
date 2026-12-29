@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Neu
 
 - Die Seite „Aufnehmen“ sagt, was das automatische Aufnehmen gerade tut: warten, prüfen, ob du unterwegs bist, oder Pause machen und bis
