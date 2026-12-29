@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
+import io.github.alexschmitz222.pathquest.core.UpdateTiming
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The optional update notice: one request to GitHub's public release API at every start, if the user turned it on, and when
- * asked for with the button. It sends nothing but the request itself (GitHub sees the IP address); nothing is downloaded or
+ * The optional update notice: one request to GitHub's public release API when the app is opened ([UpdateTiming] says how often),
+ * while the setting is on, and when asked for with the button. It sends nothing but the request itself (GitHub sees the IP address); nothing is downloaded or
  * installed, the card only links to the release page. The road data has its own repository, so that its releases are not
  * taken for a new version of the app.
  */

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Datenschutzerklärung des Wegeatlas
 
-Stand 29. Dezember 2026, für Version 0.1.0. [English version](PRIVACY.md)
+Stand 29. Dezember 2026, für Version 0.1.2. [English version](PRIVACY.md)
 
 **Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
-Entwickler nichts. Ins Internet geht sie nur für drei Dinge, und jedes davon nur, wenn du es willst: Wegedaten, die Online-Karte und die
-Suche nach Updates.
+Entwickler nichts. Ins Internet geht sie nur für drei Dinge: für Wegedaten und die Online-Karte, wenn du es willst, und für die Suche nach
+Updates, solange du sie nicht ausschaltest.
 
 Der Wegeatlas (englisch: Path Quest) ist ein Hobbyprojekt von Alex Schmitz. Fragen stellst du am besten als
 [Issue auf GitHub](https://github.com/AlexSchmitz222/path-quest/issues). Issues sind öffentlich, schreib dort also nichts Persönliches hinein.
@@ -47,7 +47,7 @@ Bevor du die Einführung beendet oder übersprungen hast, geht nichts ins Intern
 |---|---|---|
 | Wegedaten | Wenn du sie lädst oder aktualisierst, oder von selbst, wenn „Wegedaten automatisch laden“ an ist. Die Einführung schlägt vor, das einzuschalten | GitHub: deine IP-Adresse und welche Kreise du lädst. Beim automatischen Laden sind das Kreise, durch die du gekommen bist |
 | Online-Karte | Solange „Online-Karten“ an ist und du eine Karte offen hast | Der Kartenserver von VersaTiles: deine IP-Adresse und welche Gegend du ansiehst |
-| Suche nach Updates | Wenn sie an ist, beim Start der App und danach höchstens einmal am Tag; außerdem, wenn du „Jetzt nach Updates suchen“ antippst | GitHub: deine IP-Adresse |
+| Suche nach Updates | Solange sie an ist, beim Öffnen der App und beim Einschalten, aber nicht noch einmal innerhalb einer Stunde, nachdem GitHub geantwortet hat; außerdem, wenn du „Jetzt nach Updates suchen“ antippst. Sie ist standardmäßig an, aber erst, nachdem die Einführung den Schalter gezeigt hat; überspringst du die Einführung vorher, bleibt sie aus | GitHub: deine IP-Adresse |
 
 - Die Verbindungen sind verschlüsselt. Die Anfragen nennen die App oder ihre Kartenbibliothek, enthalten aber nichts, woran man dich oder dein
   Gerät erkennt.

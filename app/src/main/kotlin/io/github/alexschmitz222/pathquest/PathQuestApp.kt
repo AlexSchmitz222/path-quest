@@ -24,6 +24,7 @@ import io.github.alexschmitz222.pathquest.core.RecordingSession
 import io.github.alexschmitz222.pathquest.core.RoadBook
 import io.github.alexschmitz222.pathquest.core.RoadLibrary
 import io.github.alexschmitz222.pathquest.core.StorageException
+import io.github.alexschmitz222.pathquest.core.UpdateTiming
 import io.github.alexschmitz222.pathquest.core.Versions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,6 @@ import java.time.ZoneId
 import java.util.Locale
 
 private const val INTERRUPTED_MILLIS = 24 * 60 * 60_000L
-private const val UPDATE_MILLIS = 24 * 60 * 60_000L
 private const val WRITE_TEST_BYTES = 4096
 
 /** Holds what the pages and the recording service share. */
@@ -97,11 +97,19 @@ class PathQuestApp : Application() {
     /** The last stored file that is damaged or newer; [DamagedDialog] says so until the user closes it. */
     var damaged: StorageException? by mutableStateOf(null)
 
-    /** The version of a newer release, until the user hides the card on the map. */
+    /** The version of a newer release. */
     var availableUpdate: String? by mutableStateOf(null)
+        private set
 
-    /** When GitHub was asked for it by itself, on the clock that runs since the device started; null: not yet. */
-    private var updateChecked: Long? = null
+    /** The version whose card on the map the user hid; it stays hidden until the app starts again or a newer one appears. */
+    private var hiddenUpdate: String? by mutableStateOf(null)
+
+    /** What the card on the map announces. */
+    val announcedUpdate: String? get() = availableUpdate.takeIf { it != hiddenUpdate }
+
+    /** When GitHub last answered, on the clock that runs since the device started; null: not yet. */
+    private var updateAnswered: Long? = null
+    private var updateLookup: Job? = null
 
     /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
     var storageFailed: StorageException? by mutableStateOf(null)
@@ -200,9 +208,20 @@ class PathQuestApp : Application() {
     /** Asks GitHub: whether there is a newer release, null if it could not be asked. */
     suspend fun checkForUpdate(): Boolean? {
         val tag = withContext(Dispatchers.IO) { UpdateCheck.latestTag() } ?: return null
+        updateAnswered = SystemClock.elapsedRealtime()
         val newer = Versions.isNewer(tag, BuildConfig.VERSION_NAME)
         if (newer) availableUpdate = tag.removePrefix("v")
         return newer
+    }
+
+    /** Asks by itself: when the app is opened or the setting is turned on, never while it is off or the introduction is open. */
+    fun lookForUpdate() {
+        if (!settings.updateCheck || intro != null || updateLookup?.isActive == true) return
+        if (UpdateTiming.due(SystemClock.elapsedRealtime(), updateAnswered)) updateLookup = scope.launch { checkForUpdate() }
+    }
+
+    fun hideUpdate() {
+        hiddenUpdate = availableUpdate
     }
 
     /**
@@ -282,12 +301,7 @@ class PathQuestApp : Application() {
         followOverview()
         // There may be space again for what could not be stored.
         saveSettings()
-        // Once per start of the app, and only if the user chose it. A process that lives on for days asks once a day.
-        val now = SystemClock.elapsedRealtime()
-        if (settings.updateCheck && updateChecked.let { it == null || now - it >= UPDATE_MILLIS }) {
-            updateChecked = now
-            scope.launch { checkForUpdate() }
-        }
+        lookForUpdate()
         unseen?.let {
             unseen = null
             celebrate(it, kept = true)

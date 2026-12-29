@@ -123,7 +123,12 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Neue Einstellung:** Jede `stored`-Eigenschaft wird von `reset()` erfasst; wer bleiben soll, bekommt `reset = false`.
 - **Genauigkeit** merkt sich `RecordingService` beim Start der Aufnahme.
 - **Beschädigte Datei:** `DamagedDialog` in `MainScreen`; „Beiseitelegen“ benennt in `<Name>.damaged` um, gelöscht wird nichts.
-- **Update-Prüfung:** im ersten `opened()` je Prozess, danach höchstens einmal in 24 h, nur wenn eingeschaltet.
+- **Update-Prüfung:** `lookForUpdate()` bei jedem Öffnen und beim Einschalten, nur wenn eingeschaltet; nach einer Antwort von GitHub eine Stunde Ruhe
+  (`UpdateTiming`), eine gescheiterte Anfrage zählt nicht. „Ausblenden“ gilt für diese Version bis zum nächsten Start des Prozesses, nur auf der Karte.
+  Standardmäßig **an**, wie in Plate Quest (Wunsch des Inhabers), aber erst, wenn die Einführung den Schalter gezeigt hat (`updateOffered`); eine
+  eigene Wahl bleibt. Bestehende Installationen sehen die Seite nach dem Update (`IntroStep.UPDATES` seit „0.1.2“).
+  **Im Emulator gesehen** (Android 17, 29.12.2026, nachgestellter Server, Ruhe auf 40 s gekürzt): Update von 0.1.1 mit laufender Bereitschaft,
+  gescheiterte Anfrage, Wiederöffnen ohne Neustart des Prozesses, „Überspringen“, eigenes „Aus“, Zurücksetzen, 200 % Schrift.
 
 ## Absturzberichte: was gilt (13b)
 - **`CrashLog.mark`** nur mit festen englischen Wörtern; neue Stellen nennen nie Daten des Nutzers.

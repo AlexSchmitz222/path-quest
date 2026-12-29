@@ -36,10 +36,14 @@ internal fun OnlineMapToggle(compact: Boolean = false) {
 }
 
 @Composable
-internal fun UpdateToggle(compact: Boolean = false) {
-    val settings = LocalContext.current.app.settings
+internal fun UpdateToggle(compact: Boolean = false, checked: (AppSettings) -> Boolean = AppSettings::updateCheck) {
+    val app = LocalContext.current.app
     SettingToggle(
-        R.drawable.ic_update, R.string.update_check, settings.updateCheck, { settings.updateCheck = it },
+        R.drawable.ic_update, R.string.update_check, checked(app.settings),
+        {
+            app.settings.updateCheck = it
+            app.lookForUpdate()
+        },
         R.string.update_check_short, R.string.update_check_hint, compact = compact,
     )
 }

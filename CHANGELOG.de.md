@@ -5,6 +5,16 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Geändert
+
+- „Nach Updates suchen“ ist jetzt standardmäßig an. Die Einführung zeigt dir den Schalter, bevor GitHub zum ersten Mal gefragt wird, auch
+  einmal nach diesem Update. Hast du schon selbst gewählt, bleibt es dabei.
+
+### Behoben
+
+- Der Hinweis auf eine neue Version kommt jetzt auch, wenn die App nie ganz beendet wurde, etwa beim automatischen Aufnehmen. „Nach Updates
+  suchen“ fragt beim Öffnen der App, höchstens einmal in der Stunde, statt nur einmal am Tag.
+
 ## [0.1.1] - 2026-12-29
 
 ### Neu

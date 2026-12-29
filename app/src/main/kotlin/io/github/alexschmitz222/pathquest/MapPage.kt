@@ -255,7 +255,7 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
             null -> Unit
         }
     }
-    val update = app.availableUpdate
+    val update = app.announcedUpdate
     val card: (@Composable () -> Unit)? = when {
         road != null -> { { RoadCard(road, { add(road) }, { remove(road) }) { tappedRoad = null } } }
         district != null -> { {
@@ -269,7 +269,7 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
         } }
         unloaded != null -> { { NoRoadsCard(unloaded) { dismissed = unloaded.id } } }
         missing.isNotEmpty() -> { { UnloadedCard(missing) { app.settings.roadsHinted = true } } }
-        update != null -> { { UpdateCard(update) { app.availableUpdate = null } } }
+        update != null -> { { UpdateCard(update) { app.hideUpdate() } } }
         else -> null
     }
     BackHandler(card != null) {
@@ -281,7 +281,7 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
         } else if (missing.isNotEmpty()) {
             app.settings.roadsHinted = true
         } else {
-            app.availableUpdate = null
+            app.hideUpdate()
         }
     }
     // Kept, so that the card can fold away after what it showed is gone.

@@ -266,6 +266,7 @@ object Glow {   // metres (or map units); the light depends on the distance to t
 }
 
 object Versions { fun isNewer(latest: String, current: String): Boolean }
+object UpdateTiming { fun due(now: Long, answered: Long?): Boolean }   // answered: when GitHub last answered
 // Introduction.kt
 sealed interface Intro { First; Update(since: String); Again }
 enum class IntroStep(val since: String? = null) { UPDATED, WELCOME, KINDS, LOCATION, AUTO, ROADS, MAPS, UPDATES, LOOK, PLAY, IMPORT, TIPS, DONE }   // since: the version that brought a later page
@@ -292,7 +293,7 @@ class PathQuestApp : Application {   // context.app; context.appRuns: false whil
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; val backupImport: BackupImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
     var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
-    fun setDamagedAside();  var availableUpdate: String?;  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
+    fun setDamagedAside();  val availableUpdate: String?;  val announcedUpdate: String?;  fun lookForUpdate();  fun hideUpdate();  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
     val overview: Overview?; val overviewFailed: Boolean; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
@@ -313,7 +314,7 @@ fun Resources.stickerTitle(sticker: Sticker): String;  fun Resources.stickerProg
 fun AppSettings.shows(family: StickerFamily): Boolean;  fun Overview.municipalities(): List<AreaProgress>   // for Stickers.value and next
 StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
-class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck, zoomButtons, introduced,
+class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck (on once updateOffered; updateProposal is what the introduction shows), zoomButtons, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
     autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context

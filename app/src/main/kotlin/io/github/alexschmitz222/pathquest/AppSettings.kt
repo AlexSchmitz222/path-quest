@@ -43,9 +43,24 @@ class AppSettings(private val prefs: SharedPreferences, private val onChange: ()
     /** Off until the user chooses it: it needs the location in the background. */
     var autoRecord: Boolean by flag("auto_record")
 
-    /** The two switches that go online stay off until the introduction asked. */
+    /** Goes online, so it stays off until the user chooses it. */
     var onlineMap: Boolean by flag("online_map")
-    var updateCheck: Boolean by flag("update_check")
+
+    /** What the user chose about looking for updates; null: nothing yet. */
+    private var updateChoice: Boolean? by stored("update_check", null, String::toBooleanStrictOrNull, { it?.toString().orEmpty() })
+
+    /** The introduction has shown the switch for updates. A reset must not turn on what was never shown. */
+    var updateOffered: Boolean by flag("update_offered", reset = false)
+
+    /** On by default, but only once the introduction has shown the switch: who skips it before is not asked for on GitHub. */
+    var updateCheck: Boolean
+        get() = updateChoice ?: updateOffered
+        set(value) {
+            updateChoice = value
+        }
+
+    /** What the introduction shows, which becomes [updateCheck] with [updateOffered]. */
+    val updateProposal: Boolean get() = updateChoice ?: true
 
     /** Buttons to zoom the map; with TalkBack they are there anyway. */
     var zoomButtons: Boolean by flag("zoom_buttons")

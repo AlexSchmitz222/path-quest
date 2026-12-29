@@ -74,7 +74,7 @@ import kotlin.math.abs
 
 /**
  * The first start in small steps, one decision on each page, and after an update only what is new. Swiping and the buttons
- * both move between the steps. Nothing that goes online is on before it is answered, and "Skip" leaves it off.
+ * both move between the steps. Nothing that goes online is on before its step was shown, and "Skip" before it leaves it off.
  */
 @Composable
 internal fun Onboarding(intro: Intro) {
@@ -136,11 +136,14 @@ internal fun Onboarding(intro: Intro) {
         }
     }
 
-    // Swiping past the road data stores the proposal as the button does; automatic recording needs the button.
+    // Swiping past the road data stores the proposal as the button does; automatic recording needs the button. Looking for
+    // updates is on by default from the moment its step is on the screen.
     var settled by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(pager.settledPage) {
         val roadsAt = steps.indexOf(IntroStep.ROADS)
         if (roadsAt >= 0 && settled <= roadsAt && pager.settledPage > roadsAt) app.settings.autoRoads = roads
+        val updatesAt = steps.indexOf(IntroStep.UPDATES)
+        if (updatesAt >= 0 && pager.settledPage >= updatesAt) app.settings.updateOffered = true
         settled = pager.settledPage
     }
 
@@ -255,7 +258,7 @@ private fun StepPage(
             IntroStep.UPDATES -> {
                 Body(R.string.onboarding_updates_text)
                 InfoLink(title, stringResource(R.string.onboarding_updates_details))
-                Toggles { UpdateToggle(compact = true) }
+                Toggles { UpdateToggle(compact = true, checked = AppSettings::updateProposal) }
             }
             IntroStep.LOOK -> {
                 Body(R.string.onboarding_look_text)

@@ -454,8 +454,8 @@
     <string name="online_maps_short">Detailed map under your roads</string>
     <string name="online_maps_hint">Shows a detailed map (VersaTiles, based on OpenStreetMap) beneath your roads. The map server then sees which area you look at and your IP address.</string>
     <string name="update_check">Check for updates</string>
-    <string name="update_check_short">Check GitHub for updates at start</string>
-    <string name="update_check_hint">Asks GitHub at every start whether a newer release exists; GitHub then sees your IP address. Nothing is downloaded or installed.</string>
+    <string name="update_check_short">Check GitHub for updates when you open the app</string>
+    <string name="update_check_hint">Asks GitHub whether a newer release exists when you open the app; GitHub then sees your IP address. Nothing is downloaded or installed.</string>
     <string name="update_now">Check for updates now</string>
     <string name="update_checking">Checking …</string>
     <string name="update_up_to_date">You have the newest version.</string>
@@ -567,7 +567,7 @@
     <string name="onboarding_maps_text">Without them, the map shows only the districts and your roads. With them, a detailed map with rivers, forests and towns lies beneath.</string>
     <string name="onboarding_maps_details">The map comes from VersaTiles, with data from OpenStreetMap. Their server then sees your IP address and which area you look at.</string>
     <string name="onboarding_updates_title">Check for updates?</string>
-    <string name="onboarding_updates_text">Path Quest is not in an app store, so it cannot tell you about new versions by itself. If you like, it asks GitHub at every start whether a newer release exists and shows a card with a link. You can also look by hand in the settings.</string>
+    <string name="onboarding_updates_text">Path Quest is not in an app store, so it cannot tell you about new versions by itself. That is why, by default, it asks GitHub for a newer version when you open the app, and shows a card with a link on the map. If it bothers you, switch it off right here. You can also look by hand in the settings.</string>
     <string name="onboarding_updates_details">GitHub then sees your IP address. Nothing is downloaded or installed: you install an update yourself from the release page.</string>
     <string name="onboarding_look_title">How it looks</string>
     <string name="onboarding_look_text">Light, dark or like the system, and if you like, with the colours of your wallpaper (Android 12 and newer).</string>
@@ -596,7 +596,7 @@
     <string name="sum_roads_off">You load road data «yourself».</string>
     <string name="sum_maps_on">Online maps are «on».</string>
     <string name="sum_maps_off">Online maps are «off».</string>
-    <string name="sum_updates_on">Updates are checked «at every start».</string>
+    <string name="sum_updates_on">Updates are checked «when you open the app».</string>
     <string name="sum_updates_off">Updates are «not» checked.</string>
     <string name="sum_look_system">The look follows «your phone».</string>
     <string name="sum_look_light">The app is «light».</string>

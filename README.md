@@ -61,8 +61,8 @@ To check that an APK is the original, compare its certificate (`apksigner verify
   the days you were active. Tracks with their times are only kept if you turn that on.
 - The location is used while you record or look at your position on the map; in the background only for automatic recording.
 - It goes online only for road data (GitHub sees your IP address and which districts you load; should the data move to another server,
-  the app asks first), the optional online map (its server sees the area you look at) and the optional check for a new version. Each of
-  them only after you chose it.
+  the app asks first), the online map (its server sees the area you look at) and the check for a new version (GitHub sees your IP address).
+  The first two only after you chose them; the check is on by default, but only once the introduction has shown you its switch.
 - Crash reports stay on the phone. You decide whether to report, share or copy one; it then has no error messages and names only
   the day, not the time.
 

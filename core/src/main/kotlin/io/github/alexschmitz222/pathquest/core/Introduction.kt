@@ -18,7 +18,11 @@ sealed interface Intro {
  * update from an older version it is shown again.
  */
 enum class IntroStep(val since: String? = null) {
-    UPDATED, WELCOME, KINDS, LOCATION, AUTO, ROADS, MAPS, UPDATES, LOOK, PLAY, IMPORT, TIPS, DONE
+    UPDATED, WELCOME, KINDS, LOCATION, AUTO, ROADS, MAPS,
+
+    /** Shown again since looking for updates is on by default: nothing is asked before the user saw the switch. */
+    UPDATES("0.1.2"),
+    LOOK, PLAY, IMPORT, TIPS, DONE
 }
 
 /** What a start shows before the app. */

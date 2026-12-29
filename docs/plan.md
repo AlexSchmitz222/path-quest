@@ -79,7 +79,8 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
   `data` und `settings.xml` mit, dasselbe wie ein Backup; Regeln in `data_extraction_rules.xml` (ab Android 12) und `full_backup_content.xml`
   (Android 10 und 11). Sonst Sicherung nur als Export durch den Nutzer.
 - Netz nur auf Wunsch: Region laden, von Hand oder mit dem Schalter automatisch (verrät GitHub grob die Gegend), Online-Karte (verrät dem Kartenserver den
-  Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte, automatisches Laden und Update-Prüfung sind bis zur Antwort aus.
+  Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte und automatisches Laden sind bis zur Antwort aus. Die Update-Prüfung
+  ist standardmäßig an, sobald die Einführung ihren Schalter gezeigt hat.
 - Der Kachel-Zwischenspeicher von MapLibre auf dem Gerät ist aus, weil er angesehene Gegenden verrät. Er
   liegt nur im Arbeitsspeicher (im Emulator geprüft: keine Dateien nach der Online-Karte).
 - Grenze: Die eingefärbte Karte zeigt weiterhin, **wo** man war, auch rund ums Zuhause.
@@ -326,7 +327,7 @@ Alte Dateien bleiben nach jedem Update lesbar.
   nur mit Prozenten, Rang und Plaketten: keine Karte, keine Ortsnamen unterhalb des Landes.
 - **Regionen:** laden, behalten, aktualisieren, löschen, Größe und Stand, wartende Punkte.
 - **Einstellungen:** Sprache (System/Deutsch/English), Design, Wegarten, Hardcore-Modus, Online-Karte, automatisch aufnehmen, Strecken speichern, Genauigkeit,
-  Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API je Start, Karte mit Link,
+  Export/Import, GPX-Import, Lizenzen, Update-Prüfung (eine Anfrage an GitHubs Release-API beim Öffnen, höchstens stündlich, Karte mit Link,
   kein Download). Aufgeteilt in Unterseiten wie in Plate Quest: Die Seite selbst ist nur eine kurze Liste von Gruppen (Darstellung und
   Sprache · Sammeln · Aufnahme · Karten und Updates · Töne und Effekte · Daten und Info), jede öffnet ihre eigene Seite. Gruppen,
   Schreibweisen und Texte sind dieselben wie dort. Unter der Liste: Rückmeldung, Einführung, Zurücksetzen.

@@ -49,6 +49,13 @@ class IntroductionTest {
         assertEquals(IntroStep.entries - setOf(IntroStep.UPDATED, IntroStep.AUTO, IntroStep.IMPORT), steps)
     }
 
-    @Test fun `an update has the news and only the pages that came later`() =
-        assertEquals(listOf(IntroStep.UPDATED), Introduction.steps(Intro.Update("0.1.0"), motionSensor = true, nothingCollected = true))
+    @Test fun `an update has the news and only the pages that came later`() {
+        fun steps(since: String) = Introduction.steps(Intro.Update(since), motionSensor = true, nothingCollected = true)
+        assertEquals(listOf(IntroStep.UPDATED), steps("0.1.2"))
+        assertEquals(listOf(IntroStep.UPDATED, IntroStep.UPDATES), steps("0.1.1"))
+        assertEquals(listOf(IntroStep.UPDATED, IntroStep.UPDATES), steps("0.1.0"))
+    }
+
+    @Test fun `a page that is new opens even without news`() =
+        assertEquals(Intro.Update("0.1.1"), Introduction.atStart(true, "0.1.1", "0.1.2") { emptyList() })
 }

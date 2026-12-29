@@ -454,8 +454,8 @@
     <string name="online_maps_short">Genaue Karte unter deinen Wegen</string>
     <string name="online_maps_hint">Zeigt eine genaue Karte (VersaTiles, auf Basis von OpenStreetMap) unter deinen Wegen. Der Kartenserver sieht dann, welche Gegend du ansiehst, und deine IP-Adresse.</string>
     <string name="update_check">Nach Updates suchen</string>
-    <string name="update_check_short">Beim Start bei GitHub nach Updates suchen</string>
-    <string name="update_check_hint">Fragt bei jedem Start bei GitHub nach einer neueren Version; GitHub sieht dann deine IP-Adresse. Es wird nichts heruntergeladen oder installiert.</string>
+    <string name="update_check_short">Beim Öffnen der App bei GitHub nach Updates suchen</string>
+    <string name="update_check_hint">Fragt beim Öffnen der App bei GitHub nach einer neueren Version; GitHub sieht dann deine IP-Adresse. Es wird nichts heruntergeladen oder installiert.</string>
     <string name="update_now">Jetzt nach Updates suchen</string>
     <string name="update_checking">Suche …</string>
     <string name="update_up_to_date">Du hast die neueste Version.</string>
@@ -567,7 +567,7 @@
     <string name="onboarding_maps_text">Ohne sie zeigt die Karte nur die Kreise und deine Wege. Mit ihnen liegt darunter eine genaue Karte mit Flüssen, Wäldern und Orten.</string>
     <string name="onboarding_maps_details">Die Karte kommt von VersaTiles, mit Daten von OpenStreetMap. Deren Server sieht dann deine IP-Adresse und welche Gegend du ansiehst.</string>
     <string name="onboarding_updates_title">Nach Updates suchen?</string>
-    <string name="onboarding_updates_text">Der Wegeatlas liegt in keinem App-Store und kann dir deshalb nicht von selbst sagen, dass es eine neue Version gibt. Auf Wunsch fragt er bei jedem Start bei GitHub nach einer neueren Version und zeigt dann eine Karte mit Link. In den Einstellungen kannst du auch von Hand nachsehen.</string>
+    <string name="onboarding_updates_text">Der Wegeatlas liegt in keinem App-Store und kann dir deshalb nicht von selbst sagen, dass es eine neue Version gibt. Deshalb fragt er standardmäßig beim Öffnen bei GitHub nach einer neueren Version und zeigt dann auf der Karte einen Hinweis mit Link. Stört es dich, schalte die Suche hier aus. In den Einstellungen kannst du auch von Hand nachsehen.</string>
     <string name="onboarding_updates_details">GitHub sieht dann deine IP-Adresse. Es wird nichts heruntergeladen oder installiert: Ein Update installierst du selbst von der Release-Seite.</string>
     <string name="onboarding_look_title">Aussehen</string>
     <string name="onboarding_look_text">Hell, dunkel oder wie das System, und auf Wunsch mit den Farben deines Hintergrundbilds (ab Android 12).</string>
@@ -596,7 +596,7 @@
     <string name="sum_roads_off">Wegedaten lädst du «selbst».</string>
     <string name="sum_maps_on">Online-Karten sind «an».</string>
     <string name="sum_maps_off">Online-Karten sind «aus».</string>
-    <string name="sum_updates_on">Nach Updates wird «bei jedem Start» gesucht.</string>
+    <string name="sum_updates_on">Nach Updates wird «beim Öffnen der App» gesucht.</string>
     <string name="sum_updates_off">Nach Updates wird «nicht» gesucht.</string>
     <string name="sum_look_system">Das Aussehen folgt «deinem Handy».</string>
     <string name="sum_look_light">Die App ist «hell».</string>

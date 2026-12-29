@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- "Check for updates" is on by default. The introduction shows the switch before GitHub is asked for the first time, also once after this
+  update; whoever skips it before leaves the check off, and a choice you made yourself stays.
+
+### Fixed
+
+- The notice about a new version also appears when the app was never closed, as with automatic recording. "Check for updates" now asks GitHub
+  when you open the app, at most once an hour, instead of once a day. A failed attempt no longer counts, and turning the setting on asks at
+  once.
+- "Dismiss" hides that notice only on the map; the page "Maps and updates" still names the new version.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

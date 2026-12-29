@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Privacy policy of Path Quest
 
-As of 29 December 2026, for version 0.1.0. [Deutsche Fassung](PRIVACY.de.md)
+As of 29 December 2026, for version 0.1.2. [Deutsche Fassung](PRIVACY.de.md)
 
 **In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
-to its developer. It goes online for three things only, each of them only if you want it: road data, the online map and the check for
-updates.
+to its developer. It goes online for three things only: road data and the online map, if you want them, and the check for updates, unless
+you switch it off.
 
 Path Quest is a hobby project by Alex Schmitz. Questions are welcome as an [issue on GitHub](https://github.com/AlexSchmitz222/path-quest/issues).
 Issues are public, so leave out anything personal.
@@ -46,7 +46,7 @@ Nothing goes online before you have finished or skipped the introduction. After 
 |---|---|---|
 | Road data | When you load or update it, or by itself if "Load road data automatically" is on. The introduction suggests turning that on | GitHub: your IP address and which districts you load. With automatic loading these are districts you travelled through |
 | Online map | While "Online maps" is on and a map is open | The map server of VersaTiles: your IP address and which area you look at |
-| Check for updates | If it is on, when the app starts and then at most once a day; also when you tap "Check for updates now" | GitHub: your IP address |
+| Check for updates | While it is on, when you open the app or turn it on, but not again within an hour after GitHub answered; also when you tap "Check for updates now". It is on by default, but only after the introduction has shown the switch; if you skip the introduction before that, it stays off | GitHub: your IP address |
 
 - The connections are encrypted. The requests name the app or its map library, but hold nothing that identifies you or your device.
 - What the operators do with this is explained in the [privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
