@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 
 /** So far a label of the tabs may shrink; at 200 % font size it is then still larger than normal. */
@@ -55,6 +55,7 @@ enum class Page(@param:StringRes val title: Int, @param:DrawableRes val icon: In
     REGIONS(R.string.page_regions, R.drawable.ic_download, false),
     TRACKS(R.string.page_tracks, R.drawable.ic_map_marker_path, false),
     SETTINGS(R.string.page_settings, R.drawable.ic_cog, false),
+    SEARCH(R.string.page_search, R.drawable.ic_magnify, false),
 }
 
 /** [requested]: a page to open from outside, answered with [onRequested]. */
@@ -64,7 +65,7 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     var pages by rememberSaveable { mutableStateOf(listOf(Page.MAP)) }
     val open: (Page) -> Unit = { page -> pages = if (page.tab) listOf(Page.MAP, page).distinct() else pages - page + page }
     val back: () -> Unit = { if (pages.size > 1) pages = pages.dropLast(1) }
-    BackHandler(pages.size > 1, back)
+    val swipe = rememberBackSwipe(pages.size > 1, back)
     val motion = rememberMotion()
     // The map keeps its place while another page is open; the other pages start anew.
     val mapState = rememberSaveableStateHolder()
@@ -83,6 +84,16 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
             onRequested()
         }
     }
+    // Files of another app are read on the page that asks about them, after a recording, and not over its summary.
+    LaunchedEffect(app) {
+        val import = app.gpxImport
+        snapshotFlow { listOf(import.waiting, import.step == null, app.recording.active, pages.last(), app.changes) }.collectLatest {
+            if (import.waiting.isEmpty() || import.step != null || app.recording.active) return@collectLatest
+            if (pages.last() == Page.RECORD && app.read(false) { app.store.pending() != null }) return@collectLatest
+            open(Page.TRACKS)
+            import.takeWaiting()
+        }
+    }
     // What a recording left waiting is matched or loaded once it is over; at the start ON_START does it. Not in the
     // background: road data is only loaded while the app is on the screen.
     LaunchedEffect(app) {
@@ -90,14 +101,14 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
     }
     // The hidden surprise, with the code of Plate Quest: swipe up, up, down, down, left, right, left, right.
     Box(Modifier.swipeCode { tick(); app.celebrations.glow(great = true) }) {
-        val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= ExpandedWidth
+        val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= WideWidth
         Scaffold(bottomBar = { if (shown.tab && !wide) TabBar(shown, openTab) }) { insets ->
             Row {
                 val rail = shown.tab && wide
                 if (rail) TabRail(shown, openTab)
                 val taken = if (rail) WindowInsets.safeDrawing.only(WindowInsetsSides.Start) else WindowInsets()
                 AnimatedContent(
-                    shown, Modifier.weight(1f).consumeWindowInsets(taken),
+                    shown, Modifier.weight(1f).consumeWindowInsets(taken).then(swipe),
                     transitionSpec = slideTransition(motion) { it.ordinal }, label = "page",
                 ) { page ->
                     // Below the map nothing stays empty: without the bar it reaches the edge, and only its buttons keep away.
@@ -110,6 +121,7 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                                 Page.SETTINGS -> SettingsPage(back)
                                 Page.REGIONS -> RegionsPage(back)
                                 Page.TRACKS -> TracksPage(back)
+                                Page.SEARCH -> SearchPage(back)
                                 Page.RECORD -> RecordPage(open)
                                 Page.PROGRESS -> ProgressPage(open)
                             }

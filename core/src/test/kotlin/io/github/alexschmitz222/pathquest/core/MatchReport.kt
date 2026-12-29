@@ -177,11 +177,15 @@ class Simulator(private val network: RoadNetwork, seed: Long, private val slowes
     }
 }
 
-/** Arguments: directory with road files, districts (09162+09184), journeys. Prints one line per movement, reception and interval. */
+/**
+ * Arguments: directory with road files, districts (09162+09184), journeys, movements (walk+bike, or all), seed. Prints one line per
+ * movement, reception and interval.
+ */
 fun main(args: Array<String>) {
     val files = args[1].split("+").map { id -> File(args[0], "$id.roads.gz").inputStream().use { RoadFile.read(it) } }
     val journeys = args[2].toInt()
-    val movements = args.getOrNull(3)?.split("+")?.mapNotNull { Movement.of(it) } ?: Movement.entries
+    val movements = args.getOrNull(3)?.takeIf { it != "all" }?.split("+")?.mapNotNull { Movement.of(it) } ?: Movement.entries
+    val seed = args.getOrNull(4)?.toLong() ?: 42L
     val intervals = mapOf(Movement.CAR to listOf(2, 5, 10), Movement.BIKE to listOf(1, 3, 6), Movement.WALK to listOf(1, 3, 5),
         Movement.TRAIN to listOf(2, 5, 10))
     val lines = movements.parallelStream().map { movement ->
@@ -189,7 +193,7 @@ fun main(args: Array<String>) {
         val matcher = Matcher(network)
         val meters = when (movement) { Movement.CAR -> 12000.0; Movement.BIKE -> 6000.0; Movement.WALK -> 3000.0; Movement.TRAIN -> 25000.0 }
         Reception.entries.joinToString("\n") { reception ->
-            val simulator = Simulator(network, 42L)
+            val simulator = Simulator(network, seed)
             val runs = (1..journeys).mapNotNull { simulator.journey(meters, reception) }
             intervals.getValue(movement).joinToString("\n") { interval ->
                 var truth = 0.0; var found = 0.0; var both = 0.0; var points = 0

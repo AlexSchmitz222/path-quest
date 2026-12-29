@@ -1,0 +1,106 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Datenschutzerklärung des Wegeatlas
+
+Stand 29. Dezember 2026, für Version 0.1.0. [English version](PRIVACY.md)
+
+**Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
+Entwickler nichts. Ins Internet geht sie nur für drei Dinge, und jedes davon nur, wenn du es willst: Wegedaten, die Online-Karte und die
+Suche nach Updates.
+
+Der Wegeatlas (englisch: Path Quest) ist ein Hobbyprojekt von Alex Schmitz. Fragen stellst du am besten als
+[Issue auf GitHub](https://github.com/AlexSchmitz222/path-quest/issues). Issues sind öffentlich, schreib dort also nichts Persönliches hinein.
+
+## Was die App auf deinem Gerät speichert
+
+| Was | Was darin steht | Wie lange |
+|---|---|---|
+| Gesammelte Wege | Welche Wege, je Kreis. Keine Zeit, keine Reihenfolge, keine Fortbewegungsart | Bis du sie entfernst |
+| Summen | Anzahl und Länge deiner Aufnahmen, die längste, Aktivtage und Serie mit dem letzten aktiven Tag, ob du nachts oder über die Grenze unterwegs warst, Plaketten | Bis du die App zurücksetzt |
+| Laufende Aufnahme | Deine Positionen mit Uhrzeit | Bis sie endet und ihre Wege gesammelt sind. Eine durch einen Absturz unterbrochene kannst du fortsetzen; spätestens nach einem Tag beendet die App sie |
+| Letzte Aufnahme | Ihre neuen Wege, Länge und Tag, und wann sie endete | Bis du sie behältst oder verwirfst; nach einem Tag gilt sie als behalten |
+| Punkte, die auf Wegedaten warten | Positionen mit dem Tag und den Sekunden seit dem Start, aber ohne Uhrzeit | Bis die Wegedaten da sind, höchstens 30 Tage |
+| Gespeicherte Strecken | Positionen mit Uhrzeit, Fortbewegungsart, ein Name, falls es einen gibt | Nur wenn du „Strecken speichern“ einschaltest oder beim Import zustimmst; bis du sie löschst |
+| Wegedaten | Die Dateien der geladenen Kreise | Bis du sie löschst; von selbst geladene räumt die App zum Teil wieder weg |
+| Einstellungen | Deine Auswahl und was die App sich merken muss, etwa Kreise, deren Wegedaten du gelöscht hast | Bis du die App zurücksetzt |
+| Absturzberichte | Siehe [unten](#absturzberichte) | Die letzten fünf |
+
+Diese Fristen prüft die App, wenn du sie öffnest oder eine Aufnahme beginnt. Auch eine beschädigte Aufnahme, die du beiseitelegst, wird nach
+30 Tagen gelöscht. Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht gespeichert.
+
+## Dein Standort
+
+- Die App nutzt deinen Standort, solange eine Aufnahme läuft, solange die Karte offen ist und deinen Standort zeigt, und beim automatischen
+  Aufnehmen für einige Minuten, nachdem der Bewegungssensor Bewegung bemerkt hat. So findet sie heraus, ob du wirklich unterwegs bist.
+- Im Hintergrund nutzt sie den Standort nur zum automatischen Aufnehmen. Das ist aus, bis du es einschaltest, und Android fragt dich vorher
+  nach „Immer zulassen“.
+- Eine Benachrichtigung zeigt, dass eine Aufnahme läuft oder dass die App darauf wartet, dass du aufbrichst. Sperrst du Benachrichtigungen,
+  startet das automatische Aufnehmen gar nicht, und eine Aufnahme, die du selbst startest, läuft ohne sie.
+- Die App schickt deine Position an niemanden. Siehst du dir auf der *Online*-Karte deine Umgebung an, erfährt deren Server aber, welche
+  Gegend das ist.
+
+## Wann die App ins Internet geht
+
+Bevor du die Einführung beendet oder übersprungen hast, geht nichts ins Internet. Danach:
+
+| Wofür | Wann | Wer was erfährt |
+|---|---|---|
+| Wegedaten | Wenn du sie lädst oder aktualisierst, oder von selbst, wenn „Wegedaten automatisch laden“ an ist. Die Einführung schlägt vor, das einzuschalten | GitHub: deine IP-Adresse und welche Kreise du lädst. Beim automatischen Laden sind das Kreise, durch die du gekommen bist |
+| Online-Karte | Solange „Online-Karten“ an ist und du eine Karte offen hast | Der Kartenserver von VersaTiles: deine IP-Adresse und welche Gegend du ansiehst |
+| Suche nach Updates | Wenn sie an ist, beim Start der App und danach höchstens einmal am Tag; außerdem, wenn du „Jetzt nach Updates suchen“ antippst | GitHub: deine IP-Adresse |
+
+- Die Verbindungen sind verschlüsselt. Die Anfragen nennen die App oder ihre Kartenbibliothek, enthalten aber nichts, woran man dich oder dein
+  Gerät erkennt.
+- Was die Betreiber damit tun, steht in der [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+  (GitHub, Inc., USA) und der [Datenschutzerklärung von VersaTiles](https://versatiles.org/privacy/) (Michael Kreil, Berlin), beide auf Englisch.
+- Der Entwickler erfährt von GitHub nur, wie oft jede Datei geladen wurde, nicht von wem.
+- Ziehen die Wegedaten auf einen anderen Server um, fragt die App dich, bevor sie dort etwas lädt.
+- Links, etwa zum Quellcode, öffnen sich im Browser. Dort gelten die Regeln der jeweiligen Website.
+
+## Was du selbst weitergibst
+
+- **Eine Strecke als GPX** enthält Positionen, Uhrzeiten und ihren Namen. Alles im Umkreis von 200 m um Anfang und Ende fehlt darin, außer du
+  schaltest das aus.
+- **Ein Backup** enthält deine gesammelten Wege, Summen und Plaketten, gespeicherte Strecken nur auf Wunsch. Wo es liegt, bestimmst du.
+- **Dein Fortschritt als Bild** zeigt Kilometer, Zahl der Aufnahmen, Rang, Staaten und Plaketten, aber keine Karte und keine kleineren Orte.
+
+Zum Teilen legt die App eine Kopie der Strecke oder des Bildes an. Sie löscht sie, wenn du das nächste Mal etwas teilst oder die App startet.
+
+## Absturzberichte
+
+Nach einem Absturz bewahrt die App einen Bericht auf deinem Gerät auf: Zeit, App-Version, Android-Version, Gerätemodell, die letzten Schritte in
+der App und den technischen Fehlertext. Von selbst sendet sie nichts. Du kannst den Bericht lesen und dann entscheiden:
+
+- **Auf GitHub melden** öffnet GitHub in deinem Browser und füllt den Bericht schon ein. GitHub bekommt ihn, sobald die Seite aufgeht;
+  öffentlich wird er erst, wenn du ihn abschickst.
+- **Teilen** oder **Kopieren** gibt ihn an eine App deiner Wahl.
+
+In allen drei Fällen fehlen die Meldungen der Fehler, die gespeicherte Daten zitieren könnten, und die Uhrzeit. Auch „Problem melden oder etwas
+vorschlagen“ in den Einstellungen öffnet GitHub, ausgefüllt mit App-Version, Android-Version und Gerätemodell.
+
+## Cloud und neues Gerät
+
+Aus dem Cloud-Backup von Android hält die App ihre Daten heraus. Richtest du ein neues Gerät ein und überträgst deine Daten direkt vom alten, nimmt
+Android Sammlung, Aufnahmen, gespeicherte Strecken und Einstellungen mit, aber weder Wegedaten noch Absturzberichte.
+
+## Was du in der Hand hast
+
+- Entferne einzelne Wege auf der Karte, lösche einzelne Strecken oder alle, wenn du „Strecken speichern“ ausschaltest.
+- „App zurücksetzen“ in den Einstellungen löscht alles, was die App auf diesem Gerät gespeichert hat, ebenso das Deinstallieren. Exportierte und
+  geteilte Dateien bleiben, wo sie sind.
+- Jede Berechtigung kannst du in den Einstellungen von Android zurücknehmen.
+- Der Entwickler hat keine deiner Daten und kann sie deshalb weder nachsehen noch für dich ändern oder löschen.
+
+## Berechtigungen
+
+| Berechtigung | Wofür |
+|---|---|
+| Standort, genau und ungefähr | Zum Aufnehmen und um deinen Standort zu zeigen. Genutzt wird nur der genaue; Android fragt immer nach beiden zusammen |
+| Standort immer | Nur zum automatischen Aufnehmen |
+| Benachrichtigungen | Um zu zeigen, dass eine Aufnahme läuft oder von selbst begonnen hat |
+| Dienst im Vordergrund, Start nach einem Neustart | Um bei ausgeschaltetem Bildschirm aufzunehmen und, wenn das automatische Aufnehmen an ist, nach einem Neustart wieder auf dich zu warten |
+| Internet, Netzwerkstatus | Für die drei Dinge oben |
+
+## Änderungen
+
+Geht eine neue Version anders mit deinen Daten um, ändert sich diese Seite mit ihr. Alle früheren Fassungen stehen im
+[Verlauf dieser Datei](https://github.com/AlexSchmitz222/path-quest/commits/main/PRIVACY.de.md).

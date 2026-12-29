@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Weiter nur mit dem Inhaber: „Danach“ in `docs/steps/14-final-check.md`, ab Punkt 3 (Repo mit den Wegedaten). Ein Blick ins
-Markenregister ist freiwillig (Anleitung in `docs/plan.md`, Abschnitt 11).
+**Als Nächstes:** Paket 15 (`docs/steps/15-quality.md`), ganz und vor dem Release (Inhaber, 29.12.2026); alle Teile sind bereit. Es fehlt die Abnahme in der eigenen
+Kontroll-Sitzung. Erst danach „Danach“ in `docs/steps/14-final-check.md`, Punkt 4 (Repo `path-quest` öffentlich, Version 0.1.0). Dafür braucht es den
+Release-Schlüssel, den es noch nicht gibt (`docs/steps/15f-developer-console.md`, „Vorher“).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -37,8 +38,9 @@ Markenregister ist freiwillig (Anleitung in `docs/plan.md`, Abschnitt 11).
 | – | Großes Review von 12 bis 13c mit **Opus** (Paket 14, Teil 0); Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | 14 | Abschlussprüfung | fertig |
 | – | Review vor dem Release mit **Opus**: Dienst, Rechte, Datenschutz, Speicher; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
-| – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), Repo `path-quest-roads` lokal vorbereitet; noch nicht veröffentlicht | fertig |
+| – | Wegedaten für ganz Deutschland gebaut und geprüft (Stand 27.12.2026), im Repo `path-quest-roads` veröffentlicht (Release `DE-2026-12-27`) | fertig |
 | – | Namen geprüft: Deutsch jetzt „Wegeatlas“ statt „Streckensammler“, Englisch bleibt „Path Quest“ | fertig |
+| 15 | Qualität nach dem Vergleich mit Plate Quest: 15a bis 15g bereit, Abnahme offen | in Arbeit |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -176,8 +178,9 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   je Gemeinde stimmen mit dem Index überein. Im Emulator Potsdam, Berlin (5,6 MB) geladen und Miesbach aktualisiert, vom lokalen Server.
 - **Auszug:** `germany-latest.osm.pbf` vom Spiegel der GWDG (`ftp5.gwdg.de`, unter `pub/misc/openstreetmap/download.geofabrik.de`). Geofabrik
   selbst erlaubt automatische Abrufe der Auszüge nicht (`robots.txt`).
-- **Veröffentlichen:** `tools/roads/release.py ~/.cache/path-quest/de` prüft, mit `--publish` lädt es hoch. Nur gegen ein nachgestelltes
-  GitHub getestet.
+- **Veröffentlichen:** `tools/roads/release.py ~/.cache/path-quest/de` prüft, mit `--publish` lädt es hoch (rund 3 min). Am 29.12.2026 so
+  veröffentlicht: Prüfsummen aller 401 Dateien bei GitHub stimmen, `RoadLibrary` mit `RoadServerHttp` lädt vier Kreise samt Weiterleitung (auf dem
+  Rechner, nicht auf Android). Direkt nach dem ersten Release lieferte die Adresse des Index noch einige Sekunden 404.
 - **Inseln fehlen in den Umrissen der App** (Hallig Hooge, Gröde, Mainau, Chiemsee): Ihre Wege sind in den Daten, liegen aber bis zu 3,5 km
   außerhalb. Wer nur dort unterwegs ist, für den findet `Districts.near` den Kreis nicht. Offen.
 
@@ -200,9 +203,73 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Widget:** folgt dem Dunkelmodus des Geräts, nicht dem Design der App. Die Farben stehen in `values`, `values-night`, `values-v31` und
   `values-night-v31`; ein eigenes Layout für Android 12 gibt es nicht mehr.
 
+## Umzug auf ein neues Gerät: was gilt (15g)
+- **Was mitgeht:** nur der Ordner `data` und `settings.xml`, und nur bei der direkten Übertragung. Wer unter `filesDir` oder in den Einstellungen etwas
+  Neues ablegt, entscheidet das in **beiden** Regeldateien: `data_extraction_rules.xml` (ab Android 12), `full_backup_content.xml` (Android 10 und 11).
+- **Neues Gerät erkennen:** Die leere Datei `here` in `noBackupFilesDir` fehlt dort (`PathQuestApp.arrive`). Dann werden Benachrichtigungen neu
+  erfragt, der Hinweis auf der Karte kommt wieder, und eine offene Aufnahme wird ausgewertet statt fortgesetzt.
+- **Fehlende Wegedaten:** `needed()` = es wartet etwas darauf; `unloaded()` = dort ist gesammelt, die Daten fehlen. Die Karte weist einmal hin
+  (`roadsHinted`) und lädt beides; „Regionen“ zeigt zwei Gruppen. Selbst gelöschte Kreise (`deletedRoads`) werden nicht wieder angeboten.
+- **Von selbst laden** nimmt aus `unloaded()` nur, was in die 50 MB passt (`RoadLibrary.fitting`), sonst würde immer wieder geladen und gelöscht.
+- Zum Prüfen darf die App nicht mit `force-stop` beendet sein: Android sichert gestoppte Apps nie, das sähe wie „nichts geht hinaus“ aus.
+
+## Bedienung: was gilt (15a)
+- **Dialoge und Blätter** halten ihren Zustand in `rememberSaveable`, sonst sind sie nach dem Drehen weg.
+- **Zurück auf Unterseiten** immer über `rememberBackSwipe`, das Ergebnis geht an den Behälter der Seiten. `BackHandler` nur, wo keine Seite wechselt
+  (Karte unten auf der Karte, Einführung, Leuchten).
+- **Einstellungen** sind in den Kopfzeilen der Reiter der zweite Knopf von rechts; Teilen bleibt der letzte.
+- **Release:** `dist/` bekommt neben der APK die `mapping.prt`. Ohne sie lassen sich Absturzberichte genau dieses Baus nicht lesen:
+  `retrace --partition-map DATEI bericht.txt` (Android SDK, `cmdline-tools`). Sie gehört aufgehoben, `dist/` ist nicht im Repo.
+
+## Karte: was gilt (15b)
+
+- **Suche** (`core/PlaceSearch`) kennt Kreise und, mit Index, Gemeinden. Suchwörter werden weder gespeichert noch protokolliert.
+- **Ein Treffer** bewegt die Karte: eine Gemeinde in einem geladenen Kreis zu ihren Wegen (mindestens Zoom 12, sonst wäre die Karte leer), alles
+  andere zum Umriss des Kreises mit seiner Karte (`PathQuestApp.mapDistrict`). Die Lage einer Gemeinde ohne Wege kennt die App nicht.
+- **Knöpfe** stehen in zwei Spalten, jede ist für TalkBack eine Gruppe. „Näher“ und „Weiter weg“ sagen, was die Karte danach zeigt.
+- **Vor dem Release** `docs/screenshots/` neu aufnehmen: Dort fehlen die Knöpfe aus 15a und 15b.
+
+## GPX aus anderen Apps: was gilt (15c)
+
+- **Eingang** ist der exportierte `activity-alias` `.OpenGpx`. Er nimmt nur Adressen mit `content://` aus `data` und `clipData`; alles andere, auch Extras, wird
+  ignoriert. `file://` nie: Ein Pfad könnte in den Speicher der App selbst führen.
+- **Android nennt GPX „octet-stream“** (gemessen auf 14 und 17). Beim Öffnen entscheidet die Endung, beim Teilen gibt es keinen Pfad, deshalb steht
+  die App dort bei jedem unbekannten Dateityp in der Auswahl.
+- **Reihenfolge:** `GpxImport.offer` merkt sich die Dateien nur. `MainScreen` öffnet „Strecken“ und liest sie, wenn keine Einführung, keine Aufnahme und keine
+  unbeantwortete Zusammenfassung davor ist. Gefragt wird immer.
+- **Leserecht:** Es hängt an der Activity, die die Datei bekam. `moveToOwnTask` gibt es an die offene App weiter und ruft dafür zuerst `finish()` auf;
+  andersherum trifft Android wieder die eigene Activity. Endet der Prozess, sind wartende Dateien weg.
+
+## Abgleich zu Fuß: was gilt (15d)
+
+- **Je schlechter die gemeldete Genauigkeit, desto weiter auseinander** liegen die benutzten Punkte (`Matcher.Tuning.spread`), nur zu Fuß. Der Fehler wandert
+  langsam, dicht liegende Punkte irren sich gemeinsam. Höchstens 60 m, sonst reißt die Naht zwischen zwei Blöcken.
+- **Bewusster Preis:** Bei schlechtem Empfang fehlt eine echte Sackgasse öfter als vorher (Zahlen in `docs/steps/15-quality.md`, Bericht 15d).
+- **Wer am Abgleich dreht**, misst `matchReport` und dazu Wege mit Umkehren: Die simulierten kehren nie um, das Weglassen von Stichen sieht dort umsonst aus.
+
+## Wegedaten erneuern: was gilt (15e)
+
+- **Vierteljahreslauf** Schritt für Schritt in `tools/roads/README.md`. `release.py` prüft ohne `--publish` alles und veröffentlicht nichts.
+- **Mehr als 5 % anders** je Kreis und Wegart als im letzten Release: Das Skript hält an, bis jemand hingesehen hat (`--seen`).
+- **Alte App:** `tools/build.sh roads ORDNER` liest die Daten wie die App. `release.py` ruft es auch im ältesten Tag `v*` auf. Der Befehl muss deshalb
+  in jeder veröffentlichten Version bleiben.
+- **Datum:** `RoadIndex.date` wird nur angezeigt und darf fehlen. Von wann eine ältere geladene Datei ist, speichert die App nicht.
+
+## Verbreitung: was gilt (15f)
+
+- **Datenschutzerklärung** in `PRIVACY.md` und `PRIVACY.de.md`. Wer etwas Neues speichert, sendet oder eine Berechtigung ergänzt, ändert beide in derselben
+  Änderung. Welche Stelle im Code welche Aussage belegt, steht in `docs/steps/15-quality.md`, Bericht 15f.
+- **Emoji-Schrift:** Das Manifest nimmt `EmojiCompatInitializer` heraus. Compose bringt ihn mit; er fragt bei jedem Start die Google-Play-Dienste nach einer
+  Schrift, die sie herunterladen können. Dafür zeigt ein altes Android die neuesten Emojis als Kästchen. Nach einem Update von Compose im
+  zusammengeführten Manifest nachsehen, ob neue Startschritte dabei sind.
+- **`crash_text`** weicht mit Absicht von Plate Quest ab: GitHub bekommt den Bericht schon, wenn die Seite aufgeht.
+- **Anmeldung bei Google** macht der Inhaber selbst, Schritte und Werte in `docs/steps/15f-developer-console.md`. Vor dem ersten Release reicht der
+  Fingerabdruck des Schlüssels, danach verlangt Google eine eigens signierte APK.
+- **Der Satz zur Installation im README** kommt erst, wenn Googles Regel für APKs in Deutschland gilt und die App nicht angemeldet ist. Er liegt dort bereit.
+
 ## Review vor dem Release: was gilt
-- **Gerätewechsel:** `data_extraction_rules.xml` muss jeden Bereich einzeln ausschließen; `root` allein ließ `files` und die Einstellungen zu, und
-  Android übertrug alles samt Strecken. Nachgeprüft mit dem `LocalTransport` von Android 14: vorher 18 MB, jetzt nichts.
+- **Gerätewechsel:** seit 15g erlaubt, siehe dort. In die Cloud geht weiter nichts; `cloud-backup` muss dafür jeden Bereich einzeln
+  ausschließen, `root` allein ließ `files` und die Einstellungen zu.
 - **Protokoll der Karte** ist aus (`MapLogging.logger = null`). MapLibre schrieb zu jeder nicht geladenen Kachel deren Lage. Übrig sind
   Meldungen des Systems, wenn der Kartenserver nicht erreichbar ist; sie nennen nur den Server.
 - **Neuer Server für Wegedaten:** `RoadLibrary.load` fragt mit `agreed`, bevor es von dort etwas lädt, auch wenn erst der gerade geladene Index
@@ -258,6 +325,14 @@ den Grenzen:
 **Aus Teil 9 offen:**
 - Seite „Neuigkeiten“ mit dem neuen Text: Sie zeigt nur fertige Versionen, also erst ab dem Abschnitt 0.1.0 etwas.
 - Das README ist nicht auf GitHub angesehen, auch nicht der Wechsel der Bilder zwischen hell und dunkel.
+
+**Aus 15g offen:**
+- Die Übertragung zwischen zwei echten Geräten; geprüft ist sie mit dem Testdienst von Android 14. Android 10 kennt dort keine
+  Geräteübertragung: Belegt sind die Regeln selbst und dass nichts in die Cloud geht.
+
+**Aus 15f offen:**
+- Die Anfragen der Release-APK an die echten Server. Mitgeschnitten ist eine Testkopie des Debug-Baus mit eigenen Servern.
+- Die Erklärung nennt keine private Adresse für Fragen, nur die Issues: Die anonyme Adresse von GitHub kann keine Post empfangen (Bericht 15f).
 
 **Nur mit Tests oder im Code geprüft, dabei bleibt es:**
 - Der Dialog, der auf eine Ankunft wartet, bevor die Zahlen neu gelesen sind: Der Zeitpunkt lässt sich nicht gezielt treffen.

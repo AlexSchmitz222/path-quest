@@ -3,6 +3,8 @@ package io.github.alexschmitz222.pathquest.core
 
 import java.net.URI
 import java.net.URISyntaxException
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 /** [total]: everything there is in it. */
 data class Municipality(val name: String, val total: AreaSum)
@@ -12,11 +14,13 @@ data class RoadRegion(
     val id: String, val name: String, val bytes: Long, val sha256: String, val municipalities: Map<String, Municipality>,
 )
 
-/** What there is to load. [files]: folder of the road files if they are not beside the index. */
-class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) {
+/** What there is to load. [files]: folder of the road files if they are not beside the index. [date]: day of the OpenStreetMap data. */
+class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?, val date: LocalDate? = null) {
     /** Of all regions. */
     val municipalities: Map<String, Municipality> =
         LinkedHashMap<String, Municipality>().also { all -> regions.values.forEach { all.putAll(it.municipalities) } }
+
+    fun bytesOf(districts: Set<String>): Long = districts.sumOf { regions[it]?.bytes ?: 0 }
 
     companion object {
         /** Every country has an index; the number is the format version. `docs/data-format.md` describes it. */
@@ -31,7 +35,14 @@ class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) {
             ensure(root["version"] == VERSION)
             val files = root["files"]?.let(UserDataJson::string)
             ensure(files == null || isFolder(files))
-            return RoadIndex(UserDataJson.list(root["districts"]).map(::region).associateBy { it.id }, files)
+            return RoadIndex(UserDataJson.list(root["districts"]).map(::region).associateBy { it.id }, files, date(root["date"]))
+        }
+
+        /** Only shown, so a date that makes no sense is no reason to refuse the road data. */
+        private fun date(value: Any?): LocalDate? = try {
+            (value as? String)?.let(LocalDate::parse)
+        } catch (e: DateTimeParseException) {
+            null
         }
 
         private fun region(value: Any?): RoadRegion {

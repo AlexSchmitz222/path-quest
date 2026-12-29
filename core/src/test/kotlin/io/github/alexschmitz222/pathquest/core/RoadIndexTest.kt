@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest.core
 
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -25,6 +26,13 @@ class RoadIndexTest {
         assertEquals(RoadRegion("09182", "Miesbach", 100, hash, plain.municipalities), region)
         assertEquals(Municipality("Name", AreaSum(10.0, 20.0, 30.0, 40.0, 2)), plain.municipalities.getValue("09182132"))
         assertEquals("https://example.org/roads/", RoadIndex.parse(index(files = "https://example.org/roads/")).files)
+    }
+
+    @Test fun `knows the day of the data, but does not insist on it`() {
+        fun date(value: String) = RoadIndex.parse(index().replaceFirst("\"new\"", "\"date\": $value, \"new\"")).date
+        assertEquals(LocalDate.of(2026, 12, 27), date("\"2026-12-27\""))
+        for (value in listOf("\"27.12.2026\"", "\"2026-13-01\"", "\"\"", "20261227", "null")) assertNull(date(value), value)
+        assertNull(RoadIndex.parse(index()).date)
     }
 
     @Test fun `rejects what it cannot trust`() {

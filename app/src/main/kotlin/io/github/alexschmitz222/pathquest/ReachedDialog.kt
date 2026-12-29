@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,11 +38,12 @@ fun ReachedDialog() {
     val rank = maxOf(app.overview?.rank ?: 0, news.rank ?: 0)
     val arriving = app.rankPageOpen && rank > app.settings.shownRank
     val waits = app.recording.active || arriving
-    var due by remember { mutableStateOf(false) }
-    // Anew with every further piece of news.
+    // Anew with every further piece of news, but not after turning the device.
+    var due by rememberSaveable(news) { mutableStateOf(false) }
     LaunchedEffect(news, waits) {
-        due = false
-        if (!waits) {
+        if (waits) {
+            due = false
+        } else if (!due) {
             delay(AFTER_MILLIS)
             due = true
         }

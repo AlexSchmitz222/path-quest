@@ -1,0 +1,103 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Privacy policy of Path Quest
+
+As of 29 December 2026, for version 0.1.0. [Deutsche Fassung](PRIVACY.de.md)
+
+**In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
+to its developer. It goes online for three things only, each of them only if you want it: road data, the online map and the check for
+updates.
+
+Path Quest is a hobby project by Alex Schmitz. Questions are welcome as an [issue on GitHub](https://github.com/AlexSchmitz222/path-quest/issues).
+Issues are public, so leave out anything personal.
+
+## What the app stores on your device
+
+| What | What is in it | How long |
+|---|---|---|
+| Collected roads | Which roads, per district. No time, no order, no means of travel | Until you remove them |
+| Totals | Number and length of your recordings, the longest one, active days and day streak with the last active day, whether you travelled at night or across the border, stickers | Until you reset the app |
+| Running recording | Your positions with their times | Until it ends and its roads are collected. One that a crash interrupted can be resumed; after a day at the latest the app finishes it |
+| Last recording | Its new roads, length and day, and when it ended | Until you keep or discard it; after a day it counts as kept |
+| Points waiting for road data | Positions with the day and the seconds since the start, but no time of day | Until the road data is there, at most 30 days |
+| Saved tracks | Positions with their times, means of travel, a name if there is one | Only if you turn on "Save tracks" or say yes in an import; until you delete them |
+| Road data | The files of the districts that were loaded | Until you delete them; the app clears away some that it loaded by itself |
+| Settings | Your choices, and what the app has to remember, such as districts whose road data you deleted | Until you reset the app |
+| Crash reports | See [below](#crash-reports) | The last five |
+
+The app checks these deadlines when you open it or a recording starts. A damaged recording that you set aside is deleted after 30 days too.
+What you type into the search and which part of the map you look at is not stored.
+
+## Your location
+
+- The app uses your location while a recording runs, while the map is open and shows your position, and with automatic recording for
+  a few minutes after the motion sensor noticed movement, to find out whether you are really travelling.
+- It uses the location in the background only for automatic recording. That is off until you turn it on, and Android asks you for "Allow
+  all the time" first.
+- A notification shows that a recording runs or that the app waits for you to set off. If you block notifications, automatic recording does
+  not start at all, and a recording that you start yourself runs without one.
+- The app never sends your position to anyone. If you look at your surroundings on the *online* map, its server does see which area that is.
+
+## When the app goes online
+
+Nothing goes online before you have finished or skipped the introduction. After that:
+
+| What for | When | Who learns what |
+|---|---|---|
+| Road data | When you load or update it, or by itself if "Load road data automatically" is on. The introduction suggests turning that on | GitHub: your IP address and which districts you load. With automatic loading these are districts you travelled through |
+| Online map | While "Online maps" is on and a map is open | The map server of VersaTiles: your IP address and which area you look at |
+| Check for updates | If it is on, when the app starts and then at most once a day; also when you tap "Check for updates now" | GitHub: your IP address |
+
+- The connections are encrypted. The requests name the app or its map library, but hold nothing that identifies you or your device.
+- What the operators do with this is explained in the [privacy statement of GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+  (GitHub, Inc., USA) and the [privacy policy of VersaTiles](https://versatiles.org/privacy/) (Michael Kreil, Berlin).
+- GitHub tells the developer only how often each file was downloaded, not by whom.
+- Should the road data move to another server, the app asks you before it loads anything from there.
+- Links, such as the one to the source code, open in your browser. The rules of the website apply there.
+
+## What you pass on yourself
+
+- **A track as GPX** holds positions, times and its name. Everything within 200 m of the start and the end is left out unless you
+  turn that off.
+- **A backup** holds your collected roads, totals and stickers, and your saved tracks only if you choose so. You decide where it is stored.
+- **Your progress as a picture** shows kilometres, number of recordings, rank, countries and stickers, but no map and no smaller places.
+
+For sharing, the app makes a copy of the track or picture. It deletes that copy the next time you share something or the app starts.
+
+## Crash reports
+
+After a crash the app keeps a report on your device: time, app version, Android version, device model, the last steps in the app and the
+technical error text. It sends nothing by itself. You can read the report and then decide:
+
+- **Report on GitHub** opens GitHub in your browser with the report filled in. GitHub receives it when the page opens; it becomes public
+  only when you submit it.
+- **Share** or **copy** hands it to an app you choose.
+
+In all three cases the messages of the errors, which could quote stored data, and the time of day are left out. "Report a problem or suggest
+something" in the settings also opens GitHub, with the app version, Android version and device model filled in.
+
+## Cloud and new device
+
+The app keeps its data out of the cloud backup of Android. When you set up a new device and transfer your data directly from the old
+one, Android takes your collection, recordings, saved tracks and settings along, but no road data and no crash reports.
+
+## Your control
+
+- Remove single roads on the map, delete single tracks, or all of them when you turn off "Save tracks".
+- "Reset app" in the settings, or uninstalling, deletes everything the app stored on this device. Files you exported or shared stay where they are.
+- You can take back every permission in the settings of Android.
+- The developer has none of your data and therefore cannot look it up, change it or delete it for you.
+
+## Permissions
+
+| Permission | What for |
+|---|---|
+| Location, precise and approximate | To record and to show your position. Only the precise one is used; Android always asks for both together |
+| Location all the time | Only for automatic recording |
+| Notifications | To show that a recording runs or began by itself |
+| Foreground service, start after a restart | To record with the screen off, and to wait for you again after a restart if automatic recording is on |
+| Internet, network state | For the three things above |
+
+## Changes
+
+If a new version handles your data differently, this page changes with it. All earlier versions are in the
+[history of this file](https://github.com/AlexSchmitz222/path-quest/commits/main/PRIVACY.md).

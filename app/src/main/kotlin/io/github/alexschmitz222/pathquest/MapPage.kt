@@ -22,8 +22,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +38,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -44,6 +49,7 @@ import io.github.alexschmitz222.pathquest.core.MapDetail
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.RoadFile
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -57,6 +63,12 @@ import org.maplibre.spatialk.geojson.Position
 private const val POSITION_SECONDS = 5
 private const val POSITION_ZOOM = 15.0
 private const val TARGET_MARGIN = 0.1
+
+/** A district that was searched for is shown from a little further away than roads are: without road data there would be nothing to see. */
+private const val OUTLINE_ZOOM = 9.5
+
+/** About the width of a phone at that zoom, so that a small district is shown in one go. */
+private const val OUTLINE_DEGREES = 0.45
 
 /** The start page: the map with what was collected and what is missing. [home]: show all of Germany again. */
 @Composable
@@ -79,11 +91,11 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     var showGaps by rememberSaveable { mutableStateOf(false) }
     var tappedDistrict by remember { mutableStateOf<District?>(null) }
     var tappedRoad by remember { mutableStateOf<TappedRoad?>(null) }
-    var dismissed by remember { mutableStateOf<String?>(null) }
+    var dismissed by rememberSaveable { mutableStateOf<String?>(null) }
     var locating by remember { mutableStateOf(false) }
     var position by remember { mutableStateOf<Location?>(null) }
     // Null: no dialog; else whether it is about the receiver being off.
-    var dialog by remember { mutableStateOf<Boolean?>(null) }
+    var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
     val online = app.settings.onlineMap
     val content = roads.content.copy(
@@ -111,6 +123,14 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
             view(state, target)
             app.mapTarget = null
         }
+    }
+    val targetDistrict = app.mapDistrict
+    LaunchedEffect(state, targetDistrict) {
+        val found = targetDistrict?.let(app.districts::of) ?: return@LaunchedEffect
+        tappedRoad = null
+        tappedDistrict = found
+        outline(state, found)
+        app.mapDistrict = null
     }
     LaunchedEffect(state, home) {
         // In a coroutine of its own: a finger on the map ends the movement, and the next tap must work all the same.
@@ -145,6 +165,15 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     }
     val ask = rememberLocationRequest { if (it == LocationAccess.PRECISE) locate() else dialog = false }
 
+    var zoomGoal by remember { mutableDoubleStateOf(0.0) }
+    var zooming by remember { mutableStateOf<Job?>(null) }
+    fun zoom(levels: Int) {
+        // Tapped again on the way, it goes on from where it was heading.
+        val from = if (zooming?.isActive == true) zoomGoal else state.cameraPosition.zoom
+        zoomGoal = (from + levels).coerceIn(MAP_ZOOMS)
+        zooming = scope.launch { state.animateCamera(CameraUpdate(zoom = zoomGoal)) }
+    }
+
     fun tap(place: Position) {
         val zoom = state.cameraPosition.zoom
         tappedDistrict = null
@@ -170,6 +199,20 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
     val road = tappedRoad
     val district = tappedDistrict
     val unloaded = roads.withoutRoads?.takeIf { it.id != dismissed }
+    // Null until it was read, which is not the same as "nothing is missing".
+    val unloadedNow by produceState<Set<String>?>(null, app.changes, app.settings.kinds, app.settings.deletedRoads, app.settings.roadsHinted) {
+        value = if (app.settings.roadsHinted) emptySet() else app.read(value) { app.roadsToHint() }
+    }
+    val missing = unloadedNow.orEmpty()
+    // Said once: also not again after everything was loaded.
+    var saidMissing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(unloadedNow?.isEmpty()) {
+        when (unloadedNow?.isEmpty()) {
+            false -> saidMissing = true
+            true -> if (saidMissing) app.settings.roadsHinted = true
+            null -> Unit
+        }
+    }
     val update = app.availableUpdate
     val card: (@Composable () -> Unit)? = when {
         road != null -> { { RoadCard(road, { remove(road) }) { tappedRoad = null } } }
@@ -183,6 +226,7 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
             ) { tappedDistrict = null }
         } }
         unloaded != null -> { { NoRoadsCard(unloaded) { dismissed = unloaded.id } } }
+        missing.isNotEmpty() -> { { UnloadedCard(missing) { app.settings.roadsHinted = true } } }
         update != null -> { { UpdateCard(update) { app.availableUpdate = null } } }
         else -> null
     }
@@ -192,6 +236,8 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
             tappedDistrict = null
         } else if (unloaded != null) {
             dismissed = unloaded.id
+        } else if (missing.isNotEmpty()) {
+            app.settings.roadsHinted = true
         } else {
             app.availableUpdate = null
         }
@@ -206,30 +252,38 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
         RoadMap(state, Modifier.semantics { contentDescription = description }, ::tap)
         MapOverlay(
             tools = {
-                ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
-                ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
-                ToolButton(
-                    R.drawable.ic_crosshairs_gps, stringResource(R.string.map_my_position),
-                    {
-                        when {
-                            locating -> {
-                                locating = false
-                                position = null
+                // What moves or changes the map stands beside what opens something. In one column they would not fit below each other.
+                ToolColumn {
+                    ZoomButtons(state, ::zoom)
+                    ToolButton(
+                        R.drawable.ic_crosshairs_gps, stringResource(R.string.map_my_position),
+                        {
+                            when {
+                                locating -> {
+                                    locating = false
+                                    position = null
+                                }
+                                context.locationAccess() == LocationAccess.PRECISE -> locate()
+                                else -> ask()
                             }
-                            context.locationAccess() == LocationAccess.PRECISE -> locate()
-                            else -> ask()
-                        }
-                    },
-                    active = locating,
-                )
-                ToolButton(
-                    R.drawable.ic_vector_line, stringResource(R.string.map_gaps),
-                    {
-                        showGaps = !showGaps
-                        if (showGaps && state.cameraPosition.zoom < MapDetail.MAJOR_STREETS.from) hint(R.string.map_zoom_in)
-                    },
-                    active = showGaps,
-                )
+                        },
+                        active = locating,
+                    )
+                    ToolButton(
+                        R.drawable.ic_vector_line, stringResource(R.string.map_gaps),
+                        {
+                            showGaps = !showGaps
+                            if (showGaps && state.cameraPosition.zoom < MapDetail.MAJOR_STREETS.from) hint(R.string.map_zoom_in)
+                        },
+                        active = showGaps,
+                    )
+                }
+                ToolColumn {
+                    ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
+                    ToolButton(R.drawable.ic_magnify, stringResource(R.string.page_search), { open(Page.SEARCH) })
+                    ToolButton(R.drawable.ic_download, stringResource(R.string.page_regions), { open(Page.REGIONS) })
+                    InfoTool(stringResource(R.string.map_legend), stringResource(R.string.map_legend_text))
+                }
             },
             notes = {
                 SnackbarHost(snackbar)
@@ -250,8 +304,8 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) {
  */
 @Composable
 private fun MapOverlay(tools: @Composable () -> Unit, notes: @Composable ColumnScope.() -> Unit) {
-    val toolColumn: @Composable (Modifier) -> Unit = { modifier ->
-        Column(modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) { tools() }
+    val toolBlock: @Composable (Modifier) -> Unit = { modifier ->
+        Row(modifier.padding(Spacing.medium), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) { tools() }
     }
     val noteColumn: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier.padding(Spacing.small), verticalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.Bottom), content = notes)
@@ -259,24 +313,66 @@ private fun MapOverlay(tools: @Composable () -> Unit, notes: @Composable ColumnS
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (maxWidth > maxHeight) Row {
             noteColumn(Modifier.weight(1f).fillMaxHeight())
-            toolColumn(Modifier)
+            toolBlock(Modifier)
         } else Column {
-            toolColumn(Modifier.align(Alignment.End))
+            toolBlock(Modifier.align(Alignment.End))
             noteColumn(Modifier.weight(1f).fillMaxWidth())
         }
     }
 }
 
+/** TalkBack reads one column after the other, not row by row. */
+@Composable
+private fun ToolColumn(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.semantics { isTraversalGroup = true }, verticalArrangement = Arrangement.spacedBy(Spacing.small), content = content)
+
+/** For everyone who cannot use two fingers. TalkBack says after a tap what the map shows now. */
+@Composable
+private fun ZoomButtons(state: MapState, zoom: (levels: Int) -> Unit) {
+    // Derived: the camera moves with every frame.
+    val closer by remember(state) { derivedStateOf { state.cameraPosition.zoom < MAP_ZOOMS.endInclusive } }
+    val further by remember(state) { derivedStateOf { state.cameraPosition.zoom > MAP_ZOOMS.start } }
+    val detail by remember(state) { derivedStateOf { MapDetail.at(state.cameraPosition.zoom) } }
+    val shows = stringResource(
+        when (detail) {
+            MapDetail.DISTRICTS -> R.string.map_shows_districts
+            MapDetail.COLLECTED -> R.string.map_shows_collected
+            MapDetail.MAJOR_STREETS -> R.string.map_shows_major
+            MapDetail.STREETS -> R.string.map_shows_streets
+            MapDetail.ALL -> R.string.map_shows_all
+        },
+    )
+    val says = Modifier.semantics { stateDescription = shows }
+    ToolButton(R.drawable.ic_plus, stringResource(R.string.map_closer), { zoom(1) }, says, enabled = closer)
+    ToolButton(R.drawable.ic_minus, stringResource(R.string.map_further), { zoom(-1) }, says, enabled = further)
+}
+
 /** Moves the map to a district, close enough to see roads. */
 private suspend fun view(state: MapState, district: District) {
-    val outer = district.polygons.map { it.first() }
-    state.animateCameraToBounds(
-        BoundingBox(
-            Position(outer.minOf { it.lon.min() }, outer.minOf { it.lat.min() }),
-            Position(outer.maxOf { it.lon.max() }, outer.maxOf { it.lat.max() }),
-        ),
-    )
+    state.animateCameraToBounds(bounds(district))
     if (state.cameraPosition.zoom < MapDetail.ROADS_FROM) state.animateCamera(CameraUpdate(zoom = MapDetail.ROADS_FROM.toDouble()))
+}
+
+/** Moves the map to a district, but not so close that its outline goes, and into the upper half: its card covers the lower one. */
+private suspend fun outline(state: MapState, district: District) {
+    val box = bounds(district)
+    val height = maxOf(box.north - box.south, OUTLINE_DEGREES / 2)
+    val width = maxOf(box.east - box.west, OUTLINE_DEGREES)
+    val lat = (box.north + box.south) / 2
+    val lon = (box.east + box.west) / 2
+    state.animateCameraToBounds(
+        BoundingBox(Position(lon - width / 2, lat - height * 3 / 2), Position(lon + width / 2, lat + height / 2)),
+    )
+    // Only in a window much larger than that of a phone.
+    if (state.cameraPosition.zoom > OUTLINE_ZOOM) state.animateCamera(CameraUpdate(zoom = OUTLINE_ZOOM))
+}
+
+private fun bounds(district: District): BoundingBox {
+    val outer = district.polygons.map { it.first() }
+    return BoundingBox(
+        Position(outer.minOf { it.lon.min() }, outer.minOf { it.lat.min() }),
+        Position(outer.maxOf { it.lon.max() }, outer.maxOf { it.lat.max() }),
+    )
 }
 
 /**
@@ -292,7 +388,7 @@ private suspend fun view(state: MapState, target: MapTarget) {
         ),
     )
     val zoom = state.cameraPosition.zoom
-    val closest = MapDetail.ROADS_FROM.toDouble()
+    val closest = target.detail.from.toDouble()
     if (zoom < closest) {
         state.animateCamera(CameraUpdate(Position(target.lon / RoadFile.E5, target.lat / RoadFile.E5), zoom = closest))
     } else if (zoom > POSITION_ZOOM) {

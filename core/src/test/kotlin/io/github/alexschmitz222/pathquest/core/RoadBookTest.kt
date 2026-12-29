@@ -210,6 +210,24 @@ class RoadBookTest : StorageTest() {
         assertTrue(book.needed().isEmpty())
     }
 
+    @Test fun `collected roads without road data are found, except in other countries`() {
+        publishAndLoad()
+        book.add(mapOf(A to street))
+        store.addLines("AT-70416", street)
+        assertEquals(emptySet(), book.unloaded())
+        library.delete(A)
+        assertEquals(setOf(A), book.unloaded())
+        kinds = setOf(RoadKind.RAIL)
+        assertEquals(emptySet(), book.unloaded())
+        kinds = RoadKind.entries.toSet()
+        // Waiting points ask for it more urgently, and only once.
+        waitFor(1, 0, 400)
+        assertEquals(setOf(A), book.needed())
+        assertEquals(emptySet(), book.unloaded())
+        load(A)
+        assertEquals(emptySet(), book.unloaded())
+    }
+
     @Test fun `new road data moves the collected lines`() {
         publishAndLoad()
         val half = street.take(10).toSet()

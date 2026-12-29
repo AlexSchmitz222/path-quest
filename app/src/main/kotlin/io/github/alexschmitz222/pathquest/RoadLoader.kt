@@ -115,14 +115,15 @@ class RoadLoader(private val app: PathQuestApp) {
         }
     }
 
-    /** Loads what waiting points need, if the user turned that on. Never call it from a service. */
+    /**
+     * Loads what waiting points need and, as far as there is room for it, what is missing for the collection, if the user turned
+     * that on. Never call it from a service.
+     */
     fun automatic() {
         // Not during the introduction: nothing goes online before it is answered.
-        if (app.intro != null || !app.settings.autoRoads || app.recording.active) return
+        if (app.intro != null || !app.settings.autoRoads || app.recording.active || automaticFailed) return
         app.scope.launch {
-            val needed = app.read(emptySet()) {
-                if (app.library.host == app.agreedHost) app.book.needed() else emptySet()
-            }
+            val needed = app.read(emptySet()) { if (app.library.host == app.agreedHost) missing() else emptySet() }
             // Checked after the reading: all of it may have changed meanwhile.
             if (app.settings.autoRoads && !app.recording.active && !automaticFailed && queue.isEmpty() && needed.isNotEmpty()) {
                 enqueue(needed.associateWith { Order(keep = false, automatic = true) })
@@ -130,9 +131,26 @@ class RoadLoader(private val app: PathQuestApp) {
         }
     }
 
+    /** Blocks. */
+    private fun missing(): Set<String> {
+        val unloaded = app.unloadedRoads()
+        if (unloaded.isNotEmpty() && app.library.index == null) try {
+            app.library.loadIndex()
+        } catch (e: RoadLoadException) {
+            // Offline or the like: the map and the page "Regions" offer it, and the next start tries again.
+            return app.book.needed()
+        }
+        // The index can name another host; then the next load asks.
+        val room = if (app.library.host == app.agreedHost) app.library.fitting(unloaded) else emptyList()
+        return app.book.needed() + room
+    }
+
     fun keep(district: String) = changeFiles { app.library.keep(district) }
 
-    fun delete(district: String) = changeFiles { app.library.delete(district) }
+    fun delete(district: String) {
+        app.settings.deletedRoads += district
+        changeFiles { app.library.delete(district) }
+    }
 
     private fun changeFiles(change: () -> Unit) {
         app.scope.launch {
@@ -167,6 +185,7 @@ class RoadLoader(private val app: PathQuestApp) {
                 // Once the file is in place it has to be counted, also if the user cancels just then.
                 val gain = withContext(Dispatchers.IO + NonCancellable) { fetch(district, keep, worker) }
                 CrashLog.mark("road data loaded")
+                if (district in app.settings.deletedRoads) app.settings.deletedRoads -= district
                 app.celebrate(gain)
                 app.changes++
                 worker.ensureActive()

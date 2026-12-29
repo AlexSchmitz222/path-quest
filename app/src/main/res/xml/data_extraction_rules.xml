@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<!-- Nothing is copied, neither to a cloud nor by Android to a new device. "root" does not include the other folders: every
-     domain has to be named. -->
+<!-- Android 12 and newer (Android 10 and 11: full_backup_content.xml, keep both the same). Nothing goes to a cloud: "root" does
+     not include the other folders, so every domain is named. The direct transfer to a new device takes the collection and the
+     settings along and nothing else: road data is loaded again there, and crash reports stay on the old device. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />
@@ -15,14 +16,7 @@
         <exclude domain="device_sharedpref" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
-        <exclude domain="device_root" />
-        <exclude domain="device_file" />
-        <exclude domain="device_database" />
-        <exclude domain="device_sharedpref" />
+        <include domain="file" path="data" />
+        <include domain="sharedpref" path="settings.xml" />
     </device-transfer>
 </data-extraction-rules>

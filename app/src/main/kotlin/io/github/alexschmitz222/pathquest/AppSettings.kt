@@ -57,6 +57,14 @@ class AppSettings(private val prefs: SharedPreferences, private val onChange: ()
     /** Notifications are asked for once, before the first recording. */
     var askedNotifications: Boolean by flag("asked_notifications", reset = false)
 
+    /** Districts whose road data the user deleted: the app does not ask for them again. */
+    var deletedRoads: Set<String> by stored(
+        "deleted_roads", emptySet(), { it.split(',').toSet() - "" }, { it.sorted().joinToString(",") }, reset = false,
+    )
+
+    /** The map said once that road data for the collection is missing. */
+    var roadsHinted: Boolean by flag("roads_hinted", reset = false)
+
     /** The host of the road data the user last agreed to; null is the one the app was built with. */
     var roadsHost: String? by stored("roads_host", null, { it.ifEmpty { null } }, { it.orEmpty() }, reset = false)
 

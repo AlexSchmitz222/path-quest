@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -35,7 +36,7 @@ internal fun RecordingSettings() {
 private fun SaveTracksToggle() {
     val app = LocalContext.current.app
     val scope = rememberCoroutineScope()
-    var asking by remember { mutableStateOf<Int?>(null) }
+    var asking by rememberSaveable { mutableStateOf<Int?>(null) }
     SettingToggle(
         R.drawable.ic_map_marker_path, R.string.save_tracks, app.settings.saveTracks,
         { wanted ->

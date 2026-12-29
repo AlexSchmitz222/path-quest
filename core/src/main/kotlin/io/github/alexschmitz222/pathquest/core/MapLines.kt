@@ -43,8 +43,11 @@ data class MapArea(val south: Int, val west: Int, val north: Int, val east: Int)
     }
 }
 
-/** Where the map shows [Line]s: [area] has all of them, [lat] and [lon] are the point on them nearest to its middle. */
-data class MapTarget(val area: MapArea, val lat: Int, val lon: Int) {
+/**
+ * Where the map shows [Line]s: [area] has all of them, [lat] and [lon] are the point on them nearest to its middle. The map goes at
+ * least so close that it shows [detail].
+ */
+data class MapTarget(val area: MapArea, val lat: Int, val lon: Int, val detail: MapDetail = MapDetail.COLLECTED) {
     companion object {
         /** Null without any lines. */
         fun of(lines: Collection<Line>): MapTarget? {
@@ -55,6 +58,11 @@ data class MapTarget(val area: MapArea, val lat: Int, val lon: Int) {
             val nearest = lines.flatMap { it.e5.chunked(2) }.minBy { hypot(it[0] - lat, (it[1] - lon) * narrow) }
             return MapTarget(area, nearest[0], nearest[1])
         }
+
+        /** All roads of a municipality in [file], so close that also missing ones show; null if it has none there. */
+        fun of(file: RoadFile, municipality: String): MapTarget? = of(
+            (0 until file.edgeCount).filter { file.municipality(it) == municipality }.flatMap { file.pieces(it).map(file::line) },
+        )?.copy(detail = MapDetail.MAJOR_STREETS)
     }
 }
 

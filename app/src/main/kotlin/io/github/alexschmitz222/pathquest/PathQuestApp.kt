@@ -117,6 +117,9 @@ class PathQuestApp : Application() {
     /** Where the map is to move once. */
     var mapTarget: MapTarget? by mutableStateOf(null)
 
+    /** The district the map is to show once, with its card. */
+    var mapDistrict: String? by mutableStateOf(null)
+
     /** What the recording service kept by itself and nobody has seen yet. Lost with the process: only the confetti. */
     private var unseen: Gain? = null
 
@@ -130,6 +133,21 @@ class PathQuestApp : Application() {
 
     /** Where the road data may be loaded from without asking again. */
     val agreedHost: String get() = settings.roadsHost ?: URI(BuildConfig.ROADS_URL).host
+
+    /**
+     * Exists on every device the app was opened on; it is never copied to another one. Without it, stored settings came from another
+     * device.
+     */
+    private val here by lazy { File(noBackupFilesDir, "here") }
+
+    /** Android has just brought the collection from another device, until [opened] has dealt with it. */
+    private var moved = false
+
+    /** Districts with collected roads whose road data is missing, except where the user deleted it. Reads files. */
+    fun unloadedRoads(): Set<String> = book.unloaded() - settings.deletedRoads
+
+    /** For the hint on the map: [unloadedRoads] and, so that one tap loads everything, what waiting points need. Reads files. */
+    fun roadsToHint(): Set<String> = unloadedRoads().let { if (it.isEmpty()) it else it + book.needed() }
 
     /** Runs [block], which reads or changes stored data, off the main thread; [default] if the storage fails. */
     suspend fun <T> read(default: T, block: () -> T): T = try {
@@ -279,12 +297,39 @@ class PathQuestApp : Application() {
         scope.launch {
             // Not during a recording: its waiting points must not be assigned before it is finished.
             if (!recording.active) {
-                val finished = finishInterrupted(savedBefore = System.currentTimeMillis() - INTERRUPTED_MILLIS)
+                // A journey does not go on on another device.
+                val finished = finishInterrupted(
+                    savedBefore = if (moved) Long.MAX_VALUE else System.currentTimeMillis() - INTERRUPTED_MILLIS,
+                )
+                if (moved && !store.hasOpenRecording()) {
+                    moved = false
+                    markHere()
+                }
                 // Standby has seen it above and says that it waits for it.
                 if (finished != null && settings.autoRecord) RecordingService.refresh(this@PathQuestApp)
                 celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
             }
             loader.automatic()
+        }
+    }
+
+    /** Settings that are about the device and not about the user start anew on another one. */
+    private fun arrive() {
+        moved = settings.introduced && !here.exists()
+        if (moved) {
+            settings.askedNotifications = false
+            settings.roadsHinted = false
+        } else {
+            markHere()
+        }
+    }
+
+    private fun markHere() {
+        try {
+            here.createNewFile()
+        } catch (e: IOException) {
+            // The storage is full. The next start tries again; until then the app takes this for a new device, which does no harm.
+            Log.w("PathQuest", "not marked")
         }
     }
 
@@ -342,6 +387,7 @@ class PathQuestApp : Application() {
         super.onCreate()
         // First, so that a crash of anything after it is kept.
         CrashLog.install(this)
+        arrive()
         scope.launch(Dispatchers.IO) { clearShared() }
         // Map tiles on the storage would tell which places were looked at. There is no switch for it, but MapLibre keeps the
         // tiles in memory when it cannot open the file, so it gets one that cannot exist.

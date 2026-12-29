@@ -79,9 +79,30 @@ class GpxImport(private val app: PathQuestApp) {
     var report by mutableStateOf<ImportReport?>(null)
         private set
 
+    /** What another app sent, until it is read; see [takeWaiting]. Lost with the process, like the right to read it. */
+    var waiting by mutableStateOf(emptyList<Uri>())
+        private set
+
     private var job: Job? = null
     private var cancelled = false
     private var notes = GpxNotes()
+
+    /** Files another app sent. Nothing is read yet: an introduction or a recording comes first. */
+    fun offer(files: List<Uri>) {
+        waiting = (waiting + files).distinct()
+    }
+
+    /** Reads what waits, if nothing else is being imported. */
+    fun takeWaiting() {
+        if (step != null || waiting.isEmpty()) return
+        val files = waiting
+        waiting = emptyList()
+        read(files)
+    }
+
+    fun dropWaiting() {
+        waiting = emptyList()
+    }
 
     fun read(files: List<Uri>) {
         if (step != null) return
@@ -182,9 +203,12 @@ class GpxImport(private val app: PathQuestApp) {
             val resolver = app.contentResolver
             var size = 0L
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
+                // Not every provider keeps to the columns it was asked for.
+                val shown = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                val bytes = it.getColumnIndex(OpenableColumns.SIZE)
                 if (it.moveToFirst()) {
-                    it.getString(0)?.let { shown -> name = shown }
-                    size = it.getLong(1)
+                    if (shown >= 0) it.getString(shown)?.let { text -> name = text.take(MAX_NAME) }
+                    if (bytes >= 0) size = it.getLong(bytes)
                 }
             }
             if (size > MAX_BYTES) return failed(R.string.gpx_too_large)
@@ -203,7 +227,11 @@ class GpxImport(private val app: PathQuestApp) {
             )
         } catch (e: IOException) {
             failed(R.string.gpx_unreadable)
-        } catch (e: SecurityException) {
+        } catch (e: OutOfMemoryError) {
+            // Below the limit, but made of one endless text, for example.
+            failed(R.string.gpx_unreadable)
+        } catch (e: RuntimeException) {
+            // Whatever goes wrong in the other app arrives here as its exception, not only a missing right to read.
             failed(R.string.gpx_unreadable)
         }
     }
@@ -258,6 +286,11 @@ fun GpxImportCard(primary: Boolean = true) {
                 )
             }
             import.report?.let { Report(it) }
+            val waiting = import.waiting.size
+            if (waiting > 0 && context.app.recording.active) {
+                InfoRow(R.drawable.ic_information_outline, pluralStringResource(R.plurals.gpx_after_recording, waiting, waiting))
+                PillButton(stringResource(R.string.cancel), import::dropWaiting)
+            }
         }
     }
     if (step is ImportStep.Asking) MovementDialog(step, import)

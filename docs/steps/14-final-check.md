@@ -200,8 +200,7 @@ Nichts davon von selbst tun; im Bericht als nächste Schritte nennen:
 2. Name „Path Quest“ gründlich prüfen (Plan, Abschnitt 11). **Erledigt am 29.12.2026:** Deutsch jetzt
    „Wegeatlas“, Englisch bleibt „Path Quest“. Ein Blick in die Markenregister ist freiwillig.
 3. Repo `path-quest-roads` mit Index und allen Kreisen veröffentlichen: ohne es lädt der Release-Bau keine Wegedaten.
-   **Vorbereitet am 29.12.2026:** Daten gebaut und geprüft, Repo liegt lokal in `../path-quest-roads`. Es fehlen: auf GitHub anlegen, pushen,
-   `tools/roads/release.py ~/.cache/path-quest/de --publish`.
+   **Erledigt am 29.12.2026:** Release `DE-2026-12-27`, Ergebnis in `docs/STATUS.md`.
 4. Repo `path-quest`, Version 0.1.0, Tag, Release.
 5. Was erst danach geht: Wegedaten vom echten Server samt Weiterleitung, Update-Suche beim Start und die Karte dazu, „Auf GitHub
    ansehen“, der Quellcode-Link, „Problem melden“ und ein Absturzbericht mit gefülltem Formular auf GitHub.

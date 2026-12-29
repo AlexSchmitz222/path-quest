@@ -131,7 +131,7 @@ object Spacing {
 }
 
 /** From this width of the window on, the tabs stand at its side: a phone held sideways, a tablet. */
-val ExpandedWidth = 840.dp
+val WideWidth = 600.dp
 
 /** No page gets wider: longer lines are hard to read. Only the map fills the window. */
 val PageWidth = 720.dp

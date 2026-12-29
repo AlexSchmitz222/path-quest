@@ -13,6 +13,7 @@
     <string name="page_regions">Regions</string>
     <string name="page_tracks">Tracks</string>
     <string name="page_settings">Settings</string>
+    <string name="page_search">Find a place</string>
 
     <string name="district_city">%1$s (city)</string>
     <string name="district_county">%1$s (district)</string>
@@ -109,22 +110,33 @@
     <string name="regions_needed">Missing road data</string>
     <string name="regions_needed_text">Without them, part of your journeys cannot be counted.</string>
     <string name="regions_load_all">Load all</string>
+    <string name="regions_unloaded">Road data for your collection</string>
+    <string name="regions_unloaded_text">You collected roads in these districts, but their road data is not on this device. With it, the map shows your roads and what is still missing.</string>
+    <plurals name="regions_count">
+        <item quantity="one">%d district</item>
+        <item quantity="other">%d districts</item>
+    </plurals>
     <plurals name="waiting_unreadable">
         <item quantity="one">%d file with waiting points is damaged</item>
         <item quantity="other">%d files with waiting points are damaged</item>
     </plurals>
     <string name="delete">Delete</string>
     <string name="auto_roads">Load road data automatically</string>
-    <string name="auto_roads_short">When a journey needs them</string>
-    <string name="auto_roads_hint">After a recording, the app loads the districts you came through, about 1\u00A0MB each, and only while it is open. GitHub, where the data lies, then sees your IP address and which districts you load. Automatically loaded data takes up at most 50\u00A0MB; what you do not keep is cleared away again. Your collection stays.</string>
+    <string name="auto_roads_short">When a journey or your collection needs them</string>
+    <string name="auto_roads_hint">After a recording, the app loads the districts you came through, and after an import or on a new device those of your collection, about 1\u00A0MB each and only while it is open. GitHub, where the data lies, then sees your IP address and which districts you load. Automatically loaded data takes up at most 50\u00A0MB; what you do not keep is cleared away again. Your collection stays.</string>
     <string name="search">Search</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_none">Nothing found.</string>
+    <string name="search_district">District</string>
+    <string name="search_more">There are more. Keep typing to narrow them down.</string>
+    <string name="search_no_index">So far there are only districts here. Municipalities appear once you have loaded road data.</string>
     <string name="regions_loaded">Loaded</string>
     <string name="region_loaded">Loaded</string>
     <string name="region_automatic">Loaded automatically</string>
     <string name="region_not_loaded">Not loaded</string>
     <string name="region_newer">New road data available</string>
+    <string name="regions_date">Road data as of %1$s</string>
+    <string name="region_newer_date">New road data as of %1$s</string>
     <string name="region_size_unknown">About 1\u00A0MB</string>
     <string name="region_load">Load roads</string>
     <string name="region_update">Update</string>
@@ -160,6 +172,15 @@
     <string name="map_gaps">Show gaps</string>
     <string name="map_gaps_none">No gaps here: they appear for streets you have nearly finished.</string>
     <string name="map_zoom_in">Zoom in to see roads.</string>
+    <string name="map_closer">Closer</string>
+    <string name="map_further">Further away</string>
+    <string name="map_shows_districts">Shows districts</string>
+    <string name="map_shows_collected">Shows collected roads</string>
+    <string name="map_shows_major">Shows missing main streets too</string>
+    <string name="map_shows_streets">Shows all missing streets too</string>
+    <string name="map_shows_all">Shows all roads</string>
+    <string name="map_legend">What the map shows</string>
+    <string name="map_legend_text">From far away you see the districts. Empty: nothing collected yet. Hatched: started. Filled: complete.\n\nCloser, roads appear instead of the districts: first the collected ones as bold lines, then the missing ones as thin lines, the main streets first and all roads when you are very close. Missing roads are only shown in districts whose road data is loaded.\n\n\"Show gaps\" marks with dashes what is still missing in streets you have nearly finished.\n\nTap a district or a road to learn more.</string>
     <string name="area_empty">Nothing collected yet</string>
     <string name="area_started">Started</string>
     <string name="area_complete">Complete</string>
@@ -220,6 +241,10 @@
     <plurals name="gpx_waiting">
         <item quantity="one">Road data of %d district is missing. The rest follows once it is loaded.</item>
         <item quantity="other">Road data of %d districts is missing. The rest follows once it is loaded.</item>
+    </plurals>
+    <plurals name="gpx_after_recording">
+        <item quantity="one">%,d file waits until the recording is over.</item>
+        <item quantity="other">%,d files wait until the recording is over.</item>
     </plurals>
     <plurals name="gpx_skipped">
         <item quantity="one">%,d unusable point was left out</item>
@@ -485,7 +510,7 @@
     </plurals>
 
     <string name="crash_title">Path Quest crashed last time</string>
-    <string name="crash_text">You can report it, so it gets fixed. The app sends nothing by itself: you see the report first. It names your device, the Android version and what the app was doing, but no roads, tracks or places. An issue on GitHub is public.</string>
+    <string name="crash_text">You can report it, so it gets fixed. The app sends nothing by itself, and you can read the report first. It names your device, the Android version and what the app was doing, but no roads, tracks or places. If you tap “Report on GitHub”, GitHub gets the report as soon as the page opens. It becomes public when you submit it there.</string>
     <string name="crash_continue">Continue to the app</string>
     <string name="crash_reports">Crash reports</string>
     <string name="crash_none">No crash has been recorded.</string>
@@ -538,7 +563,7 @@
     <string name="onboarding_tips_title">Tips</string>
     <string name="tip_shortcut">Long-press the app icon and choose “%1$s”, or add the tile to the quick settings, to start right away.</string>
     <string name="tip_train">On a train, sit by the window: reception is better there.</string>
-    <string name="tip_backup">There is no cloud: save a backup now and then under Settings, Data and about, Import &amp; export.</string>
+    <string name="tip_backup">There is no cloud: when you set up a new device, Android can copy your collection directly from the old one. If the old one is lost, only a backup helps: Settings, Data and about, Import &amp; export.</string>
     <string name="tip_settings">Everything from these steps can be changed in the settings, where you can also show them again.</string>
     <string name="onboarding_done_title">All set</string>
     <string name="onboarding_done_text">Start a recording on the page “Record” and set off.</string>

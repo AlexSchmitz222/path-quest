@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -84,21 +86,24 @@ private fun MapCard(title: String, onClose: () -> Unit, content: @Composable () 
     ) { content() }
 }
 
-/** "Load roads", its progress, or why it failed. */
+/** A button that loads the roads of [districts], its progress, or why it failed. */
 @Composable
-private fun LoadRoads(district: String) {
+private fun LoadRoads(districts: Set<String>, @StringRes button: Int = R.string.region_load) {
     val loader = LocalContext.current.app.loader
-    if (district in loader.queue) {
-        ProgressBar(if (loader.queue.first() == district) loader.progress else 0f)
+    val waiting = loader.queue.count { it in districts }
+    if (waiting > 0) {
+        ProgressBar(if (loader.queue.first() in districts) loader.progress else 0f)
+        if (waiting > 1) Text(pluralStringResource(R.plurals.regions_left, waiting - 1, waiting - 1))
         return
     }
+    val failed = loader.failed.any { it in districts }
     val newHost = loader.newHost
-    if (newHost != null && district in loader.failed) {
+    if (newHost != null && failed) {
         HostQuestion(newHost)
         return
     }
-    if (district in loader.failed) loader.problem?.let { InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(it))) }
-    PillButton(stringResource(R.string.region_load), { loader.load(listOf(district), keep = true) }, icon = R.drawable.ic_download)
+    if (failed) loader.problem?.let { InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(it))) }
+    PillButton(stringResource(button), { loader.load(districts, keep = true) }, icon = R.drawable.ic_download)
 }
 
 /** The state of a district and how much of each kind of road is collected. */
@@ -138,7 +143,7 @@ fun DistrictCard(district: District, onView: () -> Unit, onClose: () -> Unit) {
             }
         }
         PillButton(stringResource(R.string.map_view), onView)
-        if (!loaded) LoadRoads(district.id)
+        if (!loaded) LoadRoads(setOf(district.id))
     }
 }
 
@@ -158,7 +163,21 @@ fun RoadCard(road: TappedRoad, onRemove: () -> Unit, onClose: () -> Unit) {
 
 @Composable
 fun NoRoadsCard(district: District, onClose: () -> Unit) {
-    MapCard(stringResource(R.string.map_no_roads, districtName(district)), onClose) { LoadRoads(district.id) }
+    MapCard(stringResource(R.string.map_no_roads, districtName(district)), onClose) { LoadRoads(setOf(district.id)) }
+}
+
+/** The collection came from another device or a backup, without the road data of [districts]. */
+@Composable
+fun UnloadedCard(districts: Set<String>, onClose: () -> Unit) {
+    val app = LocalContext.current.app
+    val bytes by produceState<Long?>(null, districts, app.changes) {
+        value = app.read(value) { app.library.index?.bytesOf(districts) }
+    }
+    MapCard(stringResource(R.string.regions_unloaded), onClose) {
+        Text(stringResource(R.string.regions_unloaded_text))
+        Text(roadsToLoad(districts.size, bytes))
+        LoadRoads(districts, R.string.regions_load_all)
+    }
 }
 
 /** A newer release exists; nothing is downloaded, the button opens its page. */

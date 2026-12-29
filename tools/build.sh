@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-# Usage: tools/build.sh [test|lint|debug|release]   Prints errors and one line of result, nothing else.
+# Usage: tools/build.sh [test|lint|debug|release|roads DIR]   Prints errors and one line of result, nothing else.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -51,15 +51,23 @@ case "${1:-test}" in
     test) tests :app:compileDebugKotlin; echo "test OK" ;;
     lint) run :app:lintDebug; echo "lint OK" ;;
     debug) run :app:assembleDebug; echo "app/build/outputs/apk/debug/app-debug.apk" ;;
+    # Whether this version of the app can use the road data in a folder; a part of tools/roads/release.py.
+    roads) run :core:readRoads "-Proads=$(realpath "${2:?folder}")" ;;
     release)
         [ -f keystore.properties ] || { echo "keystore.properties is missing" >&2; exit 1; }
         grep -q "^## \[$version\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
         out="dist/path-quest-$version.apk"
-        [ ! -e "$out" ] || { echo "$out exists already" >&2; exit 1; }
+        # Turns the lines in the crash reports of exactly this build back into those of the source:
+        # retrace --partition-map FILE report.txt (Android SDK, cmdline-tools).
+        mapping="dist/path-quest-$version.mapping.prt"
+        for file in "$out" "$mapping"; do
+            [ ! -e "$file" ] || { echo "$file exists already" >&2; exit 1; }
+        done
         tests
         run :app:lintDebug :app:assembleRelease
         mkdir -p dist
         cp app/build/outputs/apk/release/app-release.apk "$out"
+        cp app/build/outputs/mapping/release/mapping.prt "$mapping"
         echo "$out" ;;
-    *) echo "Usage: tools/build.sh [test|lint|debug|release]" >&2; exit 2 ;;
+    *) echo "Usage: tools/build.sh [test|lint|debug|release|roads DIR]" >&2; exit 2 ;;
 esac

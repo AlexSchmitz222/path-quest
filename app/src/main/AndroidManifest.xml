@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Only for loading road data, the optional online map and the optional check for a newer release. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Brought along by MapLibre, which asks whether there is a network before it loads the online map. -->
@@ -20,8 +21,9 @@
 
     <application
         android:name=".PathQuestApp"
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/full_backup_content"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -31,6 +33,44 @@
 
         <!-- The only way to start a recording from outside the page: for the tile and the shortcut, closed to other apps. -->
         <activity-alias android:name=".StartRecording" android:targetActivity=".AppActivity" android:exported="false" />
+
+        <!-- GPX files of other apps, the only thing they can send. It never imports by itself: the page asks. For opening, types that
+             say nothing about GPX count only with the ending; one pattern per dot in the name, because a pattern stops at the
+             first one. A shared file has no path to compare, and Android calls GPX "octet-stream" like everything it does not know:
+             without that type nothing could be shared from the file manager. -->
+        <activity-alias android:name=".OpenGpx" android:targetActivity=".AppActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.gpx" />
+                <data android:pathPattern=".*\\..*\\.gpx" />
+                <data android:pathPattern=".*\\..*\\..*\\.gpx" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.gpx" />
+                <data android:pathPattern=".*\\.GPX" />
+                <data android:pathPattern=".*\\..*\\.GPX" />
+                <data android:pathPattern=".*\\..*\\..*\\.GPX" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.GPX" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Runs while a recording does and, with automatic recording, in standby between them. -->
         <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
@@ -121,6 +161,18 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
+
+        <!-- Compose brings a step along that asks the font provider of the system, mostly Google Play services, for a newer emoji font at
+             every start. That can load it from the network, which nobody chose. Without it the emojis of the device are shown.
+             Lint does not find the class, because it comes with Compose and not with a dependency of the app itself. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />
+        </provider>
 
         <!-- Hands a shared track or picture to the app the user picks, and nothing else. -->
         <provider

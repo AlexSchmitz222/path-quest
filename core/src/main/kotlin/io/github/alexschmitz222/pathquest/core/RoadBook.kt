@@ -185,11 +185,16 @@ class RoadBook(
         if (parts.isNotEmpty()) change { store(recording, movement, epochDay, startMillis, parts) }
     }
 
-    /** Districts whose road data is missing. */
+    /** Districts whose road data is missing: waiting points or outdated numbers need it. */
     @Synchronized
-    fun needed(): Set<String> = (store.waiting().map { it.region } + store.regions().filter(::outdated))
-        .filterNot(library::has)
-        .toSet()
+    fun needed(): Set<String> = (store.waiting().map { it.region } + store.regions().filter(::outdated)).filterTo(HashSet(), ::missing)
+
+    /** None that this version of the app does not know: there is nothing to load for it, and the failure would stop all others. */
+    private fun missing(district: String) = districts.of(district) != null && !library.has(district)
+
+    /** Districts with collected roads whose road data is missing, as on a new device or after an import; without those [needed]. */
+    @Synchronized
+    fun unloaded(): Set<String> = regions().filterTo(HashSet(), ::missing) - needed()
 
     /** Matches and counts whatever can be by now. */
     @Synchronized

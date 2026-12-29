@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The app opens a blank issue with the version or a crash report filled in, so blank ones have to stay possible.
+blank_issues_enabled: true
+contact_links:
+  - name: A road is missing or wrong
+    url: https://www.openstreetmap.org/fixthemap
+    about: The roads come from OpenStreetMap. Corrected there, they reach the app with a later version of the road data.

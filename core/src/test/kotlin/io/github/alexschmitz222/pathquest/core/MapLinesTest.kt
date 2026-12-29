@@ -50,6 +50,18 @@ class MapLinesTest {
         assertEquals(60, MapTarget.of(lines)!!.lon)
     }
 
+    @Test fun `a municipality is where its roads are`() {
+        val fixture = RoadFixture()
+        fixture.road(0 to 0, 40 to 0, municipality = 0)
+        fixture.road(500 to 500, 540 to 500, municipality = 1)
+        val file = fixture.file()
+        val second = MapTarget.of(file, file.municipalities[1])!!
+        assertEquals(MapArea.around(listOf(file.line(file.pieceCount - 1))), second.area)
+        // Where nothing is collected the map would stay empty further away.
+        assertEquals(MapDetail.MAJOR_STREETS, second.detail)
+        assertEquals(null, MapTarget.of(file, "09182999"))
+    }
+
     @Test fun `a straight road is one line`() {
         assertEquals(1, MapLines.collected(straight(20), everywhere, 5.0).size)
     }

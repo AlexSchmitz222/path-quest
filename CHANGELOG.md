@@ -12,10 +12,14 @@ All notable changes to this project are documented here. The format follows
   (started) or filled (complete). Closer it shows the roads themselves, collected and missing.
 - On the map you tap a district or a road for details, remove what was collected by mistake (with undo), show the gaps in nearly finished
   streets and your own position, and load missing road data. Tapping the tab "Map" shows all of Germany again.
+- Find a district or municipality by its name and go there on the map. The search works offline, and what you type stays on your device.
+- Buttons to zoom, also for TalkBack or with one hand, and an explanation of what the map shows.
 - **Four kinds of roads** to collect: streets, field and forest tracks, footpaths with cycleways and hiking trails, and railways. Each can be
   left out. Railways are trains, trams and narrow gauge railways, but no undergrounds; parallel tracks count once.
 - **Recording** by car, bicycle, train or on foot, also with the screen off. It asks for positions less often or not at all while you stand
   still, ends by itself after 2 hours without movement and shows a notification with "Stop", without places or distances.
+- On foot with poor reception a wandering position hardly collects side streets that you did not enter; in return, a short dead end
+  that you did walk can be missing then.
 - After a recording a summary shows what is new: keep it, view it on the map or discard it. A recording that a crash interrupted can be
   continued or finished; after a day it is finished by itself.
 - Quick start with a tile in the quick settings and a shortcut at the app icon. Other apps cannot start a recording.
@@ -29,10 +33,11 @@ All notable changes to this project are documented here. The format follows
 - **Seven ranks** with an imaginary map that grows by a landmark with a voice of its own, and a book of stickers. A dialog names new
   ones and completed districts. The app icon can show the rank; it changes once you leave the app.
 - A hidden surprise.
-- **Road data** built from OpenStreetMap, per district and about 1 MB each. The page "Regions" loads, updates and deletes it; if you like,
+- **Road data** built from OpenStreetMap, per district and about 1 MB each. The page "Regions" loads, updates and deletes it and shows from
+  which day it is; if you like,
   the app loads what a journey needs by itself. Journeys through districts without road data wait for it for 30 days.
 - **GPX import** of tracks from other apps and devices: their roads are collected without counting towards the totals. You decide
-  whether the tracks themselves are saved too.
+  whether the tracks themselves are saved too. You can also open a GPX file from another app or share it with Path Quest.
 - **Saved tracks**, off until you turn them on: a list with map and numbers, to rename, delete (with undo) and share as GPX, by default
   without 200 m around start and end. Turning it off holds at once, also for a running recording.
 - **Backup:** your collection as a file, merged again without counting anything twice. The page says when tracks or waiting journeys are
@@ -42,15 +47,18 @@ All notable changes to this project are documented here. The format follows
   also with your next goal.
 - **Introduction** at the first start with one decision per page and a summary. Nothing goes online before it is answered, and "Skip"
   leaves everything off. After an update it shows only what is new.
-- Settings for what you collect, how recordings are made and how accurate they are, what goes online, the look (light, dark, colours of the
+- Settings, one tap away on every tab, for what you collect, how recordings are made and how accurate they are, what goes online, the look (light, dark, colours of the
   wallpaper, language) and the game: ranks and stickers, streak, confetti, sounds and vibration can each be turned off.
 - Going online only if you want: road data, an online map below the roads and a check for a new version. There is no account and no analytics.
-- Your collection stays on your phone: Android copies nothing of it to a cloud or to a new phone, a backup file takes it along. If the road
-  data moves to another server, the app asks before it loads anything from there.
+- Your collection stays with you: nothing of it goes to a cloud. When you set up a new device, Android can transfer it directly from the old
+  one; a backup file works too. Either way, the app then loads all missing road data for your collection with one tap. If the road data moves
+  to another server, the app asks before it loads anything from there.
+- A privacy policy in English and German (`PRIVACY.md`): what the app stores and for how long, when it goes online and who learns what then.
 - **Crash reports** stay on the device. After a crash you can open the report as a GitHub issue, share or copy it; it then has no error
   messages and names only the day.
 - When something cannot be saved or opened, such as with a full storage, a message names the reason and what helps. A damaged file of the
   collection can be set aside instead of staying in the way, and a backup that fails never removes an older one.
 - Wide windows, such as a phone held sideways, a tablet or a split screen: the tabs stand at the side and pages stay narrow enough to read.
+  Turning the device closes no explanation and no question. With the back gesture (Android 14 and later) a page follows your finger.
 - Every control has a name for TalkBack, states are never shown by colour alone, and everything stays usable with a large font.
 - English and German.

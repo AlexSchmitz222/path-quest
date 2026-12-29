@@ -12,16 +12,29 @@ import kotlin.math.hypot
 class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tuning.of(network.movement)) {
     /**
      * [spacing]: points closer together than this only add noise. [gap]: longest distance without a point that is filled along the
-     * network. Railways branch so rarely that even a long tunnel leaves only one way.
+     * network. Railways branch so rarely that even a long tunnel leaves only one way. [spread]: how much further apart the points
+     * must be per metre of a poor accuracy. Its errors wander slowly, so for somebody on foot many close points all point to the
+     * same wrong road, and each of them would count as a proof of its own.
      */
-    data class Tuning(val spacing: Double, val sigma: Double, val radius: Double, val detour: Double, val gap: Double = 1500.0) {
+    data class Tuning(
+        val spacing: Double, val sigma: Double, val radius: Double, val detour: Double, val gap: Double = 1500.0, val spread: Double = 0.0,
+    ) {
+        /** Metres to the point before. Points that do not know their accuracy count as good ones. */
+        fun spacing(accuracy: Float?): Double =
+            maxOf(spacing, minOf(MAX_SPACING, spread * ((accuracy ?: 0f) - GOOD_ACCURACY)))
+
         companion object {
             fun of(movement: Movement) = when (movement) {
                 Movement.CAR -> Tuning(spacing = 15.0, sigma = 7.0, radius = 45.0, detour = 12.0)
                 Movement.BIKE -> Tuning(spacing = 12.0, sigma = 7.0, radius = 40.0, detour = 8.0)
-                Movement.WALK -> Tuning(spacing = 8.0, sigma = 8.0, radius = 40.0, detour = 6.0)
+                Movement.WALK -> Tuning(spacing = 8.0, sigma = 8.0, radius = 40.0, detour = 6.0, spread = 3.0)
                 Movement.TRAIN -> Tuning(spacing = 20.0, sigma = 8.0, radius = 50.0, detour = 12.0, gap = 12_000.0)
             }
+
+            private const val GOOD_ACCURACY = 4.0
+
+            /** Less than somebody walks while two blocks of a recording overlap (60 s), or their seam would be lost. */
+            private const val MAX_SPACING = 60.0
         }
     }
 
@@ -104,7 +117,9 @@ class Matcher(private val network: RoadNetwork, private val tuning: Tuning = Tun
 
     private fun thin(segment: Segment): List<TrackPoint> {
         val out = ArrayList<TrackPoint>()
-        for (p in segment) if (out.isEmpty() || Geo.distance(out.last(), p) >= tuning.spacing) out += p
+        for (p in segment) if (out.isEmpty() || Geo.distance(out.last(), p) >= tuning.spacing(p.accuracy)) out += p
+        // Or a poor accuracy would cut off the end of the way.
+        if (out.isNotEmpty() && Geo.distance(out.last(), segment.last()) >= tuning.spacing) out += segment.last()
         return out
     }
 

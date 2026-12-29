@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +46,7 @@ fun AreasPage(open: (Page) -> Unit, onBack: () -> Unit) {
     val app = LocalContext.current.app
     // The opened state and district.
     var path by rememberSaveable { mutableStateOf(listOf<String>()) }
-    BackHandler(path.isNotEmpty()) { path = path.dropLast(1) }
+    val swipe = rememberBackSwipe(path.isNotEmpty()) { path = path.dropLast(1) }
     val level = Level.entries[path.size]
     val overview = app.overview
     val locale = LocalConfiguration.current.locales[0]
@@ -75,7 +74,7 @@ fun AreasPage(open: (Page) -> Unit, onBack: () -> Unit) {
 
     // Each level starts at its top.
     key(path) {
-        ListPage(title, { if (path.isEmpty()) onBack() else path = path.dropLast(1) }) {
+        ListPage(title, { if (path.isEmpty()) onBack() else path = path.dropLast(1) }, swipe) {
             if (overview == null) return@ListPage
             // No index and nothing collected: there is no area to name.
             if (areas.isEmpty()) item { EmptyState(R.drawable.ic_flag_outline, stringResource(R.string.progress_empty)) }

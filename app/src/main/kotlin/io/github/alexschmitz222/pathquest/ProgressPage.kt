@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
@@ -64,8 +63,7 @@ private const val STREAK_FROM = 2
 fun ProgressPage(open: (Page) -> Unit) {
     var view by rememberSaveable { mutableStateOf<ProgressView?>(null) }
     val back = { view = null }
-    BackHandler(view != null, back)
-    AnimatedContent(view, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "progress") { shown ->
+    AnimatedContent(view, rememberBackSwipe(view != null, back), transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "progress") { shown ->
         when (shown) {
             null -> Numbers(open) { view = it }
             ProgressView.AREAS -> AreasPage(open, back)
@@ -83,6 +81,8 @@ private fun Numbers(open: (Page) -> Unit, show: (ProgressView) -> Unit) {
         stringResource(R.string.page_progress), null,
         actions = {
             ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
+            // The second from the end, as on the page "Record".
+            ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
             ShareButton()
         },
     ) {

@@ -11,10 +11,14 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
   schraffiert (angefangen) oder farbig (abgeschlossen). Aus der Nähe zeigt sie die Wege selbst, gesammelte und fehlende.
 - Auf der Karte tippst du Kreise und Wege an, entfernst falsch Gesammeltes (mit „Rückgängig“), siehst Lücken in fast fertigen Straßen und
   deinen Standort und lädst fehlende Wege. Tippst du auf „Karte“, zeigt sie wieder ganz Deutschland.
+- **Ort suchen:** Kreise und Gemeinden findest du mit ihrem Namen, auch ohne Netz. Was du eintippst, bleibt auf deinem Gerät.
+- Knöpfe zum Zoomen, auch für TalkBack oder mit einer Hand, und eine Erklärung, was die Karte zeigt.
 - **Vier Wegarten** zum Sammeln: Straßen, Feld- und Waldwege, Fuß-, Rad- und Wanderwege und Schienen. Jede lässt sich weglassen. Zu den
   Schienen gehören Züge, Straßenbahnen und Schmalspurbahnen, aber keine U-Bahnen.
 - **Aufnahme** mit Auto, Fahrrad, Bahn oder zu Fuß, auch bei ausgeschaltetem Bildschirm. Im Stillstand spart sie Akku, nach 2 Stunden ohne
   Bewegung endet sie von selbst. Eine Benachrichtigung mit „Stopp“ zeigt, dass sie läuft.
+- Zu Fuß bei schlechtem Empfang sammelt die App kaum Seitenwege, die du nicht gegangen bist. Dafür kann dann eine kurze Sackgasse
+  fehlen, in der du warst.
 - Nach einer Aufnahme zeigt eine Zusammenfassung, was neu ist: behalten, auf der Karte ansehen oder verwerfen. Eine unterbrochene
   Aufnahme lässt sich fortsetzen oder beenden.
 - Schnellstart mit einer Kachel in den Schnelleinstellungen und einer Verknüpfung am App-Symbol. Andere Apps können keine Aufnahme starten.
@@ -28,10 +32,11 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - **Sieben Ränge** mit einer erfundenen Landkarte, die mit jedem Rang um ein Wahrzeichen mit eigener Stimme wächst, und ein Plakettenheft.
   Ein Dialog nennt neue Plaketten und abgeschlossene Kreise. Das App-Symbol kann den Rang zeigen.
 - Eine versteckte Überraschung.
-- **Wegedaten** aus OpenStreetMap, je Kreis etwa 1 MB. Die Seite „Regionen“ lädt, aktualisiert und löscht sie; auf Wunsch lädt die App von
+- **Wegedaten** aus OpenStreetMap, je Kreis etwa 1 MB. Die Seite „Regionen“ lädt, aktualisiert und löscht sie und zeigt, von wann sie sind; auf Wunsch lädt die App von
   selbst, was einer Fahrt noch fehlt. Fahrten ohne Wegedaten warten 30 Tage darauf.
 - **GPX importieren:** Strecken aus anderen Apps und Geräten; ihre Wege werden gesammelt, ohne zu den Summen zu zählen. Ob auch
-  die Strecken selbst gespeichert werden, entscheidest du.
+  die Strecken selbst gespeichert werden, entscheidest du. GPX-Dateien kannst du auch direkt aus einer anderen App öffnen oder an
+  Wegeatlas teilen.
 - **Gespeicherte Strecken**, aus, bis du es einschaltest: ansehen, umbenennen, löschen (mit „Rückgängig“) und als GPX teilen, auf Wunsch
   ohne die 200 m um Start und Ziel (vorausgewählt). Ausschalten gilt sofort.
 - **Backup:** die Sammlung als Datei sichern und wieder einspielen, ohne dass etwas doppelt zählt. Sind Strecken darin, fragt die App,
@@ -40,15 +45,20 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - Ein Widget für den Startbildschirm mit Rang, gesammelten Kilometern und dem, was zum nächsten Rang fehlt.
 - **Einführung** beim ersten Start mit einer Entscheidung pro Seite. Vor der Antwort geht nichts ins Internet, „Überspringen“ lässt alles
   aus. Nach einem Update zeigt sie nur, was neu ist.
-- Einstellungen dafür, was du sammelst, wie genau aufgenommen wird, was ins Internet geht, für die Darstellung (hell, dunkel, Farben des
-  Hintergrundbilds, Sprache) und das Spiel: Ränge und Plaketten, Serie, Konfetti, Töne und Vibration lassen sich einzeln ausschalten.
+- Einstellungen, von jedem Reiter aus mit einem Tipp erreichbar: dafür, was du sammelst, wie genau aufgenommen wird, was ins Internet
+  geht, für die Darstellung (hell, dunkel, Farben des Hintergrundbilds, Sprache) und das Spiel. Ränge und Plaketten, Serie, Konfetti, Töne und
+  Vibration lassen sich einzeln ausschalten.
 - Ins Internet geht die App nur, wenn du es willst: für Wegedaten, eine Online-Karte unter deinen Wegen und die Suche nach Updates. Es gibt
   kein Konto und keine Auswertung.
-- Deine Sammlung bleibt auf deinem Handy: Android kopiert nichts davon in eine Cloud oder auf ein neues Handy, mitnehmen kannst du sie als
-  Backup-Datei. Kommen die Wegedaten einmal von einem anderen Server, fragt die App, bevor sie dort etwas lädt.
+- Deine Sammlung bleibt bei dir: Nichts davon geht in eine Cloud. Richtest du ein neues Gerät ein, kann Android sie direkt vom alten
+  übertragen; auch eine Backup-Datei nimmt sie mit. In beiden Fällen lädt die App danach mit einem Tipp alle Wegedaten, die für deine Sammlung
+  fehlen. Kommen die Wegedaten einmal von einem anderen Server, fragt die App, bevor sie dort etwas lädt.
+- Eine Datenschutzerklärung auf Deutsch und Englisch (`PRIVACY.de.md`): was die App wie lange speichert, wann sie ins Internet geht und wer
+  dabei was erfährt.
 - **Absturzberichte** bleiben auf dem Gerät. Du kannst sie auf GitHub melden, teilen oder kopieren; sie nennen keine Wege oder Orte.
 - Lässt sich etwas nicht speichern oder lesen, etwa bei vollem Speicher, nennt die App den Grund und was hilft. Eine beschädigte Datei
   lässt sich beiseitelegen, und ein misslungenes Backup löscht nie ein älteres.
 - Breite Fenster (Handy quer, Tablet, geteilter Bildschirm): Die Leiste steht am Rand, und Seiten bleiben schmal genug zum Lesen.
+  Beim Drehen geht keine Erklärung und keine Frage zu. Bei der Zurück-Geste (ab Android 14) folgt die Seite deinem Finger.
 - Alles hat Namen für TalkBack, Zustände stehen nie nur in der Farbe, und große Schrift bleibt lesbar.
 - Deutsch und Englisch.

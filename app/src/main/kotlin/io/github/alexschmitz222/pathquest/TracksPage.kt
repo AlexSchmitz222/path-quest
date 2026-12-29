@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +20,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,12 +68,20 @@ fun TracksPage(onBack: () -> Unit) {
     // Held here, so that going back from a track finds the same place.
     val listState = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
-    BackHandler(open != null) { open = null }
+    val swipe = rememberBackSwipe(open != null) { open = null }
     var progress by remember { mutableFloatStateOf(0f) }
     val data by produceState<TrackList?>(null, app.changes) { value = app.read(value) { app.readTracks { progress = it } } }
     val slow by produceState(false) {
         delay(PROGRESS_AFTER_MILLIS)
         value = true
+    }
+
+    // The card of the import stands at the top of the list, also when another app sent the files.
+    val importing = app.gpxImport.step != null || app.gpxImport.waiting.isNotEmpty()
+    LaunchedEffect(importing) {
+        if (!importing) return@LaunchedEffect
+        open = null
+        listState.scrollToItem(0)
     }
 
     fun say(text: Int) {
@@ -105,7 +113,7 @@ fun TracksPage(onBack: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "tracks") { id ->
+        AnimatedContent(open, swipe, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "tracks") { id ->
             if (id == null) TrackRows(data, { progress }, slow, listState, onBack) { open = it }
             else TrackPage(id, { open = null }, ::delete, ::say)
         }

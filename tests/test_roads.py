@@ -403,6 +403,38 @@ class Extract(unittest.TestCase):
                          release.problems(folder, index, both))
 
 
+def index_of(**districts) -> dict:
+    """An index with one municipality per district: d09001=(streets, tracks, paths, railways) in metres."""
+    return {"date": "2026-12-28", "districts": [
+        {"id": key[1:], "name": f"Area {key[1:]}", "municipalities": {f"{key[1:]}001": ["Name", *meters, 7]}} for key, meters in districts.items()
+    ]}
+
+
+class Changes(unittest.TestCase):
+    before = index_of(d09001=(200_000, 100_000, 80_000, 5_000), d09002=(200_000, 100_000, 80_000, 0))
+
+    def test_usual_changes_are_fine(self):
+        self.assertEqual({}, release.changes(self.before, self.before))
+        now = index_of(d09001=(200_000, 105_000, 76_000, 5_900), d09002=(200_000, 100_000, 80_000, 1_000))
+        self.assertEqual({}, release.changes(now, self.before))
+
+    def test_every_kind_counts_for_itself(self):
+        now = index_of(d09001=(200_000, 100_000, 80_000, 0), d09002=(200_000, 106_000, 74_000, 0))
+        self.assertEqual({"09001": "09001 Area 09001: railways 5 -> 0 km", "09002": "09002 Area 09002: tracks 100 -> 106 km, paths 80 -> 74 km"},
+                         release.changes(now, self.before))
+
+    def test_new_and_missing_districts(self):
+        now = index_of(d09001=(200_000, 100_000, 80_000, 5_000), d09003=(1, 1, 1, 1))
+        self.assertEqual({"09002": "09002 Area 09002: gone", "09003": "09003 Area 09003: new"}, release.changes(now, self.before))
+
+    def test_only_districts_that_were_looked_at_pass(self):
+        now = index_of(d09001=(100_000, 100_000, 80_000, 5_000), d09002=(100_000, 100_000, 80_000, 0))
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "--seen 09002$"):
+                release.compare(now, self.before, {"09001"})
+            release.compare(now, self.before, {"09001", "09002"})
+
+
 class FakeGitHub:
     """What release.py uses of `gh`. `failing`: so many uploads break off after their first file."""
 
@@ -461,6 +493,15 @@ class Release(unittest.TestCase):
             index = json.loads(files[f"index-{country}-1.json"])
             self.assertEqual(f"https://github.com/{release.REPOSITORY}/releases/download/{tag}/", index["files"])
             self.assertTrue(all(d["id"] + ".roads.gz" in github.releases[tag]["files"] for d in index["districts"]))
+
+    def test_the_index_the_app_gets_now(self):
+        github = FakeGitHub()
+        with unittest.mock.patch.object(release, "gh", github):
+            self.assertIsNone(release.published("index-DE-1.json"))
+            for date in ("2026-12-28", "2027-03-28"):
+                self.publish(github, "DE", date, ["09001"])
+            self.assertEqual("2027-03-28", release.published("index-DE-1.json")["date"])
+            self.assertIsNone(release.published("index-AT-1.json"))
 
     def test_an_interrupted_upload_goes_on(self):
         github = FakeGitHub(failing=2)

@@ -261,6 +261,26 @@ class RoadLibraryTest : StorageTest() {
         assertTrue(library.has("09182"))
     }
 
+    @Test fun `only what fits is loaded automatically, and tidying then deletes nothing`() {
+        val districts = listOf("09101", "09102", "09103", "09104")
+        server.publish(*districts.map { roads(it) }.toTypedArray())
+        assertEquals(emptyList(), library.fitting(districts.toSet()))
+        library.load("09101", keep = false)
+        val each = library.loaded().single().bytes
+        val sizes = library.index!!.regions.mapValues { it.value.bytes }
+        assertEquals(each, sizes["09101"])
+        val missing = districts.drop(1).toSet()
+        assertEquals(3, library.fitting(missing).size)
+        val limit = each + sizes.filterKeys { it in missing }.values.sorted().take(2).sum()
+        val fitting = library.fitting(missing, limit)
+        assertEquals(2, fitting.size)
+        fitting.forEach { library.load(it, keep = false) }
+        library.tidy(emptySet(), limit)
+        assertEquals(3, library.loaded().size)
+        assertEquals(emptyList(), library.fitting(missing - fitting.toSet(), limit))
+        assertEquals(emptyList(), library.fitting(setOf("AT-1")))
+    }
+
     @Test fun `left overs are removed and the kept file wins`() {
         File(kept, "09182.roads.gz").writeBytes(roads())
         File(automatic, "09182.roads.gz").writeBytes(roads(length = 200))

@@ -12,8 +12,8 @@ Needs Python with `osmium`, `shapely` and `numpy`. Tests: `python -m unittest di
 4.9 GB) takes about 27 minutes, 8 GB of memory and 5 GB on the disk while it runs: the roads are copied out of the extract first, then
 the districts are built in groups. The result has 317 MB, the index 0.6 MB.
 
-`tools/roads/release.py OUTPUT_DIR` checks the result against the hashes and the districts the app knows; with `--publish` it uploads
-it as a release of `path-quest-roads`.
+`tools/roads/release.py OUTPUT_DIR` checks the result; with `--publish` it uploads it as a release of `path-quest-roads`. The whole
+run, every three months, is described step by step in `tools/roads/README.md`.
 
 ## Terms
 
@@ -47,7 +47,7 @@ One index per country. The number is the format version. An app that does not fi
   "municipalities": {"09182132": ["Name", metres of streets, of tracks, of paths, of railways, number of named streets]}}]}
 ```
 
-`date` is the day of the OpenStreetMap data; the app does not read it.
+`date` is the day of the OpenStreetMap data. The app shows it on the page "Regions" and works without it.
 
 Optional: `"files": "https://example.org/roads/"`, the folder of the road files if they are not beside the index. Only `https`,
 ending in `/`. The hashes still come from the index, so another host cannot change a file unnoticed. `release.py` writes it.

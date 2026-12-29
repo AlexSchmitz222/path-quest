@@ -8,5 +8,4 @@
     <issue id="AppBundleLocaleChanges" severity="ignore" />
     <!-- The attributes are read by Android 12 / 13 and simply ignored below; minSdk is 29. -->
     <issue id="UnusedAttribute" severity="ignore" />
-    <issue id="DataExtractionRules" severity="ignore" />
 </lint>

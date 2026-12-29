@@ -75,8 +75,9 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
 - **Strecken speichern** (aus): Gilt für eigene Aufnahmen; ein Import fragt selbst.
   Eingeschaltet gibt es zusätzlich Streckenliste, Detail und GPX-Export. Beim
   Ausschalten fragt die App, ob vorhandene Strecken gelöscht werden.
-- Weder Cloud-Backup noch Übertragung auf ein neues Gerät durch Android: `allowBackup=false` **und**
-  `data_extraction_rules.xml`, das beides ausschließt. Sicherung nur als Export durch den Nutzer.
+- Kein Cloud-Backup. Die direkte Übertragung auf ein neues Gerät durch Android ist erlaubt (Inhaber, 29.12.2026) und nimmt nur den Ordner
+  `data` und `settings.xml` mit, dasselbe wie ein Backup; Regeln in `data_extraction_rules.xml` (ab Android 12) und `full_backup_content.xml`
+  (Android 10 und 11). Sonst Sicherung nur als Export durch den Nutzer.
 - Netz nur auf Wunsch: Region laden, von Hand oder mit dem Schalter automatisch (verrät GitHub grob die Gegend), Online-Karte (verrät dem Kartenserver den
   Ausschnitt), Update-Prüfung. Das steht so in der Einführung; Karte, automatisches Laden und Update-Prüfung sind bis zur Antwort aus.
 - Der Kachel-Zwischenspeicher von MapLibre auf dem Gerät ist aus, weil er angesehene Gegenden verrät. Er
@@ -162,10 +163,10 @@ Deutschland etwa 300 bis 360 MB. Der Bau dauert für Oberbayern rund eine Minute
 Bahn bei schlechtem Empfang: 98 % gefunden, 1 % falsch. Der Stammstreckentunnel der S-Bahn München wird bei 12 Minuten ohne Empfang zu
 98 % richtig gefüllt (simuliert). **Offen:** Wie stark Zugfenster den Empfang dämpfen, zeigt erst eine echte Fahrt.
 
-Bei schlechtem Empfang steigt der Fehler zu Fuß in der Stadt auf etwa 9 %. **Der Abstand der Messungen ändert die
+Bei schlechtem Empfang steigt der Fehler zu Fuß in der Stadt auf etwa 5 % (bis Paket 15d: 9 %). **Der Abstand der Messungen ändert die
 Trefferquote kaum.** Rund 80 öffentliche echte Spuren passen zur angenommenen Ungenauigkeit (Median 2 bis 3,5 m).
 Grenze: Die Simulation bleibt auf bekannten Wegen; eine echte Fahrt mit bekanntem Weg fehlt noch.
-Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 18"`.
+Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 110 walk 42"` (Wege, Fortbewegungsart oder `all`, Startwert).
 
 ### 4.3 Speichern und Zählen
 - Gespeichert wird die Linie der gesammelten Hauptstücke mit ihrer Wegart, je Kreis (keine OSM-Nummern).

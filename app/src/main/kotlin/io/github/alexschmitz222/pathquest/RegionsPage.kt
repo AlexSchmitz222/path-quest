@@ -2,7 +2,6 @@
 package io.github.alexschmitz222.pathquest
 
 import android.text.format.Formatter
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
@@ -50,7 +49,6 @@ import io.github.alexschmitz222.pathquest.core.RoadProblem
 import kotlinx.coroutines.launch
 import java.text.Collator
 import java.time.LocalDate
-import java.time.ZoneId
 
 /** How long waiting points are kept, see DataStore.applyDeadlines. */
 private const val WAITING_DAYS = 30L
@@ -62,6 +60,8 @@ private class Regions(
     val index: RoadIndex?,
     val outdated: Set<String>,
     val needed: Set<String>,
+    /** With collected roads, but without road data. */
+    val unloaded: Set<String>,
     /** District -> the day its oldest waiting points were saved. */
     val waiting: Map<String, Long>,
     val unreadable: List<String>,
@@ -74,6 +74,7 @@ private fun PathQuestApp.readRegions(): Regions {
         districts.all, loaded, library.index,
         loaded.keys.filterTo(HashSet()) { library.current(it) == false },
         book.needed(),
+        unloadedRoads(),
         store.waiting().groupBy { it.region }.mapValues { (_, parts) -> parts.minOf { it.epochDay } },
         store.unreadableWaiting().map { it.file },
         library.host,
@@ -88,8 +89,8 @@ fun RegionsPage(onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     // Held here, so that going back from a district finds the same place.
     val listState = rememberLazyListState()
-    BackHandler(open != null) { open = null }
-    val data by produceState<Regions?>(null, app.changes, app.loader.queue, app.settings.kinds) {
+    val swipe = rememberBackSwipe(open != null) { open = null }
+    val data by produceState<Regions?>(null, app.changes, app.loader.queue, app.settings.kinds, app.settings.deletedRoads) {
         value = app.read(value) { app.readRegions() }
     }
     val names = districtNames(data?.districts.orEmpty())
@@ -116,7 +117,7 @@ fun RegionsPage(onBack: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "regions") { id ->
+        AnimatedContent(open, swipe, transitionSpec = slideTransition(rememberMotion()) { if (it == null) 0 else 1 }, label = "regions") { id ->
             if (id == null) RegionList(data, names, listState, query, { query = it }, ::search, onBack) { open = it }
             else RegionDetail(data, id, names[id] ?: id) { open = null }
         }
@@ -167,7 +168,8 @@ private fun RegionList(
     val byName = Comparator<String> { a, b -> collator.compare(names[a] ?: a, names[b] ?: b) }
     val found = names.filter { (id, name) -> name.contains(query.trim(), ignoreCase = true) || id.contains(query.trim()) }.keys
     val loaded = found.filter { it in data?.loaded.orEmpty() }.sortedWith(byName)
-    val states = found.filterNot { it in data?.loaded.orEmpty() }
+    val unloaded = found.filter { it in data?.unloaded.orEmpty() }.sortedWith(byName)
+    val states = found.filterNot { it in data?.loaded.orEmpty() || it in data?.unloaded.orEmpty() }
         .groupBy { it.take(2) }
         .map { (state, ids) -> stateName(state) to ids.sortedWith(byName) }
         .sortedWith { a, b -> collator.compare(a.first, b.first) }
@@ -199,8 +201,13 @@ private fun RegionList(
         item("automatic") {
             AutoRoadsToggle()
         }
-        item("search") { SearchField(query, onQuery) }
+        data.index?.date?.let { item("date") { InfoRow(R.drawable.ic_calendar_outline, stringResource(R.string.regions_date, formatDay(it))) } }
+        item("search") { SearchField(query, onQuery = onQuery) }
         if (found.isEmpty()) item("none") { EmptyState(R.drawable.ic_magnify, stringResource(R.string.search_none)) }
+        if (unloaded.isNotEmpty()) {
+            item("unloaded") { UnloadedRoads(data) }
+            districtRows("unloaded", unloaded, data, names, onOpen)
+        }
         if (loaded.isNotEmpty()) {
             item("loaded") { SectionTitle(R.string.regions_loaded) }
             districtRows("loaded", loaded, data, names, onOpen)
@@ -210,6 +217,31 @@ private fun RegionList(
             districtRows("state", ids, data, names, onOpen)
         }
     }
+}
+
+/** Above the districts with collected roads but without road data: how many, how large, and one button for all of them. */
+@Composable
+private fun UnloadedRoads(data: Regions) {
+    val loader = LocalContext.current.app.loader
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        SectionTitle(R.string.regions_unloaded)
+        Text(stringResource(R.string.regions_unloaded_text), style = MaterialTheme.typography.bodyMedium)
+        Text(roadsToLoad(data.unloaded.size, data.index?.bytesOf(data.unloaded)))
+        PillButton(
+            // The user asks for them, so they are kept: all of them can be more than what is loaded automatically may take up.
+            stringResource(R.string.regions_load_all), { loader.load(data.unloaded, keep = true) },
+            kind = if (data.needed.isEmpty()) PillKind.Primary else PillKind.Tonal, enabled = loader.queue.isEmpty(),
+        )
+    }
+}
+
+/** "20 districts · 17 MB"; without an index only the number. */
+@Composable
+internal fun roadsToLoad(count: Int, bytes: Long?): String {
+    val context = LocalContext.current
+    return listOfNotNull(
+        pluralStringResource(R.plurals.regions_count, count, count), bytes?.let { Formatter.formatShortFileSize(context, it) },
+    ).joinToString(" · ")
 }
 
 private fun LazyListScope.districtRows(
@@ -306,9 +338,9 @@ private fun UnreadableFiles(files: List<String>) {
 }
 
 @Composable
-private fun SearchField(query: String, onQuery: (String) -> Unit) {
+internal fun SearchField(query: String, modifier: Modifier = Modifier, onQuery: (String) -> Unit) {
     OutlinedTextField(
-        query, onQuery, Modifier.fillMaxWidth(), singleLine = true,
+        query, onQuery, modifier.fillMaxWidth(), singleLine = true,
         label = { Text(stringResource(R.string.search)) },
         leadingIcon = { SymbolIcon(R.drawable.ic_magnify, null) },
         trailingIcon = if (query.isEmpty()) null else {
@@ -334,11 +366,17 @@ private fun RegionDetail(data: Regions?, id: String, name: String, onBack: () ->
                 null -> R.string.region_not_loaded
             },
         )
-        val newer = if (id in data.outdated) stringResource(R.string.region_newer) else null
+        val date = data.index?.date
+        val newer = if (id in data.outdated && date == null) stringResource(R.string.region_newer) else null
         InfoRow(
             if (roads == null) R.drawable.ic_download else R.drawable.ic_check_circle,
             listOfNotNull(state, size, newer).joinToString(" · "),
         )
+        if (date != null) {
+            // From which day an older file is nobody stored, only from when the newer one is.
+            val text = if (id in data.outdated) R.string.region_newer_date else R.string.regions_date
+            InfoRow(R.drawable.ic_calendar_outline, stringResource(text, formatDay(date)))
+        }
         data.waiting[id]?.let { WaitingPoints(id, it) }
         if (id in loader.failed) {
             loader.problem?.let { ProblemCard(it) }
@@ -373,9 +411,9 @@ private fun RegionDetail(data: Regions?, id: String, name: String, onBack: () ->
 private fun WaitingPoints(id: String, savedDay: Long) {
     val app = LocalContext.current.app
     val scope = rememberCoroutineScope()
-    val deleted = LocalDate.ofEpochDay(savedDay + WAITING_DAYS).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val deleted = LocalDate.ofEpochDay(savedDay + WAITING_DAYS)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        InfoRow(R.drawable.ic_history, stringResource(R.string.region_waiting, formatDate(deleted)))
+        InfoRow(R.drawable.ic_history, stringResource(R.string.region_waiting, formatDay(deleted)))
         ConfirmedDelete(R.string.region_waiting_delete, R.string.region_waiting_title, R.string.region_waiting_text) {
             scope.launch {
                 app.read(Unit) {

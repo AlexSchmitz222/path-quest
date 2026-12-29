@@ -219,6 +219,16 @@ class RoadLibrary(
         }
     }
 
+    /**
+     * Those of [wanted] that can be loaded automatically without [tidy] deleting a file for them: otherwise the app would load and
+     * delete the same districts again and again. None without an index, which knows their sizes.
+     */
+    fun fitting(wanted: Set<String>, limit: Long = AUTOMATIC_LIMIT): List<String> = synchronized(lock) {
+        val sizes = index?.regions?.filterKeys(wanted::contains).orEmpty().mapValues { it.value.bytes }
+        var total = folders.filterValues { it == automatic }.keys.sumOf { path(automatic, it).length() }
+        sizes.entries.sortedBy { it.value }.takeWhile { (_, bytes) -> (total + bytes <= limit).also { total += bytes } }.map { it.key }
+    }
+
     private fun scan(): MutableMap<String, File> {
         val found = HashMap<String, File>()
         for (folder in listOf(kept, automatic)) {

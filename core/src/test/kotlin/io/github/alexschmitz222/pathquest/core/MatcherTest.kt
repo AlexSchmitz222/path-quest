@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest.core
 
+import java.util.Random
+import kotlin.math.exp
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -90,6 +93,75 @@ class MatcherTest {
         val track = RoadFixture.walk(0 to 0, 300 to 0).toMutableList()
         track[12] = track[12].copy(lat = track[12].lat + 0.002)
         assertEquals((0..5).toSet(), collect(crossing(), Movement.WALK, track))
+    }
+
+    /** A street of 1000 m, pieces 0 to 19, with a dead end of 25 m every 50 m. */
+    private fun deadEnds() = RoadFixture().apply {
+        for (x in 0 until 1000 step 50) road(x to 0, x + 50 to 0)
+        for (x in 50 until 1000 step 50) road(x to 0, x to 25)
+    }.file()
+
+    /** Straight along the street, but the error of the receiver wanders slowly, as in [Reception.BAD]. */
+    private fun wandering(random: Random): Segment {
+        val keep = exp(-1.0 / 40)
+        val kick = 6.4 * sqrt(1 - keep * keep)
+        var x = 0.0
+        var y = 0.0
+        return RoadFixture.walk(0 to 0, 1000 to 0, step = 1.3, seconds = 1).map {
+            x = x * keep + random.nextGaussian() * kick
+            y = y * keep + random.nextGaussian() * kick
+            it.copy(
+                lat = it.lat + (y + random.nextGaussian() * 3) / 111_195, lon = it.lon + (x + random.nextGaussian() * 3) / 74_400,
+                accuracy = 11f,
+            )
+        }
+    }
+
+    @Test fun `with poor reception few dead ends are collected that nobody entered`() {
+        val network = RoadNetwork(listOf(deadEnds()), Movement.WALK)
+        val street = (0..19).toSet()
+        val tracks = Random(1).let { random -> List(20) { wandering(random) } }
+        fun wrong(tuning: Matcher.Tuning) = tracks.sumOf { track ->
+            val found = Matcher(network, tuning).collect(track)[0].orEmpty()
+            assertTrue((street - found).size <= 1, "$found")
+            (found - street).size
+        }
+        val tuning = Matcher.Tuning.of(Movement.WALK)
+        val before = wrong(tuning.copy(spread = 0.0))
+        val now = wrong(tuning)
+        assertTrue(before >= 10 && now * 3 <= before, "$now instead of $before")
+    }
+
+    /** A settlement: a street of 200 m, a loop beside it and four dead ends of 40 to 60 m. */
+    @Test fun `a round through a settlement with dead ends is collected completely`() {
+        val f = RoadFixture().apply {
+            road(0 to 0, 50 to 0) // 0
+            road(50 to 0, 100 to 0) // 1
+            road(100 to 0, 150 to 0) // 2
+            road(150 to 0, 200 to 0) // 3
+            road(50 to 0, 50 to 40) // 4
+            road(100 to 0, 100 to -50) // 5
+            road(150 to 0, 150 to 50) // 6
+            road(150 to 50, 200 to 50) // 7
+            road(200 to 50, 200 to 0) // 8
+            road(200 to 50, 260 to 50) // 9
+            road(150 to 50, 110 to 50) // 10
+        }.file()
+        val round = arrayOf(0 to 0, 50 to 0, 50 to 40, 50 to 0, 100 to 0, 100 to -50, 100 to 0, 150 to 0, 150 to 50, 110 to 50, 150 to 50,
+            200 to 50, 260 to 50, 200 to 50, 200 to 0, 150 to 0)
+        for (seconds in listOf(1, 3, 5)) for (accuracy in listOf(null, 3f, 5f, 6f)) {
+            val track = RoadFixture.walk(*round, step = 1.3 * seconds, seconds = seconds).map { it.copy(accuracy = accuracy) }
+            assertEquals((0..10).toSet(), collect(f, Movement.WALK, track), "every $seconds s, accuracy $accuracy")
+        }
+    }
+
+    @Test fun `only on foot a poor accuracy asks for more distance, up to a limit`() {
+        val walk = Matcher.Tuning.of(Movement.WALK)
+        assertEquals(listOf(8.0, 8.0, 8.0, 18.0, 60.0), listOf(null, 3f, 6f, 10f, 50f).map(walk::spacing))
+        for (movement in Movement.entries - Movement.WALK) {
+            val tuning = Matcher.Tuning.of(movement)
+            assertEquals(tuning.spacing, tuning.spacing(50f))
+        }
     }
 
     @Test fun `empty input and an empty network`() {

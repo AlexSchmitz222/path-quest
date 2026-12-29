@@ -5,7 +5,6 @@ import android.app.ActivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.alexschmitz222.pathquest.core.Gain
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.RoadKind
+import java.io.Serializable
 import kotlinx.coroutines.launch
 
 /**
@@ -67,8 +67,8 @@ private enum class SettingsGroup(@param:StringRes val title: Int, @param:Drawabl
 @Composable
 fun SettingsPage(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<SettingsGroup?>(null) }
-    BackHandler(open != null) { open = open?.parent }
-    AnimatedContent(open, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "settings") { group ->
+    val swipe = rememberBackSwipe(open != null) { open = open?.parent }
+    AnimatedContent(open, swipe, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "settings") { group ->
         val back = { if (group == null) onBack() else open = group.parent }
         // Lists of their own, so they cannot stand in the scrolling page of the others.
         if (group == SettingsGroup.CHANGELOG) ChangelogPage(back)
@@ -206,15 +206,15 @@ internal fun NextRecordingHint() {
     if (LocalContext.current.app.recording.active) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.next_recording))
 }
 
-/** A kind that is to be switched off, with how much of it was collected. */
-private class CollectedKind(val kind: RoadKind, val meters: Double)
+/** A kind that is to be switched off, with how much of it was collected. Serializable, so that the question outlives turning the device. */
+private class CollectedKind(val kind: RoadKind, val meters: Double) : Serializable
 
 /** One switch per kind of road; the last one stays on. */
 @Composable
 internal fun KindToggles(compact: Boolean = false) {
     val app = LocalContext.current.app
     val scope = rememberCoroutineScope()
-    var asking by remember { mutableStateOf<CollectedKind?>(null) }
+    var asking by rememberSaveable { mutableStateOf<CollectedKind?>(null) }
     val chosen = app.settings.kinds
     for (kind in RoadKind.entries) {
         val last = chosen == setOf(kind)

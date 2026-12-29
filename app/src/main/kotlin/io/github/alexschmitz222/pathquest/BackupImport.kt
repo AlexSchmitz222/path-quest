@@ -79,6 +79,8 @@ class BackupImport(private val app: PathQuestApp) {
     private suspend fun merge(text: String, tracks: Boolean): Imported {
         val gain = withContext(Dispatchers.IO) { app.book.import(text, tracks) }
         app.celebrate(gain)
+        app.settings.roadsHinted = false
+        app.loader.automatic()
         return Imported(R.string.import_done, gain)
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- Android 10 and 11 (newer: data_extraction_rules.xml, keep both the same). Only what is included is copied, and only with
+     the direct transfer to a new device: the flag keeps it out of the cloud backup. -->
+<full-backup-content>
+    <include domain="file" path="data" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="settings.xml" requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

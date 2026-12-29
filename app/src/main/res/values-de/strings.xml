@@ -13,6 +13,7 @@
     <string name="page_regions">Regionen</string>
     <string name="page_tracks">Strecken</string>
     <string name="page_settings">Einstellungen</string>
+    <string name="page_search">Ort suchen</string>
 
     <string name="district_city">%1$s (Stadt)</string>
     <string name="district_county">%1$s (Landkreis)</string>
@@ -109,22 +110,33 @@
     <string name="regions_needed">Fehlende Wegedaten</string>
     <string name="regions_needed_text">Ohne sie lässt sich ein Teil deiner Fahrten nicht zählen.</string>
     <string name="regions_load_all">Alle laden</string>
+    <string name="regions_unloaded">Wegedaten für deine Sammlung</string>
+    <string name="regions_unloaded_text">In diesen Kreisen hast du Wege gesammelt, aber ihre Wegedaten sind nicht auf diesem Gerät. Mit ihnen zeigt die Karte deine Wege und was noch fehlt.</string>
+    <plurals name="regions_count">
+        <item quantity="one">%d Kreis</item>
+        <item quantity="other">%d Kreise</item>
+    </plurals>
     <plurals name="waiting_unreadable">
         <item quantity="one">%d Datei mit wartenden Punkten ist beschädigt</item>
         <item quantity="other">%d Dateien mit wartenden Punkten sind beschädigt</item>
     </plurals>
     <string name="delete">Löschen</string>
     <string name="auto_roads">Wegedaten automatisch laden</string>
-    <string name="auto_roads_short">Wenn eine Fahrt sie braucht</string>
-    <string name="auto_roads_hint">Nach einer Aufnahme lädt die App die Kreise, durch die du gekommen bist, je etwa 1\u00A0MB und nur, solange sie offen ist. GitHub, wo die Daten liegen, sieht dann deine IP-Adresse und welche Kreise du lädst. Automatisch Geladenes belegt höchstens 50\u00A0MB; was du nicht behältst, wird wieder aufgeräumt. Deine Sammlung bleibt.</string>
+    <string name="auto_roads_short">Wenn eine Fahrt oder deine Sammlung sie braucht</string>
+    <string name="auto_roads_hint">Nach einer Aufnahme lädt die App die Kreise, durch die du gekommen bist, und nach einem Import oder auf einem neuen Gerät die deiner Sammlung, je etwa 1\u00A0MB und nur, solange sie offen ist. GitHub, wo die Daten liegen, sieht dann deine IP-Adresse und welche Kreise du lädst. Automatisch Geladenes belegt höchstens 50\u00A0MB; was du nicht behältst, wird wieder aufgeräumt. Deine Sammlung bleibt.</string>
     <string name="search">Suchen</string>
     <string name="search_clear">Suche leeren</string>
     <string name="search_none">Nichts gefunden.</string>
+    <string name="search_district">Kreis</string>
+    <string name="search_more">Es gibt noch mehr Treffer. Tippe weiter, um sie einzugrenzen.</string>
+    <string name="search_no_index">Noch sind hier nur Kreise. Gemeinden kommen dazu, sobald du einmal Wegedaten geladen hast.</string>
     <string name="regions_loaded">Geladen</string>
     <string name="region_loaded">Geladen</string>
     <string name="region_automatic">Automatisch geladen</string>
     <string name="region_not_loaded">Nicht geladen</string>
     <string name="region_newer">Neue Wegedaten verfügbar</string>
+    <string name="regions_date">Wegedaten vom %1$s</string>
+    <string name="region_newer_date">Neue Wegedaten vom %1$s</string>
     <string name="region_size_unknown">Etwa 1\u00A0MB</string>
     <string name="region_load">Wege laden</string>
     <string name="region_update">Aktualisieren</string>
@@ -160,6 +172,15 @@
     <string name="map_gaps">Lücken zeigen</string>
     <string name="map_gaps_none">Hier gibt es keine Lücken: Sie erscheinen bei Straßen, die fast fertig sind.</string>
     <string name="map_zoom_in">Zoome näher heran, um Wege zu sehen.</string>
+    <string name="map_closer">Näher</string>
+    <string name="map_further">Weiter weg</string>
+    <string name="map_shows_districts">Zeigt Kreise</string>
+    <string name="map_shows_collected">Zeigt gesammelte Wege</string>
+    <string name="map_shows_major">Zeigt auch fehlende große Straßen</string>
+    <string name="map_shows_streets">Zeigt auch alle fehlenden Straßen</string>
+    <string name="map_shows_all">Zeigt alle Wege</string>
+    <string name="map_legend">Was die Karte zeigt</string>
+    <string name="map_legend_text">Von weit weg siehst du die Kreise. Leer: noch nichts gesammelt. Schraffiert: angefangen. Gefüllt: abgeschlossen.\n\nNäher dran erscheinen statt der Kreise die Wege: erst die gesammelten als kräftige Linien, dann als dünne auch die fehlenden, zuerst die großen Straßen und ganz nah alle Wege. Fehlende gibt es nur in Kreisen, deren Wegedaten geladen sind.\n\n„Lücken zeigen“ markiert gestrichelt, was in fast fertigen Straßen noch fehlt.\n\nTippe auf einen Kreis oder einen Weg, um mehr zu erfahren.</string>
     <string name="area_empty">Noch nichts gesammelt</string>
     <string name="area_started">Angefangen</string>
     <string name="area_complete">Abgeschlossen</string>
@@ -220,6 +241,10 @@
     <plurals name="gpx_waiting">
         <item quantity="one">Wegedaten von %d Kreis fehlen. Der Rest folgt, sobald sie geladen sind.</item>
         <item quantity="other">Wegedaten von %d Kreisen fehlen. Der Rest folgt, sobald sie geladen sind.</item>
+    </plurals>
+    <plurals name="gpx_after_recording">
+        <item quantity="one">%,d Datei wartet, bis die Aufnahme zu Ende ist.</item>
+        <item quantity="other">%,d Dateien warten, bis die Aufnahme zu Ende ist.</item>
     </plurals>
     <plurals name="gpx_skipped">
         <item quantity="one">%,d unbrauchbarer Punkt wurde ausgelassen</item>
@@ -485,7 +510,7 @@
     </plurals>
 
     <string name="crash_title">Der Wegeatlas ist zuletzt abgestürzt</string>
-    <string name="crash_text">Du kannst den Absturz melden, damit er behoben wird. Die App sendet selbst nichts: Du siehst den Bericht vorher. Er nennt dein Gerät, die Android-Version und was die App gerade getan hat, aber keine Wege, Strecken oder Orte. Ein Issue auf GitHub ist öffentlich.</string>
+    <string name="crash_text">Du kannst den Absturz melden, damit er behoben wird. Die App sendet selbst nichts, und du kannst den Bericht vorher lesen. Er nennt dein Gerät, die Android-Version und was die App gerade getan hat, aber keine Wege, Strecken oder Orte. Tippst du auf „Auf GitHub melden“, bekommt GitHub den Bericht, sobald die Seite aufgeht. Öffentlich wird er, wenn du ihn dort abschickst.</string>
     <string name="crash_continue">Weiter zur App</string>
     <string name="crash_reports">Absturzberichte</string>
     <string name="crash_none">Es wurde kein Absturz aufgezeichnet.</string>
@@ -538,7 +563,7 @@
     <string name="onboarding_tips_title">Tipps</string>
     <string name="tip_shortcut">Halte das App-Symbol gedrückt und wähle „%1$s“ oder füge die Kachel zu den Schnelleinstellungen hinzu, um gleich loszulegen.</string>
     <string name="tip_train">Setz dich in der Bahn ans Fenster: Dort ist der Empfang besser.</string>
-    <string name="tip_backup">Es gibt keine Cloud: Sichere deine Sammlung ab und zu unter Einstellungen, Daten und Info, Import &amp; Export.</string>
+    <string name="tip_backup">Es gibt keine Cloud: Richtest du ein neues Gerät ein, kann Android deine Sammlung direkt vom alten übertragen. Geht das alte verloren, hilft nur ein Backup: Einstellungen, Daten und Info, Import &amp; Export.</string>
     <string name="tip_settings">Alles aus diesen Schritten lässt sich in den Einstellungen ändern; dort kannst du sie auch noch einmal ansehen.</string>
     <string name="onboarding_done_title">Alles bereit</string>
     <string name="onboarding_done_text">Starte auf der Seite „Aufnehmen“ eine Aufnahme und zieh los.</string>

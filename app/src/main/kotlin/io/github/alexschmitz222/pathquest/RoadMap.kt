@@ -90,7 +90,7 @@ fun RoadMap(state: MapState, modifier: Modifier = Modifier, onTap: (Position) ->
     MaplibreMap(
         // The library tells there whether the keys move the map, in English only.
         modifier.semantics { stateDescription = "" }, state,
-        cameraConstraints = CameraConstraints { minZoom = 4.0; maxZoom = 18.0; maxPitch = 0.0 },
+        cameraConstraints = CameraConstraints { minZoom = MAP_ZOOMS.start; maxZoom = MAP_ZOOMS.endInclusive; maxPitch = 0.0 },
         interactions = MapInteractions { callbacks { click { onUnhandled { event -> event.position?.let { tapped(it) }; ClickResult.Consume } } } },
         uiOptions = MapUiOptions { loadColor = Color.Transparent },
     ) {}
@@ -175,6 +175,9 @@ private fun hatchTile(color: Color, density: Density): ImageBitmap {
         }
     }
 }
+
+/** How far the map can be zoomed. */
+val MAP_ZOOMS = 4.0..18.0
 
 /** All of Germany on a phone held upright. */
 val GERMANY = CameraPosition(center = Position(10.45, 51.16), zoom = 4.7)

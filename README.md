@@ -25,7 +25,7 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 
 - **Map:** from far away the districts, outlined (nothing collected), hatched (started) or filled (complete); closer the roads
   themselves, collected and missing. Tap a road or a district for details, remove what was collected by mistake, and show the gaps in
-  nearly finished streets.
+  nearly finished streets. Find any district or municipality by its name, also offline.
 - **Recording:** runs with the screen off, asks for positions less often while you stand still and ends by itself after 2 hours without
   movement. Afterwards you see what is new and keep or discard it. A tile in the quick settings and a shortcut at the app icon start it.
 - **Automatic recording** (off until you turn it on): the motion sensor notices that you set off, a notification tells you that a
@@ -35,7 +35,7 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
   streak. If you only want the map, turn the game off.
 - **Road data** per district, about 1 MB each. Once it is loaded, map and recording work offline; an online map below the roads is
   optional.
-- **Import and export:** GPX files of other apps and devices, a backup file of your collection, and your progress as a picture. Tracks are
+- **Import and export:** GPX files of other apps and devices, also opened or shared straight from them, a backup file of your collection, and your progress as a picture. Tracks are
   only saved if you want, those of an import too; they can be shared as GPX, by default without 200 m around start and end.
 - A widget with your rank, light and dark theme, the colours of your wallpaper (Android 12 and later), and confetti, sounds and
   vibration that can each be turned off.
@@ -43,7 +43,8 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 ## Data and privacy
 
 - No account, no analytics, no Google Play services.
-- Android copies none of your data to a cloud or to a new phone. To take your collection along, export it as a backup file.
+- None of your data goes to a cloud. When you set up a new device, Android can transfer your collection, saved tracks and settings directly
+  from the old one, and the app offers to load the road data again. If the old device is lost, only a backup file helps.
 - The app stores which roads were collected, without time, order or means of travel, and totals such as the number of recordings and
   the days you were active. Tracks with their times are only kept if you turn that on.
 - The location is used while you record or look at your position on the map; in the background only for automatic recording.
@@ -53,6 +54,8 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 - Crash reports stay on the phone. You decide whether to report, share or copy one; it then has no error messages and names only
   the day, not the time.
 
+All details, what is stored for how long and who learns what: [privacy policy](PRIVACY.md), also [in German](PRIVACY.de.md).
+
 ## Known limitations
 
 - **Not tried on a phone:** battery use while recording and waiting, the speed of the map on a phone, and a real journey have not been
@@ -60,7 +63,7 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 - Germany only. The outlines of the districts are simplified.
 - Matching was measured with simulated journeys and normal reception: by car and bicycle about 99 % of the roads are found and at
   most 0.5 % wrong, on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. Poor reception makes it worse, on foot in
-  cities up to 9 % wrong. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
+  cities about 5 % wrong, and short dead ends are often missed then. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
 - Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
 - Automatic recording needs a motion sensor, notifications and “Allow all the time”. The first few hundred metres can be missing. After
   you stop one, the next starts only once you have not moved for 20 minutes. Some makers of phones end background services; then it

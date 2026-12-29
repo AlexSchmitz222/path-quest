@@ -106,7 +106,8 @@ class RoadFile {
 
 // Matching
 class RoadNetwork(val files: List<RoadFile>, val movement: Movement)
-class Matcher(network: RoadNetwork) { fun collect(segment: Segment): Map<Int, Set<Int>>;  fun distances(segment): List<Double> }   // index in files -> counted pieces; metres to the way found
+class Matcher(network: RoadNetwork, tuning: Tuning = Tuning.of(network.movement)) { fun collect(segment: Segment): Map<Int, Set<Int>>;  fun distances(segment): List<Double> }   // index in files -> counted pieces; metres to the way found
+Matcher.Tuning(…, val spread: Double) { fun spacing(accuracy: Float?): Double }   // metres between two points used; on foot more with a poor accuracy
 // Collector.kt: a journey through several districts, some of them not loaded
 interface RoadSource { fun has(district: String): Boolean;  fun file(district: String): RoadFile? }
 data class Found(val lines: Map<String, Set<Line>>, val waiting: Map<String, List<Segment>>, val inside: Boolean, val outside: Boolean) { operator fun plus(other): Found }
@@ -193,7 +194,10 @@ object MapJson { const val EMPTY; fun districts(districts, state: (District) -> 
 
 // MapLines.kt: what the map draws close up; lines are like Line.e5
 data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double); fun around(lines: Collection<Line>): MapArea? } }
-data class MapTarget(val area: MapArea, val lat: Int, val lon: Int) { companion { fun of(lines: Collection<Line>): MapTarget? } }   // the point on a line nearest to the middle
+data class MapTarget(val area: MapArea, val lat: Int, val lon: Int, val detail: MapDetail = COLLECTED) { companion { fun of(lines: Collection<Line>): MapTarget?;  fun of(file: RoadFile, municipality: String): MapTarget? } }   // the point on a line nearest to the middle; shown at least so close that detail shows
+// PlaceSearch.kt
+data class Place(val name: String, val district: String, val municipality: String?)   // municipality null: the district itself
+class PlaceSearch(districts: Districts, index: RoadIndex?) { fun find(query: String, limit: Int): List<Place> }
 object MapLines {
     const val MARGIN, MAX_LINES
     fun metersPerDp(zoom, lat): Double;  fun tolerance(zoom, lat): Double   // metres
@@ -211,7 +215,7 @@ object Measures { fun length(meters: Double, locale): String; fun goal(kilometer
 // RoadIndex.kt, RoadLibrary.kt
 data class Municipality(val name: String, val total: AreaSum)
 data class RoadRegion(val id: String, val name: String, val bytes: Long, val sha256: String, val municipalities: Map<String, Municipality>)
-class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?) { val municipalities; companion { const val NAME; fun parse(text) } }   // JsonException; one index per country, NAME is the German one
+class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?, val date: LocalDate?) { val municipalities; fun bytesOf(districts: Set<String>): Long; companion { const val NAME; fun parse(text) } }   // JsonException; one index per country, NAME is the German one
 fun interface RoadServer { fun open(url: String): InputStream }   // FileNotFoundException if missing, else IOException
 enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception;  class RoadHostException(val host: String) : Exception
 data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
@@ -221,6 +225,7 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
     fun load(district: String, keep: Boolean, progress: (Long) -> Unit = {}, agreed: (host: String) -> Boolean = { true },
         replace: (before: RoadFile?, after: RoadFile) -> Unit = { _, _ -> })   // RoadHostException without agreed, before anything is loaded from there
     fun keep(district: String); fun delete(district: String); fun tidy(needed: Set<String>, limit: Long = AUTOMATIC_LIMIT)
+    fun fitting(wanted: Set<String>, limit: Long = AUTOMATIC_LIMIT): List<String>   // what tidy would not delete again; empty without an index
 }   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
@@ -229,7 +234,7 @@ data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<Stri
 class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf, within: (String) -> Boolean = { true }) }
 class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
 class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kinds: () -> Set<RoadKind>, hardcore: () -> Boolean, changed: () -> Unit) {
-    fun open(nowMillis: Long, today: Long): Gain;  fun settle(): Gain;  fun needed(): Set<String>   // what waits for an open recording stays
+    fun open(nowMillis: Long, today: Long): Gain;  fun settle(): Gain;  fun needed(): Set<String>;  fun unloaded(): Set<String>   // what waits for an open recording stays; unloaded: collected roads without road data, minus needed
     fun overview(): Overview;  fun regions(): Set<String>;  fun lines(region: String): RegionLines
     fun preview(): Gain?;  fun keep(): Gain;  fun discard()
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
@@ -285,7 +290,7 @@ class PathQuestApp : Application {   // context.app
     fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
     val overview: Overview?; val overviewFailed: Boolean; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
     fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
-    var request: Boolean; var mapTarget: MapTarget?   // tile or shortcut asked to record; the map moves there once
+    var request: Boolean; var mapTarget: MapTarget?; var mapDistrict: String?   // tile or shortcut asked to record; the map moves there once, to a district with its card
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
 }
 object RoadServerHttp : RoadServer
@@ -305,7 +310,7 @@ class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, a
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
     autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
-enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS }      // MainScreen.kt opens them
+enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS, SEARCH }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
@@ -314,9 +319,9 @@ SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String; 
 movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
-InfoButton(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
-ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order)   // silent: the value stands beside the bar as text
-Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  ExpandedWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
+InfoButton(title, text);  InfoTool(title, text);  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
+ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order);  rememberBackSwipe(enabled, onBack): Modifier   // for the container of the pages, instead of a BackHandler; silent: the value stands beside the bar as text
+Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  WideWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 
 // Celebrations.kt, RankMapView.kt, SettingsPage.kt: they follow the settings themselves
 class Celebrations { fun big(); fun small(); fun glow(great = false); var roads: suspend () -> Collection<Line> }   // package 8 sets roads
@@ -341,7 +346,7 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
 GpxImportCard(primary = true)   // all of the import; also on "Import & export" and in the introduction
 MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
-class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
+class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; val waiting: List<Uri>; fun offer(files: List<Uri>); fun takeWaiting(); fun dropWaiting(); fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
 
 // BackupImport.kt
 class BackupImport(app) { val step: BackupStep?; val result: Imported?; fun read(file: Uri); fun start(tracks: Boolean); fun cancel() }   // asks only if there are tracks
@@ -356,7 +361,8 @@ class RankWidget : AppWidgetProvider { companion object { fun write(context, ove
 fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(intent);  ActivityResultLauncher<I>.launchSafely(context, input)
 
 // RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.RECORD_ENTRY (the
-// activity-alias .StartRecording, not exported) starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications)
+// activity-alias .StartRecording, not exported) starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications),
+// AppActivity.OPEN_ENTRY (the exported activity-alias .OpenGpx) takes GPX files of other apps and nothing else
 class RecordingService { companion object {
     fun start(context, resume: Boolean = false);  fun stop(context)   // start: app visible
     fun refresh(context)   // standby follows settings.autoRecord; app visible

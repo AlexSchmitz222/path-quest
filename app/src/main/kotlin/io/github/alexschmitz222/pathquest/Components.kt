@@ -53,6 +53,8 @@ import io.github.alexschmitz222.pathquest.core.District
 import io.github.alexschmitz222.pathquest.core.DistrictType
 import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.RoadKind
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** From this font size on, rows leave out pictures and stack their controls. */
 internal const val MAX_THUMB_FONT_SCALE = 1.15f
@@ -164,6 +166,9 @@ fun AppCard(
 /** A date as the app writes it everywhere, in the app's language. */
 @Composable
 fun formatDate(millis: Long): String = Dates.date(millis, LocalConfiguration.current.locales[0])
+
+@Composable
+fun formatDay(day: LocalDate): String = formatDate(day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
 
 /** What a kind of road is called. */
 @StringRes

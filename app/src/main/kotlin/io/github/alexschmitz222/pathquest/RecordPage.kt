@@ -106,7 +106,7 @@ fun RecordPage(open: (Page) -> Unit) {
     // What the start was for, kept while a question of Android is open.
     var resume by rememberSaveable { mutableStateOf(false) }
     // Null: no dialog; else whether it is about the receiver being off.
-    var dialog by remember { mutableStateOf<Boolean?>(null) }
+    var dialog by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
     fun start() = RecordingService.start(context, resume)
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -161,7 +161,10 @@ fun RecordPage(open: (Page) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         SubPage(
             stringResource(R.string.page_record), null,
-            actions = { ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) }) },
+            actions = {
+                ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
+                ToolButton(R.drawable.ic_map_marker_path, stringResource(R.string.page_tracks), { open(Page.TRACKS) })
+            },
         ) {
             when {
                 recording.active -> Running()

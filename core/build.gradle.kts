@@ -15,11 +15,19 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// ./gradlew -q :core:matchReport -PreportArgs="DIR 09162 walk 5 normal 40" drives simulated tracks through real road files.
+// ./gradlew -q :core:matchReport -PreportArgs="DIR 09162 100 walk 42" drives simulated tracks through real road files.
 tasks.register<JavaExec>("matchReport") {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("io.github.alexschmitz222.pathquest.core.MatchReportKt")
     args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
+}
+
+// tools/build.sh roads DIR reads the road data of a country the way the app does; tools/roads/release.py asks for it.
+tasks.register<JavaExec>("readRoads") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.alexschmitz222.pathquest.core.ReadRoadsKt")
+    maxHeapSize = "4g"
+    args(listOfNotNull(project.findProperty("roads") as String?))
 }
 
 // ./gradlew -q :core:guessReport -PreportArgs="DIR 09162+09184 30" compares automatic recordings with the movement chosen by hand.
