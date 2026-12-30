@@ -300,6 +300,25 @@ class DataStoreTest : StorageTest() {
         assertNull(store.pending())
     }
 
+    @Test fun `the stickers and numbers of the pending recording are kept with it`() {
+        store.addStickers(setOf("streets-1"))
+        val done = mapOf("09182132" to AreaSum(streets = 1))
+        store.setPending(pending().copy(stickers = setOf("recordings-1"), done = mapOf("09182" to done)))
+        assertEquals(setOf("streets-1"), store.state().stickers)
+        assertEquals(emptyMap(), store.region("09182").done)
+        store.keepPending()
+        assertEquals(setOf("streets-1", "recordings-1"), store.state().stickers)
+        assertEquals(done, store.region("09182").done)
+    }
+
+    @Test fun `keeping a recording without numbers leaves those of the district`() {
+        val done = mapOf("09182132" to AreaSum(streets = 1))
+        store.setDone("09182", done)
+        store.setPending(pending())
+        store.keepPending()
+        assertEquals(done, store.region("09182").done)
+    }
+
     @Test fun `a crash before deleting the pending file counts once`() {
         store.setPending(pending())
         val saved = file("pending.json").readBytes()

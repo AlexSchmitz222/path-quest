@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package io.github.alexschmitz222.pathquest
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,10 +22,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import io.github.alexschmitz222.pathquest.core.AreaKeys
 import io.github.alexschmitz222.pathquest.core.AreaProgress
 import io.github.alexschmitz222.pathquest.core.AreaState
@@ -177,16 +173,8 @@ private fun ViewOnMap(district: String, open: (Page) -> Unit) {
 @Composable
 private fun Rest(count: Int, names: @Composable () -> List<String>) {
     var shown by rememberSaveable { mutableStateOf(false) }
-    val state = stringResource(if (shown) R.string.expanded else R.string.collapsed)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        FilledRow(Modifier.clickable(role = Role.Button) { shown = !shown }.semantics { stateDescription = state }) {
-            ListItem(
-                headlineContent = { Text(pluralStringResource(R.plurals.areas_rest, count, count)) },
-                modifier = it,
-                trailingContent = { SymbolIcon(if (shown) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down, null) },
-                colors = rowColors(),
-            )
-        }
+        FoldRow(pluralStringResource(R.plurals.areas_rest, count, count), shown, { shown = it })
         Reveal(shown) {
             Column(Modifier.padding(horizontal = Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
                 for (name in names()) Text(name, style = MaterialTheme.typography.bodyMedium)

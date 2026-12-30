@@ -39,19 +39,22 @@ internal object UserDataJson {
         "version" to VERSION,
         "region" to data.region,
         "lines" to lines(data.lines),
-        "done" to data.done.toSortedMap().mapValues { (_, sum) ->
-            listOf(sum.streetMeters, sum.trackMeters, sum.pathMeters, sum.railMeters, sum.streets)
-        },
+        "done" to done(data.done),
     )
 
     fun readRegion(value: Any?, file: String): RegionData {
         val map = versioned(value, file)
-        val done = obj(map["done"]).mapValues { (_, sum) ->
-            val values = list(sum)
-            if (values.size != 5) fail()
-            AreaSum(number(values[0]), number(values[1]), number(values[2]), number(values[3]), int(values[4]))
-        }
-        return RegionData(id(map["region"], REGION_ID), readLines(map["lines"]), done)
+        return RegionData(id(map["region"], REGION_ID), readLines(map["lines"]), readDone(map["done"]))
+    }
+
+    private fun done(done: Map<String, AreaSum>): Map<String, Any?> = done.toSortedMap().mapValues { (_, sum) ->
+        listOf(sum.streetMeters, sum.trackMeters, sum.pathMeters, sum.railMeters, sum.streets)
+    }
+
+    private fun readDone(value: Any?): Map<String, AreaSum> = obj(value).mapValues { (_, sum) ->
+        val values = list(sum)
+        if (values.size != 5) fail()
+        AreaSum(number(values[0]), number(values[1]), number(values[2]), number(values[3]), int(values[4]))
     }
 
     fun pending(pending: Pending): Map<String, Any?> = mapOf(
@@ -66,6 +69,8 @@ internal object UserDataJson {
         ),
         "lines" to pending.lines.toSortedMap().mapValues { lines(it.value) },
         "trackId" to pending.trackId,
+        "stickers" to pending.stickers?.sorted(),
+        "done" to pending.done.toSortedMap().mapValues { done(it.value) },
     )
 
     fun readPending(value: Any?, file: String): Pending {
@@ -79,6 +84,9 @@ internal object UserDataJson {
             ),
             obj(map["lines"]).entries.associate { id(it.key, REGION_ID) to readLines(it.value) },
             map["trackId"]?.let { id(it, FILE_ID) },
+            // Files from before a recording counted at once have neither.
+            map["stickers"]?.let(::list)?.mapTo(mutableSetOf()) { string(it) },
+            map["done"]?.let(::obj).orEmpty().mapValues { readDone(it.value) },
         )
     }
 

@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.core.content.ContextCompat
@@ -66,14 +65,14 @@ import kotlinx.coroutines.launch
 private const val AHEAD_MILLIS = 30_000L
 private const val TICK_MILLIS = 1_000L
 
-/** What [RoadBook.preview][io.github.alexschmitz222.pathquest.core.RoadBook.preview] brings, and what the page shows with it. */
+/** What [RoadBook.last][io.github.alexschmitz222.pathquest.core.RoadBook.last] brought, and what the page shows with it. */
 private class Summary(val meters: Double, val gain: Gain, val waiting: Set<String>, val target: MapTarget?)
 
-/** Read from storage: whether a recording waits to be resumed, and the one that waits to be kept. */
+/** Read from storage: whether a recording waits to be resumed, and the last one as long as it can be discarded. */
 private class Stored(val interrupted: Boolean, val summary: Summary?)
 
 private fun PathQuestApp.readSummary(): Summary? {
-    val gain = book.preview() ?: return null
+    val gain = book.last() ?: return null
     val pending = store.pending() ?: return null
     val waiting = store.waiting().filter { it.recording == pending.recording }.mapTo(HashSet()) { it.region }
     val kinds = settings.kinds
@@ -81,7 +80,7 @@ private fun PathQuestApp.readSummary(): Summary? {
     return Summary(pending.summary.meters, gain, waiting, MapTarget.of(lines))
 }
 
-/** Start, watch and end a recording; then keep or discard it. */
+/** Start, watch and end a recording; then see what it brought. */
 @Composable
 fun RecordPage(open: (Page) -> Unit) {
     val context = LocalContext.current
@@ -186,7 +185,7 @@ fun RecordPage(open: (Page) -> Unit) {
                     },
                 )
                 else -> {
-                    known.summary?.let { SummaryCard(it, open) }
+                    known.summary?.let { LastRecording(it, open) }
                     SectionTitle(R.string.movement_next)
                     MovementChoice(app.settings.movement) { app.settings.movement = it }
                     if (app.settings.movement == Movement.TRAIN) {
@@ -194,8 +193,7 @@ fun RecordPage(open: (Page) -> Unit) {
                     }
                     PillButton(
                         stringResource(R.string.record_start), { begin(resumed = false) },
-                        kind = if (known.summary == null) PillKind.Primary else PillKind.Tonal,
-                        icon = R.drawable.ic_record_circle_outline,
+                        kind = PillKind.Primary, icon = R.drawable.ic_record_circle_outline,
                     )
                     AutoRecordToggle()
                     recording.standby?.let { StandbyNow(it) }
@@ -342,80 +340,83 @@ private fun Interrupted(onResume: () -> Unit, onFinish: () -> Unit) {
     }
 }
 
+/** Folded into one line, so that the next recording can be started without scrolling, unless it is new or road data is missing. */
 @Composable
-private fun SummaryCard(summary: Summary, open: (Page) -> Unit) {
+private fun LastRecording(summary: Summary, open: (Page) -> Unit) {
+    val app = LocalContext.current.app
+    val locale = LocalConfiguration.current.locales[0]
+    var shown by rememberSaveable { mutableStateOf(summary.waiting.isNotEmpty()) }
+    LaunchedEffect(app.justRecorded) {
+        if (!app.justRecorded) return@LaunchedEffect
+        shown = true
+        app.justRecorded = false
+    }
+    val new = summary.gain.meters.roundToLong() > 0
+    AppCard(Modifier.fillMaxWidth()) {
+        FoldRow(
+            stringResource(R.string.summary_title), shown, { shown = it },
+            detail = if (new) stringResource(R.string.summary_new, Measures.length(summary.gain.meters, locale))
+            else stringResource(R.string.summary_travelled, Measures.length(summary.meters, locale)),
+        )
+        Reveal(shown) {
+            Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                SummaryDetails(summary, new, open)
+            }
+        }
+    }
+}
+
+/** All but the line that [LastRecording] shows; [new]: that line tells of new roads. */
+@Composable
+private fun SummaryDetails(summary: Summary, new: Boolean, open: (Page) -> Unit) {
     val app = LocalContext.current.app
     val locale = LocalConfiguration.current.locales[0]
     val resources = LocalResources.current
-    // One decision only: a second tap must not come before the first is done.
     var busy by remember(summary) { mutableStateOf(false) }
     var discarding by rememberSaveable { mutableStateOf(false) }
     val gain = summary.gain
     val game = app.settings.game
 
-    AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-            Text(
-                stringResource(R.string.summary_title), Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (summary.meters.roundToLong() > 0) InfoRow(
-                R.drawable.ic_map_marker_path,
-                stringResource(R.string.summary_travelled, Measures.length(summary.meters, locale)),
-            )
-            val new = gain.meters.roundToLong() > 0
-            if (new) InfoRow(
-                R.drawable.ic_road_variant, stringResource(R.string.summary_new, Measures.length(gain.meters, locale)),
-            )
-            if (gain.streets > 0) InfoRow(
-                R.drawable.ic_check, pluralStringResource(R.plurals.summary_streets, gain.streets, gain.streets),
-            )
-            for (id in gain.districts) {
-                val district = app.districts.of(id) ?: continue
-                InfoRow(R.drawable.ic_flag_outline, stringResource(R.string.summary_district, districtName(district)))
-            }
-            val stickers = if (game) gain.stickers.filter { app.settings.shows(it.family) } else emptyList()
-            for (sticker in stickers) InfoRow(R.drawable.ic_medal_outline, resources.stickerTitle(sticker))
-            val rank = gain.rank.takeIf { game }
-            if (rank != null) InfoRow(
-                R.drawable.ic_trophy, stringResource(R.string.rank_reached, stringResource(rankName(rank))),
-            )
-            // While road data is missing, there may still be something new.
-            val nothing = !new && gain.streets == 0 && gain.districts.isEmpty() && stickers.isEmpty() && rank == null
-            if (nothing && summary.waiting.isEmpty()) {
-                InfoRow(R.drawable.ic_information_outline, stringResource(R.string.summary_nothing_new))
-            }
-            MissingRoads(summary.waiting)
-
-            PillButton(
-                stringResource(R.string.summary_keep),
-                {
-                    busy = true
-                    app.scope.launch {
-                        app.read(null) { app.book.keep() }?.let { app.celebrate(it, kept = true) }
-                        busy = false
-                    }
-                },
-                kind = PillKind.Primary, icon = R.drawable.ic_check, enabled = !busy,
-            )
-            if (summary.target != null) PillButton(
-                stringResource(R.string.summary_map),
-                {
-                    app.mapTarget = summary.target
-                    open(Page.MAP)
-                },
-                icon = R.drawable.ic_map,
-            )
-            PillButton(
-                stringResource(R.string.summary_discard), { discarding = true },
-                kind = PillKind.Danger, icon = R.drawable.ic_delete_outline, enabled = !busy,
-            )
-            Text(
-                stringResource(R.string.summary_auto_keep), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    if (new && summary.meters.roundToLong() > 0) InfoRow(
+        R.drawable.ic_map_marker_path,
+        stringResource(R.string.summary_travelled, Measures.length(summary.meters, locale)),
+    )
+    if (gain.streets > 0) InfoRow(
+        R.drawable.ic_check, pluralStringResource(R.plurals.summary_streets, gain.streets, gain.streets),
+    )
+    for (id in gain.districts) {
+        val district = app.districts.of(id) ?: continue
+        InfoRow(R.drawable.ic_flag_outline, stringResource(R.string.summary_district, districtName(district)))
     }
+    val stickers = if (game) gain.stickers.filter { app.settings.shows(it.family) } else emptyList()
+    for (sticker in stickers) InfoRow(R.drawable.ic_medal_outline, resources.stickerTitle(sticker))
+    val rank = gain.rank.takeIf { game }
+    if (rank != null) InfoRow(
+        R.drawable.ic_trophy, stringResource(R.string.rank_reached, stringResource(rankName(rank))),
+    )
+    // While road data is missing, there may still be something new.
+    val nothing = !new && gain.streets == 0 && gain.districts.isEmpty() && stickers.isEmpty() && rank == null
+    if (nothing && summary.waiting.isEmpty()) {
+        InfoRow(R.drawable.ic_information_outline, stringResource(R.string.summary_nothing_new))
+    }
+    MissingRoads(summary.waiting)
+
+    if (summary.target != null) PillButton(
+        stringResource(R.string.summary_map),
+        {
+            app.mapTarget = summary.target
+            open(Page.MAP)
+        },
+        icon = R.drawable.ic_map,
+    )
+    PillButton(
+        stringResource(R.string.summary_discard), { discarding = true },
+        kind = PillKind.Danger, icon = R.drawable.ic_delete_outline, enabled = !busy,
+    )
+    Text(
+        stringResource(R.string.summary_collected), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     if (discarding) AlertDialog(
         onDismissRequest = { discarding = false },
         title = { Text(stringResource(R.string.summary_discard_title)) },
@@ -426,6 +427,8 @@ private fun SummaryCard(summary: Summary, open: (Page) -> Unit) {
                 busy = true
                 app.scope.launch {
                     app.read(Unit) { app.book.discard() }
+                    // The stickers it brought are gone, too.
+                    app.news = null
                     busy = false
                 }
             }) { Text(stringResource(R.string.summary_discard)) }

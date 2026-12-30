@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Datenschutzerklärung des Wegeatlas
 
-Stand 30. Dezember 2026, für Version 0.1.4. [English version](PRIVACY.md)
+Stand 30. Dezember 2026, für Version 0.1.5. [English version](PRIVACY.md)
 
 **Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
 Entwickler nichts. Ins Internet geht sie nur für drei Dinge: für Wegedaten und die Online-Karte, wenn du es willst, und für die Suche nach
@@ -17,7 +17,7 @@ Der Wegeatlas (englisch: Path Quest) ist ein Hobbyprojekt von Alex Schmitz. Frag
 | Gesammelte Wege | Welche Wege, je Kreis. Keine Zeit, keine Reihenfolge, keine Fortbewegungsart | Bis du sie entfernst |
 | Summen | Anzahl und Länge deiner Aufnahmen, die längste, Aktivtage und Serie mit dem letzten aktiven Tag, ob du nachts oder über die Grenze unterwegs warst, Plaketten | Bis du die App zurücksetzt |
 | Laufende Aufnahme | Deine Positionen mit Uhrzeit | Bis sie endet und ihre Wege gesammelt sind. Eine durch einen Absturz unterbrochene kannst du fortsetzen; spätestens nach einem Tag beendet die App sie |
-| Letzte Aufnahme | Ihre neuen Wege, Länge und Tag, und wann sie endete | Bis du sie behältst oder verwirfst; nach einem Tag gilt sie als behalten |
+| Letzte Aufnahme | Ihre neuen Wege, Länge und Tag, wann sie endete, die Plaketten, die sie gebracht hat, und die Zahlen ihrer Kreise | Getrennt vom Rest, bis die nächste Aufnahme beginnt oder ein Tag vorbei ist, damit du sie verwerfen kannst. Dann kommen ihre Wege und Zahlen zu den ersten beiden Zeilen, und der Zeitpunkt ihres Endes wird gelöscht |
 | Punkte, die auf Wegedaten warten | Positionen mit dem Tag und den Sekunden seit dem Start, aber ohne Uhrzeit | Bis die Wegedaten da sind, höchstens 30 Tage |
 | Gespeicherte Strecken | Positionen mit Uhrzeit, Fortbewegungsart, ein Name, falls es einen gibt | Nur wenn du „Strecken speichern“ einschaltest oder beim Import zustimmst; bis du sie löschst |
 | Wegedaten | Die Dateien der geladenen Kreise | Bis du sie löschst; von selbst geladene räumt die App zum Teil wieder weg |

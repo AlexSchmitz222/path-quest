@@ -8,10 +8,16 @@ data class RegionData(val region: String, val lines: Set<Line>, val done: Map<St
 
 data class State(val totals: Totals = Totals(), val stickers: Set<String> = emptySet(), val lastRecording: Long = 0)
 
-/** The last recording until it is kept or discarded. [recording] is a plain counter. */
+/**
+ * The last recording as long as it can be discarded. It counts like everything else and is only stored apart from it, so that
+ * discarding it leaves nothing to take back. [recording] is a plain counter. [stickers]: the ids of those that came with it; null
+ * until [RoadBook] has told what it brought. [done]: as in [RegionData], of its districts together with what is stored there, so
+ * that not every start of the app has to count them again.
+ */
 data class Pending(
     val recording: Long, val savedMillis: Long, val summary: RecordingSummary,
-    val lines: Map<String, Set<Line>>, val trackId: String?,
+    val lines: Map<String, Set<Line>>, val trackId: String?, val stickers: Set<String>? = null,
+    val done: Map<String, Map<String, AreaSum>> = emptyMap(),
 )
 
 /** Points that wait for the road data of [region]. [movement] is null if only the roads there can tell it. */

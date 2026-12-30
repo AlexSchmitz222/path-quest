@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- A recording is collected as soon as it ends, without "Keep": its roads, numbers, rank and stickers count at once, also in the widget and after an
+  automatic recording. You can still discard it until the next recording begins, for 24 hours at most; its stickers go with it.
+- The page "Record" shows once in full what a recording brought. After that it is one line that you can open, so that "Start recording" stays in
+  sight.
+- A GPX file from another app no longer waits until you have decided about the last recording.
 - The strip behind the lawn mower on the map of ranks is a lighter green instead of brown.
 
 ## [0.1.4] - 2026-12-30

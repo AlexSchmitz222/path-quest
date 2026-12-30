@@ -295,12 +295,11 @@
     </plurals>
     <string name="summary_district">%1$s is complete</string>
     <string name="rank_reached">New rank: %1$s</string>
-    <string name="summary_keep">Keep</string>
     <string name="summary_map">View on the map</string>
     <string name="summary_discard">Discard</string>
     <string name="summary_discard_title">Discard this recording?</string>
-    <string name="summary_discard_text">Its new roads and its track are deleted. This cannot be undone.</string>
-    <string name="summary_auto_keep">It is kept by itself after 24 hours or with the next recording.</string>
+    <string name="summary_discard_text">Everything it brought is deleted, including its track. This cannot be undone.</string>
+    <string name="summary_collected">Already collected, there is nothing left to do. You can discard it until the next recording, for 24 hours at most.</string>
     <string name="shortcut_record_short">Start recording</string>
     <string name="tile_record">Recording</string>
 

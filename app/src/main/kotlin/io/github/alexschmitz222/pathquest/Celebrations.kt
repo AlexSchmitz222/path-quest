@@ -26,7 +26,7 @@ class Celebrations {
     /** A new sticker, a new rank or a finished district: all the confetti, with the horn. */
     fun big() { big++ }
 
-    /** A recording was kept or a street finished: a little confetti without a sound. */
+    /** A recording was made or a street finished: a little confetti without a sound. */
     fun small() { small++ }
 
     /** The hidden surprise: the collected roads light up. Does nothing while they already do. */

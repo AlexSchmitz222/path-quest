@@ -108,6 +108,23 @@ class FailedWriteTest : StorageTest() {
 
     @Test fun keeping() = check({ record() }) { book.keep() }
 
+    @Test fun `opening after a recording`() = check({
+        // Not counted yet, as after an interrupted import.
+        store.addLines(A, track)
+        record()
+    }) { book.open(NOON, TODAY) }
+
+    @Test fun `keeping what was told`() = check({
+        record()
+        book.open(NOON, TODAY)
+    }) { book.keep() }
+
+    @Test fun `discarding what was told`() = check({
+        store.saveTrack(track("t1"))
+        store.setPending(pending(savedMillis = NOON, trackId = "t1", lines = mapOf(A to street)))
+        book.open(NOON, TODAY)
+    }) { book.discard() }
+
     @Test fun discarding() = check({
         store.saveTrack(track("t1"))
         store.setPending(pending(savedMillis = NOON, trackId = "t1", lines = mapOf(A to street)))

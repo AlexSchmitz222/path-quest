@@ -6,14 +6,15 @@ import kotlin.math.abs
 /** What a change brought. [meters]: road that was not collected before. [rank]: the new rank, if it rose. */
 data class Gain(
     val meters: Double = 0.0, val streets: Int = 0, val districts: List<String> = emptyList(),
-    val stickers: List<Sticker> = emptyList(), val rank: Int? = null,
+    val stickers: List<Sticker> = emptyList(), val rank: Int? = null, val recordings: Int = 0,
 ) {
-    val empty: Boolean get() = meters <= 0 && streets == 0 && districts.isEmpty() && stickers.isEmpty() && rank == null
+    val empty: Boolean
+        get() = meters <= 0 && streets == 0 && districts.isEmpty() && stickers.isEmpty() && rank == null && recordings == 0
 
     /** Both together, [other] being the later one. */
     operator fun plus(other: Gain) = Gain(
         meters + other.meters, streets + other.streets, districts + other.districts, stickers + other.stickers,
-        other.rank ?: rank,
+        other.rank ?: rank, recordings + other.recordings,
     )
 }
 
@@ -41,7 +42,8 @@ class RegionLines(val stored: Set<Line>, val pending: Set<Line>) {
 }
 
 /**
- * The only way the app changes what was collected, so that numbers, stickers and rank always follow. Every call may read files:
+ * The only way the app changes what was collected, so that numbers, stickers and rank always follow. The last recording counts in
+ * all of them as soon as it has ended, although it is stored apart until it can no longer be discarded. Every call may read files:
  * never on the main thread. [changed] is called after every change and must only pass the news on.
  */
 class RoadBook(
@@ -62,6 +64,9 @@ class RoadBook(
     /** What is needed of a district without reading it again: its stored numbers and the length of its lines per kind. */
     private class Numbers(val done: Map<String, AreaSum>, val meters: Map<RoadKind, Double>)
 
+    /** The [numbers] of a district together with the [lines] of the last recording. */
+    private class Joined(val lines: Set<Line>, val numbers: Numbers)
+
     /** [meters] of the collected lines and [done] per municipality, both only of the chosen kinds. */
     private class Snapshot(val meters: Double, val done: Map<String, AreaSum>, val totals: Totals)
 
@@ -69,30 +74,38 @@ class RoadBook(
     private val remembered = HashMap<String, Numbers>()
 
     /** Guarded like [remembered]. */
+    private val joined = HashMap<String, Joined>()
+
+    /** Guarded like [remembered]. */
     private var marked: Marked? = null
 
     init {
         // Also writes that do not come through this class, such as an export that keeps the pending recording.
-        store.regionWritten = { remembered.remove(it) }
+        store.regionWritten = {
+            remembered.remove(it)
+            joined.remove(it)
+        }
         store.linesAdded = { region, lines -> marked?.let { if (it.region == region) it.lines -= lines } }
     }
 
-    /** At every start: deadlines, then [settle]. */
+    /** At every start and after every recording: deadlines, then [settle]. Tells once what the last recording brought. */
     @Synchronized
     fun open(nowMillis: Long, today: Long): Gain = change {
-        val before = snapshot()
+        val before = snapshot(told())
         store.applyDeadlines(nowMillis, today)
         collectWaiting()
-        award(before)
+        award(before, store.pending())
     }
 
     @Synchronized
     fun overview(): Overview {
-        val now = snapshot()
+        val last = store.pending()
+        val now = snapshot(last)
         val index = library.index
         return Overview(
             now.done, totals(index), index?.municipalities?.mapValues { it.value.name }.orEmpty(), now.totals,
-            store.state().stickers,
+            // Also those of a recording that nobody was told about yet: the widget must not name one of them as the next goal.
+            earned(now, stickers(last)),
         )
     }
 
@@ -112,31 +125,26 @@ class RoadBook(
         return RegionLines(store.region(region).lines.chosen(), store.pending()?.lines?.get(region).orEmpty().chosen())
     }
 
-    /** What [keep] would bring; null without a pending recording. */
+    /** What the last recording brought; null without one that can be discarded. */
     @Synchronized
-    fun preview(): Gain? {
-        val pending = store.pending() ?: return null
-        val state = store.state()
-        val after = pending.lines.mapValues { (region, lines) ->
-            val data = store.region(region)
-            count(data.copy(lines = data.lines + lines))
-        }
-        val counted = pending.recording > state.lastRecording
-        val totals = if (counted) state.totals.plus(pending.summary) else state.totals
-        return gain(snapshot(), snapshot(after, totals), state.stickers)
+    fun last(): Gain? {
+        val last = store.pending() ?: return null
+        return gain(snapshot(null), snapshot(last), stickers(null))
     }
 
+    /** The last recording can no longer be discarded. Returns what it brought if [open] has not told that yet. */
     @Synchronized
     fun keep(): Gain {
         val pending = store.pending() ?: return Gain()
         return change {
-            val before = snapshot()
+            val before = snapshot(told())
             store.keepPending()
-            pending.lines.keys.forEach(::recount)
+            recountOutdated(pending.lines.keys)
             award(before)
         }
     }
 
+    /** As if the last recording had never been, also its stickers. */
     @Synchronized
     fun discard() {
         if (store.pending() != null) change { store.discardPending() }
@@ -145,7 +153,7 @@ class RoadBook(
     /** Imported lines, per district. */
     @Synchronized
     fun add(lines: Map<String, Set<Line>>): Gain = change {
-        val before = snapshot()
+        val before = snapshot(told())
         for ((region, added) in lines) {
             store.addLines(region, added)
             recount(region)
@@ -227,7 +235,8 @@ class RoadBook(
 
     /** Districts whose road data is missing: waiting points or outdated numbers need it. */
     @Synchronized
-    fun needed(): Set<String> = (store.waiting().map { it.region } + store.regions().filter(::outdated)).filterTo(HashSet(), ::missing)
+    fun needed(): Set<String> =
+        (store.waiting().map { it.region } + numbers(store.pending()).filterValues(::outdated).keys).filterTo(HashSet(), ::missing)
 
     /** None that this version of the app does not know: there is nothing to load for it, and the failure would stop all others. */
     private fun missing(district: String) = districts.of(district) != null && !library.has(district)
@@ -239,7 +248,7 @@ class RoadBook(
     /** Matches and counts whatever can be by now. */
     @Synchronized
     fun settle(): Gain = change {
-        val before = snapshot()
+        val before = snapshot(told())
         collectWaiting()
         award(before)
     }
@@ -247,8 +256,20 @@ class RoadBook(
     /** For [RoadLibrary.load]: new road data of a district is about to take the place of the old. */
     @Synchronized
     fun replace(before: RoadFile?, after: RoadFile) {
-        val data = store.region(after.district)
-        if (data.lines.isNotEmpty()) change { save(data, count(data, after, before)) }
+        val region = after.district
+        val data = store.region(region)
+        val last = store.pending()?.lines?.get(region).orEmpty()
+        if (data.lines.isEmpty() && last.isEmpty()) return
+        change {
+            val moved = count(data, after, before)
+            save(data, moved)
+            if (last.isNotEmpty()) {
+                val lines = count(RegionData(region, last, emptyMap()), after, before).lines
+                val done = count(moved.copy(lines = moved.lines + lines), after).done
+                store.changePending { it.copy(lines = it.lines + (region to lines), done = it.done + (region to done)) }
+                synchronized(store.lock) { joined.remove(region) }
+            }
+        }
     }
 
     /** [DataBundle.export] after [keep], so that the last recording is counted in it. What it brought is not told. */
@@ -261,7 +282,7 @@ class RoadBook(
     /** [DataBundle.import]; same exceptions. */
     @Synchronized
     fun import(text: String, includeTracks: Boolean): Gain = change {
-        val before = snapshot()
+        val before = snapshot(told())
         DataBundle.import(store, text, includeTracks)
         // Lines and numbers of another device may come from other road data.
         store.regions().forEach(::recount)
@@ -300,7 +321,7 @@ class RoadBook(
             // Last, so that a crash loses nothing; collecting twice does no harm.
             store.removeWaiting(part.id)
         }
-        store.regions().filter { outdated(it) && library.has(it) }.forEach(::recount)
+        recountOutdated(store.regions())
     }
 
     /** What was found for each leg of a part that waited. [before]: the last leg of the part before it. */
@@ -350,6 +371,10 @@ class RoadBook(
         save(data, count(data))
     }
 
+    /** Only those whose road data is there. */
+    private fun recountOutdated(regions: Collection<String>) =
+        regions.filter { outdated(numbers(it)) && library.has(it) }.forEach(::recount)
+
     private fun save(before: RegionData, after: RegionData) {
         if (after.lines == before.lines) store.setDone(after.region, after.done) else store.replaceRegion(after)
     }
@@ -362,39 +387,68 @@ class RoadBook(
         data.done, data.lines.groupBy { it.kind }.mapValues { (_, lines) -> lines.sumOf { it.meters() } },
     )
 
-    /** Whether the numbers no longer fit the lines, because lines changed while the road file was not there. */
-    private fun outdated(region: String): Boolean {
-        val numbers = numbers(region)
-        return RoadKind.entries.any { kind ->
-            val lines = numbers.meters[kind] ?: 0.0
-            abs(lines - numbers.done.values.sumOf { it.meters(kind) }) > SLACK_METERS + SLACK_SHARE * lines
+    /** Together with the lines of the [last] recording. */
+    private fun numbers(region: String, last: Pending?): Numbers = synchronized(store.lock) {
+        val lines = last?.lines?.get(region).orEmpty()
+        if (lines.isEmpty()) return numbers(region)
+        joined[region]?.let { if (it.lines == lines) return it.numbers }
+        val data = store.region(region)
+        val all = data.copy(lines = data.lines + lines)
+        val numbers = if (all.lines == data.lines) {
+            numbers(region) // The way to work brings nothing new.
+        } else {
+            // Counted anew only if it has to be: reading the road file takes long.
+            numbers(all.copy(done = last?.done?.get(region).orEmpty())).takeUnless(::outdated) ?: numbers(count(all))
         }
+        joined[region] = Joined(lines, numbers)
+        return numbers
     }
 
-    /** What is stored, with the districts in [instead] in place of the stored ones. */
-    private fun snapshot(
-        instead: Map<String, RegionData> = emptyMap(), totals: Totals = store.state().totals,
-    ): Snapshot {
+    /** Of every district with lines, together with those of the [last] recording. */
+    private fun numbers(last: Pending?): Map<String, Numbers> =
+        (store.regions().toSet() + last?.lines?.keys.orEmpty()).associateWith { numbers(it, last) }
+
+    /** Whether the [numbers] no longer fit the lines, because lines changed while the road file was not there. */
+    private fun outdated(numbers: Numbers): Boolean = RoadKind.entries.any { kind ->
+        val lines = numbers.meters[kind] ?: 0.0
+        abs(lines - numbers.done.values.sumOf { it.meters(kind) }) > SLACK_METERS + SLACK_SHARE * lines
+    }
+
+    /** What is collected, together with the [last] recording. */
+    private fun snapshot(last: Pending?): Snapshot {
+        val state = store.state()
         val kinds = kinds()
         var meters = 0.0
         val done = HashMap<String, AreaSum>()
-        for (region in store.regions().toSet() + instead.keys) {
-            val numbers = instead[region]?.let(::numbers) ?: numbers(region)
+        for (numbers in numbers(last).values) {
             meters += kinds.sumOf { numbers.meters[it] ?: 0.0 }
             for ((municipality, sum) in numbers.done) {
                 val chosen = sum.only(kinds)
                 if (chosen.meters > 0) done[municipality] = chosen
             }
         }
+        // After a crash in [DataStore.keepPending] the totals can have it already.
+        val totals = if (last != null && last.recording > state.lastRecording) state.totals.plus(last.summary) else state.totals
         return Snapshot(meters, done, totals)
     }
+
+    /** The last recording once [open] has told what it brought; until then nothing else may tell it as its own gain. */
+    private fun told(): Pending? = store.pending()?.takeIf { it.stickers != null }
+
+    /** Those the user has, together with those that came with the [last] recording. */
+    private fun stickers(last: Pending?): Set<String> = store.state().stickers + last?.stickers.orEmpty()
+
+    /** Everything reached [now], together with those the user [had]. */
+    private fun earned(now: Snapshot, had: Set<String>): Set<String> =
+        Stickers.earned(now.totals, Progress.areas(now.done, totals(library.index)) { it }, had)
 
     private fun totals(index: RoadIndex?): Map<String, AreaSum>? {
         val kinds = kinds()
         return index?.municipalities?.mapValues { it.value.total.only(kinds) }
     }
 
-    private fun gain(before: Snapshot, after: Snapshot, stickers: Set<String>): Gain {
+    /** [had]: the stickers that are not new. */
+    private fun gain(before: Snapshot, after: Snapshot, had: Set<String>): Gain {
         val total = totals(library.index)
         val kinds = kinds()
         val hardcore = hardcore()
@@ -403,20 +457,25 @@ class RoadBook(
             .map { it.area }
         fun streets(snapshot: Snapshot) = snapshot.done.values.sumOf { it.streets }
         fun rank(snapshot: Snapshot) = Ranks.of(snapshot.done.values.sumOf { it.meters })
-        val earned = Stickers.earned(after.totals, Progress.areas(after.done, total) { it }, stickers)
+        val earned = earned(after, had)
         return Gain(
             meters = maxOf(0.0, after.meters - before.meters),
             streets = maxOf(0, streets(after) - streets(before)),
             districts = complete(after) - complete(before).toSet(),
-            stickers = Stickers.all.filter { it.id in earned && it.id !in stickers },
+            stickers = Stickers.all.filter { it.id in earned && it.id !in had },
             rank = rank(after).takeIf { it > rank(before) },
+            recordings = maxOf(0, after.totals.recordings - before.totals.recordings),
         )
     }
 
-    /** The gain since [before]; its stickers are stored. */
-    private fun award(before: Snapshot): Gain {
-        val gain = gain(before, snapshot(), store.state().stickers)
-        store.addStickers(gain.stickers.mapTo(HashSet()) { it.id })
+    /** The gain since [before], with the [last] recording. Stickers that are only earned with it are stored with it, to go with it. */
+    private fun award(before: Snapshot, last: Pending? = told()): Gain {
+        val gain = gain(before, snapshot(last), stickers(last))
+        if (last != null) {
+            val done = last.lines.keys.associateWith { numbers(it, last).done }
+            store.changePending { it.copy(stickers = it.stickers.orEmpty() + gain.stickers.map(Sticker::id), done = done) }
+        }
+        store.addStickers(earned(snapshot(null), emptySet()))
         return gain
     }
 

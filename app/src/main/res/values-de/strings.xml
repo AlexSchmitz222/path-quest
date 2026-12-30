@@ -295,12 +295,11 @@
     </plurals>
     <string name="summary_district">%1$s ist abgeschlossen</string>
     <string name="rank_reached">Neuer Rang: %1$s</string>
-    <string name="summary_keep">Behalten</string>
     <string name="summary_map">Auf der Karte ansehen</string>
     <string name="summary_discard">Verwerfen</string>
     <string name="summary_discard_title">Aufnahme verwerfen?</string>
-    <string name="summary_discard_text">Ihre neuen Wege und ihre Strecke werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="summary_auto_keep">Nach 24 Stunden oder mit der nächsten Aufnahme wird sie von selbst behalten.</string>
+    <string name="summary_discard_text">Alles, was sie gebracht hat, wird gelöscht, auch ihre Strecke. Das lässt sich nicht rückgängig machen.</string>
+    <string name="summary_collected">Schon gesammelt, du musst nichts mehr tun. Verwerfen kannst du sie bis zur nächsten Aufnahme, höchstens 24 Stunden lang.</string>
     <string name="shortcut_record_short">Aufnahme starten</string>
     <string name="tile_record">Aufnahme</string>
 

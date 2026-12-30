@@ -39,7 +39,8 @@ To check that an APK is the original, compare its certificate (`apksigner verify
   what was collected by mistake, and show the gaps in
   nearly finished streets. Find any district or municipality by its name, also offline.
 - **Recording:** runs with the screen off, asks for positions less often while you stand still and ends by itself after 2 hours without
-  movement. Afterwards you see what is new and keep or discard it. A tile in the quick settings and a shortcut at the app icon start it.
+  movement. What it brings is collected right away; you can discard it until the next recording, for 24 hours at most. A tile in the quick
+  settings and a shortcut at the app icon start it.
 - **Automatic recording** (off until you turn it on): the motion sensor notices that you set off, a notification tells you that a
   recording started, and the app finds out whether you walk, cycle, drive or take a train.
 - **What counts:** streets, field and forest tracks, footpaths and cycleways, and railways. Each of the four can be left out.

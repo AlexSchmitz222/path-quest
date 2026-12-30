@@ -21,6 +21,9 @@ class UserDataJsonTest : StorageTest() {
         roundTrip(RegionData("09182", lines, done), UserDataJson::region, UserDataJson::readRegion)
         roundTrip(pending(trackId = null), UserDataJson::pending, UserDataJson::readPending)
         roundTrip(pending(trackId = "t1"), UserDataJson::pending, UserDataJson::readPending)
+        roundTrip(pending().copy(stickers = emptySet()), UserDataJson::pending, UserDataJson::readPending)
+        val told = pending().copy(stickers = setOf("streets-1", "recordings-1"), done = mapOf("09182" to done))
+        roundTrip(told, UserDataJson::pending, UserDataJson::readPending)
         roundTrip(waiting(), UserDataJson::waiting, UserDataJson::readWaiting)
         roundTrip(waiting().copy(movement = null), UserDataJson::waiting, UserDataJson::readWaiting)
         val open = OpenRecording(

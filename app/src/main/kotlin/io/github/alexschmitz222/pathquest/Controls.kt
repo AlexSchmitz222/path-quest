@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -218,6 +219,21 @@ fun LinkRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) 
         trailingContent = { SymbolIcon(R.drawable.ic_chevron_right, null) },
         colors = rowColors(),
     )
+}
+
+/** A row that shows or hides what is below it: the title, at most one line of [detail] under it, and an arrow up or down. */
+@Composable
+fun FoldRow(title: String, shown: Boolean, onChange: (Boolean) -> Unit, detail: String? = null) {
+    val state = stringResource(if (shown) R.string.expanded else R.string.collapsed)
+    FilledRow(Modifier.clickable(role = Role.Button) { onChange(!shown) }.semantics { stateDescription = state }) {
+        ListItem(
+            headlineContent = { Text(title) },
+            modifier = it,
+            supportingContent = detail?.let { text -> { Text(text) } },
+            trailingContent = { SymbolIcon(if (shown) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down, null) },
+            colors = rowColors(),
+        )
+    }
 }
 
 /**

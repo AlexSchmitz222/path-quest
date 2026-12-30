@@ -119,6 +119,9 @@ class PathQuestApp : Application() {
         private set
     private var introDecided = false
 
+    /** What the last recording brought was told just now; the page "Record" shows it in full once. */
+    var justRecorded by mutableStateOf(false)
+
     /** The tile or the shortcut asked to start a recording; the page "Record" takes it. */
     var request by mutableStateOf(false)
 
@@ -128,11 +131,11 @@ class PathQuestApp : Application() {
     /** The district the map is to show once, with its card. */
     var mapDistrict: String? by mutableStateOf(null)
 
-    /** What the recording service kept by itself and nobody has seen yet. Lost with the process: only the confetti. */
-    private var unseen: Gain? = null
+    /** What the recordings before the last one brought, if nobody has seen it yet. Lost with the process: only the confetti. */
+    private var unseen = Gain()
 
     fun keptUnseen(gain: Gain) {
-        unseen = unseen?.plus(gain) ?: gain
+        unseen += gain
     }
 
     /** An interrupted recording is being finished; until then it cannot be resumed. */
@@ -268,7 +271,7 @@ class PathQuestApp : Application() {
     }
 
     /** After a change of the collection. The widget follows also while only the service runs. */
-    private fun changed() {
+    fun changed() {
         changes++
         followOverview()
         // Without a screen nobody else tells Compose state, and [followOverview] would miss the change.
@@ -302,10 +305,6 @@ class PathQuestApp : Application() {
         // There may be space again for what could not be stored.
         saveSettings()
         lookForUpdate()
-        unseen?.let {
-            unseen = null
-            celebrate(it, kept = true)
-        }
         // Android may have ended the standby, or a permission came back.
         if (settings.autoRecord) RecordingService.refresh(this)
         scope.launch {
@@ -321,8 +320,13 @@ class PathQuestApp : Application() {
                 }
                 // Standby has seen it above and says that it waits for it.
                 if (finished != null && settings.autoRecord) RecordingService.refresh(this@PathQuestApp)
-                celebrate(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
+                keptUnseen(read(Gain()) { book.open(System.currentTimeMillis(), LocalDate.now().toEpochDay()) })
             }
+            // All of it at once: one confetti, one dialog.
+            val brought = unseen
+            unseen = Gain()
+            if (brought.recordings > 0) justRecorded = true
+            celebrate(brought)
             loader.automatic()
         }
     }
@@ -366,15 +370,15 @@ class PathQuestApp : Application() {
                     canWake = false,
                 )?.finish(System.currentTimeMillis())
             }
-            changes++
+            changed()
             return result
         } finally {
             finishing = false
         }
     }
 
-    /** Confetti for what a change brought, a little also for a [kept] recording without that; [news] for the dialog. */
-    fun celebrate(gain: Gain, kept: Boolean = false) {
+    /** Confetti for what a change brought, a little also for a recording without that; [news] for the dialog. */
+    fun celebrate(gain: Gain) {
         val stickers = gain.stickers.filter { settings.shows(it.family) }
         if (stickers.isNotEmpty() || gain.rank != null || gain.districts.isNotEmpty()) {
             celebrations.big()
@@ -382,7 +386,7 @@ class PathQuestApp : Application() {
                 val reached = Gain(stickers = stickers, rank = gain.rank, districts = gain.districts)
                 news = news?.plus(reached) ?: reached
             }
-        } else if (gain.streets > 0 || kept) celebrations.small()
+        } else if (gain.streets > 0 || gain.recordings > 0) celebrations.small()
     }
 
     /**

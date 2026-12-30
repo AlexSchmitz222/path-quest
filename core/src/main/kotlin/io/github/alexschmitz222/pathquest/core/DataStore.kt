@@ -27,7 +27,7 @@ class DataStore(private val dir: File) {
     /** Told under [lock] which district was written, so that [RoadBook] can forget what it remembers of it. */
     internal var regionWritten: (String) -> Unit = {}
 
-    /** Told under [lock] what [addLines] was given, also if it was there already; [RoadBook.Marked] needs it. */
+    /** Told under [lock] what lines a district was given, also if it had them already; [RoadBook.Marked] needs it. */
     internal var linesAdded: (String, Set<Line>) -> Unit = { _, _ -> }
 
     /** Told before a file or folder is written or deleted; a test lets it fail there. */
@@ -147,24 +147,39 @@ class DataStore(private val dir: File) {
     }
 
     /** Adds lines that were matched later to the pending recording. Does nothing without one. */
-    fun addPending(lines: Map<String, Set<Line>>): Unit = synchronized(lock) {
+    fun addPending(lines: Map<String, Set<Line>>) {
         require(lines.keys.all(UserDataJson.REGION_ID::matches)) { "invalid region id" }
+        changePending { pending ->
+            val merged = pending.lines.toMutableMap()
+            lines.forEach { (region, added) -> merged[region] = merged[region].orEmpty() + added }
+            pending.copy(lines = merged)
+        }
+    }
+
+    /** Does nothing without a pending recording. */
+    internal fun changePending(change: (Pending) -> Pending): Unit = synchronized(lock) {
         val pending = pending() ?: return
-        val merged = pending.lines.toMutableMap()
-        lines.forEach { (region, added) -> merged[region] = merged[region].orEmpty() + added }
-        if (merged != pending.lines) writePending(pending.copy(lines = merged))
+        val changed = change(pending)
+        if (changed != pending) writePending(changed)
     }
 
     /**
-     * The order matters: after a crash a second call finishes the work. Adding lines twice does no harm, and the number of the
-     * recording, written together with the totals, keeps it from being counted twice.
+     * Puts the pending recording to the rest: it can no longer be discarded. The order matters: after a crash a second call
+     * finishes the work. Adding lines twice does no harm, and the number of the recording, written together with the totals, keeps
+     * it from being counted twice.
      */
     fun keepPending(): Unit = synchronized(lock) {
         val pending = pending() ?: return
-        pending.lines.forEach { (region, lines) -> addLines(region, lines) }
+        for ((region, lines) in pending.lines) {
+            val data = region(region)
+            val kept = data.copy(lines = data.lines + lines, done = pending.done[region] ?: data.done)
+            if (kept != data) writeRegion(kept)
+            linesAdded(region, lines)
+        }
         val state = state()
         if (pending.recording > state.lastRecording) {
-            writeState(state.copy(totals = state.totals.plus(pending.summary), lastRecording = pending.recording))
+            val stickers = state.stickers + pending.stickers.orEmpty()
+            writeState(state.copy(totals = state.totals.plus(pending.summary), stickers = stickers, lastRecording = pending.recording))
         }
         delete(PENDING)
     }

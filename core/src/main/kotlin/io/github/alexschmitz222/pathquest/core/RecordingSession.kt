@@ -178,8 +178,8 @@ class RecordingSession private constructor(
         private const val STANDING_METERS = 40.0
 
         /**
-         * The previous recording counts as kept, and points that waited too long are deleted: with automatic recording the app may
-         * not be opened for weeks. An interrupted recording is replaced: resume or delete it first. Without a [movement] it is
+         * The previous recording can no longer be discarded, and points that waited too long are deleted: with automatic recording the
+         * app may not be opened for weeks. An interrupted recording is replaced: resume or delete it first. Without a [movement] it is
          * automatic: it tells the movement itself, begins with the [points] of [AutoStart] and ends instead of pausing.
          */
         fun start(

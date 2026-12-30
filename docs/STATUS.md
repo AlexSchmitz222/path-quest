@@ -3,7 +3,8 @@
 
 **Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.4 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+mit 0.1.4 veröffentlicht. Fertig, aber noch nicht veröffentlicht: Aufnahmen ohne „Behalten“ (Abschnitt „Letzte Aufnahme“) und ein hellerer Rasen auf der
+Rangkarte. 0.1.0 bis 0.1.4 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -45,6 +46,7 @@ mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.4 sind öffentlich (29. und 30.12.2026,
 | – | Kopfzeile und weniger Knöpfe auf der Karte; Ergebnis unter „Karte: was gilt“ | fertig |
 | – | Version 0.1.0 veröffentlicht und danach im Emulator geprüft; Ergebnis unter „Release 0.1.0“ | fertig |
 | 16a | Automatisch aufnehmen: neue Startregel und Prüfprogramm, mit **Opus**, Effort high; Ergebnis unter „Neue Startregel“ | fertig |
+| – | Aufnahmen sind ohne Bestätigung gesammelt, hellerer Rasen auf der Rangkarte (Wünsche des Inhabers); Ergebnis unter „Letzte Aufnahme“ | fertig |
 | 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high | offen |
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“ | offen |
 | – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
@@ -126,6 +128,21 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   - Ausschalten lässt keinen Dienst, keinen Wecker und kein Wakelock zurück. 200 % Schrift, dunkel, beide Sprachen. Keine Koordinaten im Log.
 - **Nicht geprüft:** der echte Sensor, GPS im Auto, falsches Tempo in Gebäuden, Akkuverbrauch in Prozent.
 
+## Letzte Aufnahme: sofort gesammelt (30.12.2026)
+Der Inhaber will nicht mehr mit „Behalten“ bestätigen. Das ersetzt die Regel aus den Paketen 6, 10 und 11.
+- **Regel:** Eine Aufnahme zählt überall, sobald sie endet: Karte, Zahlen, Rang, Plaketten, Widget, Backup. Verwerfen geht, bis die nächste beginnt,
+  höchstens 24 Stunden lang, und nimmt auch die Plaketten zurück, die nur mit ihr erreicht waren. Ein Backup macht sie wie bisher sofort endgültig.
+- **Speicher:** Sie liegt so lange weiter in `pending.json`, und `RoadBook` zählt sie zum Rest dazu. Zwei neue Felder dürfen fehlen: `stickers` (fehlt es, hat noch
+  niemand gesagt, was sie brachte) und `done` (Zahlen ihrer Kreise samt dem Rest). Ohne `done` läse jeder Start ihre Wegedaten: im Emulator 1 s bei 15 Kreisen
+  statt 0,2 s, so viel wie ganz ohne letzte Aufnahme.
+- **Gemeldet wird einmal**, durch `RoadBook.open`: von Hand gestoppt sofort, nach einer automatischen Aufnahme beim nächsten Öffnen. Was vorher im Hintergrund
+  etwas ändert, rechnet ohne sie (`told()`), sonst ginge die Meldung verloren.
+- **Seite „Aufnehmen“:** Das Ergebnis ist einmal aufgeklappt (`justRecorded`), danach eine Zeile (`FoldRow`), sonst schöbe es „Aufnahme starten“ bis zu 24 Stunden
+  lang aus dem Bild. Fehlen Wegedaten, bleibt es aufgeklappt.
+- **Angesehen** auf Android 14, Debug-Bau: Update über 0.1.4 mit unbeantworteter Aufnahme, Aufnahme von Hand, automatische bei geschlossener App (das Widget zählt
+  gleich mit), Verwerfen, Fahrt ohne neue Wege, GPX aus einer anderen App während und nach einer Aufnahme; 360 × 640 dp, 200 % Schrift, dunkel, beide Sprachen.
+- **Nicht geprüft:** Android 17, TalkBack auf der neuen Zeile (sie sagt „eingeklappt“ oder „ausgeklappt“ wie die auf der Seite „Gebiete“).
+
 ## Nach dem ersten Release: automatische Aufnahme startete nie (29.12.2026)
 - **Gemeldet vom Inhaber** (0.1.0): zeigt von Anfang an „Bereit“, startet aber nie. **Ursache nicht bewiesen.** Belegt ist: Wer sich nie 200 m
   weit entfernte, etwa einmal um den Block, wurde nach der alten Regel nie aufgenommen. „Bereit“ stand auch da, wenn die App ruhte, der Standort
@@ -153,8 +170,8 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Speicherfehler:** `StorageDialog` nennt den echten Grund und was hilft; die Meldung des Systems steht nur im Log, ohne Pfad.
   „Nicht genug Speicher“ steht nur noch da, wenn der Speicher wirklich voll ist, auch beim Laden von Wegedaten.
 - **Schreibfehler mitten in einer Änderung:** `FailedWriteTest` lässt jeden einzelnen Schreibvorgang scheitern. Nach einem zweiten
-  Versuch und dem nächsten Öffnen stimmt alles. Ausnahme: Scheitert „Behalten“ und wählt man danach „Verwerfen“, bleiben die schon
-  übernommenen Wege gesammelt.
+  Versuch und dem nächsten Öffnen stimmt alles. Ausnahme: Scheitert die Übernahme der letzten Aufnahme, wenn die nächste
+  beginnt oder 24 Stunden vorbei sind, und wählt man danach „Verwerfen“, bleiben die schon übernommenen Wege gesammelt.
 
 **Vom Inhaber so entschieden (27.12.2026):** Ein Absturz in den ersten 5 Minuten verliert die ganze Aufnahme, später höchstens die
 letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speicher beim Stoppen voll ist. Das bleibt so.
@@ -233,7 +250,7 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 ## Abschlussprüfung: was gilt (14, Teil 7 und 8)
 - **Export:** `BackupPage` wartet nach dem Schreiben mit `fsync`. Ein voller Stick oder eine volle Karte meldet den Fehler erst dort; ohne
   das hieß es „Backup gespeichert“ über einer abgeschnittenen Datei.
-- **Voller Speicher:** Import, Behalten, Laden und Export melden es, nichts geht verloren, und ein zweiter Versuch mit Platz gelingt. Bei
+- **Voller Speicher:** Import, Laden und Export melden es, nichts geht verloren, und ein zweiter Versuch mit Platz gelingt. Bei
   0 Byte stürzt die Dateiauswahl von Android selbst ab.
 - **Release-Bau** (verkleinert, x86_64, Debug-Schlüssel, lokaler Server): startet, lädt, nimmt auf und zeigt lesbare Absturzberichte. Die
   Design-Galerie war darin enthalten und ist jetzt an `BuildConfig.DEBUG` gebunden; übrig ist nur der Titel ihrer Seite.
@@ -320,7 +337,8 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   nennt die Länge, weil der Abschnitt über den Bildschirm hinausgehen kann.
 - **„Rückgängig“** nimmt nur zurück, was `RoadBook.mark` neu gebracht hat. Was schon da war oder seitdem eine Aufnahme oder ein Import gesammelt hat,
   bleibt (`Marked`, `DataStore.linesAdded`). Plaketten bleiben auch, wie bei jedem Entfernen.
-- **„Rückgängig“ nach dem Entfernen:** Was zu einer wartenden Aufnahme gehörte, folgt ihr: weiter wartend, inzwischen behalten oder mit ihr verworfen (`Removed.recording`).
+- **„Rückgängig“ nach dem Entfernen:** Was zur letzten Aufnahme gehörte, folgt ihr: weiter mit ihr verwerfbar, inzwischen endgültig oder mit ihr verworfen
+  (`Removed.recording`).
 - **Lücken sind rot** (Inhaber, 29.12.2026) und weiter gestrichelt. `ColorScheme.gap` ist ein festes Rot, weil `error` den gesammelten Wegen zu ähnlich sieht.
 - **Angesehen** auf Android 14: markieren, rückgängig, entfernen, Lücke hell und dunkel, 200 % Schrift. Nicht angesehen: Englisch, über der Online-Karte,
   mit den Farben des Hintergrundbilds.
@@ -331,8 +349,8 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   ignoriert. `file://` nie: Ein Pfad könnte in den Speicher der App selbst führen.
 - **Android nennt GPX „octet-stream“** (gemessen auf 14 und 17). Beim Öffnen entscheidet die Endung, beim Teilen gibt es keinen Pfad, deshalb steht
   die App dort bei jedem unbekannten Dateityp in der Auswahl.
-- **Reihenfolge:** `GpxImport.offer` merkt sich die Dateien nur. `MainScreen` öffnet „Strecken“ und liest sie, wenn keine Einführung, keine Aufnahme und keine
-  unbeantwortete Zusammenfassung davor ist. Gefragt wird immer.
+- **Reihenfolge:** `GpxImport.offer` merkt sich die Dateien nur. `MainScreen` öffnet „Strecken“ und liest sie, wenn keine Einführung und keine Aufnahme davor ist.
+  Kamen sie während einer Aufnahme, erst nach dem Verlassen der Seite mit ihrem Ergebnis (`afterRecording`). Gefragt wird immer.
 - **Leserecht:** Es hängt an der Activity, die die Datei bekam. `moveToOwnTask` gibt es an die offene App weiter und ruft dafür zuerst `finish()` auf;
   andersherum trifft Android wieder die eigene Activity. Endet der Prozess, sind wartende Dateien weg.
 
@@ -385,9 +403,6 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **„Verwerfen“ in der Benachrichtigung** verlangt auf dem Sperrbildschirm das Entsperren. Das gibt es erst ab Android 12; auf Android 10 und
   11 löscht es weiter direkt.
 
-**Dem Inhaber genannt, so belassen:**
-- Wer von Hand startet, solange eine letzte Aufnahme wartet, behält sie ohne Konfetti und Dialog.
-
 ## Release 0.1.0: geprüft am 29.12.2026
 Mit der von GitHub geladenen APK auf Android 17 (Emulator, übersetzt von arm64), wo nichts anderes steht:
 - **APK:** SHA-256 `d2ebe6f890d0c6f3054fd7f60f17719961ca3a209ebdfaab4efb7edc84a52650`, auf GitHub und in `dist/` gleich. Das Zertifikat ist das im
@@ -415,6 +430,7 @@ fehlt der Sensor).
 **0.1.4** (30.12.2026): SHA-256 der APK `88c304921979eeb0f71b151502adc46131ab6b6d919aadc8c178b6348ed00d8f`. Über die veröffentlichte 0.1.3 installiert:
 „Neu in dieser Version“ erscheint, die Zahlen bleiben, Aufnehmen von Hand geht. Die neue Startregel ist auch mit einem Wegwerf-Bau geprüft, verkleinert wie
 das Release, aber mit vorgetäuschtem Sensor: Die Suche zu Hause endet nach 7 s, eine Autofahrt wird 5 s nach der Bewegungsmeldung aufgenommen.
+Nach dem Veröffentlichen kündigt eine installierte 0.1.3 die 0.1.4 von selbst auf der Karte an; damit ist der bei 0.1.2 offene Punkt geprüft.
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.
@@ -471,7 +487,7 @@ den Grenzen:
   (bei 12 auch Nebenstraßen) lassen sich erst näher dran antippen und entfernen.
 - **Eigener Standort auf der Karte** ist nach dem Drehen und nach einem Seitenwechsel wieder aus.
 - **Leuchten** ruckelt im Emulator (Debug-Build, Median 32 ms je Bild).
-- **Widget:** zählt nur behaltene Aufnahmen; nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
+- **Widget:** Nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
 - **Export** läuft weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.
 - **Absturzbericht:** Die Karte zeigt die Uhrzeit; dass sie beim Senden fehlt, steht erst bei den Details.
 - **„Neu in dieser Version“:** Solange die Seite offen ist, läuft keine Bereitschaft.

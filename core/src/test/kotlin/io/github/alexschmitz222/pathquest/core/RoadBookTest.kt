@@ -3,6 +3,7 @@ package io.github.alexschmitz222.pathquest.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -24,9 +25,9 @@ class RoadBookTest : StorageTest() {
     private var changes = 0
     private val book = RoadBook(store, districts, library, { kinds }, { false }) { changes++ }
 
-    /** A named street of 1 km with a piece every 50 m, and a track of 500 m. [north] moves the street. */
-    private fun west(north: Int = 0) = RoadFixture(A, listOf("09182132", "09182120")).apply {
-        road(*(0..1000 step 50).map { it to north }.toTypedArray(), name = "Hauptstraße")
+    /** A named street of 1 km with a piece every 50 m, and a track of 500 m. [north] moves the street, [length] changes it. */
+    private fun west(north: Int = 0, length: Int = 1000) = RoadFixture(A, listOf("09182132", "09182120")).apply {
+        road(*(0..length step 50).map { it to north }.toTypedArray(), name = "Hauptstraße")
         road(0 to 500, 500 to 500, kind = RoadKind.TRACK, municipality = 1)
     }
 
@@ -82,30 +83,182 @@ class RoadBookTest : StorageTest() {
         assertEquals(listOf(A), book.add(mapOf(A to street + track)).districts)
     }
 
-    @Test fun `preview tells what keep brings`() {
-        publishAndLoad()
-        record(street)
-        val preview = book.preview()!!
-        assertTrue(store.region(A).lines.isEmpty())
-        val kept = book.keep()
-        assertEquals(preview.copy(meters = 0.0), kept.copy(meters = 0.0))
-        assertNear(preview.meters, kept.meters)
-        assertTrue(Sticker(StickerFamily.RECORDINGS, 1) in kept.stickers)
-        assertNull(book.preview())
-        assertNear(1000.0, book.overview().meters)
-        assertTrue(kept.stickers.all { it.id in book.overview().stickers })
+    private fun open() = book.open(0, 20812)
+
+    /** The numbers of a process that starts now. Without [library] it has no road data. */
+    private fun nextStart(library: RoadLibrary = RoadLibrary(folder(), folder(), FakeServer.ADDRESS, server)) =
+        RoadBook(DataStore(dir), districts, library, { kinds }, { false }) {}
+
+    private fun assertSame(expected: Overview, actual: Overview) {
+        assertEquals(expected.done, actual.done)
+        assertEquals(expected.totals, actual.totals)
+        assertEquals(expected.stickers, actual.stickers)
     }
 
-    @Test fun `discarding changes nothing and drops the waiting points`() {
+    @Test fun `a recording counts at once and everywhere`() {
+        publishAndLoad()
+        record(street)
+        val overview = book.overview()
+        assertNear(1000.0, overview.meters)
+        assertEquals(1, overview.done.getValue("09182132").streets)
+        assertEquals(1, overview.totals.recordings)
+        assertTrue(overview.stickers.containsAll(setOf("recordings-1", "streets-1")))
+        // Apart from the rest, so that it can be discarded.
+        assertTrue(store.region(A).lines.isEmpty())
+        assertEquals(State(), store.state())
+    }
+
+    @Test fun `what a recording brought is told once`() {
+        publishAndLoad()
+        record(street)
+        val told = open()
+        assertNear(1000.0, told.meters)
+        assertEquals(1, told.streets)
+        assertEquals(1, told.recordings)
+        assertTrue(Sticker(StickerFamily.RECORDINGS, 1) in told.stickers)
+        assertTrue(open().empty)
+        assertTrue(book.settle().empty)
+        // The page still shows it.
+        assertEquals(told, book.last())
+        val overview = book.overview()
+        assertTrue(book.keep().empty)
+        assertNull(book.last())
+        assertSame(overview, book.overview())
+        assertTrue(told.stickers.all { it.id in store.state().stickers })
+        assertEquals(street, store.region(A).lines)
+    }
+
+    @Test fun `what nobody was told is told when the recording is kept`() {
+        publishAndLoad()
+        record(street)
+        val kept = book.keep()
+        assertNear(1000.0, kept.meters)
+        assertEquals(1, kept.recordings)
+        assertTrue(Sticker(StickerFamily.STREETS, 1) in kept.stickers)
+        assertTrue(open().empty)
+    }
+
+    @Test fun `what else is collected before a recording was told does not tell it`() {
+        publishAndLoad()
+        record(street)
+        val marked = book.mark(A, track).gain
+        assertNear(500.0, marked.meters)
+        assertEquals(0, marked.streets + marked.recordings)
+        assertFalse(Sticker(StickerFamily.RECORDINGS, 1) in marked.stickers)
+        val told = open()
+        assertNear(1000.0, told.meters)
+        assertEquals(1, told.streets)
+        assertEquals(1, told.recordings)
+        assertTrue(Sticker(StickerFamily.RECORDINGS, 1) in told.stickers)
+    }
+
+    @Test fun `discarding leaves no trace, also of what was told`() {
+        publishAndLoad()
+        book.add(mapOf(A to track))
+        val before = book.overview()
+        val files = contents()
+        record(street)
+        waitFor(1, 0, 200)
+        open()
+        assertEquals(1, book.overview().totals.recordings)
+        assertTrue("streets-1" in book.overview().stickers)
+        book.discard()
+        assertNull(book.last())
+        assertSame(before, book.overview())
+        assertEquals(files, contents())
+    }
+
+    @Test fun `a sticker that the rest earns too stays when the recording is discarded`() {
+        publishAndLoad()
+        record(street)
+        open()
+        book.mark(A, street)
+        book.discard()
+        val stickers = book.overview().stickers
+        assertTrue("streets-1" in stickers)
+        assertFalse("recordings-1" in stickers)
+    }
+
+    @Test fun `a sticker that takes the recording and the rest together goes with the recording`() {
+        publishAndLoad()
+        record(street.take(10).toSet())
+        open()
+        assertTrue(Sticker(StickerFamily.STREETS, 1) in book.mark(A, street.drop(10).toSet()).gain.stickers)
+        assertTrue("streets-1" in book.overview().stickers)
+        book.discard()
+        assertFalse("streets-1" in book.overview().stickers)
+    }
+
+    @Test fun `the numbers of the last recording are stored, so that no start has to read road data for them`() {
         publishAndLoad()
         book.add(mapOf(A to track))
         record(street)
-        waitFor(1, 0, 200)
-        val before = book.overview().meters
-        book.discard()
+        open()
+        val next = nextStart()
+        assertSame(book.overview(), next.overview())
+        assertTrue(next.needed().isEmpty())
+    }
+
+    @Test fun `a last recording of an older version counts and is told at the next start`() {
+        publishAndLoad()
+        // It stored neither the stickers nor the numbers.
+        record(street)
+        val next = nextStart(library)
+        assertNear(1000.0, next.overview().meters)
+        assertEquals(1, next.open(0, 20812).recordings)
+    }
+
+    @Test fun `new road data is also counted for the last recording`() {
+        publishAndLoad()
+        record(street)
+        open()
+        // The street goes on, so it is no longer finished, but as much of it is collected as before.
+        server.publish(west(length = 2000).bytes())
+        load(A)
+        val overview = book.overview()
+        assertNear(1000.0, overview.meters)
+        assertEquals(0, overview.done.getValue("09182132").streets)
+        book.settle()
+        assertSame(overview, nextStart().overview())
+    }
+
+    @Test fun `new road data moves the lines of the last recording`() {
+        publishAndLoad()
+        record(street)
+        open()
+        server.publish(west(north = 3).bytes())
+        load(A)
+        assertNear(1000.0, book.overview().meters)
+        assertEquals(1, book.overview().done.getValue("09182132").streets)
+        assertEquals(lines(west(north = 3).file(), RoadKind.STREET), book.lines(A).pending)
+        assertTrue(store.region(A).lines.isEmpty())
+    }
+
+    @Test fun `numbers that were shown do not shrink when the recording is kept without road data`() {
+        publishAndLoad()
+        record(street)
+        open()
+        val before = book.overview()
+        library.delete(A)
+        // A day later.
+        assertTrue(book.open(25 * 60 * 60 * 1000L, 20813).empty)
         assertNull(store.pending())
-        assertTrue(store.waiting().isEmpty())
-        assertEquals(before, book.overview().meters)
+        assertSame(before, book.overview())
+        assertTrue(book.needed().isEmpty())
+    }
+
+    @Test fun `what changes in a district also changes its numbers with the last recording`() {
+        publishAndLoad()
+        record(street)
+        open()
+        book.add(mapOf(A to track))
+        assertNear(1500.0, book.overview().meters)
+        book.remove(A, street.take(10).toSet())
+        assertNear(1000.0, book.overview().meters)
+        assertEquals(0, book.overview().done.getValue("09182132").streets)
+        book.removeKind(RoadKind.TRACK)
+        assertNear(500.0, book.overview().meters)
+        assertSame(book.overview(), nextStart(library).overview())
     }
 
     @Test fun `waiting points of the pending recording become pending lines`() {
@@ -197,6 +350,7 @@ class RoadBookTest : StorageTest() {
     @Test fun `without the road file metres count first and the rest later`() {
         server.publish(west().bytes())
         record(street)
+        assertEquals(setOf(A), book.needed())
         val kept = book.keep()
         assertNear(1000.0, kept.meters)
         assertEquals(0, kept.streets)
@@ -404,11 +558,22 @@ class RoadBookTest : StorageTest() {
 
     @Test fun `what another class writes is seen`() {
         publishAndLoad()
-        record(street)
-        assertEquals(0.0, book.overview().meters)
-        DataBundle.export(store, includeTracks = false)
+        book.add(mapOf(A to track))
+        assertNear(500.0, book.overview().meters)
+        store.addLines(A, street)
         book.settle()
-        assertNear(1000.0, book.overview().meters)
+        assertNear(1500.0, book.overview().meters)
+    }
+
+    @Test fun `an export from another class counts nothing twice`() {
+        publishAndLoad()
+        record(street)
+        open()
+        val before = book.overview()
+        DataBundle.export(store, includeTracks = false)
+        assertNull(store.pending())
+        assertTrue(book.settle().empty)
+        assertSame(before, book.overview())
     }
 
     @Test fun `an import is counted`() {

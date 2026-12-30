@@ -513,7 +513,7 @@ class RecordingService : Service() {
         }
     }
 
-    /** The recording before counts as kept; the open app celebrates it later, never the service. */
+    /** The recording before can no longer be discarded; the open app celebrates later what it brought, never the service. */
     private fun keepPrevious() {
         if (app.store.pending() == null) return
         val gain = app.book.keep()
@@ -785,7 +785,7 @@ class RecordingService : Service() {
             // The page would tell about one that began and ended by itself much later, when nobody asks any more.
             if (!automatic || why == End.ASKED) app.recording.result = result
             // Without a result the open recording stays as far as it was saved, to be resumed; [problem] is about starting.
-            if (result != null || discarded) app.changes++
+            if (result != null || discarded) app.changed()
             val pending = result == RecordingResult.PENDING
             when {
                 discarded -> Unit

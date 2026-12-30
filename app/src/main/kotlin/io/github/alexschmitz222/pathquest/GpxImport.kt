@@ -83,12 +83,17 @@ class GpxImport(private val app: PathQuestApp) {
     var waiting by mutableStateOf(emptyList<Uri>())
         private set
 
+    /** [waiting] came during a recording, so the question about it follows what that one brought. */
+    var afterRecording by mutableStateOf(false)
+        private set
+
     private var job: Job? = null
     private var cancelled = false
     private var notes = GpxNotes()
 
     /** Files another app sent. Nothing is read yet: an introduction or a recording comes first. */
     fun offer(files: List<Uri>) {
+        afterRecording = app.recording.active
         waiting = (waiting + files).distinct()
     }
 

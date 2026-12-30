@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Privacy policy of Path Quest
 
-As of 30 December 2026, for version 0.1.4. [Deutsche Fassung](PRIVACY.de.md)
+As of 30 December 2026, for version 0.1.5. [Deutsche Fassung](PRIVACY.de.md)
 
 **In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
 to its developer. It goes online for three things only: road data and the online map, if you want them, and the check for updates, unless
@@ -17,7 +17,7 @@ Issues are public, so leave out anything personal.
 | Collected roads | Which roads, per district. No time, no order, no means of travel | Until you remove them |
 | Totals | Number and length of your recordings, the longest one, active days and day streak with the last active day, whether you travelled at night or across the border, stickers | Until you reset the app |
 | Running recording | Your positions with their times | Until it ends and its roads are collected. One that a crash interrupted can be resumed; after a day at the latest the app finishes it |
-| Last recording | Its new roads, length and day, and when it ended | Until you keep or discard it; after a day it counts as kept |
+| Last recording | Its new roads, length and day, when it ended, the stickers it brought and the numbers of its districts | Apart from the rest until the next recording starts or a day is over, so that you can discard it. Then its roads and numbers join the first two rows, and the time it ended is deleted |
 | Points waiting for road data | Positions with the day and the seconds since the start, but no time of day | Until the road data is there, at most 30 days |
 | Saved tracks | Positions with their times, means of travel, a name if there is one | Only if you turn on "Save tracks" or say yes in an import; until you delete them |
 | Road data | The files of the districts that were loaded | Until you delete them; the app clears away some that it loaded by itself |

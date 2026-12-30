@@ -66,7 +66,7 @@ braucht einen Vordergrunddienst mit Standort, und die Wegedaten brauchen eine ei
   nach Koordinaten sortiert, damit auch ihre Reihenfolge nichts verrät.
 - **Nur gewählte Wegarten** werden gespeichert. Wer eine Art später einschaltet, fängt dort bei null an. Beim
   Abwählen fragt die App, ob das bisher Gesammelte dieser Art gelöscht wird.
-- **Vorgemerkte Stücke** der letzten Aufnahme (siehe 4.3) gelten nach 24 Stunden als behalten. Fristen werden beim
+- **Die letzte Aufnahme** (siehe 4.3) liegt bis zu 24 Stunden lang getrennt vom Rest, damit sie sich verwerfen lässt. Fristen werden beim
   Öffnen der App und beim Start einer Aufnahme geprüft, auch beim automatischen.
 - **Summen für Plaketten:** Kilometer, Zahl der Aufnahmen, längste Aufnahme, Zahl der Aktivtage, aktuelle und längste
   Serie, letzter Aktivtag. Keine Liste der Tage.
@@ -180,9 +180,9 @@ Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 110 walk
   Straßen ohne Namen zählen nur nach Länge.
 - Eine **Gemeinde** ist komplett ab 95 % ihrer Straßenlänge (im Hardcore-Modus erst bei 100 %). Die anderen Wegarten zählen dafür nicht.
 - Wird eine Region gelöscht, bleiben Gesammeltes und erreichte Zahlen erhalten, nur die Karte zeigt sie nicht mehr.
-- **Behalten oder verwerfen:** Nach jeder Aufnahme sind die neuen Stücke vorgemerkt. Behalten wird durch Antippen, nach
-  24 Stunden oder beim Start der nächsten Aufnahme. Summen und Plaketten ändern sich erst dann, beim Verwerfen ist
-  also nichts zurückzurechnen; wartende Punkte und eine gespeicherte Strecke dieser Aufnahme verschwinden mit.
+- **Verwerfen:** Eine Aufnahme ist mit ihrem Ende gesammelt, ohne Bestätigung (Inhaber, 30.12.2026; vorher erst nach „Behalten“). Bis die
+  nächste beginnt, höchstens 24 Stunden lang, lässt sie sich verwerfen. So lange liegt sie getrennt vom Rest und wird überall
+  mitgezählt; beim Verwerfen ist also nichts zurückzurechnen. Ihre Plaketten, wartende Punkte und eine gespeicherte Strecke verschwinden mit.
 - **Entfernen:** Auf der Karte lässt sich ein gesammelter Weg antippen und entfernen: das zusammenhängende gesammelte Stück der Straße, mit
   „Rückgängig“. Summen bleiben unverändert.
 
@@ -316,7 +316,7 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind (simuliert mit dem Auto bei normalem Empfang: bei der
   Hälfte 100 bis 180 m, bei 9 von 10 höchstens 350 m); 16b ergänzt sie. Handys ohne passenden Sensor können es nicht.
   Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
-- **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, gilt die vorige als behalten, wie bisher.
+- **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, bleibt die vorige endgültig.
 
 ### 5.3 Speicher
 Alles liegt im privaten Speicher der App und wird atomar geschrieben. Format und Regeln: `docs/steps/06-storage.md`.
@@ -325,7 +325,7 @@ Alte Dateien bleiben nach jedem Update lesbar.
 ### 5.4 Seiten
 - **Karte** (Startseite): siehe 4.4.
 - **Aufnehmen:** Start, Schalter „Automatisch aufnehmen“, Fortbewegungsart, Länge, Dauer, Tempo, Stopp. Danach die **Zusammenfassung**: neue Kilometer,
-  fertig gewordene Straßen, neue Plaketten, „behalten“ oder „verwerfen“.
+  fertig gewordene Straßen, neue Plaketten, „Verwerfen“; nach dem ersten Ansehen ist sie eine Zeile zum Aufklappen.
 - **Strecken** (nur bei eingeschaltetem Speichern): Liste und Detail (Karte, Zahlen, umbenennen, als GPX teilen,
   löschen mit „Rückgängig“).
 - **Fortschritt:** Kilometer, Anteile je Gemeinde, Kreis, Land, fertige Straßen, Plaketten, Rang. **Teilen** als Bild

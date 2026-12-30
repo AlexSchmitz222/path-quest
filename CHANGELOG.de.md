@@ -7,6 +7,9 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ### Geändert
 
+- Aufnahmen sind sofort gesammelt, ohne „Behalten“: Wege, Zahlen, Rang und Plaketten zählen, sobald die Aufnahme endet, auch bei
+  automatischen und im Widget. Verwerfen geht weiter bis zur nächsten Aufnahme, höchstens 24 Stunden lang; ihre Plaketten gehen dann mit.
+- Was eine Aufnahme gebracht hat, zeigt die Seite „Aufnehmen“ einmal ganz, danach als eine Zeile zum Aufklappen.
 - Beim Rasenmäher auf der Rangkarte ist der gemähte Streifen jetzt hellgrün statt braun.
 
 ## [0.1.4] - 2026-12-30

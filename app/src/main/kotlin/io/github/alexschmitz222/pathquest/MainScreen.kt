@@ -84,12 +84,15 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
             onRequested()
         }
     }
-    // Files of another app are read on the page that asks about them, after a recording, and not over its summary.
+    // Files of another app are read on the page that asks about them, after a recording, and not over what it brought.
     LaunchedEffect(app) {
         val import = app.gpxImport
-        snapshotFlow { listOf(import.waiting, import.step == null, app.recording.active, pages.last(), app.changes) }.collectLatest {
+        snapshotFlow {
+            listOf(import.waiting, import.afterRecording, import.step == null, app.recording.active, pages.last(), app.changes)
+        }.collectLatest {
             if (import.waiting.isEmpty() || import.step != null || app.recording.active) return@collectLatest
-            if (pages.last() == Page.RECORD && app.read(false) { app.store.pending() != null }) return@collectLatest
+            val summary = pages.last() == Page.RECORD && import.afterRecording
+            if (summary && app.read(false) { app.store.pending() != null }) return@collectLatest
             open(Page.TRACKS)
             import.takeWaiting()
         }

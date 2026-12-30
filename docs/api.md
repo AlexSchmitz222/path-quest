@@ -167,7 +167,8 @@ object Ranks { val thresholds: List<Int>; fun of(collectedMeters: Double): Int; 
 // UserData.kt, DataStore.kt, DataBundle.kt
 data class RegionData(val region: String, val lines: Set<Line>, val done: Map<String, AreaSum>)
 data class State(val totals: Totals, val stickers: Set<String>, val lastRecording: Long)
-data class Pending(val recording: Long, val savedMillis: Long, val summary: RecordingSummary, val lines: Map<String, Set<Line>>, val trackId: String?)
+data class Pending(val recording: Long, val savedMillis: Long, val summary: RecordingSummary, val lines: Map<String, Set<Line>>, val trackId: String?,
+    val stickers: Set<String>? = null, val done: Map<String, Map<String, AreaSum>> = emptyMap())   // the last recording: counts, but can be discarded; stickers null: nobody was told yet; done: with what is stored
 data class Waiting(val id: String, val recording: Long, val region: String, val movement: Movement?, val epochDay: Long, val segments: List<List<WaitingPoint>>)   // null: the roads tell it
 data class WaitingPoint(val latE5: Int, val lonE5: Int, val seconds: Int, val accuracy: Int?)
 data class OpenRecording(number: Long, movement, epochDay, savedMillis: Long, meters: Double, seconds: Long, night, inside, outside: Boolean,
@@ -245,14 +246,15 @@ class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServ
 }   // loading and reading block; load and loadIndex throw RoadLoadException, everything that writes a StorageException if the storage fails but is not full
 
 // RoadBook.kt: the only way the app changes what was collected; never on the main thread
-data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?) { val empty: Boolean; operator fun plus(other: Gain): Gain }
+data class Gain(val meters: Double, val streets: Int, val districts: List<String>, val stickers: List<Sticker>, val rank: Int?, val recordings: Int) { val empty: Boolean; operator fun plus(other: Gain): Gain }
 data class TrackImport(val gain: Gain, val meters: Double, val waiting: Set<String>, val outside: Boolean)
 class Overview { val done: Map<String, AreaSum>; val total: Map<String, AreaSum>?; val names; val totals: Totals; val stickers: Set<String>; val meters: Double; val rank: Int; fun areas(areaOf, within: (String) -> Boolean = { true }) }
 class RegionLines(val stored: Set<Line>, val pending: Set<Line>) { val all: Set<Line> }
 class RoadBook(store: DataStore, districts: Districts, library: RoadLibrary, kinds: () -> Set<RoadKind>, hardcore: () -> Boolean, changed: () -> Unit) {
-    fun open(nowMillis: Long, today: Long): Gain;  fun settle(): Gain;  fun needed(): Set<String>;  fun unloaded(): Set<String>   // what waits for an open recording stays; unloaded: collected roads without road data, minus needed
+    fun open(nowMillis: Long, today: Long): Gain   // at the start and after a recording; tells once what the last recording brought
+    fun settle(): Gain;  fun needed(): Set<String>;  fun unloaded(): Set<String>   // what waits for an open recording stays; unloaded: collected roads without road data, minus needed
     fun overview(): Overview;  fun regions(): Set<String>;  fun lines(region: String): RegionLines
-    fun preview(): Gain?;  fun keep(): Gain;  fun discard()
+    fun last(): Gain?;  fun keep(): Gain;  fun discard()   // last: what the last recording brought, null without one that can be discarded; keep: when the next one begins, tells it if open has not
     fun add(lines: Map<String, Set<Line>>): Gain;  fun remove(region, lines: Set<Line>): Removed;  fun undo(removed: Removed);  fun removeKind(kind)
     fun mark(region, lines: Set<Line>): Marked;  fun undo(marked: Marked)   // by hand; Marked.gain; undo leaves what anything else collected
     fun wait(recording: Long, movement: Movement?, epochDay: Long, startMillis: Long, parts: Map<String, List<Segment>>)   // recording 0: imported
@@ -305,9 +307,10 @@ class PathQuestApp : Application {   // context.app; context.appRuns: false whil
     var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
     fun setDamagedAside();  val availableUpdate: String?;  val announcedUpdate: String?;  fun lookForUpdate();  fun hideUpdate();  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
-    fun report(e: StorageException);  fun opened();  fun celebrate(gain: Gain, kept: Boolean = false)
+    fun report(e: StorageException);  fun opened();  fun changed();  fun celebrate(gain: Gain)   // changed: after a change of the collection, also without a screen
     val overview: Overview?; val overviewFailed: Boolean; var news: Gain?; var rankPageOpen: Boolean   // overview: Compose state, read from the first opened() or change on
-    fun keptUnseen(gain: Gain)   // kept by the service; opened() celebrates it
+    fun keptUnseen(gain: Gain)   // the recording before, when the service starts the next one; opened() celebrates it
+    var justRecorded: Boolean   // the last recording was told just now; the page "Record" shows it unfolded once
     var request: Boolean; var mapTarget: MapTarget?; var mapDistrict: String?   // tile or shortcut asked to record; the map moves there once, to a district with its card
     val finishing: Boolean;  suspend fun finishInterrupted(savedBefore: Long = Long.MAX_VALUE): RecordingResult?   // main thread; automatic ones always
 }
@@ -339,6 +342,7 @@ movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selec
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
 InfoButton(title, text);  InfoSheet(title, text, onDismiss);  AppSheet(title, onDismiss) { … };  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
+FoldRow(title, shown, onChange, detail: String? = null)   // shows or hides what is below it
 ProgressBar(fraction, silent = false);  Reveal(visible) { … };  Modifier.softSize();  rememberMotion();  slideTransition(motion, order);  rememberBackSwipe(enabled, onBack): Modifier   // for the container of the pages, instead of a BackHandler; silent: the value stands beside the bar as text
 Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  WideWidth, PageWidth: Dp;  Modifier.pageWidth()   // at most PageWidth, centred
 
@@ -367,7 +371,7 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
 GpxImportCard(primary = true)   // all of the import; also on "Import & export" and in the introduction
 MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
-class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; val waiting: List<Uri>; fun offer(files: List<Uri>); fun takeWaiting(); fun dropWaiting(); fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
+class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; val waiting: List<Uri>; val afterRecording: Boolean; fun offer(files: List<Uri>); fun takeWaiting(); fun dropWaiting(); fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
 
 // BackupImport.kt
 class BackupImport(app) { val step: BackupStep?; val result: Imported?; fun read(file: Uri); fun start(tracks: Boolean); fun cancel() }   // asks only if there are tracks
