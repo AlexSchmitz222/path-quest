@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-30
+
 ### Changed
 
 - Automatic recording starts much sooner. After a search in vain, such as for the way to the kitchen, the app looks again after 40 seconds

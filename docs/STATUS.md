@@ -2,8 +2,8 @@
 # Stand
 
 **Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
-Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts; eine Version 0.1.4 schon damit ist sinnvoll,
-sobald der Inhaber sie will. 0.1.0 bis 0.1.3 sind seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
+mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.4 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -411,6 +411,10 @@ Version von selbst ankündigt, ist nur mit dem nachgestellten Server geprüft, d
 **0.1.3** (29.12.2026): SHA-256 der APK `6a84c2a1d165a11bb0280b068fe32d8847192dfdac7374c1b87e4cfb45221d1a`. Über die veröffentlichte 0.1.2 installiert:
 „Neu in dieser Version“ erscheint, Aufnehmen von Hand geht. Die neue Regel und die Zählung sind nur mit dem Debug-Bau geprüft (dem Emulator
 fehlt der Sensor).
+
+**0.1.4** (30.12.2026): SHA-256 der APK `88c304921979eeb0f71b151502adc46131ab6b6d919aadc8c178b6348ed00d8f`. Über die veröffentlichte 0.1.3 installiert:
+„Neu in dieser Version“ erscheint, die Zahlen bleiben, Aufnehmen von Hand geht. Die neue Startregel ist auch mit einem Wegwerf-Bau geprüft, verkleinert wie
+das Release, aber mit vorgetäuschtem Sensor: Die Suche zu Hause endet nach 7 s, eine Autofahrt wird 5 s nach der Bewegungsmeldung aufgenommen.
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.

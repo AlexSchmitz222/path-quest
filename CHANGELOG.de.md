@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-30
+
 ### Geändert
 
 - Automatisch aufnehmen startet viel früher. Nach einer vergeblichen Suche, etwa für den Weg in die Küche, macht die App nur noch 40
