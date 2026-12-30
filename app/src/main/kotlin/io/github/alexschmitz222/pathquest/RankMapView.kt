@@ -442,7 +442,7 @@ private fun DrawScope.drawLawn(frame: MapFrame, layers: Layers, paints: MapPaint
     val to = frame.guestScene?.mownTo ?: return
     if (frame.guest <= 0f) return
     layers.enter(1f)
-    drawRect(paints["field"], Offset(441f, 590f), Size(maxOf(0f, to - 441), 14f), alpha = ease(frame.guest))
+    drawRect(paints["mown"], Offset(441f, 590f), Size(maxOf(0f, to - 441), 14f), alpha = ease(frame.guest))
 }
 
 private fun DrawScope.drawRain(frame: MapFrame, layers: Layers, paints: MapPaints) {

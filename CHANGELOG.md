@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The strip behind the lawn mower on the map of ranks is a lighter green instead of brown.
+
 ## [0.1.4] - 2026-12-30
 
 ### Changed

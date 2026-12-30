@@ -117,7 +117,7 @@ freigibt. Töne **nicht auf dem Hauptthread** berechnen (`Dispatchers.Default`) 
 - **Gäste:** `rare = true` nur, wenn der Gast da ist, `false` nur, wenn nicht. Beide Seiten blenden in 700 ms über, nichts ploppt auf. Beim Gehen behält der Gast
   seine letzte Stellung, bis er unsichtbar ist. Gäste gibt es nur beim eigenen Rang; frühere Ränge zeigen immer die Ruhelage ohne Gast.
 - **Bewegliches ohne Zeile in der Datei:** Rauch (`rock`), Hupe (`snow`, Rand `rock` 0,6), Bögen des Wolfs (`moon`, Breite 3, runde Enden), gemähter Rasen (Rechteck
-  441/590 bis x/604, `field`, blendet mit dem Gast). Rauch über dem Zug, Rasen unter dem Mäher.
+  441/590 bis x/604, `mown`, blendet mit dem Gast). Rauch über dem Zug, Rasen unter dem Mäher.
   Regentropfen (`rain`, Form in `vorlage.js` über `rain`, um 8° gedreht) über den Bergen, aber unter Blitz und Wolke: direkt vor der ersten Form von Rang 5 mit `rare = true`.
   Musiknoten über allem, nur unter dem Punkt: `got` mit Rand `card` (2,5 Einheiten, unter der Füllung), Pfade `NOTE` in `vorlage.js` als Konstanten, `x` und `y` sind die Mitte des Notenkopfs (12/17).
 - **Punkt:** auf der Hauptstraße von Rang `min(5, rank)` beim Anteil, bei Rang 6 am Ende; `got`, Rand `app`, Maße in `vorlage.js`.
@@ -136,6 +136,7 @@ fest und unabhängig von den Systemfarben. Ein `#…` in der Datei ist eine fest
 | `rock` | A99C94 | 6E655F | `rock2` | 877B75 | 524A46 |
 | `snow` | FFFFFF | E6E1DC | `moon` | F0B93A | FFD97A |
 | `glow` | FF9D2E | FFF0C9 | `rain` | 4A93BB | 8FC3DC |
+| `mown` | E0F2B2 | 546C3C | | | |
 
 **Ablauf**
 - **Erreichen** (`rank > shown`): Kamera in 1,1 s von `boxes[shown]` nach `boxes[rank]` (Smoothstep `u²(3−2u)`). Nach 0,55 s wachsen die Wahrzeichen in 0,7 s aus ihrem Fuß (Skala 0 → 1,

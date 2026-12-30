@@ -5,6 +5,10 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Geändert
+
+- Beim Rasenmäher auf der Rangkarte ist der gemähte Streifen jetzt hellgrün statt braun.
+
 ## [0.1.4] - 2026-12-30
 
 ### Geändert

@@ -17,7 +17,7 @@ class RankMapTest {
     /** The names of the colour table, and those taken from the theme. */
     private val paints = setOf(
         "card", "fold", "water", "shore", "field", "field2", "tree", "tree2", "wall", "wall2", "roof", "roof2", "rock", "rock2",
-        "snow", "moon", "glow", "rain", "got", "road", "app", "ink",
+        "snow", "moon", "glow", "rain", "mown", "got", "road", "app", "ink",
     )
 
     @Test

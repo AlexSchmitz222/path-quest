@@ -173,7 +173,7 @@ object MapColours {
     private val light = mapOf(
         "card" to Color(0xFFF4EAD9), "fold" to Color(0x0D000000),
         "water" to Color(0xFF8FC3DC), "shore" to Color(0xFFE9D29A),
-        "field" to Color(0xFFDFD58F), "field2" to Color(0xFFC9D79A),
+        "field" to Color(0xFFDFD58F), "field2" to Color(0xFFC9D79A), "mown" to Color(0xFFE0F2B2),
         "tree" to Color(0xFF6F9B5A), "tree2" to Color(0xFF55824A),
         "wall" to Color(0xFFFFFDF8), "wall2" to Color(0xFFE2D2C2),
         "roof" to Color(0xFFC4553A), "roof2" to Color(0xFF9D3F2A),
@@ -184,7 +184,7 @@ object MapColours {
     private val dark = mapOf(
         "card" to Color(0xFF211B14), "fold" to Color(0x0DFFFFFF),
         "water" to Color(0xFF24505F), "shore" to Color(0xFF6A5937),
-        "field" to Color(0xFF4A4526), "field2" to Color(0xFF38452A),
+        "field" to Color(0xFF4A4526), "field2" to Color(0xFF38452A), "mown" to Color(0xFF546C3C),
         "tree" to Color(0xFF4C7446), "tree2" to Color(0xFF3A5C38),
         "wall" to Color(0xFFD8C7B6), "wall2" to Color(0xFFA08D7C),
         "roof" to Color(0xFFB5553C), "roof2" to Color(0xFF8A3C29),
