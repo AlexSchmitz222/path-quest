@@ -43,6 +43,7 @@ class Recorder(chosen: Movement?, zone: ZoneId, canWake: Boolean, guess: Movemen
     val movement: Movement   // automatic: may change with every point, and with it Accuracy.seconds
     val metersBy: Map<Movement, Double>; val mainMovement: Movement
     val phase: RecordingPhase; val meters: Double; val seconds: Long; val speed: Double?; val night: Boolean; val points: List<TrackPoint>
+    val restingPlace: TrackPoint?   // the last position, also after the end; AutoStart.rested waits there for the next journey
     fun add(point: TrackPoint): Block?;  fun moved(now: Long);  fun check(now: Long);  fun nextCheck(): Long;  fun finish(): Block?
     fun cannotWake()   // the motion sensor failed
     fun restore(meters: Double, seconds: Long, night: Boolean, countedUntil: Long, points: List<TrackPoint>, metersBy = emptyMap())
@@ -72,14 +73,19 @@ class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun
 
 // AutoStart.kt: when an automatic recording begins; same clock as Recorder
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
-enum class SearchEnd { NO_RECEPTION, NOT_FAR }
-class AutoStart(accuracy: () -> Accuracy = DEFAULT, searched: (millis: Long) -> Unit = {}) {   // accuracy: asked every time; searched: how long the receiver ran, once per search
+enum class SearchEnd { NO_RECEPTION, NOT_TRAVELLING }
+enum class LeavingSign { WIFI_LOST, AUDIO, CHARGER }   // connected in 16b
+class AutoStart(searched: (millis: Long) -> Unit = {}) {   // searched: how long the receiver ran, once per search
     val phase: StandbyPhase; val lastMoved: Long?; val lastSearch: SearchEnd?
-    fun ignoredUntil(now, charging = false): Long?   // rest after a search in vain (none on a charger), or the break after hold
-    fun doubtfulUntil(now, charging = false): Long?   // until then only a movement that goes on for Accuracy.lasting seconds begins a search
-    fun stop(now)   // the receiver goes off for another reason
-    fun moved(now, charging = false);  fun add(point): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
-    fun check(now);  fun nextCheck(): Long;  fun hold(now)   // hold: after stopping or discarding by hand
+    var charging: Boolean   // the pauses stay short
+    fun moved(now);  fun sign(kind, now)   // a sign begins a search even in a pause
+    fun wifi(connected, now)   // every new connection, and the end of the last one: both end a pause
+    fun rested(place: TrackPoint?)   // where the phone rests after a recording
+    fun add(point, speed: Float? = null): List<TrackPoint>?   // not null: begin a recording with these; then WAITING again. Each call can also end a search
+    fun check(now);  fun nextCheck(): Long   // also the end of a pause, if a movement goes on
+    fun pausedUntil(now): Long?   // the pause after a search in vain, or the break after hold
+    fun stop(now);  fun hold(now)   // stop: the receiver goes off for another reason; hold: after stopping or discarding by hand
+    companion { const val SPEED_ACCURACY }   // a speed that is less certain is given as null
 }
 data class SearchUse(days) { fun on(epochDay): Day;  fun plus(epochDay, millis): SearchUse;  fun text(): String;  companion { fun of(text): SearchUse? }
     data class Day(epochDay, searches, millis) { val minutes: Int } }   // sums of the last day with a search and the one before
@@ -90,7 +96,7 @@ class Fit(val meters: Double, val points: Int, val of: Int);  fun interface Road
 class MovementGuess(roads: RoadFit) { fun legs(points, before: Leg?): List<Leg>;  fun rough(points, before): List<Leg>;  fun late(points, before): List<Leg> }
 
 // Accuracy.kt
-enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; val lasting: Int?; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }   // lasting: seconds a movement goes on until AutoStart searches again after a search in vain; null: any does
+enum class Accuracy(val id: String) { SAVING, BALANCED, PRECISE; fun seconds(movement): Int; companion { val DEFAULT; fun of(id): Accuracy? } }
 
 // Pace.kt: seconds between two positions; by car and train the faster the shorter, and shorter on a charger
 class Pace(accuracy) { fun heard(speed: Double?, now);  fun seconds(movement, charging): Int }
@@ -285,7 +291,7 @@ object AppLanguages { val SHIPPED = listOf("de", "en"); fun locale(chosen: Strin
 Test helpers `RoadFixture(district, municipalities)`: `road(0 to 0, 50 to 0, name = "X", kind = …, municipality = 0)` in metres,
 `bytes()`, `file()`, `RoadFixture.walk(…)`; `FakeServer`: `publish(bytes…)` puts road files and their index on it.
 `:core:journeyGpx` writes a simulated journey as GPX, `:core:guessReport` compares automatic recordings with the movement chosen
-by hand (see `core/build.gradle.kts`).
+by hand, `:core:autoStartReport` shows how soon automatic recordings begin and what that costs (see `core/build.gradle.kts`).
 
 ## app
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Datenschutzerklärung des Wegeatlas
 
-Stand 29. Dezember 2026, für Version 0.1.3. [English version](PRIVACY.md)
+Stand 30. Dezember 2026, für Version 0.1.4. [English version](PRIVACY.md)
 
 **Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
 Entwickler nichts. Ins Internet geht sie nur für drei Dinge: für Wegedaten und die Online-Karte, wenn du es willst, und für die Suche nach
@@ -32,7 +32,9 @@ Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht
 ## Dein Standort
 
 - Die App nutzt deinen Standort, solange eine Aufnahme läuft, solange die Karte offen ist und deinen Standort zeigt, und beim automatischen
-  Aufnehmen für einige Minuten, nachdem der Bewegungssensor Bewegung bemerkt hat. So findet sie heraus, ob du wirklich unterwegs bist.
+  Aufnehmen, nachdem der Bewegungssensor Bewegung bemerkt hat, jedes Mal höchstens drei Minuten lang. So findet sie heraus, ob du wirklich
+  unterwegs bist. Diese Positionen, und wo das Handy zuletzt lag, stehen nur im Arbeitsspeicher. Gespeichert werden sie nur, wenn eine
+  Aufnahme mit ihnen beginnt.
 - Im Hintergrund nutzt sie den Standort nur zum automatischen Aufnehmen. Das ist aus, bis du es einschaltest, und Android fragt dich vorher
   nach „Immer zulassen“.
 - Eine Benachrichtigung zeigt, dass eine Aufnahme läuft oder dass die App darauf wartet, dass du aufbrichst. Sperrst du Benachrichtigungen,
@@ -100,6 +102,7 @@ Android Sammlung, Aufnahmen, gespeicherte Strecken und Einstellungen mit, aber w
 | Standort immer | Nur zum automatischen Aufnehmen |
 | Benachrichtigungen | Um zu zeigen, dass eine Aufnahme läuft oder von selbst begonnen hat |
 | Dienst im Vordergrund, Start nach einem Neustart | Um bei ausgeschaltetem Bildschirm aufzunehmen und, wenn das automatische Aufnehmen an ist, nach einem Neustart wieder auf dich zu warten |
+| Handy wach halten | Nur solange das automatische Aufnehmen deinen Standort sucht, jedes Mal höchstens drei Minuten, damit die Suche pünktlich endet |
 | Internet, Netzwerkstatus | Für die drei Dinge oben |
 
 ## Änderungen

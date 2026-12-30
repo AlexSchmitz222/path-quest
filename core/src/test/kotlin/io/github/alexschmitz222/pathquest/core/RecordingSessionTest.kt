@@ -407,14 +407,15 @@ class RecordingSessionTest : StorageTest() {
     private fun search(way: Segment): Pair<Segment, Segment> {
         val start = AutoStart()
         start.moved(way.first().millis!!)
-        val found = way.firstNotNullOf(start::add)
-        return found to way.drop(found.size)
+        val speed = Geo.distance(way[0], way[1]) * 1000 / (way[1].millis!! - way[0].millis!!)
+        val found = way.firstNotNullOf { start.add(it, speed.toFloat()) }
+        return found to way.filter { it.millis!! > found.last().millis!! }
     }
 
     @Test fun `an automatic recording begins with the points of the search, and no metre counts twice`() {
         for ((way, movement) in listOf(walk to Movement.WALK, drive(0, 1980, walk) to Movement.CAR)) {
             val (found, rest) = search(way)
-            assertTrue(found.size > 3 && rest.size > 3)
+            assertTrue(found.size > 1 && rest.size > 3)
             val session = automatic(found, saveTrack = true)
             session.add(rest)
             assertEquals(RecordingResult.PENDING, session.finish(NOW))

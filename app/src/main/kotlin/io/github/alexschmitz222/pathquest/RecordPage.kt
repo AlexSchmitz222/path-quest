@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -279,7 +280,7 @@ private fun StandbyNow(standby: StandbyState) {
     var now by remember(standby) { mutableLongStateOf(System.currentTimeMillis()) }
     var receiverOff by remember { mutableStateOf(!context.receiverOn()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    // Neither the end of a rest nor the switch of the receiver is told by the service: it sleeps then.
+    // Neither the end of a pause nor the switch of the receiver is told by the service: it sleeps then.
     LaunchedEffect(standby) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
@@ -289,17 +290,15 @@ private fun StandbyNow(standby: StandbyState) {
             }
         }
     }
-    val until = standby.ignoredUntil?.takeIf { it > now }?.let { clock.format(Date(it)) }
+    val until = standby.pausedUntil?.takeIf { it > now }
     val state = when {
         receiverOff -> stringResource(R.string.recording_no_location)
         !standby.sensor -> stringResource(R.string.standby_no_sensor)
         standby.phase == StandbyPhase.PROBING -> stringResource(R.string.standby_probing)
-        until == null -> {
-            val doubtful = standby.doubtfulUntil.let { it != null && it > now }
-            stringResource(if (doubtful) R.string.standby_doubts else R.string.standby_waiting)
-        }
-        standby.phase == StandbyPhase.HELD -> stringResource(R.string.standby_held_until, until)
-        else -> stringResource(R.string.standby_resting_until, until)
+        until == null -> stringResource(R.string.standby_waiting)
+        standby.phase == StandbyPhase.HELD -> stringResource(R.string.standby_held_until, clock.format(Date(until)))
+        // The clock shows whole minutes, and the pause is often shorter: rounded up it is still true.
+        else -> stringResource(R.string.standby_resting_until, clock.format(Date(until + DateUtils.MINUTE_IN_MILLIS - 1)))
     }
     val icon = if (receiverOff || !standby.sensor) R.drawable.ic_alert_outline else R.drawable.ic_information_outline
     Column {
@@ -311,7 +310,7 @@ private fun StandbyNow(standby: StandbyState) {
         )
         val search = when (standby.lastSearch) {
             SearchEnd.NO_RECEPTION -> R.string.standby_no_reception
-            SearchEnd.NOT_FAR -> R.string.standby_not_far
+            SearchEnd.NOT_TRAVELLING -> R.string.standby_not_travelling
             null -> null
         }
         if (search != null && standby.phase == StandbyPhase.WAITING) InfoRow(R.drawable.ic_crosshairs_gps, stringResource(search))

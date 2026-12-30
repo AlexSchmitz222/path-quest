@@ -78,6 +78,9 @@ class Recorder(
     /** Of the open block. */
     val points: List<TrackPoint> get() = block.toList()
 
+    /** Where the phone was last; after the end it is where the next journey begins. */
+    val restingPlace: TrackPoint? get() = held ?: block.lastOrNull()
+
     val meters: Double get() = countedMeters + length(clean()).meters
 
     /** From the first to the last point, without pauses. */

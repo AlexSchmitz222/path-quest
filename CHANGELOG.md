@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Automatic recording starts much sooner. After a search in vain, such as for the way to the kitchen, the app looks again after 40 seconds
+  instead of 2 to 5 minutes, and at once if you are still moving. In simulated departures by car with normal reception, 9 of 10
+  recordings began after 26 to 55 seconds instead of 2.5 to 4.3 minutes; nobody has measured it on a phone.
+- A search ends as soon as the positions show that you are still at the same place, usually after seconds instead of minutes. So the page
+  "Record" counts more searches than before, but they take less time in all: on a restless evening at home 6 instead of 13 minutes an hour in
+  the simulation. Only in a flat without any reception it can be a little more.
+- A journey by car, train or bicycle counts from two positions in a row at 11 km/h on, instead of from 100 to 200 m on. On foot you still
+  have to get 100 m away. If the app saw you leave, the recording begins at the place where the phone lay.
+- The setting "Accuracy" no longer changes when automatic recordings begin: they begin equally early at every level.
+- The page "Record" names the short break after a search and until when it lasts at most.
+- New permission "Prevent phone from sleeping", which Android grants without asking: it keeps the phone awake while automatic recording
+  looks for your position, three minutes at most, so that the search ends in time and the receiver does not run on.
+
+### Fixed
+
+- With a motion sensor that tells only once for every movement, automatic recording missed one in eight journeys by car in the simulation;
+  now it looks once more after the break.
+- Opening the page "Record" during a search no longer restarts the receiver, which made the search longer.
+
 ## [0.1.3] - 2026-12-29
 
 ### Added

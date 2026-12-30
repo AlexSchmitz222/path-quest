@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Privacy policy of Path Quest
 
-As of 29 December 2026, for version 0.1.3. [Deutsche Fassung](PRIVACY.de.md)
+As of 30 December 2026, for version 0.1.4. [Deutsche Fassung](PRIVACY.de.md)
 
 **In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
 to its developer. It goes online for three things only: road data and the online map, if you want them, and the check for updates, unless
@@ -31,8 +31,9 @@ What you type into the search and which part of the map you look at is not store
 
 ## Your location
 
-- The app uses your location while a recording runs, while the map is open and shows your position, and with automatic recording for
-  a few minutes after the motion sensor noticed movement, to find out whether you are really travelling.
+- The app uses your location while a recording runs, while the map is open and shows your position, and with automatic recording after the
+  motion sensor noticed movement, each time for three minutes at most, to find out whether you are really travelling. These positions, and
+  where the phone last lay, are only in memory. They are stored only if a recording begins with them.
 - It uses the location in the background only for automatic recording. That is off until you turn it on, and Android asks you for "Allow
   all the time" first.
 - A notification shows that a recording runs or that the app waits for you to set off. If you block notifications, automatic recording does
@@ -97,6 +98,7 @@ one, Android takes your collection, recordings, saved tracks and settings along,
 | Location all the time | Only for automatic recording |
 | Notifications | To show that a recording runs or began by itself |
 | Foreground service, start after a restart | To record with the screen off, and to wait for you again after a restart if automatic recording is on |
+| Keep the phone awake | Only while automatic recording looks for your position, three minutes at most each time, so that it stops looking in time |
 | Internet, network state | For the three things above |
 
 ## Changes

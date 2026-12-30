@@ -28,8 +28,9 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
   errors. Tracks of recordings are stored only while the switch is on (default off); every import asks. Network only for road
   data, the online map and the update check, each only after the user chose it. No Play services, no analytics.
   Location in the background only for automatic recording, which has a switch and never starts without a notification.
-- **Battery second.** No work in the background except a running recording and, while automatic
-  recording is on, waiting for the motion sensor with the receiver off. Default accuracy is `SAVING`.
+- **Battery second.** No work in the background except a running recording and, while automatic recording is on, waiting with the
+  receiver off: for the motion sensor, the end of a Wi-Fi connection, Bluetooth audio or a charger, plus one alarm about every
+  30 minutes that checks whether all of this still works. Default accuracy is `SAVING`.
 - `core/` is plain Kotlin without Android imports and holds every rule and calculation, with tests. `app/` only shows and connects.
 - Stored keys and formats never change (`AppSettings`, `core` ids, files); old data stays readable, with a test.
 - Always load all kinds of roads; the user's choice only decides what is collected, counted and shown.
@@ -40,7 +41,8 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 
 - Every text in `values/strings.xml` and `values-de/strings.xml` in the same change; numbers and plurals through resources.
 - Terms: Strecke/track, Aufnahme/recording, Weg/road, Wegart/kind of road, Region/region, Kreis/district, Gemeinde/
-  municipality, Plakette/sticker, Rang/rank, gesammelt/collected, Schienen/railways, Bahn/train (means of travel).
+  municipality, Plakette/sticker, Rang/rank, gesammelt/collected, Schienen/railways, Bahn/train (means of travel),
+  Automatik/automatic recording, Suche/search, Zeichen/sign (of leaving), Ausgangsort/resting place (only in code and docs).
 - Wording, spelling and grouping follow Plate Quest: for anything it has too, take its text from `../plate-quest/app/src/main/res/
   values*/strings.xml` and swap only the subject (plate/find → road/track). Read there with `grep`, never the whole file.
 - Building blocks: `SubPage`, `PillButton` (`Primary` once per page), `ToolButton` in headers, `FilledRow` for anything

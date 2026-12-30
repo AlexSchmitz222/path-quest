@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Rückmeldung des Inhabers zur automatischen Aufnahme (Abschnitte „Nach dem ersten Release“ und „Hintergrundverbrauch“). 0.1.0 bis 0.1.3 sind
-seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+**Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
+Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts; eine Version 0.1.4 schon damit ist sinnvoll,
+sobald der Inhaber sie will. 0.1.0 bis 0.1.3 sind seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -43,6 +44,10 @@ seit dem 29.12.2026 öffentlich (Tags `v…`, Releases mit APK), alle Pakete sin
 | – | Fehlenden Weg auf der Karte als gesammelt markieren; Ergebnis im Abschnitt unten | fertig |
 | – | Kopfzeile und weniger Knöpfe auf der Karte; Ergebnis unter „Karte: was gilt“ | fertig |
 | – | Version 0.1.0 veröffentlicht und danach im Emulator geprüft; Ergebnis unter „Release 0.1.0“ | fertig |
+| 16a | Automatisch aufnehmen: neue Startregel und Prüfprogramm, mit **Opus**, Effort high; Ergebnis unter „Neue Startregel“ | fertig |
+| 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high | offen |
+| 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“ | offen |
+| – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -65,12 +70,12 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Wegedaten** lädt die App nur noch, wenn sie nach einer Aufnahme sichtbar ist (`MainScreen`), auch nach einer von Hand.
 - **Gesperrter Kanal** `recording_started`: Die Bereitschaft endet erst beim nächsten Auslösen oder Öffnen.
 - **Leise Benachrichtigung** (`Standby` im Dienst): „Bereit“, nach „Stopp“ oder „Verwerfen“ `standby_held`, und `record_interrupted`, solange
-  eine unterbrochene Aufnahme von Hand wartet. Nach 20 min Ruhe wechselt sie erst beim nächsten Auslösen oder Öffnen, denn in Bereitschaft
-  gibt es keinen Wecker; der Text stimmt trotzdem.
+  eine unterbrochene Aufnahme von Hand wartet. Nach 20 min Ruhe wechselt sie durch einen Wecker, der bis zu 15 min später kommt; der Text
+  stimmt trotzdem.
 - **„Verwerfen“** in der Benachrichtigung löscht direkt (`RecordingSession.discard`), ohne vorher abzuschließen.
 - **Bewegungssensor:** neu gestellt schon in `onTrigger` und in `finish`, nicht erst im Faden des Dienstes; das Gerät könnte dazwischen
-  einschlafen. Kein `WAKE_LOCK`.
-- **Suche:** Auch ein Auslösen kann sie beenden, wenn der Wecker zu spät kommt; dann muss der Empfänger aus (`moved`).
+  einschlafen.
+- **Suche:** Auch ein Auslösen kann sie beenden; dann muss der Empfänger aus (`follow`).
 - **Meldungen auf der Seite** gibt es für automatische Aufnahmen nur, wenn man sie in der App stoppt.
 - **Im Review so belassen** und dem Inhaber genannt: Ausschalten beendet eine automatische Aufnahme sofort; die Sperre nach „Stopp“ steht nur im
   Speicher; Speicherfehler melden sich bei jedem Versuch wieder; ein Auto genau auf Straßenbahngleisen gilt als Bahn; beim Umstieg
@@ -80,39 +85,64 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Emulator:** kein Bewegungssensor. Der Debug-Build tut so (`hasMotionSensor`); auslösen mit `tools/emu.sh move` oder
   „Pretend to move“ in der Design-Galerie.
 
+## Neue Startregel (16a, 30.12.2026)
+- **Gemeldet vom Inhaber** (0.1.3): startet auf jeder Stufe viel zu spät. **Ursache bestätigt** an der Seite „Aufnehmen“ auf dem Handy des Inhabers: Der Sensor
+  arbeitet, aber nach jeder vergeblichen Suche ruhte die App 2 bis 5 min, und danach zählte nur Bewegung, die anhält.
+- **Regel mit allen Schwellen:** `docs/steps/16a-start-rule.md`. Kurz: Eine Suche endet nach Sekunden, wenn die Positionen denselben Ort zeigen, dann 40 s
+  Pause. Fahrten zählen ab 11 km/h, Wege zu Fuß ab 100 m. Die Stufe der Genauigkeit ändert daran nichts mehr. Die Regeln für WLAN, Bluetooth und
+  Ladegerät stehen und laufen schon in `AutoStart` und seinen Tests, aber erst 16b schließt WLAN und Bluetooth an.
+- **Simuliert** mit angenommenen Werten, **keine Messung am Handy**: `./gradlew -q :core:autoStartReport -PreportArgs="4000 42"`. Je Fall: Die Hälfte / 9 von 10
+  Aufnahmen beginnen so lange nach dem Aufbruch; Minuten Empfänger je Stunde davor.
+
+  | | bis 0.1.3, „Sparsam“ | 16a | mit den Zeichen aus 16b |
+  |---|---|---|---|
+  | Auto vor der Tür, WLAN zu Hause | 50 / 194 s, 13,0 min | 23 / 55 s, 6,0 min | 36 / 58 s, 2,8 min |
+  | dasselbe, Auto verbindet sich per Bluetooth | 50 / 194 s, 13,0 min | 23 / 55 s, 6,0 min | 5 / 7 s, 2,8 min |
+  | Auto an der Straße, kein WLAN | 20 / 149 s, 13,0 min | 4 / 29 s, 6,0 min | 4 / 29 s, 6,0 min |
+  | Einkaufen, dann weiter mit dem Auto | 40 / 258 s, 30,2 min | 5 / 37 s, 23,4 min | 5 / 37 s, 23,4 min |
+  | zu Fuß, WLAN zu Hause | 148 / 254 s, 13,0 min | 88 / 105 s, 6,0 min | 91 / 106 s, 2,8 min |
+  | langsamer Empfang, Auto vor der Tür, WLAN | 77 / 239 s, 10,4 min | 45 / 170 s, 9,4 min | 67 / 89 s, 4,5 min |
+  | langsamer Empfang, Einkaufen | 71 / 301 s, 28,2 min | 5 / 148 s, 26,3 min | 5 / 148 s, 26,3 min |
+  | Sensor meldet je Bewegung nur einmal, Auto | 13 % fehlen, 16,8 min | 5 / 33 s, 6,8 min | 5 / 33 s, 6,8 min |
+  | Sensor schweigt, WLAN zu Hause | 95 % fehlen, 13,0 min | 97 % fehlen, 6,0 min | 39 / 62 s, 2,8 min |
+  | 8 h unruhig: WLAN / nur Empfang / keins von beiden | 7,0 / 7,9 / 5,5 min | 4,9 / 3,1 / 7,6 min | 1,6 / 3,1 / 7,6 min |
+
+  Die alte Stufe „Genau“ half kaum: vor der Tür die Hälfte nach 17 s, aber 9 von 10 erst nach 241 s, bei 18,6 min Empfänger je Stunde.
+  Fehlstarts vor dem Aufbruch: bis 0.1.3 5 % je Abend, bei schlechtem Empfang 11 %, an langen Tagen bis 66 %; jetzt höchstens 0,3 %.
+- **Ein Ziel verfehlt:** Schweigt der Sensor ganz, beginnen 9 von 10 nach 62 statt 60 s, und das erst mit 16b. **Mehr Empfänger als bisher** braucht nur eine
+  Wohnung ohne WLAN und Empfang, in der man ständig kurz aufsteht (5,5 → 7,6 min je Stunde), mit 16b auch ein WLAN, das ständig abreißt.
+- **Die Grenzen hält ein Kerntest fest:** `AutoStartTest` rechnet jeden Fall aus `Departures.ALL` mit 1000 Abfahrten nach. Wer eine Schwelle ändert, sieht dort, was es kostet.
+- **Im Dienst:** gesucht wird jede Sekunde. Das Wakelock `PathQuest:search` hält das Handy vom Auslösen bis zum Ende der Suche wach, längstens 200 s; ein `Handler`
+  beendet die Suche auf die Sekunde, der Wecker ist nur der Rückfall. Er steht auch am Ende einer Pause, wenn eine Bewegung wartet, und nach „Stopp“.
+  Ausgangsort, Tempo und die Positionen einer Suche stehen nur im Arbeitsspeicher.
+- **Im Emulator gesehen** (vorgetäuschter Sensor, Android 14 und 17):
+  - Update über 0.1.3, frische Installation mit Einführung und allen Rechten, Neustart: Die Bereitschaft ist danach von selbst da.
+  - Suche am selben Ort: Empfänger nach rund 5 s aus, dann Pause und genau eine Nachsuche; auch bei dunklem Bildschirm im tiefen Ruhezustand.
+  - Ohne Empfang: Ende nach genau 35 s, bei anhaltender Bewegung nach 90 s. Das Wakelock hält genau so lange. Meldet der Empfänger am selben Fleck 31 km/h: keine
+    Aufnahme, Ende nach genau 180 s.
+  - Autofahrt kurz nach einer vergeblichen Suche: Aufnahme 5 s nach der Bewegungsmeldung. Zu Fuß mit 1,4 m/s nach 88 s, wie simuliert.
+  - „Stopp“ mitten in der Fahrt: 20 min lang trotz Bewegung keine Suche. Der Wecker beendete die Pause 3 min danach von selbst, die nächste Bewegung löste
+    sofort eine Suche aus. Aufnahme von Hand wie vorher.
+  - Ausschalten lässt keinen Dienst, keinen Wecker und kein Wakelock zurück. 200 % Schrift, dunkel, beide Sprachen. Keine Koordinaten im Log.
+- **Nicht geprüft:** der echte Sensor, GPS im Auto, falsches Tempo in Gebäuden, Akkuverbrauch in Prozent.
+
 ## Nach dem ersten Release: automatische Aufnahme startete nie (29.12.2026)
 - **Gemeldet vom Inhaber** (0.1.0): zeigt von Anfang an „Bereit“, startet aber nie. **Ursache nicht bewiesen.** Belegt ist: Wer sich nie 200 m
-  weit entfernte, etwa einmal um den Block, wurde nach der alten Regel nie aufgenommen, und nach drei Stunden zu Hause nur gut die Hälfte der
-  Wege von 10 min (simuliert). „Bereit“ stand auch da, wenn die App ruhte, der Standort aus war oder der Sensor sich nicht einschalten ließ.
-- **Startregel** (`AutoStart`): 100 m, bei schlechter Genauigkeit das Vierfache davon (höchstens 200 m). Die Frist (3 min, ohne Position 2) zählt ab
-  der letzten Bewegung, höchstens 8 und 4 min. Ruhe 2, 4, 5 min; am Ladegerät keine. `hold` endet nach 20 min, Bewegung verlängert nicht.
-- **Simuliert, alt → neu:** 10 min zu Fuß nach drei Stunden zu Hause 53 → 100 %, um den Block 0 → 100 %, 5 min Auto 41 → 92 %. Preis: Der Empfänger
-  läuft in 8 Stunden drinnen 87 → 88 min, ohne Empfang 38 → 63 min, wer sich ständig bewegt 109 → 155 min. Meldet der Sensor je Bewegung nur
-  einmal, sind es nur 30 → 53 %.
+  weit entfernte, etwa einmal um den Block, wurde nach der alten Regel nie aufgenommen. „Bereit“ stand auch da, wenn die App ruhte, der Standort
+  aus war oder der Sensor sich nicht einschalten ließ. Startregel und Zahlen von damals sind durch 16a ersetzt.
+- **Nach „Stopp“** endet die Ruhe nach 20 min; Bewegung verlängert sie nicht.
 - **Seite „Aufnehmen“** (`StandbyNow`) zeigt Zustand, letzte Bewegung und letzte Suche, nur aus dem Arbeitsspeicher. **Bleibt es dort bei „hat noch
-  nichts bemerkt“**, schweigt der Sensor des Geräts; dann hilft keine Startregel, und es braucht einen zweiten Auslöser.
+  nichts bemerkt“**, schweigt der Sensor des Geräts; dann hilft keine Startregel, und es braucht einen zweiten Auslöser (16b).
 - **Abstand der Positionen** (`Pace`): Auto und Bahn rund 75 m, am Ladegerät 40 m, nie seltener als die Stufe, höchstens alle 2 s. Zu Fuß und mit dem
-  Rad unverändert, denn dort zählt „öfter“ nur das Zittern des Empfangs als Strecke. Zahlen in `docs/plan.md` 5.2.
-- **Im Emulator gesehen** (Android 17, vorgetäuschter Sensor): Start um den Block nach 102 s bei App im Hintergrund, Pause nach „Stopp“, 10 → 5 → 3 s
-  bei 30 und 60 km/h, 2 s am Ladegerät. **Nicht geprüft:** der echte Sensor, die Meldung bei verweigertem Sensor, Akkuverbrauch.
+  Rad unverändert, denn dort zählt „öfter“ nur das Zittern des Empfangs als Strecke. Zahlen in `docs/plan.md` 5.2. Im Emulator gesehen
+  (Android 17): 10 → 5 → 3 s bei 30 und 60 km/h, 2 s am Ladegerät.
 
 ## Hintergrundverbrauch (29.12.2026)
 - **Wunsch des Inhabers:** Es geht um den Verbrauch im Hintergrund. Einen Anteil in Prozent verrät Android keiner App, und seine GPS-Zeit
   (`UidHealthStats`) trennt Suchen nicht von Aufnahmen. Deshalb zählt die App selbst: `AutoStart(searched)` meldet jede Suche, `SearchUse` behält
   die Summen von zwei Tagen (`search_use`). Eine Suche zählt zu dem Tag, an dem sie endet. Aufnahmen zählen nicht mit.
-- **Regel:** Nach der 1., 2., 3. vergeblichen Suche löst 10, 20, 30 min lang nur eine Bewegung aus, die anhält (Meldungen mit höchstens 90 s
-  Abstand), und eine Suche endet 100 s nach der letzten Bewegung. Wie lange, sagt die Stufe der Genauigkeit (Wunsch des Inhabers,
-  `Accuracy.lasting`): Sparsam 60 s, Ausgewogen 30 s, Genau gar nicht, also genau wie 0.1.2. Ein Wechsel gilt sofort.
-  Die Regel greift nur, wenn der Sensor des Geräts schon dreimal hintereinander gemeldet
-  hat; sonst wäre bei einem Sensor, der je Bewegung einmal meldet, kaum noch ein Start dabei (15 statt 50 %).
-- **Simuliert** (nach drei Stunden zu Hause, Sensor meldet alle 15 s), Genau (wie 0.1.2) → Sparsam: Empfänger in 8 h drinnen 88 → 33 min, ohne Empfang 63 → 30, wer
-  sich ständig bewegt 155 → 44, bei Hausarbeit (3 bis 12 min am Stück) nur 92 → 85. Gefunden weiter 96 bis 100 % der Wege. Der Beginn kommt
-  meist eine Minute später (zu Fuß 2,3 → 3,1 min, Auto 1,0 → 2,0 min), dafür in den schlechtesten 10 % früher (zu Fuß 5,8 → 4,2, Auto 4,5 → 3,0).
-  Ausgewogen liegt dazwischen: drinnen 47, ohne Empfang 42, ständig bewegt 83 min; Beginn zu Fuß nach 2,6, im Auto nach 1,5 min.
-  Meldet der Sensor seltener als etwa alle 30 s, spart die Regel bei kurzen Wegen nichts und kostet nichts.
-- **Im Emulator gesehen** (Android 17, vorgetäuschter Sensor): vergebliche Suche mit Zählung, kurze Bewegung ohne Suche, nach einer Minute
-  Bewegung Suche und Start der Aufnahme, Wechsel der Stufe während der Bereitschaft, Knopf zu Android, 200 % Schrift. **Nicht geprüft:** der echte Sensor und der Verbrauch in Prozent.
-- **Verworfen:** nur längere Pausen (bis 15 min): 88 → 69 min, aber nur noch rund 60 statt 100 % der Wege.
+- **Die Regel von damals** (nach vergeblichen Suchen zählt nur eine Bewegung, die anhält, je nach Stufe) sparte Akku, kostete aber am Beginn Minuten. 16a hat sie
+  ersetzt und braucht zu Hause trotzdem weniger Empfänger.
 
 ## Was seit dem Ansehen von 11 gilt
 - **Start von außen:** Nur der nicht exportierte `activity-alias` `.StartRecording` startet eine Aufnahme (Kachel, Verknüpfung);
@@ -391,9 +421,10 @@ Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei off
 **Nur ein Handy zeigt es, und ein Test auf einem Handy ist nicht möglich** (Inhaber, 28.12.2026). Das Wichtigste davon steht im README unter
 den Grenzen:
 - Akkuverbrauch bei Aufnahme und in Bereitschaft; Tempo von Karte, Leuchten und Abgleich.
-- Eine echte Fahrt: Empfang, auch im Zug und in Tunneln, Straßenbahnen im Straßenverkehr. Alle Schwellen in `AutoStart` und `MovementGuess`
-  sind geschätzt oder an der Simulation eingestellt.
-- Der echte Bewegungssensor: wie schnell er meldet, ob das Gerät danach lange genug wach bleibt, Pause und Titel danach.
+- Eine echte Fahrt: Empfang, auch im Zug und in Tunneln, Straßenbahnen im Straßenverkehr. Alle Schwellen in `AutoStart`, `Departure` und
+  `MovementGuess` sind geschätzt oder an der Simulation eingestellt.
+- Der echte Bewegungssensor: wie schnell und wie oft er meldet, Pause und Titel danach. Ob der Empfänger in Gebäuden ein falsches Tempo meldet, das
+  für eine Fahrt gehalten wird.
 - Echte Bündel und `requestFlush` damit; Hersteller, die Dienste beenden.
 - Fingergesten auf der Karte, Klang und Vibration.
 
@@ -404,7 +435,7 @@ den Grenzen:
 
 **Aus Teil 4 bis 6 offen:**
 - Eine Aufnahme über eine volle Stunde am Stück: im Ruhezustand liefen 10 min. Pause und Wecken dort sind mit auf 3 min verkürzter Frist gesehen.
-- „Beenden“ nach 2 h, Pause, vergebliche Suche und Ruhe nach „Stopp“ sind nur mit verkürzten Fristen gesehen, die Pause einer Aufnahme von Hand
+- „Beenden“ nach 2 h und Pause sind nur mit verkürzten Fristen gesehen, die Pause einer Aufnahme von Hand
   nur mit vorgetäuschtem Bewegungssensor.
 
 **Aus Teil 7 und 8 offen:**
@@ -426,8 +457,9 @@ den Grenzen:
 - Android 11 bis 13, 15 und 16, und ein Gerät ohne Bewegungssensor.
 
 ## Bekannte Grenzen, so belassen
-- **Automatisch aufnehmen:** Nach vergeblichen Suchen ruht der Sensor bis zu 5 min (am Ladegerät nicht), und danach muss die Bewegung bei „Sparsam“ eine Minute anhalten; so viel vom Anfang kann fehlen. Nach
-  „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt stoppt, bekommt danach eine neue Aufnahme.
+- **Automatisch aufnehmen:** Nach einer vergeblichen Suche sind 40 s Pause, nach fünf ohne Empfang 90 s, und der Wecker an ihrem Ende kann sich
+  verspäten; so viel vom Anfang kann fehlen, bis 16b ihn ergänzt. Nach „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt
+  stoppt, bekommt danach eine neue Aufnahme.
 - **Umstieg ohne Fußweg** (automatisch): Wer vom Auto ohne einen Weg von mindestens 60 s und 80 m in die Bahn steigt, dabei über 2 min steht und die
   Wegedaten erst später lädt, bekommt manchmal rund 1 km Bahnfahrt als Straße oder Feldweg daneben. Mit Fußweg dazwischen: 97 bis 98 % gefunden,
   0,4 bis 3 % falsch (je 40 simulierte Fahrten).

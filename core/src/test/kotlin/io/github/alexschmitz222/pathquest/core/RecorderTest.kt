@@ -154,6 +154,26 @@ class RecorderTest {
         assertEquals(RecordingPhase.ENDED, recorder.phase)
     }
 
+    @Test fun `the recorder knows where the phone rests, also after the end`() {
+        val recorder = automatic()
+        assertNull(recorder.restingPlace)
+        recorder.drive(0, 60, speed = 15.0)
+        assertEquals(point(900.0, 60), recorder.restingPlace)
+        recorder.stand(70, 21 * 60 + 10, x = 1000.0, jitter = 7.5)
+        assertEquals(RecordingPhase.ENDED, recorder.phase)
+        recorder.finish()
+        assertTrue(Geo.distance(point(1000.0, 0), recorder.restingPlace!!) < 10)
+    }
+
+    @Test fun `without reception the last position counts as the resting place`() {
+        val recorder = automatic()
+        recorder.drive(0, 400, speed = 15.0)
+        recorder.add(point(9000.0, 410, accuracy = 80f))
+        recorder.check(410_000 + 30 * 60_000L)
+        assertEquals(RecordingPhase.ENDED, recorder.phase)
+        assertEquals(point(6000.0, 400), recorder.restingPlace)
+    }
+
     @Test fun `the motion sensor does not prolong an automatic recording`() {
         val recorder = automatic()
         recorder.stand(0, 15 * 60, jitter = 7.5)

@@ -306,7 +306,7 @@
 
     <string name="auto_record">Record automatically</string>
     <string name="auto_record_short">Starts when you set off, even with the app closed</string>
-    <string name="auto_record_hint">The motion sensor notices when you set off. Only then does the app look for your position, and if you really travel, a recording starts and a notification tells you. It ends after 20 minutes without movement. The first minutes can be missing. Android shows a quiet notification while the app waits. Nothing leaves your device.</string>
+    <string name="auto_record_hint">The motion sensor notices when you set off. Only then does the app look for your position, and if you really travel, a recording starts and a notification tells you. It ends after 20 minutes without movement. The beginning can be missing, usually less than a minute. Android shows a quiet notification while the app waits. Nothing leaves your device.</string>
     <string name="auto_needs_location">To start on its own, the app needs your precise location.</string>
     <string name="auto_needs_notifications">Nothing starts unnoticed: a notification tells you every time, so the app needs to send notifications.</string>
     <string name="auto_always_title">Allow the location all the time?</string>
@@ -326,14 +326,13 @@
     <string name="standby_no_sensor">The motion sensor cannot be switched on</string>
     <string name="standby_no_sensor_text">Nothing starts by itself until it works again. Restarting the device may help.</string>
     <string name="standby_waiting">Waiting for movement</string>
-    <string name="standby_doubts">You were not travelling. The app looks again when you keep moving for a while.</string>
     <string name="standby_probing">Movement noticed. The app checks whether you are travelling.</string>
     <string name="standby_held_until">After “Stop”, nothing starts by itself before %1$s.</string>
-    <string name="standby_resting_until">You were not travelling. The app looks again after %1$s at the earliest.</string>
+    <string name="standby_resting_until">A short break after the last search, until %1$s at the latest</string>
     <string name="standby_moved">Movement last noticed at %1$s</string>
     <string name="standby_never_moved">The motion sensor has not noticed anything yet</string>
     <string name="standby_no_reception">The last search found no position</string>
-    <string name="standby_not_far">In the last search you did not get far enough away</string>
+    <string name="standby_not_travelling">In the last search you were not travelling</string>
     <string name="background_title">Battery in the background</string>
     <plurals name="background_today">
         <item quantity="one">In the background today: %1$d search for your position, %2$d\u00A0min</item>
@@ -457,9 +456,7 @@
     <string name="accuracy_saving_text">A position every 5 to 10 seconds, in a fast car or train and on a charger more often. Finds almost as much and is easiest on the battery.</string>
     <string name="accuracy_balanced_text">A position every 3 to 5 seconds, in a fast car or train and on a charger more often. Needs more battery.</string>
     <string name="accuracy_precise_text">A position every 1 to 2 seconds. Saved tracks look smoother, but it needs the most battery.</string>
-    <string name="accuracy_saving_auto">Automatic recordings often begin about a minute later. In return, the app looks for your position least often while you are at home.</string>
-    <string name="accuracy_balanced_auto">Automatic recordings often begin about half a minute later. In return, the app looks for your position less often while you are at home.</string>
-    <string name="accuracy_precise_auto">Automatic recordings begin as early as possible. In return, the app looks for your position most often while you are at home.</string>
+    <string name="accuracy_auto">Automatic recordings begin equally early at every level.</string>
     <string name="save_tracks">Save tracks</string>
     <string name="save_tracks_short">With times, for the list and GPX export</string>
     <string name="save_tracks_hint">Keeps the course of every recording with its times, only on this device. Off, only the collected roads are stored, without time and order.</string>

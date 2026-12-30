@@ -38,6 +38,13 @@ tasks.register<JavaExec>("guessReport") {
     args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
 }
 
+// ./gradlew -q :core:autoStartReport -PreportArgs="400 42" shows how soon automatic recordings begin, and what that costs.
+tasks.register<JavaExec>("autoStartReport") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("io.github.alexschmitz222.pathquest.core.AutoStartReportKt")
+    args((project.findProperty("reportArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() })
+}
+
 // ./gradlew -q :core:journeyGpx -PreportArgs="DIR 09182 walk 1500 5 FILE.gpx" writes a simulated journey as GPX.
 tasks.register<JavaExec>("journeyGpx") {
     classpath = sourceSets["test"].runtimeClasspath

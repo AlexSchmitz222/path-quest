@@ -5,6 +5,14 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Geändert
+
+- Automatisch aufnehmen startet viel früher. Nach einer vergeblichen Suche, etwa für den Weg in die Küche, macht die App nur noch 40
+  Sekunden Pause statt 2 bis 5 Minuten, und bist du dann noch in Bewegung, sucht sie sofort weiter. Fahrten erkennt sie schon ab 11 km/h.
+- Zu Hause ist der Standort meist kürzer an als bisher: Merkt die App, dass du noch am selben Ort bist, hört sie nach Sekunden auf zu
+  suchen. Auf der Seite „Aufnehmen“ stehen deshalb mehr Suchen als früher, zusammen dauern sie aber weniger lang.
+- Die „Genauigkeit“ ändert nichts mehr daran, wann eine automatische Aufnahme beginnt: Auf jeder Stufe geht es gleich früh los.
+
 ## [0.1.3] - 2026-12-29
 
 ### Neu

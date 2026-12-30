@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Plays the points of a GPX file as the position of an emulator: play_gpx.py PORT FILE [SPEED].
 
-Points without a time are sent one a second. The emulator repeats its last position by itself.
+Points without a time are sent one a second. The emulator repeats its last position by itself. Every point is sent with the speed
+from the one before: automatic recording looks at it.
 """
+import math
 import re
 import socket
 import sys
@@ -10,6 +12,8 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+
+KNOTS = 3600 / 1852  # in a metre per second
 
 
 def points(file):
@@ -28,6 +32,10 @@ def points(file):
         yield last, float(point.get("lat")), float(point.get("lon"))
 
 
+def meters(lat, lon, lat2, lon2):
+    return 111_195 * math.hypot(lat2 - lat, (lon2 - lon) * math.cos(math.radians(lat)))
+
+
 def main(port, file, speed="1"):
     token = Path.home() / ".emulator_console_auth_token"
     with socket.create_connection(("127.0.0.1", int(port)), timeout=5) as console:
@@ -43,9 +51,14 @@ def main(port, file, speed="1"):
             send(f"auth {token.read_text().strip()}")
         begin = time.monotonic()
         count = 0
+        before = None
         for at, lat, lon in points(file):
-            time.sleep(max(0.0, begin + at / float(speed) - time.monotonic()))
-            send(f"geo fix {lon:.6f} {lat:.6f}")
+            at /= float(speed)
+            fast = meters(*before[1:], lat, lon) / (at - before[0]) if before and at > before[0] else 0
+            before = at, lat, lon
+            time.sleep(max(0.0, begin + at - time.monotonic()))
+            # Altitude, satellites and knots.
+            send(f"geo fix {lon:.6f} {lat:.6f} 500 9 {fast * KNOTS:.1f}")
             count += 1
     print(f"{count} points sent")
 

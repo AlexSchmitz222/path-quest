@@ -31,13 +31,9 @@ internal fun RecordingSettings() {
     SectionTitle(R.string.movement_next)
     MovementChoice(settings.movement) { settings.movement = it }
     SectionTitle(R.string.accuracy_title)
-    ChoiceGroup(Accuracy.entries.map { Choice(it, stringResource(accuracyName(it))) }, settings.accuracy, {
-        settings.accuracy = it
-        // Standby says at once what it waits for now.
-        if (settings.autoRecord) RecordingService.refresh(context)
-    })
+    ChoiceGroup(Accuracy.entries.map { Choice(it, stringResource(accuracyName(it))) }, settings.accuracy, { settings.accuracy = it })
     Text(stringResource(accuracyText(settings.accuracy)), style = MaterialTheme.typography.bodyMedium)
-    if (settings.autoRecord) Text(stringResource(accuracyAutoText(settings.accuracy)), style = MaterialTheme.typography.bodyMedium)
+    if (settings.autoRecord) Text(stringResource(R.string.accuracy_auto), style = MaterialTheme.typography.bodyMedium)
     AutoRecordToggle()
     SaveTracksToggle()
     if (settings.autoRecord) BackgroundUse()
@@ -126,11 +122,4 @@ private fun accuracyText(accuracy: Accuracy): Int = when (accuracy) {
     Accuracy.SAVING -> R.string.accuracy_saving_text
     Accuracy.BALANCED -> R.string.accuracy_balanced_text
     Accuracy.PRECISE -> R.string.accuracy_precise_text
-}
-
-@StringRes
-private fun accuracyAutoText(accuracy: Accuracy): Int = when (accuracy) {
-    Accuracy.SAVING -> R.string.accuracy_saving_auto
-    Accuracy.BALANCED -> R.string.accuracy_balanced_auto
-    Accuracy.PRECISE -> R.string.accuracy_precise_auto
 }

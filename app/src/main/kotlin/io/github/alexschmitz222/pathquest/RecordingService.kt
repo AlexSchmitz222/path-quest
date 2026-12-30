@@ -24,6 +24,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -77,11 +78,15 @@ private const val EXTRA_RESUME = "resume"
 private const val EXTRA_NOTIFICATION = "notification"
 
 private const val RESTING_SECONDS = 60
+private const val SEARCH_SECONDS = 1
 private const val BATCH_MILLIS = 30_000L
 private const val RECEPTION_MILLIS = 30_000L
 
 /** So long the receiver may take to hand over its last batch. */
 private const val FLUSH_MILLIS = 2_000L
+
+/** Longer than any search. If one does not end, the device may sleep all the same. */
+private const val AWAKE_MILLIS = 200_000L
 
 /** So far the clock of the service may drift from the one of the system while it waits. */
 private const val CLOCK_DRIFT_MILLIS = 60_000L
@@ -156,6 +161,12 @@ class RecordingService : Service() {
     private val notifications by lazy { getSystemService(NotificationManager::class.java) }
     private val motionSensor: Sensor? by lazy { sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) }
 
+    /** Held from the motion sensor to the end of a search: an alarm comes up to minutes late, and the receiver would run until then. */
+    private val awake by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PathQuest:search")
+            .apply { setReferenceCounted(false) }
+    }
+
     private val listener = object : LocationListenerCompat {
         override fun onLocationChanged(location: Location) = take(location)
         override fun onProviderEnabled(provider: String) = receiver(off = false)
@@ -165,21 +176,30 @@ class RecordingService : Service() {
 
     private val motion = object : TriggerEventListener() {
         override fun onTrigger(event: TriggerEvent?) {
-            // It reports once only. Set again right here, because the device stays awake just for this call: if it falls asleep
-            // before the worker is done, the next movement wakes it again.
-            if (standing) awaitMotion()
-            onWorker(::moved)
+            // It reports once only.
+            if (standing) {
+                awake.acquire(AWAKE_MILLIS)
+                awaitMotion()
+            }
+            onWorker {
+                moved()
+                if (session != null || auto.phase != StandbyPhase.PROBING) awake.release()
+            }
         }
     }
 
     private val power = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             charging = intent.action == Intent.ACTION_POWER_CONNECTED
-            onWorker { if (session != null) update() else tellStandby() }
+            onWorker {
+                auto.charging = charging
+                if (session != null) update() else tellStandby()
+            }
         }
     }
 
     private val receptionLost = Runnable { app.recording.reception = false }
+    private val searchOver = Runnable { onWorker(::check) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -190,9 +210,10 @@ class RecordingService : Service() {
         // Android keeps the last state of the battery for whoever asks.
         val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        auto.charging = charging
         val changes = IntentFilter(Intent.ACTION_POWER_CONNECTED).apply { addAction(Intent.ACTION_POWER_DISCONNECTED) }
         ContextCompat.registerReceiver(this, power, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
-        app.recording.onWatched = { onWorker { if (listening) listen() } }
+        app.recording.onWatched = { onWorker { if (session != null && listening) listen() } }
         app.recording.onTracksOff = { onWorker { guarded { session?.dropTrack(now()) } } }
         app.recording.onKindRemoved = { kind -> onWorker { guarded { session?.dropKind(kind, now()) } } }
     }
@@ -242,6 +263,7 @@ class RecordingService : Service() {
         onWorker {
             val open = session
             release()
+            awake.release()
             auto.stop(now())
             if (open != null) guarded { open.save(now()) }
         }
@@ -279,14 +301,20 @@ class RecordingService : Service() {
         motionSensor?.let { sensors.cancelTriggerSensor(motion, it) }
         // The debug build pretends to have one.
         sensorWorks = awaitMotion() || (BuildConfig.DEBUG && motionSensor == null)
-        onWorker { if (session == null) standbyNow() }
+        onWorker {
+            if (session == null) {
+                standbyNow()
+                // The break after a stop ends with it.
+                setAlarm()
+            }
+        }
         finishAutomatic()
         return true
     }
 
     /** What standby can do now, which its notification then says too; null if the storage fails. On [worker]. */
     private fun standbyNow(): Standby? {
-        // No alarm tells when the time after a stop is over.
+        // The alarm at the end of the break after a stop may be late.
         if (auto.phase == StandbyPhase.HELD) auto.check(now())
         val now = guarded {
             when {
@@ -307,15 +335,11 @@ class RecordingService : Service() {
 
     /** Tells the page what standby does. On [worker], after everything that can change it. */
     private fun tellStandby() {
-        val now = now()
-        val state = StandbyState(
-            auto.phase, sensorWorks, auto.ignoredUntil(now, charging), auto.doubtfulUntil(now, charging),
-            auto.lastMoved, auto.lastSearch,
-        )
+        val state = StandbyState(auto.phase, sensorWorks, auto.pausedUntil(now()), auto.lastMoved, auto.lastSearch)
         main.post { app.recording.standby = state.takeIf { standing } }
     }
 
-    private fun newAutoStart() = AutoStart({ app.settings.accuracy }, ::searched)
+    private fun newAutoStart() = AutoStart(::searched).also { it.charging = charging }
 
     /** The receiver ran that long for a search. */
     private fun searched(millis: Long) {
@@ -422,8 +446,9 @@ class RecordingService : Service() {
             val canWake = motionSensor != null
             val nowMillis = System.currentTimeMillis()
             val today = LocalDate.now(zone).toEpochDay()
+            // Also for an automatic one: a movement may have begun the next search since its points were found.
+            auto.stop(now())
             if (found == null) {
-                auto.stop(now())
                 auto = newAutoStart()
                 anchor()
                 beganElapsed = startElapsed
@@ -536,13 +561,20 @@ class RecordingService : Service() {
         val standby = standbyNow()
         // While an interrupted recording waits, nothing begins, so looking would only cost battery.
         if (standby == null || standby == Standby.INTERRUPTED) return
+        follow { auto.moved(now()) }
+    }
+
+    /** In standby: [change] may begin or end a search, and the receiver, the alarm and the page follow. */
+    private fun follow(change: () -> Unit) {
         val before = auto.phase
-        auto.moved(now(), charging)
+        change()
         tellStandby()
-        if (auto.phase == before) return
+        if (auto.phase == before) {
+            setAlarm()
+            return
+        }
         if (auto.phase == StandbyPhase.PROBING) beganElapsed = SystemClock.elapsedRealtime()
         try {
-            // Also after a search whose time was over before the alarm came: the receiver has to go off.
             listen()
         } catch (e: SecurityException) {
             Log.w("PathQuest", e.javaClass.simpleName)
@@ -559,7 +591,9 @@ class RecordingService : Service() {
         val point = TrackPoint(location.latitude, location.longitude, millis, accuracy)
         val session = session
         if (session == null) {
-            search(point)
+            val certain = location.hasSpeed() &&
+                (!location.hasSpeedAccuracy() || location.speedAccuracyMetersPerSecond <= AutoStart.SPEED_ACCURACY)
+            search(point, location.speed.takeIf { certain })
             return
         }
         batching.heard(millis, now())
@@ -574,10 +608,11 @@ class RecordingService : Service() {
         update()
     }
 
-    private fun search(point: TrackPoint) {
+    private fun search(point: TrackPoint, speed: Float?) {
         if (auto.phase != StandbyPhase.PROBING) return
-        val found = auto.add(point)
+        val found = auto.add(point, speed)
         if (found != null) {
+            // The receiver stays on and the device awake until [open] takes over.
             main.post { beginAutomatic(found) }
         } else if (auto.phase != StandbyPhase.PROBING) {
             tellStandby()
@@ -592,15 +627,13 @@ class RecordingService : Service() {
         show()
     }
 
-    /** When the alarm comes. */
+    /** When the time has come that [setAlarm] waits for. */
     private fun check() {
         val session = session
         if (session == null) {
-            val before = auto.phase
-            auto.check(now())
-            tellStandby()
-            // A search that was given up, or one that has time left because it heard something or movement goes on.
-            if (auto.phase != before) listen() else setAlarm()
+            val held = auto.phase == StandbyPhase.HELD
+            follow { auto.check(now()) }
+            if (held) standbyNow()
             return
         }
         guarded { session.check(now()) }
@@ -647,8 +680,8 @@ class RecordingService : Service() {
         // Android tells about a change only while somebody listens.
         receiverOff = !receiverOn()
         val seconds = if (session == null) {
-            // Short, as for walking, so that a search ends soon.
-            app.settings.accuracy.seconds(Movement.WALK).takeIf { auto.phase == StandbyPhase.PROBING }
+            // As often as possible, so that a search ends soon.
+            SEARCH_SECONDS.takeIf { auto.phase == StandbyPhase.PROBING }
         } else {
             when (phase) {
                 RecordingPhase.RUNNING -> pace.seconds(movement, charging)
@@ -662,6 +695,7 @@ class RecordingService : Service() {
         batched = session != null && phase == RecordingPhase.RUNNING && batching.allowed && !app.recording.watched &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         batching.requested(batched, now())
+        if (session == null && seconds != null) awake.acquire(AWAKE_MILLIS) else awake.release()
         setAlarm()
         if (seconds == null) return
         val request = LocationRequestCompat.Builder(seconds * 1000L)
@@ -674,15 +708,16 @@ class RecordingService : Service() {
         )
     }
 
-    /** Wakes the device for the next check; it need not be on time. */
+    /** Wakes the device for the next check. It need not be on time, except in a search, which keeps the device awake itself. */
     private fun setAlarm() {
+        main.removeCallbacks(searchOver)
         val recorder = session?.recorder
         val next = if (recorder != null) minOf(recorder.nextCheck(), batching.nextCheck()) else auto.nextCheck()
-        // Standby needs none: only the motion sensor ends the waiting.
-        if (next == Long.MAX_VALUE || (recorder == null && auto.phase != StandbyPhase.PROBING)) {
+        if (next == Long.MAX_VALUE) {
             alarms.cancel(command(ACTION_CHECK))
             return
         }
+        if (recorder == null && auto.phase == StandbyPhase.PROBING) main.postDelayed(searchOver, next - now())
         alarms.setAndAllowWhileIdle(
             AlarmManager.ELAPSED_REALTIME_WAKEUP, startElapsed + next - startMillis, command(ACTION_CHECK),
         )
@@ -734,6 +769,7 @@ class RecordingService : Service() {
         val automatic = open.recorder.automatic
         CrashLog.mark("recording finished")
         release()
+        if (why == End.UNMOVED) auto.rested(open.recorder.restingPlace)
         // Not only in [standBy]: the device may fall asleep before that, and then only the sensor wakes it.
         if (autoAllowed()) awaitMotion()
         val discarded = why == End.DISCARDED
@@ -771,6 +807,7 @@ class RecordingService : Service() {
         batched = false
         LocationManagerCompat.removeUpdates(locations, listener)
         motionSensor?.let { sensors.cancelTriggerSensor(motion, it) }
+        main.removeCallbacks(searchOver)
         alarms.cancel(command(ACTION_CHECK))
     }
 
@@ -784,6 +821,7 @@ class RecordingService : Service() {
         }
         main.removeCallbacks(receptionLost)
         notifications.cancel(NOTIFICATION_STARTED)
+        awake.release()
         standByOrStop()
     }
 

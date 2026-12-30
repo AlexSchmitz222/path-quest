@@ -247,8 +247,8 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   Auto, Stufe „Sparsam“, normaler Empfang, fest → nach Tempo: gefunden 98,3 → 99,0 % (Stadt) und 97,8 → 99,6 % (Land), gezählte Strecke −6,6 → −0,9 %
   und −4,6 → −1,0 %. Am Ladegerät kaum mehr. Zu Fuß und mit dem Rad bleibt der Abstand: Jede Sekunde gemessen wäre die Strecke zu Fuß 2,5-mal so lang.
 
-  Die Stufe sagt auch, wie lange nach einer vergeblichen Suche eine Bewegung anhalten muss, bevor das automatische Aufnehmen wieder sucht
-  (29.12.2026, `Accuracy.lasting`): Sparsam 60 s, Ausgewogen 30 s, Genau gar nicht. Zahlen in `docs/STATUS.md`, „Hintergrundverbrauch“.
+  Wann eine automatische Aufnahme beginnt, hängt nicht von der Stufe ab (30.12.2026). Mit der neuen Startregel hätten 60, 40 oder 30 s Pause
+  9 von 10 Starts nach 72, 56 oder 50 s gebracht, bei fast gleich viel Empfänger; es gilt eine Pause von 40 s für alle.
 
   Die Trefferquote ist bei allen Stufen fast gleich (4.2), deshalb ist „Sparsam“ der Standard. Der Akkuverbrauch lässt sich ohne echtes Handy
   nicht messen und wird im README als ungemessen genannt.
@@ -267,15 +267,16 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
 - Rechte im Manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (muss mit angefragt werden),
   `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, `INTERNET`, dazu
   `ACCESS_NETWORK_STATE`, das MapLibre mitbringt und braucht. Nur für das automatische Aufnehmen:
-  `ACCESS_BACKGROUND_LOCATION` und `RECEIVE_BOOT_COMPLETED`. Von Hand braucht es beide nicht: Die Aufnahme beginnt bei sichtbarer App und
-  läuft mit Bildschirm aus weiter.
+  `ACCESS_BACKGROUND_LOCATION`, `RECEIVE_BOOT_COMPLETED` und `WAKE_LOCK` (30.12.2026: nur während einer Suche, höchstens 3 Minuten; sonst liefe
+  der Empfänger bis zum verspäteten Wecker weiter). Von Hand braucht es alle drei nicht: Die Aufnahme beginnt bei sichtbarer App und läuft
+  mit Bildschirm aus weiter.
 - **Pflicht ist nur der genaue Standort.** Fehlt er oder wurde nur der ungefähre erlaubt, bleibt die Aufnahme aus, mit
   einem Satz Begründung. Ohne Benachrichtigungsrecht läuft sie trotzdem; die App weist einmal darauf hin.
 
-**Automatisch aufnehmen** (entschieden am 27.12.2026, Pakete 11b und 11c):
+**Automatisch aufnehmen** (entschieden am 27.12.2026, Pakete 11b und 11c; Startregel und Benachrichtigung neu entschieden am 30.12.2026, Pakete 16a bis 16c):
 - **Ablauf:** Bereitschaft (Standort aus) → der Bewegungssensor meldet → kurze Suche mit GPS → wer sich wirklich entfernt, wird
   aufgenommen, und eine Benachrichtigung sagt es, mit „Stopp“ und „Verwerfen“ → Ende nach 20 Minuten Stillstand → Bereitschaft.
-  Schwellen und Messung (geändert am 29.12.2026): `docs/STATUS.md`, „Nach dem ersten Release“.
+  Regel und Schwellen (30.12.2026): `docs/steps/16a-start-rule.md`. Messung: `docs/STATUS.md`, „Neue Startregel“.
 - **Auch bei geschlossener App** und nach einem Neustart des Handys. Dafür verlangt Android den Standort „Immer zulassen“.
 - **Preis:** Solange die App bereit ist, zeigt Android eine leise Dauerbenachrichtigung. Ohne sie gäbe es nur wenige Positionen je Stunde,
   und die meisten Fahrten begännen zu spät oder gar nicht. Google-Dienste, die es anders könnten, nutzt die App nicht.
@@ -312,7 +313,8 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   echte Fahrt fehlt noch.
   Wiederholen: `./gradlew -q :core:guessReport -PreportArgs="ORDNER 09162 100 bike 12001 8"`; die letzten drei Werte (Arten, erste
   Zufallszahl, langsamstes Fahrrad in m/s) dürfen fehlen.
-- **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind. Handys ohne passenden Sensor können es nicht.
+- **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind (simuliert mit dem Auto bei normalem Empfang: bei der
+  Hälfte 100 bis 180 m, bei 9 von 10 höchstens 350 m); 16b ergänzt sie. Handys ohne passenden Sensor können es nicht.
   Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
 - **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, gilt die vorige als behalten, wie bisher.
 
