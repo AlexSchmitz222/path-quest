@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-30
+
 ### Changed
 
 - A recording is collected as soon as it ends, without "Keep": its roads, numbers, rank and stickers count at once, also in the widget and after an

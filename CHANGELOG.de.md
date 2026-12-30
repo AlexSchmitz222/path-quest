@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-30
+
 ### Geändert
 
 - Aufnahmen sind sofort gesammelt, ohne „Behalten“: Wege, Zahlen, Rang und Plaketten zählen, sobald die Aufnahme endet, auch bei

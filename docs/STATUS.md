@@ -3,8 +3,7 @@
 
 **Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. Fertig, aber noch nicht veröffentlicht: Aufnahmen ohne „Behalten“ (Abschnitt „Letzte Aufnahme“) und ein hellerer Rasen auf der
-Rangkarte. 0.1.0 bis 0.1.4 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.5 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -141,7 +140,7 @@ Der Inhaber will nicht mehr mit „Behalten“ bestätigen. Das ersetzt die Rege
   lang aus dem Bild. Fehlen Wegedaten, bleibt es aufgeklappt.
 - **Angesehen** auf Android 14, Debug-Bau: Update über 0.1.4 mit unbeantworteter Aufnahme, Aufnahme von Hand, automatische bei geschlossener App (das Widget zählt
   gleich mit), Verwerfen, Fahrt ohne neue Wege, GPX aus einer anderen App während und nach einer Aufnahme; 360 × 640 dp, 200 % Schrift, dunkel, beide Sprachen.
-- **Nicht geprüft:** Android 17, TalkBack auf der neuen Zeile (sie sagt „eingeklappt“ oder „ausgeklappt“ wie die auf der Seite „Gebiete“).
+- **Nicht geprüft:** TalkBack auf der neuen Zeile (sie sagt „eingeklappt“ oder „ausgeklappt“ wie die auf der Seite „Gebiete“).
 
 ## Nach dem ersten Release: automatische Aufnahme startete nie (29.12.2026)
 - **Gemeldet vom Inhaber** (0.1.0): zeigt von Anfang an „Bereit“, startet aber nie. **Ursache nicht bewiesen.** Belegt ist: Wer sich nie 200 m
@@ -431,6 +430,10 @@ fehlt der Sensor).
 „Neu in dieser Version“ erscheint, die Zahlen bleiben, Aufnehmen von Hand geht. Die neue Startregel ist auch mit einem Wegwerf-Bau geprüft, verkleinert wie
 das Release, aber mit vorgetäuschtem Sensor: Die Suche zu Hause endet nach 7 s, eine Autofahrt wird 5 s nach der Bewegungsmeldung aufgenommen.
 Nach dem Veröffentlichen kündigt eine installierte 0.1.3 die 0.1.4 von selbst auf der Karte an; damit ist der bei 0.1.2 offene Punkt geprüft.
+
+**0.1.5** (30.12.2026): SHA-256 der APK `5552963233d1347fd9b241ab70a8c4fbee3e4be49d7af5525edbe7edfd11740e`. Auf Android 17 über die veröffentlichte 0.1.4 installiert, in
+der noch eine Aufnahme auf „Behalten“ wartete: „Neu in dieser Version“ erscheint, danach zählt sie sofort (0 → 428 m), und ihre Plakette wird einmal gemeldet.
+Neue Aufnahme von Hand: ohne Bestätigung gesammelt, beim zweiten Besuch der Seite eine Zeile. „Verwerfen“ nimmt sie samt ihrer Plakette zurück.
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.
