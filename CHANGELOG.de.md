@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-31
+
 ### Neu
 
 - Automatische Aufnahmen beginnen früher: Die App sucht deinen Standort jetzt nicht nur, wenn der Bewegungssensor etwas merkt, sondern auch,

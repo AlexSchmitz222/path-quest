@@ -3,8 +3,8 @@
 
 **Als Nächstes:** Paket 16c (`docs/steps/16c-notification-page.md`), danach das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. 16b ist fertig, aber **weder committet noch veröffentlicht**.
-0.1.0 bis 0.1.6 sind öffentlich (29. bis 31.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+mit 0.1.4 veröffentlicht. 16b ist mit 0.1.7 veröffentlicht.
+0.1.0 bis 0.1.7 sind öffentlich (29. bis 31.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -486,6 +486,10 @@ Neue Aufnahme von Hand: ohne Bestätigung gesammelt, beim zweiten Besuch der Sei
 der eine importierte Fahrt auf Wegedaten wartete und „Wegedaten automatisch laden“ aus war: „Neu in dieser Version“ erscheint; eingeschaltet ohne Netz meldet die
 Seite „Regionen“ den Fehler; mit Netz neu geöffnet (derselbe Prozess) sind die Wegedaten geladen, die Fahrt ist zugeordnet und ihre Plakette gemeldet. Der Knopf
 „Regionen“ oben auf der Karte: hell, dunkel, quer, 360 dp mit 200 % Schrift, Deutsch und Englisch.
+
+**0.1.7** (31.12.2026): SHA-256 der APK `c187fd7416e22c048cdba8192b3cbe204ecc77b328b47491ab6a3384175b64bf`. Auf Android 17 über die veröffentlichte 0.1.6 installiert:
+„Willkommen in Version 0.1.7“ erscheint, kein Absturz. Zeichen, ergänzter Anfang und Selbstprüfung sind nur mit dem Debug-Bau geprüft, nicht mit der
+verkleinerten Release-APK (dem Emulator fehlt der Sensor).
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.

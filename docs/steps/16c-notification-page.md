@@ -69,7 +69,7 @@ aufnehmen“. Nicht mehr gebrauchte `standby_*` löschen.
 1. Jede Störung einmal (Standort aus, Energiesparmodus, Berechtigung, `cmd activity stop-app`): genau eine Meldung, „Beheben“ führt ans Ziel, danach ist sie weg.
 2. Dauerhinweis wegwischen und ausblenden: Er bleibt weg, Bewegung und Fahrt starten trotzdem eine Aufnahme. Sperrbildschirm: nichts davon zu sehen.
 3. Seite „Automatik“ leer, nach mehreren Suchen, nach einem Start, bei einer Störung. Android 14 und die neueste Fassung.
-4. Frische Installation, Update über 0.1.6 (der alte Kanal behält seine Einstellung), Neustart. 200 % Schrift, dunkel, beide Sprachen, TalkBack-Beschriftungen.
+4. Frische Installation, Update über 0.1.7 (der alte Kanal behält seine Einstellung), Neustart. 200 % Schrift, dunkel, beide Sprachen, TalkBack-Beschriftungen.
 
 ## Fertig wenn
 `tools/build.sh test` und `lint` grün, `tools/check_ui.py` und `check_texts.py` nicht gestiegen, Liste angesehen. `docs/api.md`, `docs/STATUS.md`, `CHANGELOG.md`, `CHANGELOG.de.md`,

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-31
+
 ### Added
 
 - Automatic recording begins sooner: besides the motion sensor, it now looks for your position when the Wi-Fi is gone or when Bluetooth
