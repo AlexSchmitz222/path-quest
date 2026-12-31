@@ -188,6 +188,7 @@ private fun RegionList(
             item("needed") {
                 SectionTitle(R.string.regions_needed)
                 Text(stringResource(R.string.regions_needed_text), style = MaterialTheme.typography.bodyMedium)
+                LoadedAfterRecording()
             }
             districtRows("needed", data.needed.sortedWith(byName), data, names, onOpen)
             item("loadAll") {

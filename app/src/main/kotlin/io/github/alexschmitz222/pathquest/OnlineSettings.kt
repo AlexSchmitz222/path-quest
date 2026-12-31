@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun OnlineSettings() {
     AutoRoadsToggle()
+    MissingRoads()
     OnlineMapToggle()
     UpdateToggle()
     UpdateNow()

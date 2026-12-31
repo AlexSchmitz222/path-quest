@@ -109,6 +109,7 @@
     <string name="storage_other">The app does not know the reason. Close it completely, open it again and retry.</string>
     <string name="regions_needed">Missing road data</string>
     <string name="regions_needed_text">Without them, part of your journeys cannot be counted.</string>
+    <string name="roads_after_recording">The app loads nothing by itself during a recording. It catches up afterwards, as soon as it is open.</string>
     <string name="regions_load_all">Load all</string>
     <string name="regions_unloaded">Road data for your collection</string>
     <string name="regions_unloaded_text">You collected roads in these districts, but their road data is not on this device. With it, the map shows your roads and what is still missing.</string>
@@ -244,8 +245,8 @@
     <string name="gpx_running">Importing track %1$d of %2$d</string>
     <string name="gpx_result">%1$s of new roads on %2$s of track.</string>
     <plurals name="gpx_waiting">
-        <item quantity="one">Road data of %d district is missing. The rest follows once it is loaded.</item>
-        <item quantity="other">Road data of %d districts is missing. The rest follows once it is loaded.</item>
+        <item quantity="one">Road data of %d district is missing. Your roads there count once it is loaded.</item>
+        <item quantity="other">Road data of %d districts is missing. Your roads there count once it is loaded.</item>
     </plurals>
     <plurals name="gpx_after_recording">
         <item quantity="one">%,d file waits until the recording is over.</item>

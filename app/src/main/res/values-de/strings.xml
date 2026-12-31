@@ -109,6 +109,7 @@
     <string name="storage_other">Die App kennt den Grund nicht. Schließe sie ganz, öffne sie wieder und versuche es noch einmal.</string>
     <string name="regions_needed">Fehlende Wegedaten</string>
     <string name="regions_needed_text">Ohne sie lässt sich ein Teil deiner Fahrten nicht zählen.</string>
+    <string name="roads_after_recording">Während einer Aufnahme lädt die App nichts von selbst. Danach holt sie das nach, sobald sie offen ist.</string>
     <string name="regions_load_all">Alle laden</string>
     <string name="regions_unloaded">Wegedaten für deine Sammlung</string>
     <string name="regions_unloaded_text">In diesen Kreisen hast du Wege gesammelt, aber ihre Wegedaten sind nicht auf diesem Gerät. Mit ihnen zeigt die Karte deine Wege und was noch fehlt.</string>
@@ -244,8 +245,8 @@
     <string name="gpx_running">Strecke %1$d von %2$d wird importiert</string>
     <string name="gpx_result">%1$s neue Wege auf %2$s Strecke.</string>
     <plurals name="gpx_waiting">
-        <item quantity="one">Wegedaten von %d Kreis fehlen. Der Rest folgt, sobald sie geladen sind.</item>
-        <item quantity="other">Wegedaten von %d Kreisen fehlen. Der Rest folgt, sobald sie geladen sind.</item>
+        <item quantity="one">Wegedaten von %d Kreis fehlen. Deine Wege dort zählen, sobald sie geladen sind.</item>
+        <item quantity="other">Wegedaten von %d Kreisen fehlen. Deine Wege dort zählen, sobald sie geladen sind.</item>
     </plurals>
     <plurals name="gpx_after_recording">
         <item quantity="one">%,d Datei wartet, bis die Aufnahme zu Ende ist.</item>

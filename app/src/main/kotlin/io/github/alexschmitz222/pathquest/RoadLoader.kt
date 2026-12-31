@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.alexschmitz222.pathquest.core.AutomaticLoads
 import io.github.alexschmitz222.pathquest.core.Gain
 import io.github.alexschmitz222.pathquest.core.RoadHostException
 import io.github.alexschmitz222.pathquest.core.RoadLoadException
@@ -27,9 +28,6 @@ private const val PROGRESS_MILLIS = 100L
 
 /** Loads road data, one district after the other, also while other pages are open. Use it on the main thread. */
 class RoadLoader(private val app: PathQuestApp) {
-    /** How a district was asked for: to be kept, and by the app itself instead of by the user. */
-    private data class Order(val keep: Boolean, val automatic: Boolean)
-
     /** The one being loaded first. */
     var queue by mutableStateOf(emptyList<String>())
         private set
@@ -54,16 +52,16 @@ class RoadLoader(private val app: PathQuestApp) {
     var searching by mutableStateOf(false)
         private set
 
-    private val orders = HashMap<String, Order>()
-    private var failedOrders = emptyMap<String, Order>()
-    private var automaticFailed = false
+    /** District -> whether it is to be kept. */
+    private val orders = HashMap<String, Boolean>()
+    private var failedOrders = emptyMap<String, Boolean>()
+    private val automaticLoads = AutomaticLoads()
     private var job: Job? = null
 
     /** A cancelled load ends a moment later; the next one waits for it. */
     private val mutex = Mutex()
 
-    fun load(districts: Collection<String>, keep: Boolean) =
-        enqueue(districts.associateWith { Order(keep, automatic = false) })
+    fun load(districts: Collection<String>, keep: Boolean) = enqueue(districts.associateWith { keep })
 
     fun cancel() {
         job?.cancel()
@@ -75,7 +73,7 @@ class RoadLoader(private val app: PathQuestApp) {
         if (failed.isEmpty()) {
             refreshIndex()
         } else {
-            enqueue(failedOrders.mapValues { it.value.copy(automatic = false) })
+            enqueue(failedOrders)
         }
     }
 
@@ -117,19 +115,27 @@ class RoadLoader(private val app: PathQuestApp) {
 
     /**
      * Loads what waiting points need and, as far as there is room for it, what is missing for the collection, if the user turned
-     * that on. Never call it from a service.
+     * that on. Also what failed before: call it when the app is opened or something changed, never from a service.
      */
     fun automatic() {
-        // Not during the introduction: nothing goes online before it is answered.
-        if (app.intro != null || !app.settings.autoRoads || app.recording.active || automaticFailed) return
+        automaticLoads.begin()
+        loadMissing()
+    }
+
+    private fun loadMissing() {
+        if (!mayLoad()) return
         app.scope.launch {
-            val needed = app.read(emptySet()) { if (app.library.host == app.agreedHost) missing() else emptySet() }
-            // Checked after the reading: all of it may have changed meanwhile.
-            if (app.settings.autoRoads && !app.recording.active && !automaticFailed && queue.isEmpty() && needed.isNotEmpty()) {
-                enqueue(needed.associateWith { Order(keep = false, automatic = true) })
-            }
+            val missing = app.read(emptySet()) { if (app.library.host == app.agreedHost) missing() else emptySet() }
+            // Checked after the reading: all of it may have changed meanwhile. A queue goes on with what is missing by itself.
+            if (mayLoad() && queue.isEmpty()) enqueue(automaticLoads.next(missing).associateWith { false })
         }
     }
+
+    /**
+     * Not during the introduction: nothing goes online before it is answered. Not during a recording: the server would see live where
+     * somebody is. Not in the background either.
+     */
+    private fun mayLoad() = app.intro == null && app.settings.autoRoads && !app.recording.active && app.visible
 
     /** Blocks. */
     private fun missing(): Set<String> {
@@ -165,7 +171,7 @@ class RoadLoader(private val app: PathQuestApp) {
         }
     }
 
-    private fun enqueue(added: Map<String, Order>) {
+    private fun enqueue(added: Map<String, Boolean>) {
         if (added.isEmpty()) return
         dismiss()
         orders.putAll(added)
@@ -177,8 +183,9 @@ class RoadLoader(private val app: PathQuestApp) {
         val worker = currentCoroutineContext().job
         while (true) {
             worker.ensureActive()
-            val district = queue.firstOrNull() ?: return
-            val keep = orders.getValue(district).keep
+            // The roads that were just loaded can show that points near the border belong to the next district.
+            val district = queue.firstOrNull() ?: return loadMissing()
+            val keep = orders.getValue(district)
             progress = 0f
             try {
                 CrashLog.mark("road data loading")
@@ -229,9 +236,8 @@ class RoadLoader(private val app: PathQuestApp) {
         return gain
     }
 
-    /** One failure ends the whole queue; nothing is tried again by itself. */
+    /** One failure ends the whole queue; [automatic] tries again. */
     private fun fail(why: RoadProblem?) {
-        if (orders.values.any { it.automatic }) automaticFailed = true
         if (why != null) {
             problem = why
             rememberFailed()

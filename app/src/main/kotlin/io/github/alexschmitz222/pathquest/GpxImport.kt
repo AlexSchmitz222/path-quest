@@ -326,12 +326,12 @@ private fun Report(report: ImportReport) {
     if (report.notes.routes > 0) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.gpx_routes))
 }
 
-/** Those of [districts] whose road data is still missing, with a button that loads them. */
+/** How many of [districts], or of all, still miss the road data that a journey needs, with a button that loads it. */
 @Composable
-internal fun MissingRoads(districts: Set<String>) {
+internal fun MissingRoads(districts: Set<String>? = null) {
     val app = LocalContext.current.app
     val missing by produceState(emptySet<String>(), districts, app.changes) {
-        value = app.read(value) { app.book.needed().intersect(districts) }
+        value = app.read(value) { app.book.needed().let { if (districts == null) it else it intersect districts } }
     }
     if (missing.isEmpty()) return
     val loader = app.loader
@@ -342,9 +342,19 @@ internal fun MissingRoads(districts: Set<String>) {
         return
     }
     loader.problem?.let { InfoRow(R.drawable.ic_alert_outline, stringResource(problemText(it))) }
+    LoadedAfterRecording()
     PillButton(
         stringResource(R.string.regions_load_all), { loader.load(missing, keep = !app.settings.autoRoads) },
         enabled = loader.queue.isEmpty(),
     )
     if (loader.queue.isNotEmpty()) ProgressBar(loader.progress)
+}
+
+/** Why nothing is loaded by itself right now, although the user turned that on. */
+@Composable
+internal fun LoadedAfterRecording() {
+    val app = LocalContext.current.app
+    if (app.settings.autoRoads && app.recording.active) {
+        InfoRow(R.drawable.ic_information_outline, stringResource(R.string.roads_after_recording))
+    }
 }

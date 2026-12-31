@@ -129,6 +129,8 @@ GitHub Pages hilft davor nicht als Proxy: Es liefert nur feste Dateien, und nach
 **Automatisch laden** (Schalter „Wegedaten automatisch laden“, Frage in der Einführung, dort „An“ vorausgewählt):
 - **An:** Nach einer Aufnahme lädt die offene App die fehlenden Kreise und gleicht die wartenden Punkte ab. Automatisch Geladenes belegt
   höchstens 50 MB, dann räumt die App auf. Jede Region lässt sich fest behalten.
+- **Nachträglich eingeschaltet** holt sie das für alle wartenden Fahrten nach. Ein Fehlversuch beendet nur diesen Anlauf: Beim nächsten Öffnen,
+  Einschalten oder Import versucht sie es wieder.
 - **Aus:** Regionen lädt der Nutzer selbst, sie bleiben, bis er sie löscht.
 - **Nie während der Aufnahme** (sonst sähe GitHub live den Kreis, und es kostet Akku) und **immer ganze Kreise** (kleinere Stücke
   verrieten den Ort genauer).

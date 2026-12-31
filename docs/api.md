@@ -235,6 +235,7 @@ data class RoadRegion(val id: String, val name: String, val bytes: Long, val sha
 class RoadIndex(val regions: Map<String, RoadRegion>, val files: String?, val date: LocalDate?) { val municipalities; fun bytesOf(districts: Set<String>): Long; companion { const val NAME; fun parse(text) } }   // JsonException; one index per country, NAME is the German one
 fun interface RoadServer { fun open(url: String): InputStream }   // FileNotFoundException if missing, else IOException
 enum class RoadProblem { OFFLINE, NO_DATA, APP_TOO_OLD, DAMAGED, NO_SPACE };  class RoadLoadException(val problem: RoadProblem) : Exception;  class RoadHostException(val host: String) : Exception
+class AutomaticLoads { fun begin(); fun next(missing: Set<String>): Set<String> }   // each district once per occasion (AutomaticLoads.kt)
 data class LoadedRoads(val district: String, val bytes: Long, val kept: Boolean)
 class RoadLibrary(kept: File, automatic: File, address: String, server: RoadServer) : RoadSource {   // one per app; address ends in "/"
     val index: RoadIndex?; val host: String; fun loadIndex(): RoadIndex; fun loaded(): List<LoadedRoads>
@@ -319,7 +320,8 @@ class RoadLoader(app) {   // main thread; queue, progress, problem, newHost, fai
     val queue: List<String>; val progress: Float; val problem: RoadProblem?; val newHost: String?; val failed: List<String>; val searching: Boolean
     fun agree(host: String)   // the only way to set settings.roadsHost; loads what waited for it
     fun load(districts: Collection<String>, keep: Boolean);  fun cancel();  fun retry();  fun dismiss()
-    fun refreshIndex(onFound: (Int) -> Unit = {});  fun automatic();  fun keep(district: String);  fun delete(district: String)
+    fun refreshIndex(onFound: (Int) -> Unit = {});  fun automatic()   // a new occasion: also tries again what failed; then goes on by itself
+    fun keep(district: String);  fun delete(district: String)
 }
 RegionsPage(onBack);  problemText(problem: RoadProblem): Int;  HostQuestion(host: String)   // wherever road data is loaded, if loader.newHost is set
 ProgressPage(open: (Page) -> Unit);  AreasPage(open, onBack);  StickerBook(onBack);  ReachedDialog()   // in MainScreen
@@ -370,7 +372,8 @@ rememberRoadMapState(content, online, start = GERMANY, onDistrict: (String) -> U
 // TracksPage.kt, TrackPage.kt, GpxImport.kt
 TracksPage(onBack);  val Track.start: Long?;  val Track.duration: Long?
 GpxImportCard(primary = true)   // all of the import; also on "Import & export" and in the introduction
-MissingRoads(districts: Set<String>)   // those without road data, with "Load all"; nothing if none
+MissingRoads(districts: Set<String>? = null)   // those (null: all) that a journey still needs, with "Load all"; nothing if none
+LoadedAfterRecording()   // the note that nothing is loaded by itself during a recording
 class GpxImport(app) { val step: ImportStep?; val report: ImportReport?; val waiting: List<Uri>; val afterRecording: Boolean; fun offer(files: List<Uri>); fun takeWaiting(); fun dropWaiting(); fun read(files: List<Uri>); fun start(movement, saveTracks: Boolean); fun cancel() }
 
 // BackupImport.kt

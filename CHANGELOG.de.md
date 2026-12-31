@@ -5,6 +5,13 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Behoben
+
+- „Wegedaten automatisch laden“ gab nach einem einzigen Fehlversuch auf, etwa ohne Internet: Wartende Fahrten wurden dann nicht mehr
+  zugeordnet, auch nicht nach Aus- und Einschalten. Jetzt versucht es die App bei jedem Öffnen und beim Einschalten noch einmal.
+- Unter dem Schalter in den Einstellungen steht jetzt, von wie vielen Kreisen noch Wegedaten fehlen und ob das Laden gescheitert ist, dazu
+  ein Knopf zum Laden.
+
 ## [0.1.5] - 2026-12-30
 
 ### Geändert

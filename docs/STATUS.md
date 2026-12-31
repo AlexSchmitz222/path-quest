@@ -3,7 +3,8 @@
 
 **Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.5 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+mit 0.1.4 veröffentlicht. Fertig, aber noch nicht veröffentlicht: Wegedaten nachträglich automatisch laden (Abschnitt unten).
+0.1.0 bis 0.1.5 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -46,6 +47,7 @@ mit 0.1.4 veröffentlicht. 0.1.0 bis 0.1.5 sind öffentlich (29. und 30.12.2026,
 | – | Version 0.1.0 veröffentlicht und danach im Emulator geprüft; Ergebnis unter „Release 0.1.0“ | fertig |
 | 16a | Automatisch aufnehmen: neue Startregel und Prüfprogramm, mit **Opus**, Effort high; Ergebnis unter „Neue Startregel“ | fertig |
 | – | Aufnahmen sind ohne Bestätigung gesammelt, hellerer Rasen auf der Rangkarte (Wünsche des Inhabers); Ergebnis unter „Letzte Aufnahme“ | fertig |
+| – | Fehler behoben: „Wegedaten automatisch laden“ holt wartende Fahrten auch nach einem Fehlversuch nach; Ergebnis im Abschnitt unten | fertig |
 | 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high | offen |
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“ | offen |
 | – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
@@ -126,6 +128,17 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
     sofort eine Suche aus. Aufnahme von Hand wie vorher.
   - Ausschalten lässt keinen Dienst, keinen Wecker und kein Wakelock zurück. 200 % Schrift, dunkel, beide Sprachen. Keine Koordinaten im Log.
 - **Nicht geprüft:** der echte Sensor, GPS im Auto, falsches Tempo in Gebäuden, Akkuverbrauch in Prozent.
+
+## Wegedaten nachträglich automatisch laden (31.12.2026)
+- **Gemeldet vom Inhaber** (0.1.5): Wer „Wegedaten automatisch laden“ erst später einschaltet, dessen Fahrten werden nicht zugeordnet. Mit Netz ging es; **nachgestellt**
+  ist der Fall mit einem Fehlversuch ohne Netz: Danach lud die App nichts mehr von selbst, bis ihr Prozess endete, mit automatischem Aufnehmen also fast nie. Ob es beim
+  Inhaber genau das war, ist nicht belegt.
+- **Regel** (`AutomaticLoads`): Jeder Kreis wird je Anlass einmal versucht. Anlässe sind Öffnen, Einschalten, Import und Ende einer Aufnahme. Nach dem Laden sieht die App
+  nach, ob ein Nachbarkreis nachrückt (selten: in 180 simulierten Autofahrten nie).
+- **Unverändert:** nichts von selbst während einer Aufnahme und nichts im Hintergrund. Wartende Punkte gibt es höchstens 30 Tage lang, ältere lassen sich nicht nachholen.
+- **Unter dem Schalter** in den Einstellungen steht jetzt, was fehlt oder gescheitert ist (`MissingRoads`), während einer Aufnahme auch, dass sie erst danach lädt.
+- **Angesehen** auf Android 14, Debug-Bau, alles im selben Prozess: Einschalten ohne Netz, dann mit Netz neu geöffnet; Einschalten mit nachrückendem Kreis; laufende Aufnahme
+  mit wartender Fahrt, geladen nach „Stopp“; 200 % Schrift, dunkel. **Nicht angesehen:** Englisch, TalkBack, Android 17 mit der neuen Regel.
 
 ## Letzte Aufnahme: sofort gesammelt (30.12.2026)
 Der Inhaber will nicht mehr mit „Behalten“ bestätigen. Das ersetzt die Regel aus den Paketen 6, 10 und 11.

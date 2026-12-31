@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- "Load road data automatically" gave up for good after a single failure, such as without a connection: journeys that waited for road data were not
+  matched any more, not even after switching it off and on, until Android ended the app. Now the app tries again whenever it is opened or you
+  switch it on.
+- If it turns out only after loading that a journey also needs the next district, that one is loaded right away.
+- Below the switch in the settings you now see how many districts are still missing, whether loading failed, and a button that loads them.
+
 ## [0.1.5] - 2026-12-30
 
 ### Changed
