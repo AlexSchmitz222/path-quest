@@ -306,11 +306,11 @@
 
     <string name="auto_record">Automatisch aufnehmen</string>
     <string name="auto_record_short">Startet, wenn du losfährst oder losgehst, auch bei geschlossener App</string>
-    <string name="auto_record_hint">Der Bewegungssensor merkt, wenn du aufbrichst. Erst dann sucht die App deinen Standort, und wenn du wirklich unterwegs bist, startet eine Aufnahme und eine Benachrichtigung sagt es dir. Sie endet nach 20 Minuten ohne Bewegung. Der Anfang kann fehlen, meist weniger als eine Minute. Solange die App wartet, zeigt Android eine leise Benachrichtigung. Nichts verlässt dein Gerät.</string>
+    <string name="auto_record_hint">Die App merkt, dass du vielleicht aufbrichst: am Bewegungssensor, wenn das WLAN weg ist oder wenn sich Bluetooth-Kopfhörer, ein Auto oder ein Ladekabel verbinden. Erst dann sucht sie deinen Standort. Bist du wirklich unterwegs, startet eine Aufnahme und eine Benachrichtigung sagt es dir. Fehlt ein kurzes Stück vom Anfang, wird es ergänzt. Die Aufnahme endet nach 20 Minuten ohne Bewegung. Solange die App wartet, zeigt Android eine leise Benachrichtigung. Nichts verlässt dein Gerät.</string>
     <string name="auto_needs_location">Um von selbst zu starten, braucht die App deinen genauen Standort.</string>
     <string name="auto_needs_notifications">Nichts beginnt unbemerkt: Jedes Mal sagt es dir eine Benachrichtigung, deshalb muss die App Benachrichtigungen senden dürfen.</string>
     <string name="auto_always_title">Standort immer zulassen?</string>
-    <string name="auto_always_text">Um bei geschlossener App zu starten, verlangt Android „Immer zulassen“. Die App nutzt deinen Standort trotzdem nur, nachdem der Sensor Bewegung bemerkt hat, und während einer Aufnahme.</string>
+    <string name="auto_always_text">Um bei geschlossener App zu starten, verlangt Android „Immer zulassen“. Die App nutzt deinen Standort trotzdem nur während einer Aufnahme und kurz, wenn etwas darauf hindeutet, dass du aufbrichst.</string>
     <string name="auto_always_open">Weiter</string>
     <string name="auto_blocked">Automatisches Aufnehmen wartet auf eine Berechtigung.</string>
     <string name="auto_fix">Beheben</string>
@@ -326,7 +326,7 @@
     <string name="standby_no_sensor">Der Bewegungssensor lässt sich nicht einschalten</string>
     <string name="standby_no_sensor_text">Bis er wieder geht, startet nichts von selbst. Ein Neustart des Geräts kann helfen.</string>
     <string name="standby_waiting">Wartet auf Bewegung</string>
-    <string name="standby_probing">Bewegung bemerkt. Die App prüft, ob du unterwegs bist.</string>
+    <string name="standby_probing">Die App prüft gerade, ob du unterwegs bist.</string>
     <string name="standby_held_until">Nach „Stopp“ startet vor %1$s nichts von selbst.</string>
     <string name="standby_resting_until">Kurze Pause nach der letzten Suche, längstens bis %1$s</string>
     <string name="standby_moved">Bewegung zuletzt um %1$s bemerkt</string>
@@ -342,7 +342,7 @@
         <item quantity="one">Gestern: %1$d Suche, %2$d\u00A0min</item>
         <item quantity="other">Gestern: %1$d Suchen, zusammen %2$d\u00A0min</item>
     </plurals>
-    <string name="background_text">Außer bei diesen Suchen und bei Aufnahmen ist der Standort im Hintergrund aus und nur der Bewegungssensor an. Den Verbrauch in Prozent zeigt Android in seinen Einstellungen zu dieser App.</string>
+    <string name="background_text">Außer bei diesen Suchen und bei Aufnahmen ist der Standort im Hintergrund aus. Die App wartet dann nur auf den Bewegungssensor und darauf, dass das WLAN endet oder sich Bluetooth-Audio oder ein Ladekabel verbindet. Etwa alle 30 Minuten prüft sie kurz, ob das noch funktioniert. Den Verbrauch in Prozent zeigt Android in seinen Einstellungen zu dieser App.</string>
     <string name="background_open">App-Einstellungen von Android</string>
     <string name="standby_off">Ausschalten</string>
 

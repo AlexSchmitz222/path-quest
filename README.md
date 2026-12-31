@@ -41,8 +41,9 @@ To check that an APK is the original, compare its certificate (`apksigner verify
 - **Recording:** runs with the screen off, asks for positions less often while you stand still and ends by itself after 2 hours without
   movement. What it brings is collected right away; you can discard it until the next recording, for 24 hours at most. A tile in the quick
   settings and a shortcut at the app icon start it.
-- **Automatic recording** (off until you turn it on): the motion sensor notices that you set off, a notification tells you that a
-  recording started, and the app finds out whether you walk, cycle, drive or take a train.
+- **Automatic recording** (off until you turn it on): the app notices that you set off (by the motion sensor, when the Wi-Fi is gone, or when
+  Bluetooth headphones, a car or a charger connect), a notification tells you that a recording started, and the app finds out whether you
+  walk, cycle, drive or take a train.
 - **What counts:** streets, field and forest tracks, footpaths and cycleways, and railways. Each of the four can be left out.
 - **Progress:** the share per state, district and municipality, seven ranks with an imaginary map that grows, stickers and a day
   streak. If you only want the map, turn the game off.
@@ -78,10 +79,10 @@ All details, what is stored for how long and who learns what: [privacy policy](P
   most 0.5 % wrong, on foot in cities 96 to 98 % and 2 to 5 %, by train 99 % and at most 0.4 %. Poor reception makes it worse, on foot in
   cities about 5 % wrong, and short dead ends are often missed then; what is missing can be marked as collected on the map. Automatic recording comes close to this, except for fast bicycles in cities (97 % and 2.4 %).
 - Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
-- Automatic recording needs a motion sensor, notifications and “Allow all the time”. The beginning can be missing, usually less than a
-  minute. After you stop one, the next starts 20 minutes later at the earliest. The page "Record" says what it waits for and how long it
-  looked for your position today, which is what it costs in the background. Some makers of phones end background services; then it waits
-  again only after the app was opened.
+- Automatic recording needs a motion sensor, notifications and “Allow all the time”. A missing beginning is added along the roads, up to 500
+  m by car, 250 m by bicycle and 150 m on foot; what is longer stays missing. After you stop one, the next starts 20 minutes later at the
+  earliest. The page "Record" says what it waits for and how long it looked for your position today, which is what it costs in the
+  background. Some makers of phones end background services; then it waits again only after the app was opened.
 - If the phone switches off or the app crashes, a recording loses up to its last 5 minutes. One that you started yourself goes on only
   after you resume it in the app.
 

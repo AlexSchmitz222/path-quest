@@ -7,11 +7,13 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.Movement
+import io.github.alexschmitz222.pathquest.core.Readiness
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RoadKind
 import io.github.alexschmitz222.pathquest.core.SearchEnd
 import io.github.alexschmitz222.pathquest.core.StandbyPhase
+import kotlinx.coroutines.flow.MutableStateFlow
 
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 
@@ -25,6 +27,13 @@ data class StandbyState(
     val lastMoved: Long?,
     val lastSearch: SearchEnd?,
 )
+
+/**
+ * What standby really could do when it was looked at. [at]: time of the device clock. [exit]: why the process before ended, one of the
+ * reasons of ApplicationExitInfo; only if Android does not let standby come back, and from Android 11 on. No data class: every check
+ * is a new one.
+ */
+class Checked(val readiness: Readiness, val at: Long, val exit: Int? = null)
 
 /** What the pages see of the recording; Compose state, one instance in [PathQuestApp]. Written on the main thread only. */
 class RecordingState {
@@ -57,6 +66,9 @@ class RecordingState {
     /** Null while nothing waits for a journey. */
     var standby: StandbyState? by mutableStateOf(null)
         internal set
+
+    /** The last check of automatic recording; null while it is switched off or nothing was looked at yet. */
+    internal val checked = MutableStateFlow<Checked?>(null)
 
     /** Of the last recording, until the page has shown it. */
     var result: RecordingResult? by mutableStateOf(null)

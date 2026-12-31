@@ -5,6 +5,25 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Neu
+
+- Automatische Aufnahmen beginnen früher: Die App sucht deinen Standort jetzt nicht nur, wenn der Bewegungssensor etwas merkt, sondern auch,
+  wenn das WLAN weg ist oder sich Bluetooth-Kopfhörer, ein Auto oder ein Ladekabel verbinden. Sie erfährt nur, dass es eine Verbindung gibt,
+  nie Namen oder Adresse.
+- Beginnt eine automatische Aufnahme erst unterwegs, wird der fehlende Anfang entlang der Wege ergänzt: im Auto bis 500 m, mit dem Fahrrad bis
+  250 m, zu Fuß bis 150 m.
+- Etwa alle 30 Minuten prüft die App, ob das automatische Aufnehmen noch funktioniert, und startet es wieder, wo Android das erlaubt.
+
+### Geändert
+
+- Zu Hause im selben WLAN sucht die App immer seltener nach deinem Standort. Das spart Akku.
+- Ist der Standort ausgeschaltet, löst Bewegung keine Suche mehr aus, die nichts finden kann.
+
+### Behoben
+
+- Das automatische Aufnehmen konnte ganz aufhören, während der Standort ausgeschaltet war, und kam erst beim Öffnen der App wieder. Jetzt
+  wartet es weiter und funktioniert wieder, sobald der Standort an ist.
+
 ## [0.1.6] - 2026-12-31
 
 ### Geändert

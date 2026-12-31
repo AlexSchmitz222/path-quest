@@ -31,9 +31,12 @@ What you type into the search and which part of the map you look at is not store
 
 ## Your location
 
-- The app uses your location while a recording runs, while the map is open and shows your position, and with automatic recording after the
-  motion sensor noticed movement, each time for three minutes at most, to find out whether you are really travelling. These positions, and
-  where the phone last lay, are only in memory. They are stored only if a recording begins with them.
+- The app uses your location while a recording runs, while the map is open and shows your position, and with automatic recording after
+  something suggested that you are setting off, each time for three minutes at most, to find out whether you are really travelling. These
+  positions, and where the phone last lay, are only in memory. They are stored only if a recording begins with them.
+- What suggests that you are setting off: the motion sensor noticed movement, the Wi-Fi is gone, or Bluetooth headphones, a car or a charger
+  connected. The app only learns that there is a connection or that it ended, never its name or address, and stores nothing of it. About
+  every 30 minutes it looks whether this still works, without using your location.
 - It uses the location in the background only for automatic recording. That is off until you turn it on, and Android asks you for "Allow
   all the time" first.
 - A notification shows that a recording runs or that the app waits for you to set off. If you block notifications, automatic recording does
@@ -98,8 +101,9 @@ one, Android takes your collection, recordings, saved tracks and settings along,
 | Location all the time | Only for automatic recording |
 | Notifications | To show that a recording runs or began by itself |
 | Foreground service, start after a restart | To record with the screen off, and to wait for you again after a restart if automatic recording is on |
-| Keep the phone awake | Only while automatic recording looks for your position, three minutes at most each time, so that it stops looking in time |
-| Internet, network state | For the three things above |
+| Keep the phone awake | Only while automatic recording looks for your position, three minutes at most each time, so that it stops looking in time, and for ten seconds after the Wi-Fi is gone, to see whether it comes back |
+| Internet | For the three things above |
+| Network state | To see whether there is a connection for them, and with automatic recording whether the Wi-Fi is gone |
 
 ## Changes
 

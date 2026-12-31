@@ -316,8 +316,29 @@ Filter und GPX stehen in `docs/steps/01-tracks.md` und `02-gpx.md`, Zählen und 
   Wiederholen: `./gradlew -q :core:guessReport -PreportArgs="ORDNER 09162 100 bike 12001 8"`; die letzten drei Werte (Arten, erste
   Zufallszahl, langsamstes Fahrrad in m/s) dürfen fehlen.
 - **Grenzen:** Die ersten paar Hundert Meter können fehlen, bis Sensor und GPS so weit sind (simuliert mit dem Auto bei normalem Empfang: bei der
-  Hälfte 100 bis 180 m, bei 9 von 10 höchstens 350 m); 16b ergänzt sie. Handys ohne passenden Sensor können es nicht.
+  Hälfte 100 bis 180 m, bei 9 von 10 höchstens 350 m). Was davon nicht zu weit ist, wird ergänzt, siehe „Anfang ergänzen“. Handys ohne passenden
+  Sensor können es nicht.
   Manche Hersteller beenden solche Dienste; dann geht es beim nächsten Öffnen weiter. Akkuverbrauch ungemessen.
+- **Zeichen fürs Losfahren** (16b, 31.12.2026): Neben dem Bewegungssensor wecken das Ende der WLAN-Verbindung (nach 10 s ohne neue), ein neu
+  verbundenes Bluetooth-Audiogerät und ein Ladegerät. Die App erfährt nur, dass es eine Verbindung gibt, nie mit wem.
+- **Anfang ergänzen** (16b, 31.12.2026): Kommt die Suche zu spät, um den Aufbruch zu sehen, steht der Ort, an dem das Handy lag, vor dem ersten Punkt, und der
+  Abgleich findet den Weg dazwischen. **Gemessen** mit simulierten Fahrten, normaler Empfang, Stufe „Sparsam“, zweimal 200 je Zeile, Mittel aus beiden:
+  die ersten … m fehlen; gefunden und falsch ohne → mit Ergänzung.
+
+  | | Stadt (München) gefunden | falsch | Land (Miesbach) gefunden | falsch |
+  |---|---|---|---|---|
+  | Auto, 250 m | 95,2 → 97,6 % | 0,5 → 0,9 % | 95,5 → 97,9 % | 0,3 → 0,4 % |
+  | **Auto, 500 m** | 92,0 → 96,5 % | 0,5 → 1,4 % | 92,6 → 97,1 % | 0,4 → 0,8 % |
+  | Auto, 750 m | 89,0 → 95,5 % | 0,6 → 2,2 % | 89,3 → 95,6 % | 0,4 → 1,5 % |
+  | **Fahrrad, 250 m** | 92,5 → 96,9 % | 0,7 → 1,6 % | 93,4 → 97,9 % | 0,2 → 0,7 % |
+  | Fahrrad, 500 m | 86,3 → 93,9 % | 0,7 → 3,9 % | 86,8 → 95,7 % | 0,2 → 1,5 % |
+  | **zu Fuß, 150 m** | 91,4 → 96,3 % | 2,2 → 3,0 % | 93,0 → 98,0 % | 0,3 → 0,7 % |
+  | zu Fuß, 250 m | 87,0 → 94,5 % | 2,2 → 4,3 % | 88,7 → 97,2 % | 0,3 → 1,2 % |
+
+  Ziel: höchstens 1 Prozentpunkt mehr falsch. Die geplanten 750 m verfehlen es überall. Es gilt der größte Wert, der es hält: **500 m ab 24 km/h, 250 m ab
+  11 km/h, sonst 150 m**; das Tempo steht für die Art, denn die ist am Anfang noch nicht bekannt. Von den ergänzten Wegen stimmen dort in der Stadt 82 bis 85 %, auf
+  dem Land 90 bis 92 %. Wiederholen: `./gradlew -q :core:matchReport -PreportArgs="ORDNER 09162 200 all 42 beginning"`.
+- **Selbstprüfung** (16b, 31.12.2026): etwa alle 30 min, ohne Empfänger. Bereit ist die App nur, wenn die Bereitschaft selbst antwortet.
 - **Verwerfen** geht nur bei der letzten Aufnahme: Beginnt die nächste, bleibt die vorige endgültig.
 
 ### 5.3 Speicher

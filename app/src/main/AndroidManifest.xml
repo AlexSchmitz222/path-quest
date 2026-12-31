@@ -4,17 +4,19 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Only for loading road data, the optional online map and the optional check for a newer release. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Brought along by MapLibre, which asks whether there is a network before it loads the online map. -->
+    <!-- Brought along by MapLibre, which asks whether there is a network before it loads the online map. Automatic recording learns
+         with it that a Wi-Fi connection begins or ends, never which one. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Only while the map is open (to show the position), while a recording runs and, with automatic recording, for a short
-         search after the motion sensor noticed movement. -->
+         search after the motion sensor noticed movement, the Wi-Fi was lost, or headphones, a car or a charger connected. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- A recording goes on with the screen off as a foreground service. The location in the background is asked for only
          when the user switches automatic recording on: the service then has to start after a restart too. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only while automatic recording looks for the position, three minutes at most, so that the search ends in time. -->
+    <!-- Only while automatic recording looks for the position, three minutes at most, so that the search ends in time, and for ten
+         seconds after the Wi-Fi was lost, to see whether it comes back. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
@@ -77,7 +79,8 @@
         <!-- Runs while a recording does and, with automatic recording, in standby between them. -->
         <service android:name=".RecordingService" android:exported="false" android:foregroundServiceType="location" />
 
-        <!-- Brings the standby back after a restart of the device and after an update; only the system reaches it. -->
+        <!-- Brings the standby back after a restart of the device and after an update, and an alarm of the app has it look whether the
+             standby still works; only the system and the app reach it. -->
         <receiver android:name=".StandbyReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -32,9 +32,12 @@ Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht
 ## Dein Standort
 
 - Die App nutzt deinen Standort, solange eine Aufnahme läuft, solange die Karte offen ist und deinen Standort zeigt, und beim automatischen
-  Aufnehmen, nachdem der Bewegungssensor Bewegung bemerkt hat, jedes Mal höchstens drei Minuten lang. So findet sie heraus, ob du wirklich
+  Aufnehmen, wenn etwas darauf hindeutet, dass du aufbrichst, jedes Mal höchstens drei Minuten lang. So findet sie heraus, ob du wirklich
   unterwegs bist. Diese Positionen, und wo das Handy zuletzt lag, stehen nur im Arbeitsspeicher. Gespeichert werden sie nur, wenn eine
   Aufnahme mit ihnen beginnt.
+- Darauf deutet hin: Der Bewegungssensor hat Bewegung bemerkt, das WLAN ist weg, oder Bluetooth-Kopfhörer, ein Auto oder ein Ladekabel haben
+  sich verbunden. Die App erfährt nur, dass es eine Verbindung gibt oder dass sie geendet hat, nie Namen oder Adresse, und speichert davon
+  nichts. Etwa alle 30 Minuten prüft sie, ob das noch funktioniert, ohne deinen Standort zu nutzen.
 - Im Hintergrund nutzt sie den Standort nur zum automatischen Aufnehmen. Das ist aus, bis du es einschaltest, und Android fragt dich vorher
   nach „Immer zulassen“.
 - Eine Benachrichtigung zeigt, dass eine Aufnahme läuft oder dass die App darauf wartet, dass du aufbrichst. Sperrst du Benachrichtigungen,
@@ -102,8 +105,9 @@ Android Sammlung, Aufnahmen, gespeicherte Strecken und Einstellungen mit, aber w
 | Standort immer | Nur zum automatischen Aufnehmen |
 | Benachrichtigungen | Um zu zeigen, dass eine Aufnahme läuft oder von selbst begonnen hat |
 | Dienst im Vordergrund, Start nach einem Neustart | Um bei ausgeschaltetem Bildschirm aufzunehmen und, wenn das automatische Aufnehmen an ist, nach einem Neustart wieder auf dich zu warten |
-| Handy wach halten | Nur solange das automatische Aufnehmen deinen Standort sucht, jedes Mal höchstens drei Minuten, damit die Suche pünktlich endet |
-| Internet, Netzwerkstatus | Für die drei Dinge oben |
+| Handy wach halten | Nur solange das automatische Aufnehmen deinen Standort sucht, jedes Mal höchstens drei Minuten, damit die Suche pünktlich endet, und zehn Sekunden lang, nachdem das WLAN weg ist, um zu sehen, ob es wiederkommt |
+| Internet | Für die drei Dinge oben |
+| Netzwerkstatus | Um zu sehen, ob es dafür eine Verbindung gibt, und beim automatischen Aufnehmen, ob das WLAN weg ist |
 
 ## Änderungen
 

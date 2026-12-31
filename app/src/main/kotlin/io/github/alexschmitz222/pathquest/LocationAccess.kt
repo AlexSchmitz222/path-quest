@@ -12,6 +12,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,6 +78,16 @@ fun Context.autoAllowed(): Boolean = app.settings.autoRecord && app.intro == nul
 /** Whether the satellite receiver is switched on. */
 fun Context.receiverOn(): Boolean =
     getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
+
+/** Whether the receiver also works while the screen is dark: the battery saver of some devices switches it off then. */
+fun Context.locationAwake(): Boolean = when (getSystemService(PowerManager::class.java).locationPowerSaveMode) {
+    PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF,
+    PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF,
+    PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF,
+    -> false
+    // No limit, or none for an app with a service in the foreground.
+    else -> true
+}
 
 /** Asks for both permissions, as Android demands, and hands on what the user chose. */
 @Composable

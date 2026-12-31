@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Automatic recording begins sooner: besides the motion sensor, it now looks for your position when the Wi-Fi is gone or when Bluetooth
+  headphones, a car or a charger connect. The app only learns that there is a connection, never its name or address.
+- If automatic recording begins too late to see you leave, the missing beginning is added along the roads: up to 500 m by car, 250 m by
+  bicycle and 150 m on foot.
+- About every 30 minutes the app checks whether automatic recording still works, and brings it back where Android allows that.
+
+### Changed
+
+- At home in the same Wi-Fi the app looks for your position less and less often, which saves battery.
+- With the location switched off, a movement no longer begins a search that cannot find anything.
+
+### Fixed
+
+- Automatic recording could stop altogether while the location was switched off, and came back only when the app was opened. It now goes on
+  waiting and works again as soon as the location is on.
+
 ## [0.1.6] - 2026-12-31
 
 ### Changed

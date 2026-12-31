@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
+**Als Nächstes:** Paket 16c (`docs/steps/16c-notification-page.md`), danach das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht.
+mit 0.1.4 veröffentlicht. 16b ist fertig, aber **weder committet noch veröffentlicht**.
 0.1.0 bis 0.1.6 sind öffentlich (29. bis 31.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
@@ -48,7 +48,7 @@ mit 0.1.4 veröffentlicht.
 | 16a | Automatisch aufnehmen: neue Startregel und Prüfprogramm, mit **Opus**, Effort high; Ergebnis unter „Neue Startregel“ | fertig |
 | – | Aufnahmen sind ohne Bestätigung gesammelt, hellerer Rasen auf der Rangkarte (Wünsche des Inhabers); Ergebnis unter „Letzte Aufnahme“ | fertig |
 | – | Fehler behoben: „Wegedaten automatisch laden“ holt wartende Fahrten auch nach einem Fehlversuch nach; Ergebnis im Abschnitt unten | fertig |
-| 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high | offen |
+| 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high; Ergebnis unter „Zeichen und Verlässlichkeit“ | fertig |
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“ | offen |
 | – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
 
@@ -92,8 +92,7 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Gemeldet vom Inhaber** (0.1.3): startet auf jeder Stufe viel zu spät. **Ursache bestätigt** an der Seite „Aufnehmen“ auf dem Handy des Inhabers: Der Sensor
   arbeitet, aber nach jeder vergeblichen Suche ruhte die App 2 bis 5 min, und danach zählte nur Bewegung, die anhält.
 - **Regel mit allen Schwellen:** `docs/steps/16a-start-rule.md`. Kurz: Eine Suche endet nach Sekunden, wenn die Positionen denselben Ort zeigen, dann 40 s
-  Pause. Fahrten zählen ab 11 km/h, Wege zu Fuß ab 100 m. Die Stufe der Genauigkeit ändert daran nichts mehr. Die Regeln für WLAN, Bluetooth und
-  Ladegerät stehen und laufen schon in `AutoStart` und seinen Tests, aber erst 16b schließt WLAN und Bluetooth an.
+  Pause. Fahrten zählen ab 11 km/h, Wege zu Fuß ab 100 m. Die Stufe der Genauigkeit ändert daran nichts mehr. WLAN und Bluetooth schließt 16b an.
 - **Simuliert** mit angenommenen Werten, **keine Messung am Handy**: `./gradlew -q :core:autoStartReport -PreportArgs="4000 42"`. Je Fall: Die Hälfte / 9 von 10
   Aufnahmen beginnen so lange nach dem Aufbruch; Minuten Empfänger je Stunde davor.
 
@@ -128,6 +127,40 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
     sofort eine Suche aus. Aufnahme von Hand wie vorher.
   - Ausschalten lässt keinen Dienst, keinen Wecker und kein Wakelock zurück. 200 % Schrift, dunkel, beide Sprachen. Keine Koordinaten im Log.
 - **Nicht geprüft:** der echte Sensor, GPS im Auto, falsches Tempo in Gebäuden, Akkuverbrauch in Prozent.
+
+## Zeichen und Verlässlichkeit (16b, 31.12.2026)
+- **Zeichen** (`LeavingSigns`): WLAN seit 10 s weg, Bluetooth-Audio oder Ladekabel neu verbunden. Die App erfährt nur, dass es eine Verbindung gibt. Die 10 s zählt ein
+  eigenes Wakelock `PathQuest:wifi`, sonst schliefe das Handy dabei ein.
+- **Anfang ergänzen** (`Departure.points`): **anders als geplant** nicht bis 750 m, sondern bis 500 m ab 24 km/h, bis 250 m ab 11 km/h, sonst bis 150 m. Mit 750 m wären
+  überall mehr als 1 Prozentpunkt zusätzlich falsch; Messung in `docs/plan.md` 5.2. Zwei geplante Zeitgrenzen entfallen: 300 s werden nie erreicht, und „nicht vor der
+  letzten Suche“ ergäbe unmögliche Geschwindigkeiten, die der Abgleich wegwirft.
+- **Simuliert** (1000 Abfahrten je Fall): Am Anfang fehlen in der Hälfte der Fälle / in 9 von 10 höchstens so viele Meter:
+
+  | | ohne Ergänzung | mit |
+  |---|---|---|
+  | Auto vor der Tür, WLAN zu Hause | 263 / 358 | 10 / 21 |
+  | Auto an der Straße, kein WLAN | 34 / 177 | 13 / 30 |
+  | zu Fuß, WLAN zu Hause | 89 / 118 | 10 / 20 |
+  | langsamer Empfang, Auto vor der Tür, WLAN | 465 / 703 | 341 / 703 |
+
+- **Bereit oder nicht** (`Readiness`, `RecordingState.checked`): geprüft beim Einrichten, bei jedem Auslösen und etwa alle 30 min durch `StandbyReceiver`. Es zählt nur eine
+  Antwort der Bereitschaft selbst. Bleibt sie 20 s aus, beendet die App ihren eigenen Prozess, und Android startet den Dienst neu; ihn aus dem Hintergrund selbst neu
+  zu starten, verbietet Android ab 12. **Zu sehen** ist davon noch nichts: `LOCATION_OFF`, `LOCATION_ASLEEP` und `ENDED` zeigt erst 16c.
+- **Dabei gefunden, auch in 0.1.6:** Ist der Standort aus, verweigert Android im Hintergrund `startForeground`. Endete in dieser Zeit eine Aufnahme, oder kam der Wecker nach
+  einer Suche oder Pause, endete die Bereitschaft ganz und kam erst beim Öffnen der App wieder. Jetzt läuft der Dienst unter seiner bisherigen Benachrichtigung weiter
+  (`foregroundId`).
+- **Bleibt so:** Startet das Gerät neu oder wird die App aktualisiert, **während** der Standort aus ist, kommt die Bereitschaft erst beim nächsten Öffnen. Ebenso, wenn Android die
+  App ganz beendet hat. Beides meldet ab 16c eine Benachrichtigung.
+- **Im Emulator gesehen** (Android 14, die Kernfälle auch auf 10 und 17):
+  - Im WLAN wächst die Pause (40 s, dann 2 min). WLAN aus mitten in der Pause: Suche nach 10 s; ist es wieder da, endet sie. Ladekabel und Auto (`audio`): Suche sofort,
+    im WLAN nur nach einer Bewegung.
+  - Fahrt, deren erste 300 m fehlen: Die Karte zeigt das ergänzte Stück auf den richtigen Straßen.
+  - Jeder Zustand einmal; beendete App, abgestürzter und blockierter Prozess, Neustart, Update, auch mit ausgeschaltetem Standort. Eine weggewischte Benachrichtigung bleibt
+    nach der Selbstprüfung weg.
+  - Ausschalten lässt keinen Dienst, keinen Wecker, kein Wakelock und keine Anmeldung zurück. Neue Texte in beiden Sprachen, Deutsch auch dunkel mit 200 %. Keine Koordinaten im Log.
+- **Nur durch Tests geprüft:** die Pausen von 5 und 15 min.
+- **Nicht geprüft:** echtes Auto-Bluetooth und Auto-WLAN (auch, ob Android ein WLAN ohne Internet jeder App meldet), der echte Sensor, Hersteller, die Dienste beenden,
+  Akkuverbrauch in Prozent, TalkBack.
 
 ## Wegedaten nachträglich automatisch laden (31.12.2026)
 - **Gemeldet vom Inhaber** (0.1.5): Wer „Wegedaten automatisch laden“ erst später einschaltet, dessen Fahrten werden nicht zugeordnet. Mit Netz ging es; **nachgestellt**
@@ -500,7 +533,7 @@ den Grenzen:
 
 ## Bekannte Grenzen, so belassen
 - **Automatisch aufnehmen:** Nach einer vergeblichen Suche sind 40 s Pause, nach fünf ohne Empfang 90 s, und der Wecker an ihrem Ende kann sich
-  verspäten; so viel vom Anfang kann fehlen, bis 16b ihn ergänzt. Nach „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt
+  verspäten. Ergänzt wird der Anfang nur bis 500 m (Auto), 250 m (Fahrrad) oder 150 m (zu Fuß), darüber fehlt er ganz. Nach „Stopp“ startet 20 min lang nichts; wer mitten in einer langen Fahrt
   stoppt, bekommt danach eine neue Aufnahme.
 - **Umstieg ohne Fußweg** (automatisch): Wer vom Auto ohne einen Weg von mindestens 60 s und 80 m in die Bahn steigt, dabei über 2 min steht und die
   Wegedaten erst später lädt, bekommt manchmal rund 1 km Bahnfahrt als Straße oder Feldweg daneben. Mit Fußweg dazwischen: 97 bis 98 % gefunden,

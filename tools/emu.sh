@@ -20,6 +20,10 @@ Usage: tools/emu.sh COMMAND
   roads            serve ~/.cache/path-quest/de as road data for the debug app (runs until Ctrl+C)
   gps FILE [SPEED] play the points of a GPX file as the position, SPEED times faster (default 1)
   move             pretend that the motion sensor noticed movement (debug build; the emulator has no sensor)
+  audio            pretend that a car connects by Bluetooth (debug build)
+  verify           have standby check itself now instead of about every half hour (debug build)
+  wifi on|off      the Wi-Fi of the emulator
+  charge on|off    the charger of the emulator; "charge reset" gives it back to the emulator
   adb ARGS         anything else
 TEXT
 }
@@ -31,7 +35,7 @@ pidfile=build/emulator.pid
 adb() { "$sdk/platform-tools/adb" -s "emulator-$port" "$@"; }
 
 case "${1:-}" in
-    install | fresh | open | shot | ui | tap | back | log | gps | move | adb)
+    install | fresh | open | shot | ui | tap | back | log | gps | move | audio | verify | wifi | charge | adb)
         # Some adb commands would wait for a missing device forever.
         [ "$(adb get-state 2>/dev/null)" = device ] || { echo "no emulator: run tools/emu.sh start" >&2; exit 1; } ;;
 esac
@@ -88,6 +92,21 @@ PY
     roads) python3 -m http.server 8765 --bind 127.0.0.1 --directory "$HOME/.cache/path-quest/de" ;;
     gps) python3 tools/play_gpx.py "$port" "${2:?GPX file}" "${3:-1}" ;;
     move) adb shell am broadcast -n "$app/.PretendMoveReceiver" | grep -E 'completed|Error' ;;
+    verify) adb shell am broadcast -n "$app/.StandbyReceiver" -a verify | grep -E 'completed|Error' ;;
+    audio) adb shell am broadcast -n "$app/.PretendAudioReceiver" | grep -E 'completed|Error' ;;
+    wifi)
+        case "${2:-}" in
+            on) adb shell svc wifi enable ;;
+            off) adb shell svc wifi disable ;;
+            *) usage; exit 2 ;;
+        esac ;;
+    charge)
+        case "${2:-}" in
+            on) adb shell dumpsys battery set ac 1 ;;
+            off) adb shell dumpsys battery unplug ;;
+            reset) adb shell dumpsys battery reset ;;
+            *) usage; exit 2 ;;
+        esac ;;
     adb) shift; adb "$@" ;;
     *) usage; exit 2 ;;
 esac

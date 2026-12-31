@@ -37,8 +37,9 @@ class AutoStart(private val searched: (millis: Long) -> Unit = {}) {
     /** On a charger the battery does not matter, so the pauses stay short. */
     var charging: Boolean by pause::charging
 
-    /** When the phase began. */
-    private var since = 0L
+    /** When the phase began; two searches in a row differ only in this. */
+    var since = 0L
+        private set
 
     /** These two while [StandbyPhase.PROBING] only. */
     private var departure: Departure? = null

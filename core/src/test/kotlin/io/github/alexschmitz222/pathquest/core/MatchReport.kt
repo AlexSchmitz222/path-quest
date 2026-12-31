@@ -177,15 +177,82 @@ class Simulator(private val network: RoadNetwork, seed: Long, private val slowes
     }
 }
 
+/** Counts what the matcher finds of a journey, and what it finds beside it. */
+private class Score(private val files: List<RoadFile>) {
+    var truth = 0.0
+        private set
+    var found = 0.0
+        private set
+    var right = 0.0
+        private set
+
+    fun add(real: Map<Int, Set<Int>>, got: Map<Int, Set<Int>>) {
+        for ((i, file) in files.withIndex()) {
+            val a = real[i].orEmpty()
+            val b = got[i].orEmpty()
+            truth += a.sumOf(file::meters)
+            found += b.sumOf(file::meters)
+            right += a.intersect(b).sumOf(file::meters)
+        }
+    }
+
+    val foundPercent get() = 100 * right / truth
+    val wrongPercent get() = 100 * (found - right) / found
+}
+
+/** The interval in seconds between two positions at the most saving level. */
+private fun saving(movement: Movement) = when (movement) { Movement.CAR -> 10; Movement.BIKE -> 6; else -> 5 }
+
+/** Long enough for everybody; the matcher only sorts out what is too fast. */
+private const val WAY_MILLIS = 300_000L
+
+/** What it brings and costs to put the place where the phone rested in front of a recording that began later. */
+private fun beginnings(files: List<RoadFile>, movement: Movement, journeys: Int, seed: Long): String {
+    val network = RoadNetwork(files, movement)
+    val matcher = Matcher(network)
+    val simulator = Simulator(network, seed)
+    val random = Random(seed)
+    val meters = when (movement) { Movement.CAR -> 12000.0; Movement.BIKE -> 6000.0; else -> 3000.0 }
+    val runs = (1..journeys).mapNotNull { simulator.journey(meters, Reception.NORMAL) }
+    return listOf(100, 150, 200, 250, 300, 400, 500, 600, 750, 1000).joinToString("\n") { missing ->
+        val without = Score(files)
+        val filled = Score(files)
+        for (run in runs) {
+            val home = run.everySecond.first()
+            val from = run.everySecond.indexOfFirst { Geo.distance(home, it) >= missing }
+            if (from < 0) continue
+            val seen = run.everySecond.drop(from)
+            val points = seen.filter { (it.millis!! - seen.first().millis!!) / 1000 % saving(movement) == 0L }
+            if (points.size < 2) continue
+            // The phone rested in a house beside the road.
+            val place = home.copy(
+                lat = home.lat + random.nextGaussian() * 15 / 111_195, lon = home.lon + random.nextGaussian() * 15 / 74_000,
+                accuracy = 15f,
+            )
+            val truth = matcher.collected(run.stretches)
+            without.add(truth, matcher.collect(points))
+            filled.add(truth, matcher.collect(listOf(place.copy(millis = points.first().millis!! - WAY_MILLIS)) + points))
+        }
+        val added = filled.found - without.found
+        "%-5s first %4d m missing: found %5.1f -> %5.1f %%, wrong %4.1f -> %4.1f %%, of the added %4.1f %% right".format(
+            movement.id, missing, without.foundPercent, filled.foundPercent, without.wrongPercent, filled.wrongPercent,
+            100 * (filled.right - without.right) / added)
+    }
+}
+
 /**
  * Arguments: directory with road files, districts (09162+09184), journeys, movements (walk+bike, or all), seed. Prints one line per
- * movement, reception and interval.
+ * movement, reception and interval. "beginning" as the sixth one: journeys whose first metres are missing.
  */
 fun main(args: Array<String>) {
     val files = args[1].split("+").map { id -> File(args[0], "$id.roads.gz").inputStream().use { RoadFile.read(it) } }
     val journeys = args[2].toInt()
     val movements = args.getOrNull(3)?.takeIf { it != "all" }?.split("+")?.mapNotNull { Movement.of(it) } ?: Movement.entries
     val seed = args.getOrNull(4)?.toLong() ?: 42L
+    if (args.getOrNull(5) == "beginning") {
+        println(movements.parallelStream().map { beginnings(files, it, journeys, seed) }.toList().joinToString("\n"))
+        return
+    }
     val intervals = mapOf(Movement.CAR to listOf(2, 5, 10), Movement.BIKE to listOf(1, 3, 6), Movement.WALK to listOf(1, 3, 5),
         Movement.TRAIN to listOf(2, 5, 10))
     val lines = movements.parallelStream().map { movement ->
@@ -196,23 +263,17 @@ fun main(args: Array<String>) {
             val simulator = Simulator(network, seed)
             val runs = (1..journeys).mapNotNull { simulator.journey(meters, reception) }
             intervals.getValue(movement).joinToString("\n") { interval ->
-                var truth = 0.0; var found = 0.0; var both = 0.0; var points = 0
+                val score = Score(files)
+                var points = 0
                 val started = System.nanoTime()
                 for (run in runs) {
                     val segment = run.everySecond.filter { it.millis!! / 1000 % interval == 0L }
                     points += segment.size
-                    val real = matcher.collected(run.stretches)
-                    val got = matcher.collect(segment)
-                    for (i in files.indices) {
-                        val a = real[i].orEmpty(); val b = got[i].orEmpty()
-                        truth += a.sumOf { files[i].meters(it) }
-                        found += b.sumOf { files[i].meters(it) }
-                        both += a.intersect(b).sumOf { files[i].meters(it) }
-                    }
+                    score.add(matcher.collected(run.stretches), matcher.collect(segment))
                 }
                 val micros = (System.nanoTime() - started) / 1000 / points.coerceAtLeast(1)
                 "%-5s %-7s %2d s: found %5.1f %%, wrong %4.1f %%  (%d journeys, %.0f km, %d us per point)".format(
-                    movement.id, reception.name.lowercase(), interval, 100 * both / truth, 100 * (found - both) / found, runs.size, truth / 1000, micros)
+                    movement.id, reception.name.lowercase(), interval, score.foundPercent, score.wrongPercent, runs.size, score.truth / 1000, micros)
             }
         }
     }.toList()

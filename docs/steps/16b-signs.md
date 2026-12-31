@@ -8,6 +8,15 @@
 ## Ziel
 Die Zeichen fürs Losfahren anschließen, den fehlenden Anfang ergänzen und jederzeit wissen, ob das automatische Aufnehmen wirklich bereit ist.
 
+## Abweichungen bei der Umsetzung (31.12.2026)
+Was unten steht, ist der Plan. Anders gebaut, mit Grund:
+- **Anfang ergänzen:** bis 500, 250 oder 150 m je nach Tempo statt 750 m, denn 750 m verfehlen das Ziel der Messung. Ohne die Grenze von 300 s (nie erreicht) und ohne
+  „nicht vor dem Ende der letzten vergeblichen Suche“ (ergäbe unmögliche Geschwindigkeiten).
+- **WLAN:** ein eigenes Wakelock zählt die 10 s; `awake` gilt erst ab dem Zeichen.
+- **Keine Antwort der Bereitschaft:** Die App beendet ihren Prozess, statt den Dienst neu zu starten; das verbietet Android ab 12 aus dem Hintergrund.
+- **Grund fürs Ende:** nur der letzte Eintrag von `getHistoricalProcessExitReasons` (`Checked.exit`), nicht `newExits`: Hier zählt nur der jüngste Grund.
+- **Standort aus:** Android verweigert im Hintergrund auch `startForeground`. Ein laufender Dienst macht unter seiner bisherigen Benachrichtigung weiter (`foregroundId`).
+
 ## Zeichen (`LeavingSigns.kt`, neu)
 - **WLAN:** `ConnectivityManager.NetworkCallback` für `TRANSPORT_WIFI`, ohne `NET_CAPABILITY_INTERNET` zu verlangen, damit auch das WLAN eines Autos
   zählt. Jede neue Verbindung ist ein neues `Network`, auch zum selben Gerät (so steht es in der Dokumentation): `auto.wifi(true)`. Erst wenn 10 s lang keine Verbindung

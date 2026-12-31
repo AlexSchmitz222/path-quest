@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Only the debug build may load road data without encryption, from this computer (tools/emu.sh roads). -->
     <application android:networkSecurityConfig="@xml/network_security_config">
-        <!-- The motion sensor of the emulator (tools/emu.sh move); only the shell and the system hold the permission. -->
+        <!-- The motion sensor and a car for the emulator (tools/emu.sh move, audio); only the shell and the system hold the permission. -->
         <receiver android:name=".PretendMoveReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".PretendAudioReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+        <!-- The self-check of standby without waiting half an hour (tools/emu.sh verify). -->
+        <receiver
+            android:name=".StandbyReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            tools:replace="android:exported" />
     </application>
 </manifest>

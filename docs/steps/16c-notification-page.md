@@ -9,6 +9,15 @@
 Der Inhaber bekam rund um die Uhr „Bereit, startet, wenn du aufbrichst“ und wusste nicht, ob es stimmt. **Gewünscht:** leise und ausblendbar. Die
 Benachrichtigung zeigt nur geprüfte Zustände (`Readiness` aus 16b), echte Störungen melden sich einzeln, und eine Seite „Automatik“ zeigt, was heute war.
 
+## Aus 16b zu beachten
+- Der Zustand steht in `app.recording.checked` (`Checked`: Zustand, Zeitpunkt, bei `ENDED` der Grund `exit` aus `ApplicationExitInfo`), auch wenn der Dienst nicht läuft; `null` heißt
+  ausgeschaltet oder noch nicht geprüft. `standbyText` im Dienst zeigt für `LOCATION_OFF`, `LOCATION_ASLEEP` und `ENDED` noch den Text von `READY`.
+- Die Benachrichtigung des Dienstes immer unter `foregroundId` schicken: Endet eine Aufnahme bei ausgeschaltetem Standort im Hintergrund, behält er deren Nummer.
+- Eine Störung ohne Dienst (`ENDED`, `NOT_ALLOWED`, `LOCATION_OFF` nach Neustart oder Update) meldet niemand sonst: Die Benachrichtigung muss vom `StandbyReceiver` aus gehen. Nach
+  Neustart oder Update mit ausgeschaltetem Standort kommt die Bereitschaft auch dann erst beim Öffnen, wenn er wieder an ist; der Text darf nichts anderes versprechen.
+- Welches Zeichen eine Suche auslöste, weiß bisher nur `AutoStart`; für „Heute“ muss es heraus.
+- `tools/emu.sh verify` löst die Selbstprüfung sofort aus, `wifi`, `charge` und `audio` die Zeichen.
+
 ## Benachrichtigungen
 Ganz ohne geht es nicht: Ohne Google-Dienste darf eine App nur mit einem Dienst samt Benachrichtigung auf Bewegung warten.
 

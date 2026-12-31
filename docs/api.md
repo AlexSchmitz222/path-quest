@@ -74,9 +74,9 @@ class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun
 // AutoStart.kt: when an automatic recording begins; same clock as Recorder
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
 enum class SearchEnd { NO_RECEPTION, NOT_TRAVELLING }
-enum class LeavingSign { WIFI_LOST, AUDIO, CHARGER }   // connected in 16b
+enum class LeavingSign { WIFI_LOST, AUDIO, CHARGER }   // from LeavingSigns in app/
 class AutoStart(searched: (millis: Long) -> Unit = {}) {   // searched: how long the receiver ran, once per search
-    val phase: StandbyPhase; val lastMoved: Long?; val lastSearch: SearchEnd?
+    val phase: StandbyPhase; val since: Long; val lastMoved: Long?; val lastSearch: SearchEnd?   // since: two searches in a row differ only in this
     var charging: Boolean   // the pauses stay short
     fun moved(now);  fun sign(kind, now)   // a sign begins a search even in a pause
     fun wifi(connected, now)   // every new connection, and the end of the last one: both end a pause
@@ -87,6 +87,9 @@ class AutoStart(searched: (millis: Long) -> Unit = {}) {   // searched: how long
     fun stop(now);  fun hold(now)   // stop: the receiver goes off for another reason; hold: after stopping or discarding by hand
     companion { const val SPEED_ACCURACY }   // a speed that is less certain is given as null
 }
+// Readiness.kt: whether automatic recording would really begin one now; the first problem counts
+enum class Readiness { ENDED, NOT_ALLOWED, NO_SENSOR, INTERRUPTED, LOCATION_OFF, LOCATION_ASLEEP, HELD, READY }
+class StandbyFacts(ended = false, allowed = true, sensorWorks = true, interrupted = false, locationOn = true, locationAwake = true, held = false) { val readiness: Readiness }
 data class SearchUse(days) { fun on(epochDay): Day;  fun plus(epochDay, millis): SearchUse;  fun text(): String;  companion { fun of(text): SearchUse? }
     data class Day(epochDay, searches, millis) { val minutes: Int } }   // sums of the last day with a search and the one before
 
@@ -394,14 +397,18 @@ fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(
 class RecordingService { companion object {
     fun start(context, resume: Boolean = false);  fun stop(context)   // start: app visible
     fun refresh(context)   // standby follows settings.autoRecord; app visible
-    fun standByInBackground(context);  fun pretendMove(context)   // after a restart; motion sensor of the debug build
+    fun standByInBackground(context): Boolean;  fun checkInBackground(context): Boolean   // false: refused, app.recording.checked says why
+    fun pretendMove(context);  fun pretendAudio(context)   // motion sensor and a car of the debug build
 } }
-class StandbyReceiver : BroadcastReceiver   // boot and update; debug builds also PretendMoveReceiver (tools/emu.sh move)
+class StandbyReceiver : BroadcastReceiver { companion object { fun planNext(context);  fun cancel(context) } }   // boot, update and the self-check about every 30 min; debug builds also Pretend{Move,Audio}Receiver (tools/emu.sh move, audio)
+class LeavingSigns(context, main: Handler, onWifi: (Boolean) -> Unit, onSign: (LeavingSign) -> Unit) { val connected: Boolean;  fun start();  fun stop() }   // Wi-Fi and Bluetooth audio, in standby only
+class Checked(val readiness: Readiness, val at: Long, val exit: Int?)   // a new one for every check; exit: reason of ApplicationExitInfo, with ENDED only
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
     val active; val automatic: Boolean; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
     val secondsAt: Long?   // when seconds last changed (elapsed real time), null before the first point
     val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start by hand; result: of one by hand or stopped in the app
+    val checked: MutableStateFlow<Checked?>   // the last check of standby; null while automatic recording is off
     var watched: Boolean   // the page "Record" is visible: no batching
 }
 MainScreen(requested: Page?, onRequested: () -> Unit)
@@ -412,7 +419,7 @@ fun PathQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
 DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onAdd, onRemove, onClose);  NoRoadsCard(district, onClose)
 
 // LocationAccess.kt
-enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationAccess();  fun Context.receiverOn(): Boolean
+enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationAccess();  fun Context.receiverOn(): Boolean;  fun Context.locationAwake(): Boolean   // false: the battery saver switches it off with the screen
 rememberLocationRequest(onResult: (LocationAccess) -> Unit): () -> Unit
 fun Context.positions(seconds: Int): Flow<Location>   // needs PRECISE
 LocationDialog(off: Boolean, onClose)

@@ -5,7 +5,7 @@ package io.github.alexschmitz222.pathquest.core
  * What the positions of one search say: whether the phone is still at the [place] where it rested, has left it, or travels. If nobody
  * knows the place, the first positions tell it.
  */
-internal class Departure(place: TrackPoint?) {
+internal class Departure(private val rested: TrackPoint?) {
     /** A position with the metres per second there; null if nobody can tell them. [measured]: by the receiver. */
     private class Fix(val point: TrackPoint, val speed: Double?, val measured: Boolean) {
         val accuracy = accuracy(point)
@@ -13,7 +13,7 @@ internal class Departure(place: TrackPoint?) {
         val slow = speed != null && speed < WALKING
     }
 
-    var place = place
+    var place = rested
         private set
 
     /** When the first usable position came. */
@@ -51,15 +51,25 @@ internal class Departure(place: TrackPoint?) {
     }
 
     /**
-     * What a recording begins with: from the last moment at the old place on. Not every position, because so close together they would
-     * count the trembling of the reception as distance.
+     * What a recording begins with: from the last moment at the old place on, even if the search began too late to see it there. Not
+     * every position, because so close together they would count the trembling of the reception as distance.
      */
     fun points(): List<TrackPoint> {
         val left = fixes.drop(fixes.indexOfLast(::rests).coerceAtLeast(0)).map { it.point }
         val kept = arrayListOf(left.first())
         for (point in left) if (point.millis!! - kept.last().millis!! >= STEP_MILLIS) kept += point
         if (kept.last() !== left.last()) kept += left.last()
-        return kept
+        return listOfNotNull(missed()) + kept
+    }
+
+    /** The old place, at the time somebody this fast left it. The [Matcher] finds the way from there, unless it is too far. */
+    private fun missed(): TrackPoint? {
+        val first = fixes.first()
+        val from = rested?.takeIf { left(first) && fixes.none(::rests) } ?: return null
+        val meters = Geo.distance(from, first.point)
+        val speed = speed(latest)
+        if (meters > reach(speed)) return null
+        return from.copy(millis = first.point.millis!! - (meters / speed * 1000).toLong())
     }
 
     /** By car, train or bicycle: the receiver says that it is fast, and the positions say so too. */
@@ -132,6 +142,15 @@ internal class Departure(place: TrackPoint?) {
 
         /** Between two points of a recording; as often as the most saving [Accuracy] asks for them on foot. */
         const val STEP_MILLIS = 5_000L
+
+        /** As fast as most cars are soon, and hardly any bicycle. */
+        const val CAR = 6.7
+
+        /**
+         * So far there are few enough ways to choose from: MatchReport found at most one percentage point more wrong roads. Whoever is
+         * slower may take more of them.
+         */
+        fun reach(speed: Double): Double = if (speed >= CAR) 500.0 else if (speed >= DRIVING) 250.0 else 150.0
 
         fun accuracy(point: TrackPoint): Double = (point.accuracy ?: Tracks.MAX_ACCURACY).toDouble()
     }

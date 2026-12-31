@@ -437,6 +437,48 @@ class AutoStartTest {
         assertEquals(0, found.first().millis!! / 1000)
     }
 
+    // The way from the old place, if the search began too late to see it.
+
+    /** By sensor or sign, [away] metres from the old place and [speed] fast. */
+    private fun startsAway(away: Double, speed: Double): List<TrackPoint> {
+        start.rested(point(0.0, 0))
+        moved(HOME)
+        now = HOME + 5
+        return assertNotNull(go(away, speed, 60))
+    }
+
+    @Test fun `a recording that begins late gets the way from the old place`() {
+        val found = startsAway(400.0, 10.0)
+        assertEquals(0.0, Geo.distance(point(0.0, 0), found[0]), 0.1)
+        assertEquals((HOME + 5 - 40).toDouble(), found[0].millis!! / 1000.0, 0.1)
+        assertEquals(400.0, Geo.distance(found[0], found[1]), 0.1)
+        assertEquals(HOME + 5, found[1].millis!! / 1000)
+    }
+
+    @Test fun `the slower somebody is, the nearer the old place has to be`() {
+        for ((speed, reach) in listOf(10.0 to 500.0, 5.0 to 250.0, 1.4 to 150.0)) {
+            for (away in listOf(reach - 10, reach + 10)) {
+                val fresh = AutoStartTest()
+                val begins = Geo.distance(point(0.0, 0), fresh.startsAway(away, speed).first())
+                assertEquals(if (away < reach) 0.0 else away, begins, 0.1, "$away m away at $speed m/s")
+            }
+        }
+    }
+
+    @Test fun `nothing is added if the search saw somebody leave, or nobody knows the place`() {
+        start.rested(point(0.0, 0))
+        moved(HOME)
+        now = HOME + 5
+        assertNull(go(0.0, 0.0, 2))
+        assertEquals(HOME + 6, assertNotNull(go(2.0, 10.0, 60)).first().millis!! / 1000)
+        // Stopping by hand forgets it.
+        start.hold(now * 1000)
+        now += 3600
+        moved(now)
+        val began = now
+        assertEquals(began, assertNotNull(go(400.0, 10.0, 60)).first().millis!! / 1000)
+    }
+
     @Test fun `after a recording nothing is left of the pauses`() {
         atHome()
         wifi(true, HOME)
@@ -456,6 +498,15 @@ class AutoStartTest {
     }
 
     // The rest.
+
+    /** The service has to notice it: the time and the positions of the first one say nothing about the second. */
+    @Test fun `a sign when a search is over begins another one`() {
+        moved(0)
+        assertEquals(0, start.since)
+        sign(LeavingSign.WIFI_LOST, 35)
+        assertSearching()
+        assertEquals(35_000, start.since)
+    }
 
     /** Who carries the phone moves it all day: a break that every movement makes longer would never end. */
     @Test fun `after stopping by hand nothing begins for twenty minutes, however much somebody moves`() {

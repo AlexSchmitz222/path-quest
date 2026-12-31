@@ -35,13 +35,13 @@ enum class Leaving(val walk: ClosedFloatingPointRange<Double>) { DOOR(5.0..20.0)
 /** REPEATS: tells again while a movement lasts. SILENT: not a word once somebody leaves. */
 enum class MotionSensor { REPEATS, ONCE, SILENT }
 
-/** What a case came to. [seconds] and [meters] of the starts, sorted; one that was missed counts as [MISSED]. */
+/** What a case came to. [seconds] until the starts and [meters] missing at their beginning, sorted; one that was missed counts as [MISSED]. */
 class Starts(
     val seconds: List<Int>, val meters: List<Int>, val falseStarts: Double, val receiverMinutes: Double, val searches: Double,
 ) {
     val missed: Double get() = seconds.count { it == MISSED }.toDouble() / seconds.size.coerceAtLeast(1)
 
-    /** So long, or so far, until [share] of the recordings had begun. */
+    /** For [share] of the recordings it was at most that. */
     fun List<Int>.within(share: Double): Int = this[minOf(size - 1, (share * size).toInt())]
 
     companion object {
@@ -162,13 +162,15 @@ class Departures(
                     rule.check(now * 1000L)
                     order(now)
                 }
-                if (listen(now)) {
+                val found = listen(now)
+                if (found != null) {
                     if (now < stay) {
                         tooEarly = true
                         sum(now.coerceAtLeast(1))
                     } else {
                         seconds = now - leaves
-                        meters = x.toInt()
+                        // The first position is a few metres wrong.
+                        meters = Geo.distance(point(0.0, 0.0, 0, 0f), found.first()).toInt()
                     }
                     return
                 }
@@ -233,11 +235,11 @@ class Departures(
             }
         }
 
-        /** The receiver, while there is a search; true once a recording begins. */
-        private fun listen(now: Int): Boolean {
+        /** The receiver, while there is a search; what a recording begins with, once it does. */
+        private fun listen(now: Int): List<TrackPoint>? {
             if (rule.phase != StandbyPhase.PROBING) {
                 heardAt = null
-                return false
+                return null
             }
             val inside = now < stay + INSIDE
             val hot = now - lastHeard < HOT_SECONDS
@@ -252,7 +254,7 @@ class Departures(
             }
             if (!inside && heardAt!! >= NEVER) heardAt = now + random.from(outside)
             val since = now - heardAt!!
-            if (since < 0 || since % INTERVAL != 0) return false
+            if (since < 0 || since % INTERVAL != 0) return null
             lastHeard = now
             val sway = 0.24 * if (!inside) 4 else if (rough) 36 else 12
             driftX = 0.97 * driftX + random.nextGaussian() * sway
@@ -260,7 +262,7 @@ class Departures(
             val wrong = if (inside && since < 12) jump * (1 - since / 24.0) else 0.0
             val accuracy = random.from(if (inside) 15.0..40.0 else 4.0..12.0).toFloat()
             val measured = abs(speed + random.nextGaussian() * if (!inside) 0.2 else if (rough) 1.0 else 0.4).toFloat()
-            return rule.add(point(x + driftX + wrong, driftY, now, accuracy), measured.takeIf { measuresSpeed }) != null
+            return rule.add(point(x + driftX + wrong, driftY, now, accuracy), measured.takeIf { measuresSpeed })
         }
     }
 
