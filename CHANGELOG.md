@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-31
+
 ### Changed
 
 - "Regions" is now a button at the top of the map, beside the settings, instead of an entry in the map options.

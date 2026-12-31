@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-31
+
 ### Geändert
 
 - „Regionen“ ist jetzt ein Knopf oben auf der Karte, neben den Einstellungen, statt ein Eintrag in den Kartenoptionen.

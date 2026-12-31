@@ -3,8 +3,8 @@
 
 **Als Nächstes:** Paket 16b (`docs/steps/16b-signs.md`), danach 16c und das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
 Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. Fertig, aber noch nicht veröffentlicht: Wegedaten nachträglich automatisch laden (Abschnitt unten).
-0.1.0 bis 0.1.5 sind öffentlich (29. und 30.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+mit 0.1.4 veröffentlicht.
+0.1.0 bis 0.1.6 sind öffentlich (29. bis 31.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -448,6 +448,11 @@ Nach dem Veröffentlichen kündigt eine installierte 0.1.3 die 0.1.4 von selbst 
 **0.1.5** (30.12.2026): SHA-256 der APK `5552963233d1347fd9b241ab70a8c4fbee3e4be49d7af5525edbe7edfd11740e`. Auf Android 17 über die veröffentlichte 0.1.4 installiert, in
 der noch eine Aufnahme auf „Behalten“ wartete: „Neu in dieser Version“ erscheint, danach zählt sie sofort (0 → 428 m), und ihre Plakette wird einmal gemeldet.
 Neue Aufnahme von Hand: ohne Bestätigung gesammelt, beim zweiten Besuch der Seite eine Zeile. „Verwerfen“ nimmt sie samt ihrer Plakette zurück.
+
+**0.1.6** (31.12.2026): SHA-256 der APK `89d78659f8bd3f621fa700263e6c875c8e0450da3efe7590b5e92e35a8760d39`. Auf Android 17 über die veröffentlichte 0.1.5 installiert, in
+der eine importierte Fahrt auf Wegedaten wartete und „Wegedaten automatisch laden“ aus war: „Neu in dieser Version“ erscheint; eingeschaltet ohne Netz meldet die
+Seite „Regionen“ den Fehler; mit Netz neu geöffnet (derselbe Prozess) sind die Wegedaten geladen, die Fahrt ist zugeordnet und ihre Plakette gemeldet. Der Knopf
+„Regionen“ oben auf der Karte: hell, dunkel, quer, 360 dp mit 200 % Schrift, Deutsch und Englisch.
 
 ## Noch nicht geprüft
 Die Aufträge in `docs/steps/14-final-check.md` sind abgearbeitet. Was dabei offen blieb, steht hier.

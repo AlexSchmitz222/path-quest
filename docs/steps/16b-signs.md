@@ -50,7 +50,7 @@ Standort bei dunklem Bildschirm ab, `PowerManager.getLocationPowerSaveMode`) →
 2. `charge on` und `audio`: Suche sofort; im WLAN nur nach Bewegung.
 3. Fahrt mit fehlendem Anfang: Die Karte zeigt den ergänzten Weg.
 4. App beenden (`cmd activity stop-app`), Standort aus, `cmd power set-mode 1`, Berechtigung entziehen: Der Zustand stimmt nach der nächsten Prüfung.
-5. Neustart, Update über 0.1.5, Ausschalten: danach kein Dienst, kein Wecker, keine Anmeldung (`dumpsys alarm`, `dumpsys activity services`).
+5. Neustart, Update über 0.1.6, Ausschalten: danach kein Dienst, kein Wecker, keine Anmeldung (`dumpsys alarm`, `dumpsys activity services`).
 6. `tools/emu.sh log`: keine Koordinaten, keine Netznamen.
 
 Nicht prüfbar und so melden: echtes Auto-Bluetooth und Auto-WLAN, ob das WLAN eines Autos anderen Apps überhaupt gemeldet wird, Hersteller, die Dienste beenden.
