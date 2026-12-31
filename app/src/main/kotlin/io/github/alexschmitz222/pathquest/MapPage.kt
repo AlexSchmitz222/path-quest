@@ -84,6 +84,8 @@ fun MapPage(open: (Page) -> Unit, home: Flow<Unit>) = Column(Modifier.fillMaxSiz
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     Box(Modifier.windowInsetsPadding(top.union(sides)).padding(horizontal = Spacing.medium)) {
         PageHeader(stringResource(R.string.app_name), null) {
+            ToolButton(Page.REGIONS.icon, stringResource(Page.REGIONS.title), { open(Page.REGIONS) })
+            // The last one, as on every tab.
             ToolButton(R.drawable.ic_cog, stringResource(R.string.page_settings), { open(Page.SETTINGS) })
         }
     }
@@ -337,10 +339,6 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
         {
             options = false
             app.settings.zoomButtons = it
-        },
-        onRegions = {
-            options = false
-            open(Page.REGIONS)
         },
         onLegend = {
             options = false

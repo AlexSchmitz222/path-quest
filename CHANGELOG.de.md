@@ -5,6 +5,10 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Geändert
+
+- „Regionen“ ist jetzt ein Knopf oben auf der Karte, neben den Einstellungen, statt ein Eintrag in den Kartenoptionen.
+
 ### Behoben
 
 - „Wegedaten automatisch laden“ gab nach einem einzigen Fehlversuch auf, etwa ohne Internet: Wartende Fahrten wurden dann nicht mehr

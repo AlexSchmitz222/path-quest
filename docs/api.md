@@ -359,7 +359,7 @@ SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = 
 NextRecordingHint();  KeepOrDeleteDialog(title, text, onKeep, onDelete, onCancel);  TitledCard(title) { … };  AutoRoadsToggle()
 DamagedDialog(error, onSetAside, onClose)   // StorageDialog.kt
 UpdateCard(version, onClose)   // MapCards.kt
-MapOptions(gaps, onGaps, zoomButtons: Boolean?, onZoomButtons, onRegions, onLegend, onClose);  rememberTouchExploration(): Boolean   // MapOptions.kt
+MapOptions(gaps, onGaps, zoomButtons: Boolean?, onZoomButtons, onLegend, onClose);  rememberTouchExploration(): Boolean   // MapOptions.kt
 germany(width: Dp, height: Dp): CameraPosition   // RoadMap.kt
 AppSettings.reset()   // all but introduced, lastVersion, shownRank, roadsHost, askedNotifications, widgetLines
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"

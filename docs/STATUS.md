@@ -330,15 +330,16 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Suche** (`core/PlaceSearch`) kennt Kreise und, mit Index, Gemeinden. Suchwörter werden weder gespeichert noch protokolliert.
 - **Ein Treffer** bewegt die Karte: eine Gemeinde in einem geladenen Kreis zu ihren Wegen (mindestens Zoom 12, sonst wäre die Karte leer), alles
   andere zum Umriss des Kreises mit seiner Karte (`PathQuestApp.mapDistrict`). Die Lage einer Gemeinde ohne Wege kennt die App nicht.
-- **Kopfzeile** mit dem Namen der App und den Einstellungen, auch auf der Karte (Wunsch des Inhabers, 29.12.2026).
-- **Knöpfe:** Auf der Karte stehen nur Suche, Standort und „Kartenoptionen“ (`MapOptions`: Lücken, Zoomknöpfe, Regionen, Erklärung). Auf 360 × 640 dp
+- **Kopfzeile** mit dem Namen der App und den Einstellungen, auch auf der Karte (Wunsch des Inhabers, 29.12.2026). Links daneben „Regionen“ (Wunsch vom
+  31.12.2026, vorher im Blatt „Kartenoptionen“), an der Stelle, an der auf „Aufnehmen“ und „Fortschritt“ „Strecken“ steht.
+- **Knöpfe:** Auf der Karte stehen nur Suche, Standort und „Kartenoptionen“ (`MapOptions`: Lücken, Zoomknöpfe, Erklärung). Auf 360 × 640 dp
   nahmen acht Knöpfe ein Drittel der Breite. Neues kommt in das Blatt, nicht auf die Karte. „Lücken zeigen“ steht nur auf der Karte, solange es an ist.
 - **Zoomknöpfe** sind aus (`zoom_buttons`) und mit TalkBack immer da, in einer eigenen Spalte. Sie sagen, was die Karte danach zeigt. `tools/emu.sh ui`
   schaltet TalkBack kurz ab; dann fehlen sie in der Liste, ein `shot` zeigt sie.
 - **Ganz Deutschland** richtet sich nach dem Platz (`germany`, `MapFit`), höchstens Zoom 4,7. Quer auf 360 dp Höhe fehlt unten ein schmaler Rand, weil bei Zoom 4 Schluss ist.
 - **Angesehen** auf Android 17: 360 × 640 dp hoch und quer, 411 dp, hell und dunkel, Deutsch und Englisch, 200 % Schrift, Blatt offen beim Drehen, TalkBack an.
   Nicht angesehen: Tablet, geteilter Bildschirm, Online-Karte unter der Kopfzeile.
-- **Bilder im README** neu aufgenommen am 29.12.2026 auf Android 17, mit diesem Stand der Oberfläche.
+- **Bilder im README** neu aufgenommen am 29.12.2026 auf Android 17. In denen der Karte (`01`, `02`, hell und dunkel) fehlt noch der Knopf „Regionen“.
 
 ## Weg von Hand als gesammelt markieren: was gilt
 - **Zweck** (Inhaber, 29.12.2026): korrigieren, was eine Aufnahme nicht erkannt hat. Deshalb nur einzeln auf der Karte, keine ganzen Straßen,

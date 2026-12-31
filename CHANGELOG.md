@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- "Regions" is now a button at the top of the map, beside the settings, instead of an entry in the map options.
+
 ### Fixed
 
 - "Load road data automatically" gave up for good after a single failure, such as without a connection: journeys that waited for road data were not

@@ -21,13 +21,11 @@ fun MapOptions(
     onGaps: (Boolean) -> Unit,
     zoomButtons: Boolean?,
     onZoomButtons: (Boolean) -> Unit,
-    onRegions: () -> Unit,
     onLegend: () -> Unit,
     onClose: () -> Unit,
 ) = AppSheet(stringResource(R.string.map_options), onClose) {
     SettingToggle(R.drawable.ic_vector_line, R.string.map_gaps, gaps, onGaps, short = R.string.map_gaps_short)
     if (zoomButtons != null) SettingToggle(R.drawable.ic_plus, R.string.map_zoom_buttons, zoomButtons, onZoomButtons)
-    LinkRow(R.drawable.ic_download, R.string.page_regions, onRegions)
     LinkRow(R.drawable.ic_information_outline, R.string.map_legend, onLegend)
 }
 
