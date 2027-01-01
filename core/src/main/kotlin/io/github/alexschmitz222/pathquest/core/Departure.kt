@@ -67,7 +67,8 @@ internal class Departure(private val rested: TrackPoint?) {
         val first = fixes.first()
         val from = rested?.takeIf { left(first) && fixes.none(::rests) } ?: return null
         val meters = Geo.distance(from, first.point)
-        val speed = speed(latest)
+        // Who walked away may stand at a kerb right now.
+        val speed = maxOf(speed(latest), WALKING)
         if (meters > reach(speed)) return null
         return from.copy(millis = first.point.millis!! - (meters / speed * 1000).toLong())
     }

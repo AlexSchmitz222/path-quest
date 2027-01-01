@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Review von 16a bis 16c in einer eigenen Sitzung: Opus, Effort xhigh; Dienst, Rechte, Datenschutz, Akku. Zu lesen: die drei Paketdateien `docs/steps/16*.md` und
-unten die Abschnitte zu 16a, 16b und 16c. Anlass der Pakete: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagte nichts Verlässliches (gemeldet am
+**Als Nächstes:** kein Paket offen; der Inhaber entscheidet. Das Review von 16a bis 16c ist fertig, seine Korrekturen sind noch nicht veröffentlicht (Abschnitt „Review von 16a
+bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagte nichts Verlässliches (gemeldet am
 30.12.2026). 16a ist mit 0.1.4 veröffentlicht, 16b mit 0.1.7, 16c mit 0.1.8.
 0.1.0 bis 0.1.8 sind öffentlich (29.12.2026 bis 01.01.2027, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
@@ -51,7 +51,7 @@ unten die Abschnitte zu 16a, 16b und 16c. Anlass der Pakete: Das automatische Au
 | 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high; Ergebnis unter „Zeichen und Verlässlichkeit“ | fertig |
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“, mit **Opus**; Ergebnis unter „Automatik: Benachrichtigung und Seite“ | fertig |
 | – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
-| – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
+| – | Review von 16a bis 16c mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -132,7 +132,7 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Zeichen** (`LeavingSigns`): WLAN seit 10 s weg, Bluetooth-Audio oder Ladekabel neu verbunden. Die App erfährt nur, dass es eine Verbindung gibt. Die 10 s zählt ein
   eigenes Wakelock `PathQuest:wifi`, sonst schliefe das Handy dabei ein.
 - **Anfang ergänzen** (`Departure.points`): **anders als geplant** nicht bis 750 m, sondern bis 500 m ab 24 km/h, bis 250 m ab 11 km/h, sonst bis 150 m. Mit 750 m wären
-  überall mehr als 1 Prozentpunkt zusätzlich falsch; Messung in `docs/plan.md` 5.2. Zwei geplante Zeitgrenzen entfallen: 300 s werden nie erreicht, und „nicht vor der
+  überall mehr als 1 Prozentpunkt zusätzlich falsch; Messung in `docs/plan.md` 5.2. Zwei geplante Zeitgrenzen entfallen: Mehr als 188 s werden es nie (150 m mit 0,8 m/s, seit dem Review auch im Stehen), und „nicht vor der
   letzten Suche“ ergäbe unmögliche Geschwindigkeiten, die der Abgleich wegwirft.
 - **Simuliert** (1000 Abfahrten je Fall): Am Anfang fehlen in der Hälfte der Fälle / in 9 von 10 höchstens so viele Meter:
 
@@ -178,6 +178,26 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
   - Android 17 mit frischer Installation und Android 10 mit Update von 0.1.0: Einschalten, Standort aus und an; auf 17 auch Seite, Wegwischen und „Ausblenden“.
 - **Achtung bei Prüfungen:** Liegt ein Knopf ganz unten (y über 2315 bei 2400), löst `tap` die Wischgeste aus, und die geöffnete Seite verschwindet wieder. Vorher scrollen.
 - **Nicht geprüft:** `NO_SENSOR` (im Emulator nicht herstellbar), Hersteller, die Dienste beenden, TalkBack anhören, der echte Sensor, „Zuletzt gestartet“ im Hinweis nach Ende der Pause.
+
+## Review von 16a bis 16c (01.01.2027)
+Gelesen: alle Dateien der drei Pakete samt Manifest, Einstellungen und Einführung. 1 bis 4 und 7 sind vor der Korrektur nachgestellt, 5 und 6 im Code gefunden.
+
+| | Befund | jetzt |
+|---|---|---|
+| 1 | Wer nach einem Update „Willkommen in Version …“ mit der Home-Taste verließ, hatte **kein automatisches Aufnehmen mehr**: kein Dienst, kein Wecker, keine Meldung, bis zum nächsten Öffnen samt „Los geht’s“ | Nur die erste Einführung hält die Bereitschaft auf (`autoWanted`) |
+| 2 | Android entfernt beim Update der App auch ihre Störungsmeldung, sie galt aber weiter als gesagt und kam nie wieder | wird danach neu gemeldet |
+| 3 | Stand man beim Start einer Aufnahme zu Fuß gerade still, lag der ergänzte Anfang unendlich weit in der Vergangenheit: falsche Uhrzeit und Dauer | gerechnet wird mit mindestens 0,8 m/s |
+| 4 | Ein Ladekabel mit Wackelkontakt verlängerte eine Suche ohne Ende; zugesagt sind 3 min | Ende nach 3 min |
+| 5 | Schaltet der Energiesparmodus den Standort bei dunklem Bildschirm ab, suchte die App bei jeder Bewegung trotzdem, 35 bis 90 s lang mit Wakelock | keine Suche, bis der Bildschirm an ist |
+| 6 | Begann in dem Augenblick, in dem eine Aufnahme endet, schon die nächste Suche, lief sie ohne Wakelock | behält es |
+| 7 | Ist eine gespeicherte Datei beschädigt, beendete die Selbstprüfung den Prozess alle 30 min, ohne dass es half | bleibt; die App sagt beim Öffnen, was los ist |
+
+- **In Ordnung:** Berechtigungen und `exported`, `PendingIntent`s, keine Namen von WLAN oder Bluetooth-Geräten, keine Orte in Log und Fehlern, „Heute“ nur im Arbeitsspeicher, Sperrbildschirm,
+  Wakelocks mit Zeitgrenze, An- und Abmelden der Zeichen.
+- **Bleibt so:** Beginnt eine Fahrt, während „Willkommen in Version …“ noch offen ist, zeigt die App beim Öffnen zuerst diese Seite. Stoppen geht sofort über die Benachrichtigung.
+- **Geprüft:** 3 und 4 mit neuen Kerntests; 1, 2, 5 und 7 im Emulator auf Android 14, 1 und 2 auch auf Android 10. Dazu eine Fahrt bei offener Update-Seite (wird aufgenommen) und die erste
+  Einführung mit schon eingeschalteter Automatik (keine Bereitschaft, keine Meldung, auch nicht nach einem Update).
+- **Nicht geprüft:** 6 (ein Augenblick, der sich im Emulator nicht treffen lässt), Android 17 mit den Korrekturen, der echte Sensor, Akkuverbrauch in Prozent.
 
 ## Frühere Ränge (01.01.2027)
 - **Wunsch des Inhabers:** Töne und Animationen früherer Ränge noch einmal abspielen; bisher ging nur der eigene. Zwei Knöpfe zum Blättern unter der Karte hat er

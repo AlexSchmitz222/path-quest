@@ -71,9 +71,14 @@ fun Context.autoNeed(): AutoNeed? = when {
     else -> null
 }
 
-/** Switched on, nothing missing and no introduction on the screen. */
-// Nothing waits in the background while the introduction is still asking what may happen.
-fun Context.autoAllowed(): Boolean = app.settings.autoRecord && app.intro == null && autoNeed() == null
+/**
+ * Switched on, and the first introduction is no longer asking what may happen. What is new after an update does not count: whoever
+ * leaves the app there would be without automatic recording and not know it.
+ */
+fun Context.autoWanted(): Boolean = app.settings.autoRecord && app.settings.introduced
+
+/** Wanted, and nothing is missing. */
+fun Context.autoAllowed(): Boolean = autoWanted() && autoNeed() == null
 
 /** Whether the satellite receiver is switched on. */
 fun Context.receiverOn(): Boolean =
@@ -88,6 +93,9 @@ fun Context.locationAwake(): Boolean = when (getSystemService(PowerManager::clas
     // No limit, or none for an app with a service in the foreground.
     else -> true
 }
+
+/** Whether the screen is on; without [locationAwake] the receiver works only then. */
+fun Context.screenOn(): Boolean = getSystemService(PowerManager::class.java).isInteractive
 
 /** Asks for both permissions, as Android demands, and hands on what the user chose. */
 @Composable

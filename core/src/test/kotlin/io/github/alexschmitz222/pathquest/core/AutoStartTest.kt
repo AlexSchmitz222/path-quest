@@ -286,6 +286,11 @@ class AutoStartTest {
         assertEndsAt(later + 35 + 180)
     }
 
+    @Test fun `a plug that loses contact again and again does not search longer than three minutes`() {
+        for (second in 0L..600 step 20) sign(LeavingSign.CHARGER, second)
+        assertTrue(told.isNotEmpty() && told.all { it <= 180_000 }, "$told")
+    }
+
     @Test fun `headphones and charger at home are no departure without a movement`() {
         atHome()
         wifi(true, HOME)
@@ -481,6 +486,17 @@ class AutoStartTest {
                 assertEquals(if (away < reach) 0.0 else away, begins, 0.1, "$away m away at $speed m/s")
             }
         }
+    }
+
+    @Test fun `who stands at a kerb when the recording begins did not leave long ago`() {
+        start.rested(point(0.0, 0))
+        moved(100)
+        now = 101
+        assertNull(go(105.0, 1.3, 14))
+        val begun = assertNotNull(go(123.2, 0.0, 5))
+        // 105 metres on foot.
+        assertEquals(0.0, Geo.distance(point(0.0, 0), begun.first()), 0.1)
+        assertTrue(begun.first().millis!! >= -40_000, "left at ${begun.first().millis}")
     }
 
     @Test fun `nothing is added if the search saw somebody leave, or nobody knows the place`() {

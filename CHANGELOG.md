@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Automatic recording stopped without a word if you left the app on the page "Welcome to version …" after an update, and came back only after you
+  opened the app and closed that page. Now it goes on.
+- A message that automatic recording cannot work was lost when the app was updated, and did not come again although the problem was still there.
+- If you stood still at the moment when an automatic recording on foot began, its time and duration could be completely wrong.
+- A charger with a loose contact could keep the search for your position going without end. Now it ends after three minutes, as promised.
+- While the battery saver turns the location off with the screen, automatic recording no longer looks for a position it cannot get.
+- While a stored file is damaged, the app no longer starts itself again every half hour in the background.
+
 ## [0.1.8] - 2027-01-01
 
 ### Added

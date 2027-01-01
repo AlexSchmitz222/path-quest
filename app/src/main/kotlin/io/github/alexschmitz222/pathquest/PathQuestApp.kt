@@ -114,7 +114,7 @@ class PathQuestApp : Application() {
     /** What could not be stored or opened last; [StorageDialog] says why until the user closes it. */
     var storageFailed: StorageException? by mutableStateOf(null)
 
-    /** The introduction while it is on the screen, instead of the app; nothing goes online or records by itself then. */
+    /** The introduction while it is on the screen, instead of the app; nothing goes online by itself then. */
     var intro: Intro? by mutableStateOf(null)
         private set
     private var introDecided = false
@@ -251,7 +251,7 @@ class PathQuestApp : Application() {
 
     private fun showIntro(what: Intro) {
         intro = what
-        // Ends a standby that already runs.
+        // Not later in [opened]: whoever leaves the app here would be without a standby that Android has ended.
         if (settings.autoRecord) RecordingService.refresh(this)
     }
 

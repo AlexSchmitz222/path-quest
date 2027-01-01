@@ -303,7 +303,7 @@ class RecordingService : Service() {
 
     /** What keeps standby from running is told. */
     private fun standByOrStop() {
-        val wanted = app.settings.autoRecord && app.intro == null
+        val wanted = autoWanted()
         if (wanted) StandbyReceiver.planNext(this) else StandbyReceiver.cancel(this)
         val problem = when {
             !wanted -> null
@@ -635,8 +635,9 @@ class RecordingService : Service() {
             auto = newAutoStart()
         }
         val ready = standbyNow(due = true)
-        // While an interrupted recording waits or the location is off, nothing can begin, so looking would only cost battery.
+        // Nothing can begin then, so looking would only cost battery.
         if (ready == null || ready == Readiness.INTERRUPTED || ready == Readiness.LOCATION_OFF) return
+        if (ready == Readiness.LOCATION_ASLEEP && !screenOn()) return
         follow(tell)
     }
 
@@ -899,7 +900,8 @@ class RecordingService : Service() {
         }
         main.removeCallbacks(receptionLost)
         notifications.cancel(NOTIFICATION_STARTED)
-        awake.release()
+        // A movement may have begun the next search meanwhile.
+        onWorker { if (!listening) awake.release() }
         standByOrStop()
     }
 

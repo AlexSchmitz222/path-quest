@@ -5,6 +5,15 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Behoben
+
+- Wer die App nach einem Update auf der Seite „Willkommen in Version …“ verließ, hatte ohne jeden Hinweis kein automatisches Aufnehmen mehr, bis er
+  diese Seite geschlossen hat. Jetzt läuft es weiter.
+- Eine Meldung, dass das automatische Aufnehmen nicht funktionieren kann, ging bei einem Update der App verloren. Jetzt kommt sie wieder, solange die Störung besteht.
+- Standst du gerade still, als zu Fuß eine automatische Aufnahme begann, konnten Uhrzeit und Dauer völlig falsch sein.
+- Ein Ladekabel mit Wackelkontakt konnte die Suche nach deinem Standort endlos verlängern. Jetzt endet sie wie zugesagt nach drei Minuten.
+- Schaltet der Energiesparmodus den Standort mit dem Bildschirm aus, sucht das automatische Aufnehmen nicht mehr vergeblich danach.
+
 ## [0.1.8] - 2027-01-01
 
 ### Neu

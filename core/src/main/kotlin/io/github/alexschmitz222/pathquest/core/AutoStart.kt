@@ -179,7 +179,7 @@ class AutoStart(private val searched: (millis: Long) -> Unit = {}, private val i
             departure.moving -> longest
             quiet != null -> minOf(longest, (if (sign == null) quiet else maxOf(quiet, moved, sign.at)) + PATIENCE_MILLIS)
             // A car park underground.
-            sign != null -> if (movedSince(sign.at - BEFORE_SIGN_MILLIS)) longest else sign.at + SIGN_MILLIS
+            sign != null -> if (movedSince(sign.at - BEFORE_SIGN_MILLIS)) longest else minOf(longest, sign.at + SIGN_MILLIS)
             // Whoever first walks through the house and then leaves must not lose the search at the door.
             else -> minOf(since + PATIENCE_MILLIS, maxOf(since, moved) + SILENT_MILLIS)
         }

@@ -435,12 +435,12 @@ fun PathQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
 DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onAdd, onRemove, onClose);  NoRoadsCard(district, onClose)
 
 // LocationAccess.kt
-enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationAccess();  fun Context.receiverOn(): Boolean;  fun Context.locationAwake(): Boolean   // false: the battery saver switches it off with the screen
+enum class LocationAccess { PRECISE, APPROXIMATE, NONE };  fun Context.locationAccess();  fun Context.receiverOn(): Boolean;  fun Context.locationAwake(): Boolean   // false: the battery saver switches it off with the screen;  fun Context.screenOn(): Boolean
 rememberLocationRequest(onResult: (LocationAccess) -> Unit): () -> Unit
 fun Context.positions(seconds: Int): Flow<Location>   // needs PRECISE
 LocationDialog(off: Boolean, onClose)
 fun Context.hasMotionSensor(): Boolean   // the debug build always says yes
-enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.autoNeed(): AutoNeed?;  fun Context.autoAllowed(): Boolean   // false during the introduction
+enum class AutoNeed { SENSOR, LOCATION, NOTIFICATIONS, ALWAYS };  fun Context.autoNeed(): AutoNeed?;  fun Context.autoWanted(): Boolean   // switched on, and the first introduction is over;  fun Context.autoAllowed(): Boolean   // wanted, and nothing is missing
 
 // AutoRecordToggle.kt
 AutoRecordToggle()   // the switch with all permissions

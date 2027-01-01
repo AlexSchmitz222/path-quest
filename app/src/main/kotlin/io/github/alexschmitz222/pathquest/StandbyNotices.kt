@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -110,7 +109,7 @@ internal fun PathQuestApp.standbyChecked(readiness: Readiness?, due: Boolean) {
 private fun Context.worthTelling(problem: Readiness, due: Boolean): Boolean = when (problem) {
     Readiness.LOCATION_OFF -> due
     // With the screen on a search works.
-    Readiness.LOCATION_ASLEEP -> due && !getSystemService(PowerManager::class.java).isInteractive
+    Readiness.LOCATION_ASLEEP -> due && !screenOn()
     else -> true
 }
 

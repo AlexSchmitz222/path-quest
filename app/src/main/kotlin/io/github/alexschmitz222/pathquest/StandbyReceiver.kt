@@ -25,12 +25,12 @@ private const val ANSWER_MILLIS = 20_000L
  */
 class StandbyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (!context.appRuns || !context.app.settings.autoRecord) return
+        if (!context.appRuns || !context.autoWanted()) return
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 planNext(context)
-                // The restart took the message away.
-                if (intent.action == Intent.ACTION_BOOT_COMPLETED) context.app.settings.toldProblem = null
+                // Android took the message away, so a problem that is still there has to be told again.
+                context.app.settings.toldProblem = null
                 RecordingService.standByInBackground(context)
             }
             ACTION_VERIFY -> {
@@ -49,8 +49,11 @@ class StandbyReceiver : BroadcastReceiver() {
         if (!RecordingService.standByInBackground(app)) return
         val pending = goAsync()
         app.scope.launch {
-            val answer = withTimeoutOrNull(ANSWER_MILLIS) { app.recording.checked.first { it !== before } }
-            if (answer == null && !app.recording.active && !app.visible) {
+            // Also null is an answer: it was switched off meanwhile.
+            val answered = withTimeoutOrNull(ANSWER_MILLIS) { app.recording.checked.first { it !== before }; true } == true
+            // While a file cannot be read there is none, and a new process would not help.
+            val unreadable = app.storageFailed != null || app.damaged != null
+            if (!answered && !unreadable && !app.recording.active && !app.visible) {
                 // Android refuses the app to start the service again from the background, but does it itself once the process is gone.
                 Log.w("PathQuest", "standby did not answer")
                 Process.killProcess(Process.myPid())
