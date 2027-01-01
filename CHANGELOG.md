@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.9] - 2027-01-01
+
 ### Fixed
 
 - Automatic recording stopped without a word if you left the app on the page "Welcome to version …" after an update, and came back only after you

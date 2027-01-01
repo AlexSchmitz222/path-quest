@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.9] - 2027-01-01
+
 ### Behoben
 
 - Wer die App nach einem Update auf der Seite „Willkommen in Version …“ verließ, hatte ohne jeden Hinweis kein automatisches Aufnehmen mehr, bis er

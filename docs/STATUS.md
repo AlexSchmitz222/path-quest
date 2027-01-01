@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** kein Paket offen; der Inhaber entscheidet. Das Review von 16a bis 16c ist fertig, seine Korrekturen sind noch nicht veröffentlicht (Abschnitt „Review von 16a
+**Als Nächstes:** kein Paket offen; der Inhaber entscheidet. Das Review von 16a bis 16c ist fertig und mit 0.1.9 veröffentlicht (Abschnitt „Review von 16a
 bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagte nichts Verlässliches (gemeldet am
 30.12.2026). 16a ist mit 0.1.4 veröffentlicht, 16b mit 0.1.7, 16c mit 0.1.8.
-0.1.0 bis 0.1.8 sind öffentlich (29.12.2026 bis 01.01.2027, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+0.1.0 bis 0.1.9 sind öffentlich (29.12.2026 bis 01.01.2027, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -533,6 +533,9 @@ Neue Aufnahme von Hand: ohne Bestätigung gesammelt, beim zweiten Besuch der Sei
 der eine importierte Fahrt auf Wegedaten wartete und „Wegedaten automatisch laden“ aus war: „Neu in dieser Version“ erscheint; eingeschaltet ohne Netz meldet die
 Seite „Regionen“ den Fehler; mit Netz neu geöffnet (derselbe Prozess) sind die Wegedaten geladen, die Fahrt ist zugeordnet und ihre Plakette gemeldet. Der Knopf
 „Regionen“ oben auf der Karte: hell, dunkel, quer, 360 dp mit 200 % Schrift, Deutsch und Englisch.
+
+**0.1.9** (01.01.2027): SHA-256 der APK `90262e8f22786e2f1370792efe5c7dd28683ea020350a0672878b0253665ec93`. Auf Android 17 über die veröffentlichte 0.1.8 installiert:
+„Willkommen in Version 0.1.9“ erscheint, kein Absturz, Karte und Seite „Automatik“ öffnen sich. Die Korrekturen selbst sind nur mit dem Debug-Bau geprüft (dem Emulator fehlt der Sensor).
 
 **0.1.8** (01.01.2027): SHA-256 der APK `2f78b1c338a789a1ba59a9c6a0ed47e28e73c4617dcde76e438536a06a4b9744`. Auf Android 17 über die veröffentlichte 0.1.7 installiert:
 „Willkommen in Version 0.1.8“ erscheint, kein Absturz, die Seiten „Automatik“ und „Rang“ öffnen sich, ein Tipp auf die Karte spielt den Ton. Benachrichtigungen und Meldungen sind nur mit dem
