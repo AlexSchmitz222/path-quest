@@ -2,7 +2,6 @@
 package io.github.alexschmitz222.pathquest
 
 import android.annotation.SuppressLint
-import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -44,6 +43,7 @@ import io.github.alexschmitz222.pathquest.core.Readiness
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RecordingSession
+import io.github.alexschmitz222.pathquest.core.SearchEnd
 import io.github.alexschmitz222.pathquest.core.StandbyFacts
 import io.github.alexschmitz222.pathquest.core.StandbyPhase
 import io.github.alexschmitz222.pathquest.core.StorageException
@@ -57,7 +57,6 @@ import kotlinx.coroutines.launch
 
 // The ids of the channels are stored by Android with the choices of the user: never change them.
 private const val CHANNEL = "recording"
-private const val STANDBY_CHANNEL = "standby"
 
 /** Automatic recording needs it: nothing starts without telling. */
 internal const val STARTED_CHANNEL = "recording_started"
@@ -75,9 +74,6 @@ private const val ACTION_CHECK = "check"
 private const val ACTION_STANDBY = "standby"
 private const val ACTION_OFF = "off"
 private const val ACTION_DISCARD = "discard"
-
-/** Like [ACTION_STANDBY], but a notification that somebody wiped away stays away. */
-private const val ACTION_VERIFY = "verify"
 
 /** The motion sensor and a car of the debug build: the emulator has none. */
 private const val ACTION_MOVED = "moved"
@@ -122,7 +118,7 @@ class RecordingService : Service() {
 
     /** The seconds between two positions the receiver was last asked for; null while it is off. */
     private var asked: Int? = null
-    private var auto = AutoStart(::searched)
+    private var auto = AutoStart(::searched, ::inVain)
 
     /** One clock that never jumps: [startMillis] plus the time since [startElapsed]. */
     private var startMillis = 0L
@@ -152,7 +148,7 @@ class RecordingService : Service() {
 
     // These two only the main thread reads and writes.
     /** What the notification of standby says. */
-    private var shown = Readiness.READY
+    private var shown: StandbyNotice? = null
 
     /** Standby is what the service does now. */
     private var standing = false
@@ -201,6 +197,13 @@ class RecordingService : Service() {
         }
     }
 
+    /** The location or the battery saver was switched on or off: what the app says about it must be true at once. */
+    private val surroundings = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (standing) onWorker { if (session == null) standbyNow() }
+        }
+    }
+
     private val receptionLost = Runnable { app.recording.reception = false }
     private val searchOver = Runnable { onWorker(::check) }
 
@@ -216,6 +219,9 @@ class RecordingService : Service() {
         auto.charging = charging
         val changes = IntentFilter(Intent.ACTION_POWER_CONNECTED).apply { addAction(Intent.ACTION_POWER_DISCONNECTED) }
         ContextCompat.registerReceiver(this, power, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
+        // Not MODE_CHANGED_ACTION: it may come before the receiver is switched, and the old state would be told.
+        val switches = IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION).apply { addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) }
+        ContextCompat.registerReceiver(this, surroundings, switches, ContextCompat.RECEIVER_NOT_EXPORTED)
         app.recording.onWatched = { onWorker { if (session != null && listening) listen() } }
         app.recording.onTracksOff = { onWorker { guarded { session?.dropTrack(now()) } } }
         app.recording.onKindRemoved = { kind -> onWorker { guarded { session?.dropKind(kind, now()) } } }
@@ -255,7 +261,6 @@ class RecordingService : Service() {
                 stand()
                 leaving(LeavingSign.AUDIO)
             }
-            ACTION_VERIFY -> if (!active) standByOrStop(quiet = true)
             // [ACTION_STANDBY], or Android starts the service again after it ended the process.
             else -> stand()
         }
@@ -265,6 +270,7 @@ class RecordingService : Service() {
 
     override fun onDestroy() {
         unregisterReceiver(power)
+        unregisterReceiver(surroundings)
         signs.stop()
         app.recording.onWatched = {}
         app.recording.onTracksOff = {}
@@ -280,6 +286,7 @@ class RecordingService : Service() {
         main.removeCallbacks(receptionLost)
         standing = false
         app.recording.standby = null
+        app.recording.runningSince = null
         app.recording.active = false
         super.onDestroy()
     }
@@ -294,30 +301,36 @@ class RecordingService : Service() {
         standByOrStop()
     }
 
-    /** What keeps standby from running is remembered. [quiet]: nobody has to see that it was looked at. */
-    private fun standByOrStop(quiet: Boolean = false) {
+    /** What keeps standby from running is told. */
+    private fun standByOrStop() {
         val wanted = app.settings.autoRecord && app.intro == null
         if (wanted) StandbyReceiver.planNext(this) else StandbyReceiver.cancel(this)
         val problem = when {
             !wanted -> null
             !autoAllowed() -> StandbyFacts(allowed = false)
-            standBy(quiet) -> return
+            standBy() -> return
             // Without a service before, it cannot begin in the background while the location is off.
             else -> receiverOn().let { StandbyFacts(ended = it, locationOn = it) }
         }
         standing = false
         signs.stop()
         app.recording.standby = null
-        app.recording.checked.value = problem?.let { Checked(it.readiness, System.currentTimeMillis()) }
+        app.recording.runningSince = null
+        app.standbyChecked(problem?.readiness, due = true)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     /** False if Android refuses the notification a service needs. */
-    private fun standBy(quiet: Boolean): Boolean {
-        val visible = quiet && standing && runsInForeground
-        if (!visible && !foreground(NOTIFICATION_STANDBY, standbyNotification())) return false
+    private fun standBy(): Boolean {
+        // Not anew while it stands: a notification that somebody wiped away stays away.
+        if (!standing || !runsInForeground) {
+            val notice = app.standbyNotice()
+            if (!foreground(NOTIFICATION_STANDBY, standbyNotification(notice))) return false
+            shown = notice
+        }
         standing = true
+        if (app.recording.runningSince == null) app.recording.runningSince = System.currentTimeMillis()
         notifications.cancel(NOTIFICATION_STARTED)
         armSensor()
         signs.start()
@@ -340,8 +353,11 @@ class RecordingService : Service() {
         sensorWorks = awaitMotion() || (BuildConfig.DEBUG && motionSensor == null)
     }
 
-    /** Looks what standby can do now, tells the app and changes the notification; null if the storage fails. On [worker]. */
-    private fun standbyNow(): Readiness? {
+    /**
+     * Looks what standby can do now, tells the app and changes the notification; null if the storage fails. [due]: somebody may be
+     * leaving. On [worker].
+     */
+    private fun standbyNow(due: Boolean = false): Readiness? {
         // The alarm at the end of the break after a stop may be late.
         if (auto.phase == StandbyPhase.HELD) auto.check(now())
         val interrupted = guarded { app.store.openRecording()?.automatic == false } ?: return null
@@ -352,21 +368,22 @@ class RecordingService : Service() {
         tellStandby()
         main.post {
             if (!standing) return@post
-            app.recording.checked.value = Checked(now, System.currentTimeMillis())
-            val before = shown
-            shown = now
-            if (standbyText(before) != standbyText(now)) notifications.notify(foregroundId, standbyNotification())
+            app.standbyChecked(now, due)
+            val notice = app.standbyNotice()
+            if (notice == shown) return@post
+            shown = notice
+            notifications.notify(foregroundId, standbyNotification(notice))
         }
         return now
     }
 
     /** Tells the page what standby does. On [worker], after everything that can change it. */
     private fun tellStandby() {
-        val state = StandbyState(auto.phase, sensorWorks, auto.pausedUntil(now()), auto.lastMoved, auto.lastSearch)
+        val state = StandbyState(auto.phase, sensorWorks, auto.pausedUntil(now()), auto.lastMoved)
         main.post { app.recording.standby = state.takeIf { standing } }
     }
 
-    private fun newAutoStart() = AutoStart(::searched).also {
+    private fun newAutoStart() = AutoStart(::searched, ::inVain).also {
         it.charging = charging
         it.wifi(signs.connected, now())
     }
@@ -375,6 +392,10 @@ class RecordingService : Service() {
     private fun searched(millis: Long) {
         val today = LocalDate.now().toEpochDay()
         main.post { app.settings.searchUse = app.settings.searchUse.plus(today, millis) }
+    }
+
+    private fun inVain(end: SearchEnd) {
+        main.post { app.recording.log = app.recording.log.searched(System.currentTimeMillis(), end) }
     }
 
     /** An automatic recording that was interrupted ends without a question. */
@@ -542,7 +563,10 @@ class RecordingService : Service() {
         show()
         publish()
         // Also one that goes on after a crash is told only once, so never here.
-        if (found != null) main.post {
+        if (found == null) return
+        val sign = auto.startedBy
+        main.post {
+            app.recording.log = app.recording.log.started(System.currentTimeMillis(), sign)
             if (app.recording.active) notifications.notify(NOTIFICATION_STARTED, startedNotification())
         }
     }
@@ -610,7 +634,7 @@ class RecordingService : Service() {
             anchor()
             auto = newAutoStart()
         }
-        val ready = standbyNow()
+        val ready = standbyNow(due = true)
         // While an interrupted recording waits or the location is off, nothing can begin, so looking would only cost battery.
         if (ready == null || ready == Readiness.INTERRUPTED || ready == Readiness.LOCATION_OFF) return
         follow(tell)
@@ -888,15 +912,13 @@ class RecordingService : Service() {
     }
 
     private fun createChannels() {
+        createStandbyChannels()
         val localized = inAppLanguage()
         fun channel(id: String, name: Int, importance: Int) =
             NotificationChannel(id, localized.getString(name), importance)
         notifications.createNotificationChannels(
             listOf(
                 channel(CHANNEL, R.string.recording_channel, NotificationManager.IMPORTANCE_LOW),
-                // Android shows it a little higher anyway: a service needs a notification one can see.
-                channel(STANDBY_CHANNEL, R.string.standby_channel, NotificationManager.IMPORTANCE_MIN)
-                    .apply { setShowBadge(false) },
                 channel(STARTED_CHANNEL, R.string.auto_started_channel, NotificationManager.IMPORTANCE_DEFAULT).apply {
                     setSound(null, null)
                     enableVibration(false)
@@ -905,24 +927,21 @@ class RecordingService : Service() {
         )
     }
 
-    private fun standbyText(readiness: Readiness): Pair<Int, Int?> = when (readiness) {
-        Readiness.HELD -> R.string.standby_held to R.string.standby_held_text
-        Readiness.INTERRUPTED -> R.string.record_interrupted to R.string.standby_interrupted
-        Readiness.NO_SENSOR -> R.string.standby_no_sensor to R.string.standby_no_sensor_text
-        else -> R.string.standby_title to null
-    }
-
-    private fun standbyNotification(): Notification {
+    private fun standbyNotification(notice: StandbyNotice): Notification {
         val localized = inAppLanguage()
-        val (title, text) = standbyText(shown)
-        val more = text?.let(localized::getString)
+        val interrupted = app.recording.checked.value?.readiness == Readiness.INTERRUPTED
         return NotificationCompat.Builder(localized, STANDBY_CHANNEL)
             .setSmallIcon(R.drawable.ic_map_marker_path)
-            .setContentTitle(localized.getString(title))
-            .setContentText(more)
-            .setStyle(more?.let { NotificationCompat.BigTextStyle().bigText(it) })
-            .setContentIntent(openApp(2))
-            .addAction(R.drawable.ic_close, localized.getString(R.string.standby_off), action(ACTION_OFF))
+            .setContentTitle(notice.title)
+            .setContentText(notice.text)
+            .setStyle(notice.text?.let { NotificationCompat.BigTextStyle().bigText(it) })
+            .setContentIntent(if (interrupted) openApp(2) else openPage(Page.AUTOMATIC, 4))
+            .addAction(
+                R.drawable.ic_close, localized.getString(R.string.standby_hide), openSettingsFromNotification(standbyChannelSettings(), 7),
+            )
+            .addAction(R.drawable.ic_stop, localized.getString(R.string.standby_off), action(ACTION_OFF))
+            // Nobody has to learn from the locked phone whether the app waits.
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setOngoing(true)
             .setShowWhen(false)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -1039,33 +1058,25 @@ class RecordingService : Service() {
             }
         }
 
-        /** After a restart of the device or an update: standby. False if it cannot run; [RecordingState.checked] then says why. */
-        fun standByInBackground(context: Context): Boolean = startInBackground(context, ACTION_STANDBY)
-
-        /** Standby looks whether everything still works, or comes back if it is gone. The answer is in [RecordingState.checked]. */
-        fun checkInBackground(context: Context): Boolean = startInBackground(context, ACTION_VERIFY)
-
-        private fun startInBackground(context: Context, action: String): Boolean {
-            fun problem(facts: StandbyFacts, exit: Int? = null): Boolean {
-                context.app.recording.checked.value = Checked(facts.readiness, System.currentTimeMillis(), exit)
+        /**
+         * Standby comes back, or looks whether everything still works if it is there. The answer is in [RecordingState.checked]. False if
+         * it cannot run; that is told then.
+         */
+        fun standByInBackground(context: Context): Boolean {
+            fun problem(facts: StandbyFacts): Boolean {
+                context.app.standbyChecked(facts.readiness, due = true)
                 return false
             }
             // Checked first: a service started like this must show its notification.
             if (!context.autoAllowed()) return problem(StandbyFacts(allowed = false))
             return try {
-                context.startForegroundService(intent(context, action))
+                context.startForegroundService(intent(context, ACTION_STANDBY))
                 true
             } catch (e: IllegalStateException) {
                 // From Android 12 on only a restart and an update may do it, unless the service runs already.
                 Log.w("PathQuest", e.javaClass.simpleName)
-                problem(StandbyFacts(ended = true), lastExit(context))
+                problem(StandbyFacts(ended = true))
             }
-        }
-
-        private fun lastExit(context: Context): Int? {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-            val exits = context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, 1)
-            return exits.firstOrNull()?.reason
         }
 
         /** The motion sensor of the debug build. */

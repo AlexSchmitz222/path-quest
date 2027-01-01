@@ -39,8 +39,9 @@ What you type into the search and which part of the map you look at is not store
   every 30 minutes it looks whether this still works, without using your location.
 - It uses the location in the background only for automatic recording. That is off until you turn it on, and Android asks you for "Allow
   all the time" first.
-- A notification shows that a recording runs or that the app waits for you to set off. If you block notifications, automatic recording does
-  not start at all, and a recording that you start yourself runs without one.
+- What automatic recording did today, with the times but without places, is shown on its page. It is only in memory and gone when the app ends.
+- A notification shows that a recording runs or that the app waits for you to set off. You can hide the second one alone, and automatic
+  recording goes on. If you block all notifications, it does not start at all, and a recording that you start yourself runs without one.
 - The app never sends your position to anyone. If you look at your surroundings on the *online* map, its server does see which area that is.
 
 ## When the app goes online

@@ -8,11 +8,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 /** Places are metres east of 48° N, 11° E, times are seconds, speeds metres per second. */
 class AutoStartTest {
     private val told = ArrayList<Long>()
-    private val start = AutoStart(told::add)
+    private var lastSearch: SearchEnd? = null
+    private val start = AutoStart(told::add) { lastSearch = it }
 
     /** The time of the next position. */
     private var now = 0L
@@ -74,7 +76,7 @@ class AutoStartTest {
         assertSearching()
         assertNull(go(3.0, 0.2, 1))
         assertWaiting()
-        assertEquals(SearchEnd.NOT_TRAVELLING, start.lastSearch)
+        assertEquals(SearchEnd.NOT_TRAVELLING, lastSearch)
         assertPause(7 + 40)
     }
 
@@ -82,7 +84,7 @@ class AutoStartTest {
         atHome()
         moved(HOME)
         assertEndsAt(HOME + 35)
-        assertEquals(SearchEnd.NO_RECEPTION, start.lastSearch)
+        assertEquals(SearchEnd.NO_RECEPTION, lastSearch)
     }
 
     @Test fun `who walks through the house first is looked for longer, but not forever`() {
@@ -96,7 +98,7 @@ class AutoStartTest {
         moved(HOME)
         for (second in 1L..34) assertNull(start.add(point(second * 20.0, HOME + second, accuracy = 51f), 20f))
         assertEndsAt(HOME + 35)
-        assertEquals(SearchEnd.NO_RECEPTION, start.lastSearch)
+        assertEquals(SearchEnd.NO_RECEPTION, lastSearch)
     }
 
     @Test fun `who moves near the old place is looked at for three minutes`() {
@@ -104,7 +106,7 @@ class AutoStartTest {
         moved(HOME)
         for (i in 0 until 179) assertNull(go(if (i % 2 == 0) 20.0 else 30.0, 1.2, 1))
         assertEndsAt(HOME + 180)
-        assertEquals(SearchEnd.NOT_TRAVELLING, start.lastSearch)
+        assertEquals(SearchEnd.NOT_TRAVELLING, lastSearch)
     }
 
     /** The car waits in the street, and somebody has to sit down first: up to 0.1.3 such a journey was found much too late. */
@@ -344,14 +346,30 @@ class AutoStartTest {
 
     @Test fun `two fast positions that really get on begin a recording`() {
         for ((speed, positions) in listOf(3.1 to 6, 6.0 to 4, 14.0 to 3, 30.0 to 2)) {
-            val start = AutoStart()
+            val start = AutoStart(inVain = { fail("the search was not in vain") })
             start.rested(point(0.0, 0))
             start.moved(0)
             val given = (0L..20).map { point(20 + it * speed, it) }
             val found = given.firstNotNullOf { start.add(it, speed.toFloat()) }
             assertEquals(positions, given.indexOf(found.last()) + 1, "$speed m/s")
             assertEquals(StandbyPhase.WAITING, start.phase)
-            assertNull(start.lastSearch)
+            assertNull(start.startedBy)
+        }
+    }
+
+    @Test fun `a recording knows the sign that came before it`() {
+        for ((kind, after) in listOf(LeavingSign.AUDIO to 0L, LeavingSign.CHARGER to 1L)) {
+            val start = AutoStart()
+            start.rested(point(0.0, 0))
+            // Also one that comes while the movement is being looked at.
+            if (after > 0) start.moved(0)
+            start.sign(kind, after * 1000)
+            assertNotNull((after..20L).firstNotNullOfOrNull { start.add(point(20 + it * 14.0, it), 14f) })
+            assertEquals(kind, start.startedBy)
+            // The next one begins without.
+            start.moved(3_600_000)
+            assertNotNull((3600L..3620L).firstNotNullOfOrNull { start.add(point(9000 + it * 14.0, it), 14f) })
+            assertNull(start.startedBy)
         }
     }
 

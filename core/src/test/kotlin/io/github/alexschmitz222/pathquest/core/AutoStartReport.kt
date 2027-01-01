@@ -94,7 +94,7 @@ class Departures(
     private inner class Run(private val random: Random) {
         private var receiverMillis = 0L
         private var told = 0
-        private val rule = AutoStart { receiverMillis += it; told++ }
+        private val rule = AutoStart(searched = { receiverMillis += it; told++ })
         private val stay = if (hours > 0) hours * 3600 else random.from(1800..3600)
         private val moves = day.moves(random, stay)
         private val reception = !slow && (indoors ?: (random.nextDouble() < if (day == Day.ALWAYS) 0.2 else 0.6))

@@ -13,12 +13,12 @@ enum class LeavingSign { WIFI_LOST, AUDIO, CHARGER }
 /**
  * Decides when an automatic recording begins. Knows no clock, like [Recorder]. Everything is only in memory: the positions of a search
  * are gone if nothing comes of it, and the place where the phone rests is forgotten with the process. [searched] is told how long the
- * receiver ran for every search, whatever came of it.
+ * receiver ran for every search, whatever came of it, and [inVain] how one ended that began no recording.
  *
  * Searches are short, and so are the pauses between them: nearly every search finds somebody who only walked through the flat, and the
  * next movement may be the departure already. AutoStartReport shows what every number here costs and brings.
  */
-class AutoStart(private val searched: (millis: Long) -> Unit = {}) {
+class AutoStart(private val searched: (millis: Long) -> Unit = {}, private val inVain: (SearchEnd) -> Unit = {}) {
     private class Sign(val kind: LeavingSign, val at: Long)
 
     var phase = StandbyPhase.WAITING
@@ -28,8 +28,8 @@ class AutoStart(private val searched: (millis: Long) -> Unit = {}) {
     var lastMoved: Long? = null
         private set
 
-    /** How the last search ended; null if there was none or it began a recording. */
-    var lastSearch: SearchEnd? = null
+    /** What told during the search that last began a recording; null if only a movement did. */
+    var startedBy: LeavingSign? = null
         private set
 
     private val pause = SearchPause()
@@ -190,8 +190,8 @@ class AutoStart(private val searched: (millis: Long) -> Unit = {}) {
         sign?.kind == LeavingSign.WIFI_LOST && pause.connected && now - departure.heardAt!! >= BACK_MILLIS
 
     private fun begin(departure: Departure, now: Long): List<TrackPoint> {
+        startedBy = sign?.kind
         enter(StandbyPhase.WAITING, now)
-        lastSearch = null
         place = null
         pause.clear()
         pauseUntil = Long.MIN_VALUE
@@ -207,7 +207,7 @@ class AutoStart(private val searched: (millis: Long) -> Unit = {}) {
             signsRest = minOf(2 * signsRest, LONGEST_SIGNS_REST_MILLIS)
         }
         enter(StandbyPhase.WAITING, now)
-        lastSearch = if (heard) SearchEnd.NOT_TRAVELLING else SearchEnd.NO_RECEPTION
+        inVain(if (heard) SearchEnd.NOT_TRAVELLING else SearchEnd.NO_RECEPTION)
         place = if (departure.elsewhere) departure.position else departure.place ?: departure.position
         pauseUntil = now + pause.after(heard)
         // A sensor that tells only once has told all it can: look once more, but not again and again.

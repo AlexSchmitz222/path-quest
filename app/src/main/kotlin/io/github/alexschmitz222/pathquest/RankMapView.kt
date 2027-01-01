@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,12 +52,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -140,12 +144,13 @@ internal suspend fun mapArt(context: Context): MapArt = loadedArt ?: withContext
 // What the map does.
 
 /**
- * What the map shows at one moment. [from] and [fade] carry the new rank in, [grow] lets its landmark rise from its foot and
- * [hop] makes the animals jump. The guest of [guestRank] is [guest] there (0 to 1) and keeps its last pose in [guestScene].
+ * What the map shows at one moment. [scene] is that of the landmark of [place], the own rank or an earlier one. [from] and [fade] carry
+ * the new rank in, [grow] lets its landmark rise from its foot and [hop] makes the animals of [place] jump. The guest of [guestRank] is
+ * [guest] there (0 to 1) and keeps its last pose in [guestScene].
  */
 private data class MapFrame(
     val rank: Int, val camera: MapBox, val scene: Scene, val from: Int = rank, val fade: Float = 1f, val grow: Float = 1f,
-    val hop: Float = 1f, val guestRank: Int = rank, val guest: Float = 0f, val guestScene: Scene? = null,
+    val hop: Float = 1f, val guestRank: Int = rank, val guest: Float = 0f, val guestScene: Scene? = null, val place: Int = rank,
 )
 
 private fun restFrame(rank: Int) = MapFrame(rank, RankMap.boxes[rank], PlacePose.of(rank, false, null))
@@ -217,20 +222,32 @@ private class MapStage(
         }
     }
 
-    /** A tap on the map: the scene of the own rank again, now and then with the rare guest. */
-    fun tap() {
-        val rank = arriving ?: frame.rank
-        if (arriving != null) show(rank) else release()
+    /** A tap at [x], [y] of the picture, both from 0 to 1. [reach]: how far beside a landmark still counts. */
+    fun tap(x: Float, y: Float, reach: Float) {
+        // What arrives is not where it will be.
+        if (arriving != null) return play()
+        val camera = frame.camera
+        play(RankMap.place(camera.x + (x - 0.5f) * camera.width, camera.y + (y - 0.5f) * camera.width, reach * camera.width, frame.rank))
+    }
+
+    /** The scene of the landmark of [place] again, now and then with the rare guest. Null: of the own rank. */
+    fun play(place: Int? = null) {
+        val own = arriving ?: frame.rank
+        val rank = place ?: own
+        if (arriving != null) show(own) else release()
         val rare = RankMap.rare(lastRare, Random.nextFloat())
         lastRare = rare
         job = scope.launch {
             val samples = samples(rank, rare)
-            if (motion) playScene(rank, rare, samples) else {
+            if (motion) {
+                playScene(own, rank, rare, samples)
+                goHome(own)
+            } else {
                 val still = PlacePose.of(rank, rare, null)
-                frame = restFrame(rank).copy(scene = still, guest = if (rare) 1f else 0f, guestScene = still)
+                frame = restFrame(own).copy(scene = still, place = rank, guest = if (rare) 1f else 0f, guestRank = rank, guestScene = still)
                 sound = SoundClock(context, samples)
                 delay((PlacePose.seconds(rank, rare) * 1000).toLong())
-                frame = restFrame(rank)
+                frame = restFrame(own)
             }
         }
     }
@@ -268,28 +285,54 @@ private class MapStage(
         frame = restFrame(rank)
     }
 
-    private suspend fun playScene(rank: Int, rare: Boolean, samples: ShortArray?) {
-        val length = PlacePose.seconds(rank, rare)
-        val clock = SoundClock(context, samples).also { sound = it }
-        var guest = if (frame.guestRank == rank) frame.guest else 0f
-        var guestScene = frame.guestScene.takeIf { frame.guestRank == rank }
+    /** The scene of [place] on the map of rank [own]. The camera goes to an earlier landmark first: far away it would be too small to see. */
+    private suspend fun playScene(own: Int, place: Int, rare: Boolean, samples: ShortArray?) {
+        val length = PlacePose.seconds(place, rare)
+        val camera = frame.camera
+        val near = RankMap.boxes[place]
+        val soundFrom = if (camera === near) 0f else SOUND_FROM
+        var clock: SoundClock? = null
+        var guest = if (frame.guestRank == place) frame.guest else 0f
+        var guestScene = frame.guestScene.takeIf { frame.guestRank == place }
         var start = -1L
         var last = -1L
         while (true) {
             val now = withFrameNanos { it }
             if (start < 0) { start = now; last = now }
-            val t = clock.seconds(now)
+            val elapsed = (now - start) / 1e9f
+            if (clock == null && elapsed >= soundFrom) clock = SoundClock(context, samples).also { sound = it }
+            val t = clock?.seconds(now) ?: -1f
             val running = t < length
-            val scene = if (running) PlacePose.of(rank, rare, t) else PlacePose.of(rank, false, null)
-            if (rare && running) guestScene = scene
+            // Until it begins, the landmark stands there as before.
+            val scene = if (clock != null && running) PlacePose.of(place, rare, t) else PlacePose.of(place, false, null)
+            if (rare && running) guestScene = PlacePose.of(place, true, t)
             val target = if (rare && running) 1f else 0f
             guest = towards(guest, target, (now - last) / 1e9f)
             last = now
-            val hop = lim((now - start) / 1e9f / HOP_SECONDS)
-            frame = restFrame(rank).copy(scene = scene, hop = Pop.transform(hop), guest = guest, guestScene = guestScene)
+            val hop = if (clock == null) 1f else lim((elapsed - soundFrom) / HOP_SECONDS)
+            frame = restFrame(own).copy(
+                camera = glide(camera, near, elapsed), scene = scene, place = place, hop = Pop.transform(hop),
+                guest = guest, guestRank = place, guestScene = guestScene,
+            )
             if (!running && guest == target && hop >= 1f) break
         }
     }
+
+    /** The camera goes back to the whole map of rank [own]. */
+    private suspend fun goHome(own: Int) {
+        val camera = frame.camera
+        val home = RankMap.boxes[own]
+        var start = -1L
+        while (frame.camera !== home) {
+            val now = withFrameNanos { it }
+            if (start < 0) start = now
+            frame = restFrame(own).copy(camera = glide(camera, home, (now - start) / 1e9f))
+        }
+    }
+
+    /** Ends at [to] itself, which tells that the camera is there. */
+    private fun glide(from: MapBox, to: MapBox, elapsed: Float): MapBox =
+        if (from === to || elapsed >= CAMERA_SECONDS) to else between(from, to, ease(lim(elapsed / CAMERA_SECONDS)))
 }
 
 // How it is drawn.
@@ -390,7 +433,7 @@ private fun DrawScope.drawShape(
         alpha *= if (shape.rare == true) guest else 1 - guest
     }
     val pose = shape.group?.let { group ->
-        val scene = if (shape.rare == true) frame.guestScene.takeIf { shape.rank == frame.guestRank } else frame.scene.takeIf { shape.rank == frame.rank }
+        val scene = if (shape.rare == true) frame.guestScene.takeIf { shape.rank == frame.guestRank } else frame.scene.takeIf { shape.rank == frame.place }
         scene?.groups?.get(group)
     }
     alpha *= pose?.alpha ?: 1f
@@ -402,9 +445,9 @@ private fun DrawScope.drawShape(
     }
     // The newest landmark rises from its foot when it arrives, the animals jump when tapped.
     var pop = 1f
-    if (shape.rank == frame.rank && shape.footX != null) {
-        pop = frame.grow
-        if (shape.group in ANIMALS) pop *= frame.hop
+    if (shape.footX != null) {
+        if (shape.rank == frame.rank) pop = frame.grow
+        if (shape.rank == frame.place && shape.group in ANIMALS) pop *= frame.hop
     }
     withPose(shape, pose, pop) { drawPath(drawn.path, paints[shape.paint], style = drawn.stroke ?: androidx.compose.ui.graphics.drawscope.Fill) }
 }
@@ -517,7 +560,10 @@ private fun DrawScope.drawMe(art: MapArt, rank: Int, share: Float, cameraWidth: 
 
 // The composables.
 
-/** The map alone, square. Plays the arrival when [rank] is above [shown], then calls [onShown]. */
+/**
+ * The map alone, square. Plays the arrival when [rank] is above [shown], then calls [onShown]. A tap on a landmark plays its scene again,
+ * anywhere else that of the own rank.
+ */
 @Composable
 fun RankMapPicture(rank: Int, share: Float, shown: Int, onShown: (Int) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -540,6 +586,10 @@ fun RankMapPicture(rank: Int, share: Float, shown: Int, onShown: (Int) -> Unit, 
     val named = MapColours.of(isDark(context.app.settings.theme))
     val paints = MapPaints(named, scheme.primary, scheme.outlineVariant, scheme.surface, scheme.onSurface)
     val description = stringResource(R.string.rank_map, stringResource(landmarkName(rank)))
+    // A finger finds the earlier landmarks on the map, TalkBack in its list of actions.
+    val earlier = (0 until rank).map { place ->
+        CustomAccessibilityAction(stringResource(R.string.play_landmark, stringResource(landmarkName(place)))) { stage.play(place); true }
+    }
     Canvas(
         modifier
             .aspectRatio(1f)
@@ -548,9 +598,14 @@ fun RankMapPicture(rank: Int, share: Float, shown: Int, onShown: (Int) -> Unit, 
             // No ripple: it is a little extra, not a button to look at.
             .clickable(
                 remember { MutableInteractionSource() }, indication = null, role = Role.Button,
-                onClickLabel = stringResource(R.string.play_sound), onClick = stage::tap,
+                onClickLabel = stringResource(R.string.play_sound), onClick = { stage.play() },
             )
-            .semantics { contentDescription = description },
+            // Before the button above, which does not say where it was touched.
+            .pointerInput(stage) { detectTapGestures { stage.tap(it.x / size.width, it.y / size.height, RankSizes.reach.toPx() / size.width) } }
+            .semantics {
+                contentDescription = description
+                customActions = earlier
+            },
     ) {
         art?.let { drawMap(it, stage.frame, share, paints) }
     }

@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A page "Automatic recording", opened from the page "Record" and from the settings: whether it is ready and when that was checked, what is
+  missing and how to fix it, what it did today (looked for you, began a recording and what told it to), and what it costs in the background.
+  What it did today is only in memory and never says where.
+- A message when automatic recording cannot work: the location is off, the battery saver turns it off, a permission or the motion sensor is
+  missing, or Android ended the app. It comes once per problem, without a sound, leads to the setting that helps, and goes away when it is over.
+  Whoever switches the location off for the night hears nothing until a movement.
+- On the map of your rank, tap an earlier landmark, such as the house or the village, to see and hear its scene again. Anywhere else a tap still plays
+  that of your rank.
+
+### Changed
+
+- The notification that automatic recording is on only says what was checked, and when a recording last began. It is not on the lock screen any more
+  and stays away when you wipe it away. "Hide" leads to the setting of Android that hides it for good; automatic recording goes on.
+
 ## [0.1.7] - 2026-12-31
 
 ### Added

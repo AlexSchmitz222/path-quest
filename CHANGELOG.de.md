@@ -5,6 +5,22 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Neu
+
+- Seite „Automatik“, erreichbar über „Aufnehmen“ und die Einstellungen: ob das automatische Aufnehmen bereit ist und wann das geprüft wurde, was
+  fehlt und wie du es behebst, was es heute getan hat und was es im Hintergrund kostet. Was heute war, steht nur im Arbeitsspeicher und nennt
+  nie einen Ort.
+- Eine Meldung, wenn das automatische Aufnehmen nicht funktionieren kann: Standort aus, Energiesparmodus, fehlende Berechtigung, Bewegungssensor,
+  oder Android hat die App beendet. Sie kommt einmal je Störung, ohne Ton, führt zur passenden Einstellung und verschwindet, wenn es wieder geht.
+  Wer den Standort nachts ausschaltet, hört davon nichts bis zur nächsten Bewegung.
+- Tippst du auf der Karte deines Rangs auf ein früheres Wahrzeichen, etwa das Haus oder das Dorf, siehst und hörst du seine Szene noch einmal. Überall
+  sonst spielt ein Tipp wie bisher die deines Rangs.
+
+### Geändert
+
+- Der Hinweis „Automatik an“ sagt nur noch, was geprüft ist, und wann zuletzt eine Aufnahme begann. Er steht nicht mehr auf dem Sperrbildschirm
+  und bleibt weg, wenn du ihn wegwischst. „Ausblenden“ führt zur Android-Einstellung, die ihn ganz ausblendet; das automatische Aufnehmen läuft weiter.
+
 ## [0.1.7] - 2026-12-31
 
 ### Neu

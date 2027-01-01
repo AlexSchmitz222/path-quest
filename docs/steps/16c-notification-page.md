@@ -18,6 +18,14 @@ Benachrichtigung zeigt nur geprüfte Zustände (`Readiness` aus 16b), echte Stö
 - Welches Zeichen eine Suche auslöste, weiß bisher nur `AutoStart`; für „Heute“ muss es heraus.
 - `tools/emu.sh verify` löst die Selbstprüfung sofort aus, `wifi`, `charge` und `audio` die Zeichen.
 
+## Abweichungen bei der Umsetzung (01.01.2027)
+- Kein `setDeleteIntent`: Gleicher Inhalt wird nie neu geschickt, also bleibt eine weggewischte Benachrichtigung von selbst weg.
+- Solange eine Störung gemeldet ist, sagt der leise Hinweis „Automatik pausiert“ (`standby_paused`), sonst widersprächen sich beide.
+- Die gemeldete Störung steht in den Einstellungen (`told_problem`), sonst käme sie nach jedem Neustart des Prozesses noch einmal.
+- `Checked.exit` und `checkInBackground` sind entfallen; der Grund half niemandem, und `standByInBackground` genügt.
+- Der Dienst hört auf Standort und Energiesparmodus, damit eine Meldung sofort verschwindet und nicht erst nach bis zu 30 min.
+- Die Meldungen haben keinen Titel: Android setzt den Namen der App darüber.
+
 ## Benachrichtigungen
 Ganz ohne geht es nicht: Ohne Google-Dienste darf eine App nur mit einem Dienst samt Benachrichtigung auf Bewegung warten.
 

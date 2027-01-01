@@ -55,6 +55,7 @@ private enum class SettingsGroup(@param:StringRes val title: Int, @param:Drawabl
     EFFECTS(R.string.settings_effects, R.drawable.ic_bell_outline),
     ABOUT(R.string.settings_about, R.drawable.ic_information_outline),
     BACKUP(R.string.import_export, R.drawable.ic_export, ABOUT),
+    AUTOMATIC(R.string.page_automatic, R.drawable.ic_history, RECORDING),
     LICENCES(R.string.licences, R.drawable.ic_scale_balance, ABOUT),
     CHANGELOG(R.string.changelog, R.drawable.ic_history, ABOUT),
     GALLERY(R.string.design_gallery, R.drawable.ic_palette_swatch, ABOUT),
@@ -70,9 +71,10 @@ fun SettingsPage(onBack: () -> Unit) {
     val swipe = rememberBackSwipe(open != null) { open = open?.parent }
     AnimatedContent(open, swipe, transitionSpec = slideTransition(rememberMotion()) { it?.ordinal?.plus(1) ?: 0 }, label = "settings") { group ->
         val back = { if (group == null) onBack() else open = group.parent }
-        // Lists of their own, so they cannot stand in the scrolling page of the others.
+        // Lists of their own, so they cannot stand in the scrolling page of the others, and a page that other pages open too.
         if (group == SettingsGroup.CHANGELOG) ChangelogPage(back)
         else if (group == SettingsGroup.CRASHES) CrashReportsPage(back)
+        else if (group == SettingsGroup.AUTOMATIC) AutomaticPage(back)
         else SubPage(stringResource(group?.title ?: R.string.page_settings), back) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 when (group) {
@@ -86,7 +88,7 @@ fun SettingsPage(onBack: () -> Unit) {
                     }
                     SettingsGroup.LOOK -> LookSettings()
                     SettingsGroup.COLLECTING -> CollectingSettings()
-                    SettingsGroup.RECORDING -> RecordingSettings()
+                    SettingsGroup.RECORDING -> RecordingSettings { open = SettingsGroup.AUTOMATIC }
                     SettingsGroup.ONLINE -> OnlineSettings()
                     SettingsGroup.EFFECTS -> EffectSettings()
                     SettingsGroup.ABOUT -> {
@@ -100,7 +102,7 @@ fun SettingsPage(onBack: () -> Unit) {
                     }
                     SettingsGroup.BACKUP -> BackupSettings()
                     SettingsGroup.LICENCES -> Licences()
-                    SettingsGroup.CHANGELOG, SettingsGroup.CRASHES -> Unit
+                    SettingsGroup.CHANGELOG, SettingsGroup.CRASHES, SettingsGroup.AUTOMATIC -> Unit
                     SettingsGroup.GALLERY -> if (BuildConfig.DEBUG) DesignGallery()
                 }
             }

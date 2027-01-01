@@ -21,6 +21,9 @@ fun Context.openChooser(intent: Intent) = startOrSay(R.string.no_app_for_action)
 /** [ActivityResultLauncher.launch] for another app's screen, such as the file picker. */
 fun <I> ActivityResultLauncher<I>.launchSafely(context: Context, input: I) = context.startOrSay(R.string.no_app_for_action) { launch(input) }
 
+/** A page of the settings of Android, which not every device has. */
+fun Context.openSettings(intent: Intent) = startOrSay(R.string.no_app_for_action) { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+
 private fun Context.startOrSay(message: Int, note: String? = null, start: () -> Unit) {
     try {
         start()

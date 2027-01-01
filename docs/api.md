@@ -75,8 +75,8 @@ class CrashFiles(directory: File, keep = 5) { fun save(report);  fun all();  fun
 enum class StandbyPhase { WAITING, PROBING, HELD }   // receiver on only while PROBING
 enum class SearchEnd { NO_RECEPTION, NOT_TRAVELLING }
 enum class LeavingSign { WIFI_LOST, AUDIO, CHARGER }   // from LeavingSigns in app/
-class AutoStart(searched: (millis: Long) -> Unit = {}) {   // searched: how long the receiver ran, once per search
-    val phase: StandbyPhase; val since: Long; val lastMoved: Long?; val lastSearch: SearchEnd?   // since: two searches in a row differ only in this
+class AutoStart(searched: (millis: Long) -> Unit = {}, inVain: (SearchEnd) -> Unit = {}) {   // searched: how long the receiver ran, once per search; inVain: one that began nothing
+    val phase: StandbyPhase; val since: Long; val lastMoved: Long?; val startedBy: LeavingSign?   // since: two searches in a row differ only in this; startedBy: null if only a movement told
     var charging: Boolean   // the pauses stay short
     fun moved(now);  fun sign(kind, now)   // a sign begins a search even in a pause
     fun wifi(connected, now)   // every new connection, and the end of the last one: both end a pause
@@ -87,7 +87,13 @@ class AutoStart(searched: (millis: Long) -> Unit = {}) {   // searched: how long
     fun stop(now);  fun hold(now)   // stop: the receiver goes off for another reason; hold: after stopping or discarding by hand
     companion { const val SPEED_ACCURACY }   // a speed that is less certain is given as null
 }
-// Readiness.kt: whether automatic recording would really begin one now; the first problem counts
+// StandbyLog.kt: what automatic recording did since the process began; only in memory, at most 30 events, no places
+class StandbyLog {   // immutable: every change gives a new one
+    val lastStart: Long?;  fun started(at, sign: LeavingSign?);  fun searched(at, end: SearchEnd);  fun checked(at, readiness: Readiness?)   // null: switched off
+    fun since(time): List<Event>   // newest first
+    sealed interface Event { val from: Long; val until: Long? };  Started(from, sign);  Searched(from, until, end, count);  NotReady(from, until, why)   // until null: goes on
+}
+// Readiness.kt: whether automatic recording would really begin one now; the first problem counts. AppSettings stores the names
 enum class Readiness { ENDED, NOT_ALLOWED, NO_SENSOR, INTERRUPTED, LOCATION_OFF, LOCATION_ASLEEP, HELD, READY }
 class StandbyFacts(ended = false, allowed = true, sensorWorks = true, interrupted = false, locationOn = true, locationAwake = true, held = false) { val readiness: Readiness }
 data class SearchUse(days) { fun on(epochDay): Day;  fun plus(epochDay, millis): SearchUse;  fun text(): String;  companion { fun of(text): SearchUse? }
@@ -334,9 +340,9 @@ StickerSizes;  StickerColours   // Theme.kt
 RecordPage(open: (Page) -> Unit);  class RecordingTile : TileService   // the tile only opens the app
 class AppSettings { language, theme, dynamicColors, kinds, hardcore, movement, accuracy, saveTracks, onlineMap, updateCheck (on once updateOffered; updateProposal is what the introduction shows), zoomButtons, introduced,
     confetti, celebrationSound, surpriseSounds, haptics, game, streak, rankIcon, shownRank,
-    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion, searchUse; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
+    autoRoads, roadsHost, askedNotifications, autoRecord, widgetLines, lastVersion, searchUse, toldProblem; fun save(): Boolean }   // save blocks: false if the storage took no change; PathQuestApp asks after every change
 fun appLocale(chosen: String?): Locale;  fun Context.inAppLanguage(): Context
-enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS, SEARCH }      // MainScreen.kt opens them
+enum class Page { MAP, RECORD, PROGRESS, REGIONS, TRACKS, SETTINGS, SEARCH, AUTOMATIC }      // MainScreen.kt opens them
 object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSUE; fun latestTag(): String? }   // blocks
 
 // Components.kt, Controls.kt, Motion.kt, Theme.kt
@@ -355,7 +361,7 @@ Spacing.tiny/small/medium/large;  MapSizes;  isDark(mode);  WideWidth, PageWidth
 class Celebrations { fun big(); fun small(); fun glow(great = false); var roads: suspend () -> Collection<Line> }   // package 8 sets roads
 rememberTick(): () -> Unit   // CelebrationLayer() (confetti and glow) is already in MainScreen
 RankView(rank, share, collected: String, missing: String?, shown, onShown: (Int) -> Unit, modifier)   // shown: AppSettings.shownRank
-RankMapPicture(rank, share, shown, onShown, modifier);  rankName(rank): Int   // string resource
+RankMapPicture(rank, share, shown, onShown, modifier);  rankName(rank): Int   // string resource; a tap on an earlier landmark plays its scene
 class SoundClock(context, samples: ShortArray?, volume) { fun seconds(frameNanos): Float; fun stop() };  Modifier.swipeCode(onCode)
 MapColours.of(dark);  GlowColours.of(dark);  ShareColours   // Theme.kt, fixed colours
 SettingsPage(onBack)   // a list of pages (private enum SettingsGroup, parent = opened from another page);  SectionTitle(title: Int or String)
@@ -364,7 +370,7 @@ DamagedDialog(error, onSetAside, onClose)   // StorageDialog.kt
 UpdateCard(version, onClose)   // MapCards.kt
 MapOptions(gaps, onGaps, zoomButtons: Boolean?, onZoomButtons, onLegend, onClose);  rememberTouchExploration(): Boolean   // MapOptions.kt
 germany(width: Dp, height: Dp): CameraPosition   // RoadMap.kt
-AppSettings.reset()   // all but introduced, lastVersion, shownRank, roadsHost, askedNotifications, widgetLines
+AppSettings.reset()   // all but introduced, lastVersion, shownRank, roadsHost, askedNotifications, widgetLines, toldProblem
 DesignGallery()   // debug builds only, a page of the settings under "Data and about"
 
 // RoadMap.kt, BaseMap.kt, MapPage.kt
@@ -390,6 +396,7 @@ fun Context.shareIntent(name, picture: Bitmap): Intent   // as PNG
 object ShareImage { fun progress(context, overview): Bitmap }   // context in the app language; not on the main thread
 class RankWidget : AppWidgetProvider { companion object { fun write(context, overview); fun redraw(context) } }   // write when the lines may have changed
 fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(intent);  ActivityResultLauncher<I>.launchSafely(context, input)
+fun Context.openSettings(intent)   // of Android
 
 // RecordingService.kt, RecordingState.kt; AppActivity.EXTRA_PAGE (a Page name) opens a page, AppActivity.RECORD_ENTRY (the
 // activity-alias .StartRecording, not exported) starts a recording (tile, res/xml/shortcuts.xml), ACTION_SHOW_RECORDING opens the page only (notifications),
@@ -397,21 +404,30 @@ fun Context.clearShared();  fun Context.openLink(url);  fun Context.openChooser(
 class RecordingService { companion object {
     fun start(context, resume: Boolean = false);  fun stop(context)   // start: app visible
     fun refresh(context)   // standby follows settings.autoRecord; app visible
-    fun standByInBackground(context): Boolean;  fun checkInBackground(context): Boolean   // false: refused, app.recording.checked says why
+    fun standByInBackground(context): Boolean   // also the self-check; false: refused, which standbyChecked tells
     fun pretendMove(context);  fun pretendAudio(context)   // motion sensor and a car of the debug build
 } }
 class StandbyReceiver : BroadcastReceiver { companion object { fun planNext(context);  fun cancel(context) } }   // boot, update and the self-check about every 30 min; debug builds also Pretend{Move,Audio}Receiver (tools/emu.sh move, audio)
 class LeavingSigns(context, main: Handler, onWifi: (Boolean) -> Unit, onSign: (LeavingSign) -> Unit) { val connected: Boolean;  fun start();  fun stop() }   // Wi-Fi and Bluetooth audio, in standby only
-class Checked(val readiness: Readiness, val at: Long, val exit: Int?)   // a new one for every check; exit: reason of ApplicationExitInfo, with ENDED only
+class Checked(val readiness: Readiness, val at: Long)   // a new one for every check
 enum class RecordingProblem { NOT_ALLOWED, FAILED }
 class RecordingState {   // app.recording, Compose state
     val active; val automatic: Boolean; val phase: RecordingPhase; val movement: Movement?; val meters: Double; val seconds: Long; val speed: Double?
     val secondsAt: Long?   // when seconds last changed (elapsed real time), null before the first point
     val reception: Boolean; val problem: RecordingProblem?; val result: RecordingResult?   // internal set; problem: of a start by hand; result: of one by hand or stopped in the app
     val checked: MutableStateFlow<Checked?>   // the last check of standby; null while automatic recording is off
+    val runningSince: Long?; val log: StandbyLog   // since when the service waits or records; log: for AutomaticPage
     var watched: Boolean   // the page "Record" is visible: no batching
 }
 MainScreen(requested: Page?, onRequested: () -> Unit)
+
+// StandbyNotices.kt, AutomaticPage.kt, Moments.kt
+AutomaticPage(onBack)   // Page.AUTOMATIC
+fun PathQuestApp.standbyChecked(readiness: Readiness?, due: Boolean)   // the only place that hands on a check: page, log, and one message per problem (AppSettings.toldProblem); due: somebody may be leaving now
+fun PathQuestApp.standbyNotice(): StandbyNotice   // what the quiet notification says now; the service sends it only if it differs
+fun Context.createStandbyChannels();  standbyHidden(): Boolean;  standbyChannelSettings(): Intent;  locationSettings(problem): Intent?
+fun standbyText(standby, readiness): String   // one line, also on the page "Record"
+fun Context.clockTime(millis);  dayAndTime(millis)   // weekday, from 6 days on the date;  moment(millis)   // the time only, if today
 
 // VisibleRoads.kt, MapCards.kt
 class VisibleRoads(app) { var content: RoadMapContent; var withoutRoads: District?; var gapsFound: Boolean?; suspend fun follow(state: MapState, gaps: () -> Boolean) }

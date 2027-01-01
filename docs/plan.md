@@ -426,7 +426,7 @@ Das Leuchten bringt seine Karte selbst mit: Die Seite wird dunkel (im hellen Des
 ohne Netz. 5-mal auf die Versionszeile: eine Welle, wo am meisten gesammelt ist. Wischfolge: das große Leuchten, das bis zu allem
 Gesammelten herauszoomt (bei nur einer Gegend drei Wellen). Noch nichts gesammelt: die Wege der wachsenden Karte.
 Jeder Rang bringt ein neues **Wahrzeichen** auf die wachsende Karte, sein Ton ist dessen Stimme. Es taucht erst beim Erreichen auf und
-fehlt in der blassen Vorschau. Ein Tipp auf die Karte spielt es erneut; etwa jedes fünfte Mal kommt stattdessen ein seltener Gast mit
+fehlt in der blassen Vorschau. Ein Tipp auf die Karte spielt es erneut, ein Tipp auf ein früheres Wahrzeichen dieses (seit 01.01.2027); etwa jedes fünfte Mal kommt stattdessen ein seltener Gast mit
 eigenem Bild und Ton, nie zweimal hintereinander und nie beim ersten Erreichen.
 
 | Rang | Wahrzeichen (Ton) | selten |

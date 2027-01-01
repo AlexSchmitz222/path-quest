@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Stand
 
-**Als Nächstes:** Paket 16c (`docs/steps/16c-notification-page.md`), danach das Review: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagt nichts
-Verlässliches (gemeldet am 30.12.2026, Plan am selben Tag freigegeben). 16a behebt die Hauptursache des späten Starts und ist
-mit 0.1.4 veröffentlicht. 16b ist mit 0.1.7 veröffentlicht.
+**Als Nächstes:** Review von 16a bis 16c in einer eigenen Sitzung: Opus, Effort xhigh; Dienst, Rechte, Datenschutz, Akku. Zu lesen: die drei Paketdateien `docs/steps/16*.md` und
+unten die Abschnitte zu 16a, 16b und 16c. Anlass der Pakete: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagte nichts Verlässliches (gemeldet am
+30.12.2026). 16a ist mit 0.1.4 veröffentlicht, 16b mit 0.1.7. **16c und frühere Ränge sind fertig, aber weder committet noch veröffentlicht.** Beim Release auch Datum und Version im Kopf von
+`PRIVACY.md` und `PRIVACY.de.md` ändern; beide Texte sind schon ergänzt.
 0.1.0 bis 0.1.7 sind öffentlich (29. bis 31.12.2026, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
@@ -49,7 +50,8 @@ mit 0.1.4 veröffentlicht. 16b ist mit 0.1.7 veröffentlicht.
 | – | Aufnahmen sind ohne Bestätigung gesammelt, hellerer Rasen auf der Rangkarte (Wünsche des Inhabers); Ergebnis unter „Letzte Aufnahme“ | fertig |
 | – | Fehler behoben: „Wegedaten automatisch laden“ holt wartende Fahrten auch nach einem Fehlversuch nach; Ergebnis im Abschnitt unten | fertig |
 | 16b | Automatisch aufnehmen: Zeichen (WLAN, Bluetooth, Ladegerät), Anfang ergänzen, Selbstprüfung, mit **Opus**, Effort high; Ergebnis unter „Zeichen und Verlässlichkeit“ | fertig |
-| 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“ | offen |
+| 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“, mit **Opus**; Ergebnis unter „Automatik: Benachrichtigung und Seite“ | fertig |
+| – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
 | – | Review von 16a bis 16c mit **Opus**, Effort xhigh: Dienst, Rechte, Datenschutz, Akku | offen |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
@@ -72,8 +74,7 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Unterbrochene automatische** Aufnahmen beendet `finishInterrupted` immer, auch beim Öffnen der App.
 - **Wegedaten** lädt die App nur noch, wenn sie nach einer Aufnahme sichtbar ist (`MainScreen`), auch nach einer von Hand.
 - **Gesperrter Kanal** `recording_started`: Die Bereitschaft endet erst beim nächsten Auslösen oder Öffnen.
-- **Leise Benachrichtigung** (`Standby` im Dienst): „Bereit“, nach „Stopp“ oder „Verwerfen“ `standby_held`, und `record_interrupted`, solange
-  eine unterbrochene Aufnahme von Hand wartet. Nach 20 min Ruhe wechselt sie durch einen Wecker, der bis zu 15 min später kommt; der Text
+- **Leise Benachrichtigung:** neu seit 16c, siehe unten. Nach 20 min Ruhe wechselt sie durch einen Wecker, der bis zu 15 min später kommt; der Text
   stimmt trotzdem.
 - **„Verwerfen“** in der Benachrichtigung löscht direkt (`RecordingSession.discard`), ohne vorher abzuschließen.
 - **Bewegungssensor:** neu gestellt schon in `onTrigger` und in `finish`, nicht erst im Faden des Dienstes; das Gerät könnte dazwischen
@@ -145,12 +146,12 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 
 - **Bereit oder nicht** (`Readiness`, `RecordingState.checked`): geprüft beim Einrichten, bei jedem Auslösen und etwa alle 30 min durch `StandbyReceiver`. Es zählt nur eine
   Antwort der Bereitschaft selbst. Bleibt sie 20 s aus, beendet die App ihren eigenen Prozess, und Android startet den Dienst neu; ihn aus dem Hintergrund selbst neu
-  zu starten, verbietet Android ab 12. **Zu sehen** ist davon noch nichts: `LOCATION_OFF`, `LOCATION_ASLEEP` und `ENDED` zeigt erst 16c.
+  zu starten, verbietet Android ab 12. Zu sehen ist das seit 16c.
 - **Dabei gefunden, auch in 0.1.6:** Ist der Standort aus, verweigert Android im Hintergrund `startForeground`. Endete in dieser Zeit eine Aufnahme, oder kam der Wecker nach
   einer Suche oder Pause, endete die Bereitschaft ganz und kam erst beim Öffnen der App wieder. Jetzt läuft der Dienst unter seiner bisherigen Benachrichtigung weiter
   (`foregroundId`).
 - **Bleibt so:** Startet das Gerät neu oder wird die App aktualisiert, **während** der Standort aus ist, kommt die Bereitschaft erst beim nächsten Öffnen. Ebenso, wenn Android die
-  App ganz beendet hat. Beides meldet ab 16c eine Benachrichtigung.
+  App ganz beendet hat. Beides meldet seit 16c eine Benachrichtigung.
 - **Im Emulator gesehen** (Android 14, die Kernfälle auch auf 10 und 17):
   - Im WLAN wächst die Pause (40 s, dann 2 min). WLAN aus mitten in der Pause: Suche nach 10 s; ist es wieder da, endet sie. Ladekabel und Auto (`audio`): Suche sofort,
     im WLAN nur nach einer Bewegung.
@@ -161,6 +162,33 @@ Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`
 - **Nur durch Tests geprüft:** die Pausen von 5 und 15 min.
 - **Nicht geprüft:** echtes Auto-Bluetooth und Auto-WLAN (auch, ob Android ein WLAN ohne Internet jeder App meldet), der echte Sensor, Hersteller, die Dienste beenden,
   Akkuverbrauch in Prozent, TalkBack.
+
+## Automatik: Benachrichtigung und Seite (16c, 01.01.2027)
+- **Leiser Hinweis** (Kanal `standby`, `StandbyNotices.kt`): „Automatik an“, darunter wann zuletzt eine Aufnahme begann; „Automatik macht Pause bis …“; „Automatik pausiert“, solange eine
+  Störung gemeldet ist. Nicht auf dem Sperrbildschirm. Er wird nur mit neuem Inhalt geschickt, deshalb bleibt ein weggewischter weg, auch ohne `setDeleteIntent`. Wegwischen geht erst
+  ab Android 14, Ausblenden überall.
+- **Störungen** (Kanal `standby_problem`, ohne Ton): jede einmal, auch über einen Neustart der App hinweg (`told_problem` in den Einstellungen, nur der Name der Störung). Nicht, solange die App
+  offen ist. Standort aus meldet sich erst bei einer Bewegung oder einem Zeichen, der Energiesparmodus außerdem nur bei dunklem Bildschirm.
+- **Seite „Automatik“** (`AutomaticPage`): Zustand, vier Voraussetzungen mit „Beheben“, „Heute“ (`StandbyLog`, nur im Arbeitsspeicher), Benachrichtigung, Akku im Hintergrund.
+- **Selbst gefunden und behoben:** Schaltete man den Standort ein, blieb die Meldung in 1 von 4 Versuchen stehen. `MODE_CHANGED_ACTION` kann kommen, bevor Android den
+  Empfänger umgestellt hat. Jetzt zählt `PROVIDERS_CHANGED_ACTION`; danach 8 von 8 auf Android 14, 3 von 3 auf Android 10, 1 von 1 auf Android 17.
+- **Im Emulator gesehen** (Android 14, Debug-Bau):
+  - Standort aus, Energiesparmodus, Berechtigung entzogen, App beendet (`cmd activity stop-app`): je genau eine Meldung, „Beheben“ oder Tippen führt ans Ziel, danach ist sie weg.
+  - Weggewischt und ausgeblendet: bleibt weg, eine Fahrt startet trotzdem eine Aufnahme. „Wieder zeigen“ bringt den Hinweis sofort zurück. Nichts auf dem Sperrbildschirm.
+  - Seite leer, nach Suchen, nach Start durch „WLAN weg“, in der Pause, bei Störungen. Update, Neustart, 200 % Schrift, dunkel, beide Sprachen.
+  - Android 17 mit frischer Installation und Android 10 mit Update von 0.1.0: Einschalten, Standort aus und an; auf 17 auch Seite, Wegwischen und „Ausblenden“.
+- **Achtung bei Prüfungen:** Liegt ein Knopf ganz unten (y über 2315 bei 2400), löst `tap` die Wischgeste aus, und die geöffnete Seite verschwindet wieder. Vorher scrollen.
+- **Nicht geprüft:** `NO_SENSOR` (im Emulator nicht herstellbar), Hersteller, die Dienste beenden, TalkBack anhören, der echte Sensor, „Zuletzt gestartet“ im Hinweis nach Ende der Pause.
+
+## Frühere Ränge (01.01.2027)
+- **Wunsch des Inhabers:** Töne und Animationen früherer Ränge noch einmal abspielen; bisher ging nur der eigene. Zwei Knöpfe zum Blättern unter der Karte hat er
+  verworfen, bevor sie veröffentlicht waren: Die Wahrzeichen selbst sollen antippbar sein.
+- **Karte des Rangs:** Ein Tipp auf ein früheres Wahrzeichen spielt dessen Szene mit Ton, manchmal mit dem seltenen Gast. Die Kamera fährt hin und danach zurück, denn auf der letzten
+  Karte ist das Haus nur 8 dp groß. Überall sonst spielt ein Tipp wie bisher die Szene des eigenen Rangs.
+- **Trefferflächen** (`RankMap.place`, mit Tests): das nächste Wahrzeichen bis 24 dp daneben. TalkBack findet sie als Aktionen der Karte („Abspielen: Haus“).
+- **Ohne Animationen** bleibt die Kamera stehen; es gibt das Standbild und den Ton.
+- **Im Emulator gesehen** (Android 14, dunkel): alle Wahrzeichen des fünften Rangs, freie Stelle, Haus und Schiff auf dem letzten Rang, schneller Wechsel zwischen zwei Wahrzeichen. Dass Ton läuft,
+  zeigt `dumpsys audio`; **angehört** hat ihn niemand. **Nicht geprüft:** TalkBack, ausgeschaltete Animationen.
 
 ## Wegedaten nachträglich automatisch laden (31.12.2026)
 - **Gemeldet vom Inhaber** (0.1.5): Wer „Wegedaten automatisch laden“ erst später einschaltet, dessen Fahrten werden nicht zugeordnet. Mit Netz ging es; **nachgestellt**
@@ -193,7 +221,7 @@ Der Inhaber will nicht mehr mit „Behalten“ bestätigen. Das ersetzt die Rege
   weit entfernte, etwa einmal um den Block, wurde nach der alten Regel nie aufgenommen. „Bereit“ stand auch da, wenn die App ruhte, der Standort
   aus war oder der Sensor sich nicht einschalten ließ. Startregel und Zahlen von damals sind durch 16a ersetzt.
 - **Nach „Stopp“** endet die Ruhe nach 20 min; Bewegung verlängert sie nicht.
-- **Seite „Aufnehmen“** (`StandbyNow`) zeigt Zustand, letzte Bewegung und letzte Suche, nur aus dem Arbeitsspeicher. **Bleibt es dort bei „hat noch
+- **Seite „Automatik“** (bis 16c auf „Aufnehmen“) zeigt Zustand, letzte Bewegung und letzte Suche, nur aus dem Arbeitsspeicher. **Bleibt es dort bei „hat noch
   nichts bemerkt“**, schweigt der Sensor des Geräts; dann hilft keine Startregel, und es braucht einen zweiten Auslöser (16b).
 - **Abstand der Positionen** (`Pace`): Auto und Bahn rund 75 m, am Ladegerät 40 m, nie seltener als die Stufe, höchstens alle 2 s. Zu Fuß und mit dem
   Rad unverändert, denn dort zählt „öfter“ nur das Zittern des Empfangs als Strecke. Zahlen in `docs/plan.md` 5.2. Im Emulator gesehen

@@ -43,9 +43,10 @@ To check that an APK is the original, compare its certificate (`apksigner verify
   settings and a shortcut at the app icon start it.
 - **Automatic recording** (off until you turn it on): the app notices that you set off (by the motion sensor, when the Wi-Fi is gone, or when
   Bluetooth headphones, a car or a charger connect), a notification tells you that a recording started, and the app finds out whether you
-  walk, cycle, drive or take a train.
+  walk, cycle, drive or take a train. Its own page shows whether it is ready, what it did today and what to do if something is missing. The
+  quiet notification that it is on can be hidden.
 - **What counts:** streets, field and forest tracks, footpaths and cycleways, and railways. Each of the four can be left out.
-- **Progress:** the share per state, district and municipality, seven ranks with an imaginary map that grows, stickers and a day
+- **Progress:** the share per state, district and municipality, seven ranks with an imaginary map that grows (tap a landmark to see and hear it), stickers and a day
   streak. If you only want the map, turn the game off.
 - **Road data** per district, about 1 MB each. Once it is loaded, map and recording work offline; an online map below the roads is
   optional.
@@ -81,8 +82,9 @@ All details, what is stored for how long and who learns what: [privacy policy](P
 - Undergrounds are not collected: there is no reception in the tunnels. How good the reception is inside a train is not known.
 - Automatic recording needs a motion sensor, notifications and “Allow all the time”. A missing beginning is added along the roads, up to 500
   m by car, 250 m by bicycle and 150 m on foot; what is longer stays missing. After you stop one, the next starts 20 minutes later at the
-  earliest. The page "Record" says what it waits for and how long it looked for your position today, which is what it costs in the
-  background. Some makers of phones end background services; then it waits again only after the app was opened.
+  earliest. The page "Automatic recording" shows how long it looked for your position today, which is what it costs in the background.
+  Some makers of phones end background services; then it waits again only after the app was opened. A notification says so, unless the phone
+  stopped the app altogether.
 - If the phone switches off or the app crashes, a recording loses up to its last 5 minutes. One that you started yourself goes on only
   after you resume it in the app.
 

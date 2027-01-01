@@ -5,8 +5,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
-import android.text.format.DateFormat
-import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,11 +51,9 @@ import io.github.alexschmitz222.pathquest.core.Gain
 import io.github.alexschmitz222.pathquest.core.MapTarget
 import io.github.alexschmitz222.pathquest.core.Measures
 import io.github.alexschmitz222.pathquest.core.Movement
+import io.github.alexschmitz222.pathquest.core.Readiness
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
-import io.github.alexschmitz222.pathquest.core.SearchEnd
-import io.github.alexschmitz222.pathquest.core.StandbyPhase
-import java.util.Date
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -196,7 +193,7 @@ fun RecordPage(open: (Page) -> Unit) {
                         kind = PillKind.Primary, icon = R.drawable.ic_record_circle_outline,
                     )
                     AutoRecordToggle()
-                    recording.standby?.let { StandbyNow(it) }
+                    recording.standby?.let { StandbyNow(it, open) }
                 }
             }
         }
@@ -270,50 +267,17 @@ private fun Running() {
     )
 }
 
-/** What automatic recording waits for, so that nobody has to guess why nothing begins. */
+/** What automatic recording does now; a tap shows more. */
 @Composable
-private fun StandbyNow(standby: StandbyState) {
-    val context = LocalContext.current
-    val clock = remember(context) { DateFormat.getTimeFormat(context) }
-    var now by remember(standby) { mutableLongStateOf(System.currentTimeMillis()) }
-    var receiverOff by remember { mutableStateOf(!context.receiverOn()) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    // Neither the end of a pause nor the switch of the receiver is told by the service: it sleeps then.
-    LaunchedEffect(standby) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                now = System.currentTimeMillis()
-                receiverOff = !context.receiverOn()
-                delay(TICK_MILLIS)
-            }
-        }
-    }
-    val until = standby.pausedUntil?.takeIf { it > now }
-    val state = when {
-        receiverOff -> stringResource(R.string.recording_no_location)
-        !standby.sensor -> stringResource(R.string.standby_no_sensor)
-        standby.phase == StandbyPhase.PROBING -> stringResource(R.string.standby_probing)
-        until == null -> stringResource(R.string.standby_waiting)
-        standby.phase == StandbyPhase.HELD -> stringResource(R.string.standby_held_until, clock.format(Date(until)))
-        // The clock shows whole minutes, and the pause is often shorter: rounded up it is still true.
-        else -> stringResource(R.string.standby_resting_until, clock.format(Date(until + DateUtils.MINUTE_IN_MILLIS - 1)))
-    }
-    val icon = if (receiverOff || !standby.sensor) R.drawable.ic_alert_outline else R.drawable.ic_information_outline
-    Column {
-        InfoRow(icon, state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        InfoRow(
-            R.drawable.ic_history,
-            standby.lastMoved?.let { stringResource(R.string.standby_moved, clock.format(Date(it))) }
-                ?: stringResource(R.string.standby_never_moved),
-        )
-        val search = when (standby.lastSearch) {
-            SearchEnd.NO_RECEPTION -> R.string.standby_no_reception
-            SearchEnd.NOT_TRAVELLING -> R.string.standby_not_travelling
-            null -> null
-        }
-        if (search != null && standby.phase == StandbyPhase.WAITING) InfoRow(R.drawable.ic_crosshairs_gps, stringResource(search))
-        SearchUseToday()
-    }
+private fun StandbyNow(standby: StandbyState, open: (Page) -> Unit) {
+    val checked by LocalContext.current.app.recording.checked.collectAsState()
+    val readiness = checked?.readiness ?: return
+    val fine = readiness == Readiness.READY || readiness == Readiness.HELD
+    InfoRow(
+        if (fine) R.drawable.ic_information_outline else R.drawable.ic_alert_outline, standbyText(standby, readiness),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite }, onClick = { open(Page.AUTOMATIC) },
+        trailing = { SymbolIcon(R.drawable.ic_chevron_right, null) },
+    )
 }
 
 /** A number with what it is, read as one by TalkBack. */

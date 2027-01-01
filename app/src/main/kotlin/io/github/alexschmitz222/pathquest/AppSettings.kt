@@ -11,6 +11,7 @@ import io.github.alexschmitz222.pathquest.core.AppLanguages
 import io.github.alexschmitz222.pathquest.core.Movement
 import io.github.alexschmitz222.pathquest.core.Ranks
 import io.github.alexschmitz222.pathquest.core.RoadKind
+import io.github.alexschmitz222.pathquest.core.Readiness
 import io.github.alexschmitz222.pathquest.core.SearchUse
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -106,6 +107,11 @@ class AppSettings(private val prefs: SharedPreferences, private val onChange: ()
 
     /** The lines of the widget as it shows them, so that it never has to read the collection. */
     var widgetLines: String by stored("widget_lines", "", { it }, { it }, reset = false)
+
+    /** The problem of automatic recording that a notification told of, until it is over: it must not tell of it again after a restart. */
+    var toldProblem: Readiness? by stored(
+        "told_problem", null, { text -> Readiness.entries.find { it.name == text } }, { it?.name.orEmpty() }, reset = false,
+    )
 
     /** How much automatic recording searched today and yesterday, for the pages only. */
     var searchUse: SearchUse by stored("search_use", SearchUse(), SearchUse::of, SearchUse::text, reset = false)

@@ -11,7 +11,7 @@ import io.github.alexschmitz222.pathquest.core.Readiness
 import io.github.alexschmitz222.pathquest.core.RecordingPhase
 import io.github.alexschmitz222.pathquest.core.RecordingResult
 import io.github.alexschmitz222.pathquest.core.RoadKind
-import io.github.alexschmitz222.pathquest.core.SearchEnd
+import io.github.alexschmitz222.pathquest.core.StandbyLog
 import io.github.alexschmitz222.pathquest.core.StandbyPhase
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -25,15 +25,10 @@ data class StandbyState(
     /** Until then no movement begins a search. */
     val pausedUntil: Long?,
     val lastMoved: Long?,
-    val lastSearch: SearchEnd?,
 )
 
-/**
- * What standby really could do when it was looked at. [at]: time of the device clock. [exit]: why the process before ended, one of the
- * reasons of ApplicationExitInfo; only if Android does not let standby come back, and from Android 11 on. No data class: every check
- * is a new one.
- */
-class Checked(val readiness: Readiness, val at: Long, val exit: Int? = null)
+/** What standby really could do when it was looked at. [at]: time of the device clock. No data class: every check is a new one. */
+class Checked(val readiness: Readiness, val at: Long)
 
 /** What the pages see of the recording; Compose state, one instance in [PathQuestApp]. Written on the main thread only. */
 class RecordingState {
@@ -67,8 +62,16 @@ class RecordingState {
     var standby: StandbyState? by mutableStateOf(null)
         internal set
 
-    /** The last check of automatic recording; null while it is switched off or nothing was looked at yet. */
+    /** The last check of automatic recording; null while it is switched off or nothing was looked at yet. Written by [standbyChecked]. */
     internal val checked = MutableStateFlow<Checked?>(null)
+
+    /** Since when the service waits or records without a break, by the device clock; null if there is none for automatic recording. */
+    var runningSince: Long? by mutableStateOf(null)
+        internal set
+
+    /** What automatic recording did, for its page only. */
+    var log by mutableStateOf(StandbyLog())
+        internal set
 
     /** Of the last recording, until the page has shown it. */
     var result: RecordingResult? by mutableStateOf(null)

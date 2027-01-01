@@ -29,6 +29,8 @@ class StandbyReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 planNext(context)
+                // The restart took the message away.
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED) context.app.settings.toldProblem = null
                 RecordingService.standByInBackground(context)
             }
             ACTION_VERIFY -> {
@@ -44,7 +46,7 @@ class StandbyReceiver : BroadcastReceiver() {
      */
     private fun check(app: PathQuestApp) {
         val before = app.recording.checked.value
-        if (!RecordingService.checkInBackground(app)) return
+        if (!RecordingService.standByInBackground(app)) return
         val pending = goAsync()
         app.scope.launch {
             val answer = withTimeoutOrNull(ANSWER_MILLIS) { app.recording.checked.first { it !== before } }

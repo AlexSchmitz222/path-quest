@@ -4,7 +4,7 @@ package io.github.alexschmitz222.pathquest.core
 /**
  * Whether automatic recording would really begin one now, or the first reason why not. ENDED: Android ended the app and does not let it
  * start again by itself. INTERRUPTED: a recording by hand waits to be resumed. LOCATION_ASLEEP: the battery saver switches the
- * location off while the screen is dark. HELD: not on the journey that was just stopped.
+ * location off while the screen is dark. HELD: not on the journey that was just stopped. The app stores the names: never change them.
  */
 enum class Readiness { ENDED, NOT_ALLOWED, NO_SENSOR, INTERRUPTED, LOCATION_OFF, LOCATION_ASLEEP, HELD, READY }
 

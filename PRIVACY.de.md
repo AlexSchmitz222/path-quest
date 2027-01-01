@@ -40,8 +40,10 @@ Was du in die Suche eintippst und welchen Teil der Karte du ansiehst, wird nicht
   nichts. Etwa alle 30 Minuten prüft sie, ob das noch funktioniert, ohne deinen Standort zu nutzen.
 - Im Hintergrund nutzt sie den Standort nur zum automatischen Aufnehmen. Das ist aus, bis du es einschaltest, und Android fragt dich vorher
   nach „Immer zulassen“.
-- Eine Benachrichtigung zeigt, dass eine Aufnahme läuft oder dass die App darauf wartet, dass du aufbrichst. Sperrst du Benachrichtigungen,
-  startet das automatische Aufnehmen gar nicht, und eine Aufnahme, die du selbst startest, läuft ohne sie.
+- Was das automatische Aufnehmen heute getan hat, mit Uhrzeiten, aber ohne Orte, zeigt seine Seite. Das steht nur im Arbeitsspeicher und ist weg,
+  wenn die App endet.
+- Eine Benachrichtigung zeigt, dass eine Aufnahme läuft oder dass die App darauf wartet, dass du aufbrichst. Die zweite kannst du allein
+  ausblenden, das automatische Aufnehmen läuft dann weiter. Sperrst du alle Benachrichtigungen, startet es gar nicht, und eine Aufnahme, die du selbst startest, läuft ohne sie.
 - Die App schickt deine Position an niemanden. Siehst du dir auf der *Online*-Karte deine Umgebung an, erfährt deren Server aber, welche
   Gegend das ist.
 

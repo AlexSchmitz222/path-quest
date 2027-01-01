@@ -51,6 +51,34 @@ class RankMapTest {
     }
 
     @Test
+    fun `a tap on a landmark means its rank`() {
+        val named = setOf("home", "cock", "church", "owl", "steam", "ship")
+        val drawn = shapes.filter { it.group in named }
+        assertEquals(setOf(0, 1, 2, 3, 4, 6), drawn.map { it.rank!! }.toSet())
+        for (shape in drawn) {
+            // Every path begins with "M" and a point of the landmark.
+            val (x, y) = Regex("[0-9.]+").findAll(shape.path).map { it.value.toFloat() }.take(2).toList()
+            assertEquals(shape.rank, RankMap.place(x, y, reach = 5f, rank = 6), shape.path)
+        }
+        // The mountains have no group.
+        assertEquals(5, RankMap.place(800f, 500f, reach = 0f, rank = 6))
+    }
+
+    @Test
+    fun `a tap beside a landmark means the nearest one within reach`() {
+        assertEquals(1, RankMap.place(660f, 500f, reach = 20f, rank = 4))
+        assertEquals(0, RankMap.place(470f, 500f, reach = 70f, rank = 6))
+        assertEquals(2, RankMap.place(470f, 480f, reach = 70f, rank = 6))
+    }
+
+    @Test
+    fun `a tap anywhere else, and on what is still to come, means the own rank`() {
+        assertEquals(4, RankMap.place(660f, 500f, reach = 5f, rank = 4))
+        assertEquals(2, RankMap.place(260f, 450f, reach = 20f, rank = 2))
+        assertEquals(0, RankMap.place(600f, 480f, reach = 20f, rank = 0))
+    }
+
+    @Test
     fun `the rare guest comes every fourth time and never twice in a row`() {
         assertFalse(RankMap.rare(true, 0f))
         assertTrue(RankMap.rare(false, 0.24f))

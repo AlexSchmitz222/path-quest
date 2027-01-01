@@ -56,6 +56,7 @@ enum class Page(@param:StringRes val title: Int, @param:DrawableRes val icon: In
     TRACKS(R.string.page_tracks, R.drawable.ic_map_marker_path, false),
     SETTINGS(R.string.page_settings, R.drawable.ic_cog, false),
     SEARCH(R.string.page_search, R.drawable.ic_magnify, false),
+    AUTOMATIC(R.string.page_automatic, R.drawable.ic_history, false),
 }
 
 /** [requested]: a page to open from outside, answered with [onRequested]. */
@@ -125,6 +126,7 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
                                 Page.REGIONS -> RegionsPage(back)
                                 Page.TRACKS -> TracksPage(back)
                                 Page.SEARCH -> SearchPage(back)
+                                Page.AUTOMATIC -> AutomaticPage(back)
                                 Page.RECORD -> RecordPage(open)
                                 Page.PROGRESS -> ProgressPage(open)
                             }

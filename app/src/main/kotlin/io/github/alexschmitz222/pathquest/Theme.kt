@@ -257,6 +257,8 @@ val SwipeMinimum = 80.dp
 
 /** The dots of the ranks under the growing map. */
 object RankSizes {
+    /** So far beside a landmark a tap still means it: with both sides at least 48 dp. */
+    val reach = 24.dp
     val dot = 26.dp
     val dotEdge = 2.dp
     val check = 16.dp
