@@ -60,7 +60,10 @@ class IntroductionTest {
         assertEquals(Intro.Update("0.1.1"), Introduction.atStart(true, "0.1.1", "0.1.2") { emptyList() })
 
     @Test fun `the guide shows automatic recording only where the phone can do it`() {
-        assertEquals(HowToStep.entries, Introduction.howTo(motionSensor = true))
-        assertEquals(HowToStep.entries - HowToStep.AUTO, Introduction.howTo(motionSensor = false))
+        assertEquals(HowToStep.entries, Introduction.howTo(motionSensor = true, automatic = false))
+        assertEquals(HowToStep.entries - HowToStep.AUTO, Introduction.howTo(motionSensor = false, automatic = false))
     }
+
+    @Test fun `the guide does not lead to the switch of automatic recording while it is on`() =
+        assertEquals(HowToStep.entries - HowToStep.AUTO, Introduction.howTo(motionSensor = true, automatic = true))
 }

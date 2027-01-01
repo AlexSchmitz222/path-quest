@@ -52,7 +52,7 @@ bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, un
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“, mit **Opus**; Ergebnis unter „Automatik: Benachrichtigung und Seite“ | fertig |
 | – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
 | – | Review von 16a bis 16c mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
-| – | Neue allgemeine Regeln vom 01.01.2027 abgeglichen: Anleitung „So benutzt du die App“ gebaut; Ergebnis unter „Anleitung“ | fertig, noch nicht veröffentlicht |
+| – | Neue allgemeine Regeln vom 01.01.2027 abgeglichen: Anleitung „So benutzt du die App“ gebaut, Code- und Security-Review dazu, Befunde behoben; Ergebnis unter „Anleitung“ | fertig, noch nicht veröffentlicht |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -302,13 +302,19 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 
 ## Anleitung: was gilt
 - **`app.howToOpen`:** einmal nach der ersten Einführung, auch wenn diese übersprungen wurde. `howToPending` bleibt gespeichert, bis sie gesehen
-  oder übersprungen ist; wer die App mittendrin schließt, sieht sie beim nächsten Start. Eine laufende oder unterbrochene Aufnahme geht vor. Nach
-  einem Update kommt sie nicht von selbst, sie steht unter Einstellungen, „Hilfe“.
+  oder übersprungen ist; wer die App mittendrin schließt, sieht sie beim nächsten Start. Nach einem Update kommt sie nicht von selbst, sie
+  steht unter Einstellungen, „Hilfe“.
+- **Vorrang** haben eine laufende oder unterbrochene Aufnahme und alles, wofür die App geöffnet wurde (Kachel, Verknüpfung, Benachrichtigung,
+  GPX-Dateien): `AppActivity` zeigt dann die App, und die Anleitung wartet, bis die App neu geöffnet wird. Die Seiten nach einem Update
+  („Neu in dieser Version“) haben diesen Vorrang noch nicht: Beginnt dort eine Aufnahme, verdecken sie sie bis zum Schließen.
+- **Automatik schon an:** Der Schritt dazu fehlt, denn ein Tipp auf den Schalter würde sie ausschalten.
 - **Bilder** bestehen aus den echten Bausteinen (`TabBar`, `MovementChoice`, `RunningCard`, `TotalCard` …), nur die Karte ist gezeichnet.
   Ohne Animationen stehen sie still im Moment des Tippens, mit dem Finger auf dem Ziel. Für Screenreader ist jedes ein Bild mit Beschreibung.
 - **Im Emulator gesehen** (Android 17 und 10, 01.01.2027): neue Installation mit ganzer und mit übersprungener Einführung, Abbruch mittendrin, Update von
   0.1.1 (nachgestellt über die gespeicherten Einstellungen), Aufruf aus den Einstellungen, 200 % Schrift, dunkel, Querformat, ohne Animationen,
-  Tastatur. TalkBack selbst lief nicht, geprüft ist nur, was es vorgelesen bekommt.
+  Tastatur. Am 02.01.2027 (Android 17): Kachel und Benachrichtigung bei wartender Anleitung, automatische Aufnahme bei offener Anleitung
+  (simulierte Fahrt) mit Stopp und Zusammenfassung, Drehen und Zurückkehren danach. TalkBack selbst lief nicht, geprüft ist nur, was es
+  vorgelesen bekommt.
 
 ## Review von 12 bis 13c: was gilt
 - **App-Symbol:** `showRankIcon()` ruft nur `AppActivity.onStop` auf, und nur, wenn die App wirklich verlassen ist (nicht beim Drehen, bei

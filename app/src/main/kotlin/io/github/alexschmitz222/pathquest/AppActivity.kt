@@ -15,8 +15,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.CrashReport
 import java.util.Locale
@@ -55,13 +57,18 @@ class AppActivity : ComponentActivity() {
                 val report = crash
                 // Instead of the app, which reads nothing then: that gets out of a crash right at the start too.
                 val intro = app.intro
+                // A recording and what the app was opened for come before the guide. It then waits until the app is opened anew, so
+                // that it does not cover what the recording brought.
+                val busy = app.recording.active || requested != null || app.request
+                var howToLater by rememberSaveable { mutableStateOf(false) }
+                SideEffect { if (busy && intro == null) howToLater = true }
                 if (report != null) CrashScreen(report) {
                     CrashLog.files.markSeen()
                     crash = null
                     app.decideIntro()
                 }
                 else if (intro != null) Onboarding(intro)
-                else if (app.howToOpen) HowTo(R.string.welcome_start, closesOnBack = true, app::endHowTo)
+                else if (app.howToOpen && !busy && !howToLater) HowTo(R.string.welcome_start, closesOnBack = true, app::endHowTo)
                 // A start asked for by the tile or the shortcut may have waited for the introduction, and a change of the
                 // language there made the activity forget the page.
                 else MainScreen(requested ?: Page.RECORD.takeIf { app.request }) { requested = null }

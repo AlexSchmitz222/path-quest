@@ -105,7 +105,7 @@ private const val SAMPLE_SPEED = SAMPLE_METERS / (SAMPLE_MILLIS / 1000)
 @Composable
 internal fun HowTo(@StringRes done: Int, closesOnBack: Boolean, onEnd: () -> Unit) {
     val context = LocalContext.current
-    val steps = remember { Introduction.howTo(context.hasMotionSensor()) }
+    val steps = remember { Introduction.howTo(context.hasMotionSensor(), context.app.settings.autoRecord) }
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     LaunchedEffect(pager.currentPage) { CrashLog.mark("guide ${steps[pager.currentPage].name}") }

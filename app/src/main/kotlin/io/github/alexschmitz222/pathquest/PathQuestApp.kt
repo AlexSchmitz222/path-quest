@@ -119,7 +119,7 @@ class PathQuestApp : Application() {
         private set
     private var introDecided = false
 
-    /** The guide "How to use the app" is on the screen, instead of the app: once, after the first introduction. */
+    /** The guide "How to use the app" is to be on the screen, instead of the app: once, after the first introduction. */
     var howToOpen by mutableStateOf(false)
         private set
 

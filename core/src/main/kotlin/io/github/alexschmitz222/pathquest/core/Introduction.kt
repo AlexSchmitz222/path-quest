@@ -52,8 +52,12 @@ object Introduction {
         }
     }
 
-    /** Nothing is shown that this phone does not offer. */
-    fun howTo(motionSensor: Boolean): List<HowToStep> = HowToStep.entries.filter { it != HowToStep.AUTO || motionSensor }
+    /**
+     * Nothing is shown that this phone does not offer. Nor is the switch of automatic recording while that is on already: who did
+     * what the guide says would switch it off.
+     */
+    fun howTo(motionSensor: Boolean, automatic: Boolean): List<HowToStep> =
+        HowToStep.entries.filter { it != HowToStep.AUTO || (motionSensor && !automatic) }
 
     private fun IntroStep.isNewAfter(version: String) = since != null && Versions.isNewer(since, version)
 }
