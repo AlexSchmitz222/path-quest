@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
@@ -147,9 +148,17 @@ fun MainScreen(requested: Page? = null, onRequested: () -> Unit = {}) {
 
 private val tabs = Page.entries.filter { it.tab }
 
+/** The guide [HowTo] shows the same bar, without room for the one of the system. [mark] is added to each of its buttons. */
 @Composable
-private fun TabBar(shown: Page, open: (Page) -> Unit) = NavigationBar {
-    for (page in tabs) NavigationBarItem(page == shown, { open(page) }, { SymbolIcon(page.icon, null) }, label = { TabLabel(page) })
+internal fun TabBar(
+    shown: Page,
+    open: (Page) -> Unit,
+    windowInsets: WindowInsets = NavigationBarDefaults.windowInsets,
+    mark: (Page) -> Modifier = { Modifier },
+) = NavigationBar(windowInsets = windowInsets) {
+    for (page in tabs) {
+        NavigationBarItem(page == shown, { open(page) }, { SymbolIcon(page.icon, null) }, mark(page), label = { TabLabel(page) })
+    }
 }
 
 @Composable

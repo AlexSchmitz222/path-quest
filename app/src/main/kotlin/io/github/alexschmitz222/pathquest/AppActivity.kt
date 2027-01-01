@@ -61,6 +61,7 @@ class AppActivity : ComponentActivity() {
                     app.decideIntro()
                 }
                 else if (intro != null) Onboarding(intro)
+                else if (app.howToOpen) HowTo(R.string.welcome_start, closesOnBack = true, app::endHowTo)
                 // A start asked for by the tile or the shortcut may have waited for the introduction, and a change of the
                 // language there made the activity forget the page.
                 else MainScreen(requested ?: Page.RECORD.takeIf { app.request }) { requested = null }

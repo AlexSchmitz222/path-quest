@@ -35,17 +35,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alexschmitz222.pathquest.core.Dates
@@ -133,6 +136,15 @@ fun EmptyState(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifi
     }
 }
 
+/**
+ * For a picture with letters in it: they do not grow with the font size of the system, or they would be cut off. What it says must
+ * also be there as text that does grow.
+ */
+@Composable
+fun FixedTextSize(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f), content = content)
+}
+
 /** List rows take the colour of what they lie on, so the same row looks right on a page and in a card. */
 @Composable
 fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
@@ -196,12 +208,12 @@ fun movementIcon(movement: Movement): Int = when (movement) {
     Movement.TRAIN -> R.drawable.ic_train
 }
 
-/** How a journey was travelled: four rows, one under the other. */
+/** How a journey was travelled: four rows, one under the other. [mark] is added to each, for the guide [HowTo]. */
 @Composable
-fun MovementChoice(selected: Movement, onSelect: (Movement) -> Unit) {
+fun MovementChoice(selected: Movement, mark: (Movement) -> Modifier = { Modifier }, onSelect: (Movement) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.tiny)) {
         for (movement in Movement.entries) {
-            FilledRow(Modifier.selectable(movement == selected, role = Role.RadioButton) { onSelect(movement) }) {
+            FilledRow(mark(movement).selectable(movement == selected, role = Role.RadioButton) { onSelect(movement) }) {
                 ListItem(
                     headlineContent = { Text(stringResource(movementName(movement))) },
                     modifier = it,

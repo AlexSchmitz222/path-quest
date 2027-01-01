@@ -292,7 +292,8 @@ object UpdateTiming { fun due(now: Long, answered: Long?): Boolean }   // answer
 // Introduction.kt
 sealed interface Intro { First; Update(since: String); Again }
 enum class IntroStep(val since: String? = null) { UPDATED, WELCOME, KINDS, LOCATION, AUTO, ROADS, MAPS, UPDATES, LOOK, PLAY, IMPORT, TIPS, DONE }   // since: the version that brought a later page
-object Introduction { fun news(releases, since): List<ChangelogRelease>;  fun atStart(introduced, lastVersion: String?, current, releases: () -> List<ChangelogRelease>): Intro?;  fun steps(intro, motionSensor, nothingCollected): List<IntroStep> }
+enum class HowToStep { OPEN, MOVEMENT, START, STOP, MAP, PROGRESS, AUTO }   // the pages of the guide
+object Introduction { fun howTo(motionSensor): List<HowToStep>;  fun news(releases, since): List<ChangelogRelease>;  fun atStart(introduced, lastVersion: String?, current, releases: () -> List<ChangelogRelease>): Intro?;  fun steps(intro, motionSensor, nothingCollected): List<IntroStep> }
 object Dates { fun date(millis, locale): String; fun dateTime(millis, locale): String; fun age(millis, now): Age? }
 object Changelog { fun parse(text: String): List<ChangelogRelease> }
 object Sounds { const val RATE, GLOW_SECONDS, GREAT_GLOW_SECONDS; fun glow(): ShortArray; fun greatGlow(): ShortArray; fun place(rank, rare = false): ShortArray }
@@ -314,6 +315,7 @@ class PathQuestApp : Application {   // context.app; context.appRuns: false whil
     val recording: RecordingState; var visible: Boolean
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; val backupImport: BackupImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
+    val howToOpen: Boolean;  fun endHowTo()   // the guide, once after the first introduction (settings.howToPending)
     var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
     fun setDamagedAside();  val availableUpdate: String?;  val announcedUpdate: String?;  fun lookForUpdate();  fun hideUpdate();  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
@@ -349,7 +351,7 @@ object UpdateCheck { const val REPO; const val RELEASES_PAGE; const val NEW_ISSU
 SubPage(title, onBack, modifier, actions) { … };  ListPage(title, onBack, modifier, actions, state) { LazyListScope };  PageHeader(title, onBack, actions)   // both bring it along; only the map puts it above itself
   stateName(id): String;  EmptyState(icon, text);  AppCard { … };  FilledRow(action) { action -> … };  rowColors()   // the content puts action on its outermost element (ListItem(modifier = it)), or TalkBack finds a button without a name; clickable needs Role.Button
 SymbolIcon(id, description, modifier, size, tint);  formatDate(millis): String;  districtName(district): String;  kindName(kind): Int
-movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, onSelect)   // four rows
+movementName(movement): Int;  movementIcon(movement): Int;  MovementChoice(selected, mark = …, onSelect)   // four rows
 PillButton(text, onClick, modifier, kind = PillKind.Tonal, icon, enabled);  ToolButton(icon, description, onClick, modifier, active: Boolean? = null, enabled)   // active only for one that switches something
 ChoiceGroup(options: List<Choice<T>>, selected, onSelect);  SettingToggle(icon, title, checked, onChange, short, more, enabled, compact)
 InfoButton(title, text);  InfoSheet(title, text, onDismiss);  AppSheet(title, onDismiss) { … };  InfoLink;  InfoChip;  InfoRow(icon, text, modifier, onClick, trailing);  LinkRow(icon, title, onClick)   // opens a page
@@ -449,6 +451,9 @@ fun Context.neverAsksAgain(permission: String): Boolean   // ask after a no
 
 // Onboarding.kt, and the switches it shares with the settings (compact = title only)
 Onboarding(intro)   // instead of MainScreen
+StepPager(pager, title: @Composable (Int) -> String, done: Int, closesOnBack, onNext, onSkip) { page -> }   // Steps.kt: the frame of the introduction and the guide
+HowTo(done: Int, closesOnBack, onEnd);  HowToPicture(step, playing)   // HowTo.kt: made of TabBar, MovementChoice, RunningCard, TotalCard, …; their mark parameter is for its finger
+FixedTextSize { }   // Components.kt: letters in a picture, which do not grow with the font size
 LanguageChoice();  ThemeChoice();  DynamicColorsToggle(compact);  RankIconToggle(compact);  KindToggles(compact);  GameToggles(compact)
 OnlineMapToggle(compact);  UpdateToggle(compact);  ImportCard()   // backup
 Context.releases(locale): List<ChangelogRelease>;  Release(release, locale)   // AboutPages.kt

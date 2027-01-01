@@ -5,6 +5,11 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Neu
+
+- „So benutzt du die App“: eine kurze animierte Anleitung mit einem Handgriff pro Seite, vom Start einer Aufnahme bis zu deinem Fortschritt. Sie kommt bei
+  einer neuen Installation einmal nach der Einführung, lässt sich jederzeit überspringen und steht immer in den Einstellungen unter „Hilfe“.
+
 ## [0.1.9] - 2027-01-01
 
 ### Behoben

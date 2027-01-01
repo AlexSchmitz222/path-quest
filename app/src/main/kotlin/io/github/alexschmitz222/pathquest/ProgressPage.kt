@@ -157,9 +157,9 @@ private fun ShareButton() {
     )
 }
 
-/** The collected kilometres and, with the game, the rank and the way to the next one. */
+/** The collected kilometres and, with the game, the rank and the way to the next one. The guide [HowTo] shows it too. */
 @Composable
-private fun TotalCard(overview: Overview, started: Boolean, onRank: () -> Unit) {
+internal fun TotalCard(overview: Overview, started: Boolean, onRank: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val scheme = MaterialTheme.colorScheme
     Card(

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- "How to use the app": a short animated guide with one thing to do on each page: open the page "Record", choose how you travel, start, stop, look at
+  your roads, see your progress, and let the app record by itself. It comes once after the introduction of a new install, can be skipped at any time,
+  and is always there in the settings under "Help". It works with a screen reader, and stands still when animations are removed.
+
+### Changed
+
+- Settings: a section "Help" with the guide and the introduction.
+
 ## [0.1.9] - 2027-01-01
 
 ### Fixed

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -206,7 +207,6 @@ fun RecordPage(open: (Page) -> Unit) {
 private fun Running() {
     val context = LocalContext.current
     val recording = context.app.recording
-    val locale = LocalConfiguration.current.locales[0]
     val movement = recording.movement ?: return
 
     // The recorder counts up to the newest point; in between the page counts on, so that the time runs.
@@ -232,20 +232,42 @@ private fun Running() {
         else -> R.string.recording_running
     }
 
+    RunningCard(
+        movement, state, recording.meters, recording.seconds * 1000 + ahead.longValue, recording.speed, automatic = recording.automatic,
+        waiting = !off && recording.phase == RecordingPhase.RUNNING && !recording.reception,
+    )
+    PillButton(
+        stringResource(R.string.recording_stop), { RecordingService.stop(context) },
+        kind = PillKind.Danger, icon = R.drawable.ic_stop,
+    )
+}
+
+/** The numbers of a running recording; the guide [HowTo] shows the same card. [waiting]: there is no reception. */
+@Composable
+internal fun RunningCard(
+    movement: Movement,
+    @StringRes state: Int,
+    meters: Double,
+    millis: Long,
+    metersPerSecond: Double?,
+    automatic: Boolean = false,
+    waiting: Boolean = false,
+) {
+    val locale = LocalConfiguration.current.locales[0]
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalAlignment = Alignment.CenterVertically) {
                 SymbolIcon(movementIcon(movement), null)
                 Text(stringResource(movementName(movement)), style = MaterialTheme.typography.titleMedium)
             }
-            if (recording.automatic) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.auto_running))
+            if (automatic) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.auto_running))
             Text(
                 stringResource(state), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Text(Measures.length(recording.meters, locale), style = MaterialTheme.typography.displayMedium)
-            val time = Measures.duration(recording.seconds * 1000 + ahead.longValue)
-            val speed = recording.speed?.let { Measures.speed(it, locale) } ?: "–"
+            Text(Measures.length(meters, locale), style = MaterialTheme.typography.displayMedium)
+            val time = Measures.duration(millis)
+            val speed = metersPerSecond?.let { Measures.speed(it, locale) } ?: "–"
             // With a large font side by side would cut the numbers apart.
             if (LocalDensity.current.fontScale > MAX_THUMB_FONT_SCALE) {
                 Value(R.string.record_time, time)
@@ -256,15 +278,9 @@ private fun Running() {
                     Value(R.string.record_speed, speed, Modifier.weight(1f))
                 }
             }
-            if (!off && recording.phase == RecordingPhase.RUNNING && !recording.reception) {
-                InfoRow(R.drawable.ic_information_outline, stringResource(R.string.record_no_reception))
-            }
+            if (waiting) InfoRow(R.drawable.ic_information_outline, stringResource(R.string.record_no_reception))
         }
     }
-    PillButton(
-        stringResource(R.string.recording_stop), { RecordingService.stop(context) },
-        kind = PillKind.Danger, icon = R.drawable.ic_stop,
-    )
 }
 
 /** What automatic recording does now; a tap shows more. */

@@ -604,7 +604,7 @@
     <string name="crash_kind_native">Crash in native code</string>
     <string name="crash_kind_frozen">Not responding</string>
 
-    <string name="introduction">Introduction</string>
+    <string name="help_section">Help</string>
     <string name="repeat_welcome">Show the introduction again</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
@@ -646,6 +646,7 @@
     <string name="tip_settings">Everything from these steps can be changed in the settings, where you can also show them again.</string>
     <string name="onboarding_done_title">All set</string>
     <string name="onboarding_done_text">Start a recording on the page “Record” and set off.</string>
+    <string name="onboarding_done_guide">Next, a short guide shows you how. You can skip it.</string>
     <string name="onboarding_summary">Your settings</string>
     <string name="sum_change">Change</string>
     <string name="sum_lang_system">The app uses «your phone\'s language».</string>
@@ -671,4 +672,27 @@
     <string name="sum_game_off">Gamification is «off»: no ranks, stickers or streak.</string>
     <string name="sum_rankicon_on">The app icon shows «your rank».</string>
     <string name="sum_rankicon_off">The app icon keeps «its colour».</string>
+
+    <string name="howto_title">How to use the app</string>
+    <string name="howto_open_title">This is where you start</string>
+    <string name="howto_open_text">Tap “%1$s”. On that page you collect your roads.</string>
+    <string name="howto_open_picture">A finger taps “%1$s” at the bottom. The page opens on which you start a recording.</string>
+    <string name="howto_movement_title">Choose how you travel</string>
+    <string name="howto_movement_text">Tap what fits, for example “%1$s”.</string>
+    <string name="howto_movement_picture">A finger taps “%1$s” in a list. It is then selected.</string>
+    <string name="howto_start_title">Start the recording</string>
+    <string name="howto_start_text">Tap “%1$s”. Then put your phone away and set off.</string>
+    <string name="howto_start_picture">A finger taps the button “%1$s”. Then the distance and the time count up by themselves.</string>
+    <string name="howto_stop_title">Stop when you arrive</string>
+    <string name="howto_stop_text">Tap “%1$s”. The roads you took are then collected.</string>
+    <string name="howto_stop_picture">A finger taps the button “%1$s”. Then the app says how far you travelled and how much of it was new.</string>
+    <string name="howto_map_title">Look at your roads</string>
+    <string name="howto_map_text">Tap “%1$s”. The roads you took are in colour there.</string>
+    <string name="howto_map_picture">A finger taps the button “%1$s”. A map opens, and the roads of the journey are wide and in colour on it.</string>
+    <string name="howto_progress_title">See how far you have come</string>
+    <string name="howto_progress_text">Tap “%1$s”. There you see how much you have already collected.</string>
+    <string name="howto_progress_picture">A finger taps “%1$s” at the bottom. A page opens that says how many kilometres of roads are collected.</string>
+    <string name="howto_auto_title">Or let the app do it</string>
+    <string name="howto_auto_text">Tap “%1$s” and allow what your phone asks for. From then on a recording starts and stops by itself when you are on the move.</string>
+    <string name="howto_auto_picture">A finger taps the switch “%1$s”. It is then on.</string>
 </resources>

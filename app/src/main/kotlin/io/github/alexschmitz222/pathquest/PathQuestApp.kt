@@ -119,6 +119,10 @@ class PathQuestApp : Application() {
         private set
     private var introDecided = false
 
+    /** The guide "How to use the app" is on the screen, instead of the app: once, after the first introduction. */
+    var howToOpen by mutableStateOf(false)
+        private set
+
     /** What the last recording brought was told just now; the page "Record" shows it in full once. */
     var justRecorded by mutableStateOf(false)
 
@@ -239,7 +243,11 @@ class PathQuestApp : Application() {
         // The English changelog decides whether there is news; it is the complete one.
         val decided = Introduction.atStart(settings.introduced, settings.lastVersion, current) { releases(Locale.ENGLISH) }
         when {
-            decided == null -> settings.lastVersion = current
+            decided == null -> {
+                settings.lastVersion = current
+                // Closed before its end. An interrupted recording comes first.
+                if (settings.howToPending && !store.hasOpenRecording()) showHowTo()
+            }
             // News can wait until the interrupted recording is finished.
             decided is Intro.Update && store.hasOpenRecording() -> return
             else -> showIntro(decided)
@@ -251,15 +259,32 @@ class PathQuestApp : Application() {
 
     private fun showIntro(what: Intro) {
         intro = what
-        // Not later in [opened]: whoever leaves the app here would be without a standby that Android has ended.
+        keepStandby()
+    }
+
+    private fun showHowTo() {
+        howToOpen = true
+        keepStandby()
+    }
+
+    /** Not later in [opened]: whoever leaves the app before it comes up would be without a standby that Android has ended. */
+    private fun keepStandby() {
         if (settings.autoRecord) RecordingService.refresh(this)
     }
 
-    /** Finished or skipped. The app then comes up and calls [opened], which does what waited. */
+    /** Finished or skipped. The app then comes up and calls [opened], which does what waited; the first time after the guide. */
     fun endIntro() {
+        if (intro == Intro.First) settings.howToPending = true
         settings.introduced = true
         settings.lastVersion = BuildConfig.VERSION_NAME
         intro = null
+        if (settings.howToPending) showHowTo()
+    }
+
+    /** Gone through or skipped. */
+    fun endHowTo() {
+        settings.howToPending = false
+        howToOpen = false
     }
 
     /** The only way to change the setting: off holds at once, also for a running or interrupted recording; on from the next one. */

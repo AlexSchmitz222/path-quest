@@ -2,7 +2,6 @@
 package io.github.alexschmitz222.pathquest
 
 import android.icu.text.ListFormatter
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -12,22 +11,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,19 +34,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,7 +58,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import kotlin.math.abs
 
 /**
  * The first start in small steps, one decision on each page, and after an update only what is new. Swiping and the buttons
@@ -94,7 +81,6 @@ internal fun Onboarding(intro: Intro) {
     val scope = rememberCoroutineScope()
     val page = pager.currentPage.coerceAtMost(steps.lastIndex)
     val step = steps[page]
-    val last = page == steps.lastIndex
     LaunchedEffect(step) { CrashLog.mark("introduction ${step.name}") }
 
     // Proposals only: stored when the user goes on from their step.
@@ -148,38 +134,14 @@ internal fun Onboarding(intro: Intro) {
     }
 
     // Back on the first page of the first start closes the app.
-    BackHandler(page > 0 || intro != Intro.First) { if (page > 0) go(page - 1) else finish() }
-
-    Surface(Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding()) {
-            Row(
-                Modifier.pageWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.small),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Spacer(Modifier.weight(1f))
-                if (!last) PillButton(stringResource(R.string.onboarding_skip), { finish() }, Modifier)
-            }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) { index ->
-                val shown = steps[index]
-                StepPage(
-                    shown, intro,
-                    auto = auto, onAuto = { auto = it }, roads = roads, onRoads = { roads = it },
-                    steps = steps, onJump = { target -> go(steps.indexOf(target)) },
-                )
-            }
-            StepDots(
-                { pager.currentPage + pager.currentPageOffsetFraction }, steps.size,
-                stringResource(R.string.onboarding_step, page + 1, steps.size, stepTitle(step)),
-                Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.medium),
-            )
-            Row(Modifier.pageWidth().padding(Spacing.medium), verticalAlignment = Alignment.CenterVertically) {
-                if (page > 0) PillButton(stringResource(R.string.back), { go(page - 1) }, Modifier)
-                Spacer(Modifier.weight(1f))
-                PillButton(
-                    stringResource(if (last) R.string.welcome_start else R.string.onboarding_next), ::next, Modifier, PillKind.Primary,
-                )
-            }
-        }
+    StepPager(
+        pager, { stepTitle(steps[it]) }, R.string.welcome_start, closesOnBack = intro != Intro.First, ::next, { finish() },
+    ) { index ->
+        StepPage(
+            steps[index], intro,
+            auto = auto, onAuto = { auto = it }, roads = roads, onRoads = { roads = it },
+            steps = steps, onJump = { target -> go(steps.indexOf(target)) },
+        )
     }
 }
 
@@ -286,6 +248,8 @@ private fun StepPage(
             }
             IntroStep.DONE -> {
                 Body(R.string.onboarding_done_text)
+                // Only the first time: the guide comes next, see [PathQuestApp.endIntro].
+                if (intro == Intro.First) Body(R.string.onboarding_done_guide)
                 Summary(steps, onJump)
             }
         }
@@ -450,26 +414,4 @@ private fun Body(@StringRes text: Int) = Text(stringResource(text), style = Mate
 private fun Tip(@DrawableRes icon: Int, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(Spacing.medium)) {
     SymbolIcon(icon, null, tint = MaterialTheme.colorScheme.primary)
     Text(text, style = MaterialTheme.typography.bodyMedium)
-}
-
-/** Where in the steps we are: dots for the eye, "Step 2 of 13: …" for screen readers, read out on each change. */
-@Composable
-private fun StepDots(position: () -> Float, count: Int, label: String, modifier: Modifier) {
-    Row(
-        modifier.clearAndSetSemantics {
-            contentDescription = label
-            liveRegion = LiveRegionMode.Polite
-        },
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-    ) {
-        repeat(count) { i ->
-            // The dot grows with the swipe itself, not on a timer of its own.
-            val near = (1f - abs(i - position())).coerceIn(0f, 1f)
-            Box(
-                Modifier.height(IntroSizes.dot).width(IntroSizes.dot + IntroSizes.dotStretch * near).background(
-                    lerp(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.primary, near), CircleShape,
-                ),
-            )
-        }
-    }
 }

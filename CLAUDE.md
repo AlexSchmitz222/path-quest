@@ -42,6 +42,7 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 - Every text in `values/strings.xml` and `values-de/strings.xml` in the same change; numbers and plurals through resources.
 - Terms: Strecke/track, Aufnahme/recording, Weg/road, Wegart/kind of road, Region/region, Kreis/district, Gemeinde/
   municipality, Plakette/sticker, Rang/rank, gesammelt/collected, Schienen/railways, Bahn/train (means of travel),
+  Einführung/introduction (setting up at the first start), Anleitung „So benutzt du die App“/guide "How to use the app",
   Automatik/automatic recording, Suche/search, Zeichen/sign (of leaving), Ausgangsort/resting place (only in code and docs).
 - Wording, spelling and grouping follow Plate Quest: for anything it has too, take its text from `../plate-quest/app/src/main/res/
   values*/strings.xml` and swap only the subject (plate/find → road/track). Read there with `grep`, never the whole file.
@@ -52,6 +53,10 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 - Confetti, sound and vibration only through `context.app.celebrations` and `rememberTick`, never from a service.
 - Every control has a label for TalkBack and 48 dp. A state is never shown by colour alone. Texts with numbers are never
   cut. Everything stays usable at 200 % font size.
+- New settings come with a page of their own after the update (`IntroStep` with `since`), with the real control, a short explanation and
+  the behaviour so far preset, and stand in the introduction for new users too. All settings of one version share one page.
+- The guide (`HowTo.kt`) shows one thing to do per step, in plain words. If what has to be tapped changes, change the step (`HowToStep`,
+  `scenes`), its text and its description for screen readers in the same change. Check it with animations removed too.
 - Icons: Material Design Icons (Pictogrammers) as `res/drawable/ic_<name>.xml`, copy the form of an existing one.
 
 ## Environment

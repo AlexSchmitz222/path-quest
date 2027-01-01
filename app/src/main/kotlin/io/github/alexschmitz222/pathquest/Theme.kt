@@ -148,6 +148,17 @@ object IntroSizes {
     val dotStretch = 16.dp
 }
 
+/** The pictures of the guide [HowTo] and the hand in them. */
+object HowToSizes {
+    val width = 400.dp
+    val height = 400.dp
+    val border = 2.dp
+    val hand = 56.dp
+    /** How much larger the hand behind the hand is on each side, and the ring around a tap. */
+    val outline = 3.dp
+    val ring = 28.dp
+}
+
 /** What is missing in a nearly finished street. Fixed: the error colour is too close to the one of the collected roads. */
 val ColorScheme.gap: Color get() = if (surface.luminance() < 0.5f) Color(0xFFFF5252) else Color(0xFFD50000)
 

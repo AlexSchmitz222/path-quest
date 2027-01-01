@@ -68,6 +68,9 @@ class AppSettings(private val prefs: SharedPreferences, private val onChange: ()
     var zoomButtons: Boolean by flag("zoom_buttons")
     var introduced: Boolean by flag("introduced", reset = false)
 
+    /** The guide "How to use the app" is still to be shown after the first introduction, also if the app is closed in between. */
+    var howToPending: Boolean by flag("how_to_pending", reset = false)
+
     /** The version that was last on the screen: after an update the introduction shows what is new since then. */
     var lastVersion: String? by stored("last_version", null, { it.ifEmpty { null } }, { it.orEmpty() }, reset = false)
 

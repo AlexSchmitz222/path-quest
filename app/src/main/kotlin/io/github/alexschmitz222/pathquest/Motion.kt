@@ -62,6 +62,11 @@ object Motion {
     /** At the end of the back gesture the page is this much smaller, and moved by this share of its width. */
     const val BACK_SHRINK = 0.1f
     const val BACK_SHIFT = 0.05f
+    /** The guide [HowTo]: time to look, the way of the finger, its tap, and how long the result stays. Slow enough to follow. */
+    const val GUIDE_LOOK = 900L
+    const val GUIDE_REACH = 900
+    const val GUIDE_TAP = 200
+    const val GUIDE_HOLD = 1_600L
     fun <T> spatial() = spring<T>(stiffness = Spring.StiffnessMediumLow)
     fun <T> spatialFast() = spring<T>(stiffness = Spring.StiffnessMedium)
     /** Something appears (unfolds) or goes away (folds): bars, search field, results. */

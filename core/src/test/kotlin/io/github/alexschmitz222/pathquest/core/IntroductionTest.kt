@@ -58,4 +58,9 @@ class IntroductionTest {
 
     @Test fun `a page that is new opens even without news`() =
         assertEquals(Intro.Update("0.1.1"), Introduction.atStart(true, "0.1.1", "0.1.2") { emptyList() })
+
+    @Test fun `the guide shows automatic recording only where the phone can do it`() {
+        assertEquals(HowToStep.entries, Introduction.howTo(motionSensor = true))
+        assertEquals(HowToStep.entries - HowToStep.AUTO, Introduction.howTo(motionSensor = false))
+    }
 }

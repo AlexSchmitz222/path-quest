@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import io.github.alexschmitz222.pathquest.core.HowToStep
 import io.github.alexschmitz222.pathquest.core.Line
 import io.github.alexschmitz222.pathquest.core.RoadKind
 import kotlinx.coroutines.launch
@@ -40,6 +41,8 @@ internal fun DesignGallery() {
         // The emulator has no motion sensor; for a start without opening the app: tools/emu.sh move.
         val context = LocalContext.current
         PillButton("Pretend to move", { RecordingService.pretendMove(context) })
+        Text("Pictures of the guide")
+        for (step in HowToStep.entries) HowToPicture(step, playing = true)
         // For the crash report: the message stays on the device.
         PillButton("Crash", { error("Test crash") }, kind = PillKind.Danger, icon = R.drawable.ic_bug_outline)
         // Something to look at on the map; needs the roads of Miesbach (09182) and Munich (09162).

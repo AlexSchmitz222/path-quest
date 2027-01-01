@@ -60,9 +60,12 @@ private enum class SettingsGroup(@param:StringRes val title: Int, @param:Drawabl
     CHANGELOG(R.string.changelog, R.drawable.ic_history, ABOUT),
     GALLERY(R.string.design_gallery, R.drawable.ic_palette_swatch, ABOUT),
 
-    /** Without a [parent], but not in the list at the top: its row stands below "Report a problem". */
+    /** Without a [parent], but not in the list at the top: their rows stand in the sections below it. */
+    HOW_TO(R.string.howto_title, R.drawable.ic_gesture_tap),
     CRASHES(R.string.crash_reports, R.drawable.ic_bug_outline),
 }
+
+private val belowTheList = setOf(SettingsGroup.HOW_TO, SettingsGroup.CRASHES)
 
 /** The list of the groups, or the page that is open. */
 @Composable
@@ -75,15 +78,16 @@ fun SettingsPage(onBack: () -> Unit) {
         if (group == SettingsGroup.CHANGELOG) ChangelogPage(back)
         else if (group == SettingsGroup.CRASHES) CrashReportsPage(back)
         else if (group == SettingsGroup.AUTOMATIC) AutomaticPage(back)
+        else if (group == SettingsGroup.HOW_TO) HowTo(R.string.close, closesOnBack = false, back)
         else SubPage(stringResource(group?.title ?: R.string.page_settings), back) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 when (group) {
                     null -> {
-                        val top = SettingsGroup.entries.filter { it.parent == null && it != SettingsGroup.CRASHES }
+                        val top = SettingsGroup.entries.filter { it.parent == null && it !in belowTheList }
                         for (entry in top) LinkRow(entry.icon, entry.title) { open = entry }
+                        Help { open = SettingsGroup.HOW_TO }
                         Feedback()
                         LinkRow(SettingsGroup.CRASHES.icon, SettingsGroup.CRASHES.title) { open = SettingsGroup.CRASHES }
-                        Introduction()
                         Resets()
                     }
                     SettingsGroup.LOOK -> LookSettings()
@@ -102,7 +106,7 @@ fun SettingsPage(onBack: () -> Unit) {
                     }
                     SettingsGroup.BACKUP -> BackupSettings()
                     SettingsGroup.LICENCES -> Licences()
-                    SettingsGroup.CHANGELOG, SettingsGroup.CRASHES, SettingsGroup.AUTOMATIC -> Unit
+                    SettingsGroup.CHANGELOG, SettingsGroup.CRASHES, SettingsGroup.AUTOMATIC, SettingsGroup.HOW_TO -> Unit
                     SettingsGroup.GALLERY -> if (BuildConfig.DEBUG) DesignGallery()
                 }
             }
@@ -321,10 +325,12 @@ private fun Feedback() {
     }
 }
 
+/** The guide and the introduction once more. */
 @Composable
-private fun Introduction() {
+private fun Help(onHowTo: () -> Unit) {
     val app = LocalContext.current.app
-    SectionTitle(R.string.introduction)
+    SectionTitle(R.string.help_section)
+    LinkRow(SettingsGroup.HOW_TO.icon, SettingsGroup.HOW_TO.title, onHowTo)
     val recording = app.recording.active
     PillButton(stringResource(R.string.repeat_welcome), app::showIntroAgain, icon = R.drawable.ic_refresh, enabled = !recording)
     // It would hide the recording until its end, and can switch off an automatic one.

@@ -25,6 +25,9 @@ enum class IntroStep(val since: String? = null) {
     LOOK, PLAY, IMPORT, TIPS, DONE
 }
 
+/** The pages of the guide "How to use the app": one thing to do on each, in the order of a first recording. */
+enum class HowToStep { OPEN, MOVEMENT, START, STOP, MAP, PROGRESS, AUTO }
+
 /** What a start shows before the app. */
 object Introduction {
     /** What changed after version [since]; newest first, as in the changelog. */
@@ -48,6 +51,9 @@ object Introduction {
             else -> it != IntroStep.UPDATED
         }
     }
+
+    /** Nothing is shown that this phone does not offer. */
+    fun howTo(motionSensor: Boolean): List<HowToStep> = HowToStep.entries.filter { it != HowToStep.AUTO || motionSensor }
 
     private fun IntroStep.isNewAfter(version: String) = since != null && Versions.isNewer(since, version)
 }

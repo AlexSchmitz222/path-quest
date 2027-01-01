@@ -52,6 +52,7 @@ bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, un
 | 16c | Automatik: leise, ausblendbare Benachrichtigung, Meldungen bei Störungen, Seite „Automatik“, mit **Opus**; Ergebnis unter „Automatik: Benachrichtigung und Seite“ | fertig |
 | – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
 | – | Review von 16a bis 16c mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
+| – | Neue allgemeine Regeln vom 01.01.2027 abgeglichen: Anleitung „So benutzt du die App“ gebaut; Ergebnis unter „Anleitung“ | fertig, noch nicht veröffentlicht |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -296,7 +297,18 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **`app.intro`** gesetzt heißt: keine Bereitschaft (`autoAllowed`), kein automatisches Laden, keine Update-Prüfung. Entschieden wird erst,
   wenn die App nach vorn kommt, damit Neustart und Update die Bereitschaft weiter stellen. Läuft dann eine Aufnahme (oder wartet bei „Neu in
   dieser Version“ eine unterbrochene), entscheidet das nächste Mal, auch im selben Prozess.
-- **Neue Seite** nach einem Update: in `IntroStep` mit `since` eintragen.
+- **Neue Seite** nach einem Update: in `IntroStep` mit `since` eintragen. So erscheinen auch neue Einstellungen, alle einer Version auf einer Seite.
+  Seit 0.1.0 kam keine dazu; nur „Nach Updates suchen“ hat einen anderen Standard und ihre Seite (`UPDATES`).
+
+## Anleitung: was gilt
+- **`app.howToOpen`:** einmal nach der ersten Einführung, auch wenn diese übersprungen wurde. `howToPending` bleibt gespeichert, bis sie gesehen
+  oder übersprungen ist; wer die App mittendrin schließt, sieht sie beim nächsten Start. Eine laufende oder unterbrochene Aufnahme geht vor. Nach
+  einem Update kommt sie nicht von selbst, sie steht unter Einstellungen, „Hilfe“.
+- **Bilder** bestehen aus den echten Bausteinen (`TabBar`, `MovementChoice`, `RunningCard`, `TotalCard` …), nur die Karte ist gezeichnet.
+  Ohne Animationen stehen sie still im Moment des Tippens, mit dem Finger auf dem Ziel. Für Screenreader ist jedes ein Bild mit Beschreibung.
+- **Im Emulator gesehen** (Android 17 und 10, 01.01.2027): neue Installation mit ganzer und mit übersprungener Einführung, Abbruch mittendrin, Update von
+  0.1.1 (nachgestellt über die gespeicherten Einstellungen), Aufruf aus den Einstellungen, 200 % Schrift, dunkel, Querformat, ohne Animationen,
+  Tastatur. TalkBack selbst lief nicht, geprüft ist nur, was es vorgelesen bekommt.
 
 ## Review von 12 bis 13c: was gilt
 - **App-Symbol:** `showRankIcon()` ruft nur `AppActivity.onStop` auf, und nur, wenn die App wirklich verlassen ist (nicht beim Drehen, bei

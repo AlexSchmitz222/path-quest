@@ -27,7 +27,8 @@ The pictures show simulated journeys. Map data: © OpenStreetMap contributors (O
 2. Open the file. The first time, Android asks whether your browser or file manager may install apps: allow it.
 3. The introduction asks what the app may do. "Skip" leaves everything off.
 
-For a new version install its APK over the old one; your collection stays. The app looks for new versions only if you turn that on.
+For a new version install its APK over the old one; your collection stays. The app looks for new versions when you open it, but only
+once the introduction has shown you the switch for it; you can turn that off.
 
 To check that an APK is the original, compare its certificate (`apksigner verify --print-certs`, Android SDK) with this SHA-256:
 `e000866cdc98f690dcbc72c9127da16603e4543bdae3648cb354c92fd4e5fa70`
@@ -50,6 +51,7 @@ To check that an APK is the original, compare its certificate (`apksigner verify
   streak. If you only want the map, turn the game off.
 - **Road data** per district, about 1 MB each. Once it is loaded, map and recording work offline; an online map below the roads is
   optional.
+- **A short start:** an introduction with one decision per page, then an animated guide, *How to use the app*, which is also in the settings under "Help".
 - **Import and export:** GPX files of other apps and devices, also opened or shared straight from them, a backup file of your collection, and your progress as a picture. Tracks are
   only saved if you want, those of an import too; they can be shared as GPX, by default without 200 m around start and end.
 - A widget with your rank, light and dark theme, the colours of your wallpaper (Android 12 and later), and confetti, sounds and
