@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.8] - 2027-01-01
+
 ### Added
 
 - A page "Automatic recording", opened from the page "Record" and from the settings: whether it is ready and when that was checked, what is

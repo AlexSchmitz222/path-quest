@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.8] - 2027-01-01
+
 ### Neu
 
 - Seite „Automatik“, erreichbar über „Aufnehmen“ und die Einstellungen: ob das automatische Aufnehmen bereit ist und wann das geprüft wurde, was
