@@ -195,7 +195,7 @@ Gelesen: alle Dateien der drei Pakete samt Manifest, Einstellungen und Einführu
 
 - **In Ordnung:** Berechtigungen und `exported`, `PendingIntent`s, keine Namen von WLAN oder Bluetooth-Geräten, keine Orte in Log und Fehlern, „Heute“ nur im Arbeitsspeicher, Sperrbildschirm,
   Wakelocks mit Zeitgrenze, An- und Abmelden der Zeichen.
-- **Bleibt so:** Beginnt eine Fahrt, während „Willkommen in Version …“ noch offen ist, zeigt die App beim Öffnen zuerst diese Seite. Stoppen geht sofort über die Benachrichtigung.
+- **Seit 0.1.10 behoben:** Beginnt eine Fahrt, während „Willkommen in Version …“ noch offen ist, zeigt die App beim Öffnen die Aufnahme; die Seite kommt später (Abschnitt „Anleitung“).
 - **Geprüft:** 3 und 4 mit neuen Kerntests; 1, 2, 5 und 7 im Emulator auf Android 14, 1 und 2 auch auf Android 10. Dazu eine Fahrt bei offener Update-Seite (wird aufgenommen) und die erste
   Einführung mit schon eingeschalteter Automatik (keine Bereitschaft, keine Meldung, auch nicht nach einem Update).
 - **Nicht geprüft:** 6 (ein Augenblick, der sich im Emulator nicht treffen lässt), Android 17 mit den Korrekturen, der echte Sensor, Akkuverbrauch in Prozent.
@@ -628,4 +628,3 @@ den Grenzen:
 - **Widget:** Nach einem Wechsel der Systemsprache bleibt es bis zum nächsten Öffnen in der alten.
 - **Export** läuft weiter, wenn man die Seite verlässt; die Meldung am Ende sieht man dann nicht.
 - **Absturzbericht:** Die Karte zeigt die Uhrzeit; dass sie beim Senden fehlt, steht erst bei den Details.
-- **„Neu in dieser Version“:** Solange die Seite offen ist, läuft keine Bereitschaft.
