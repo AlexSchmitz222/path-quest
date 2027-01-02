@@ -556,7 +556,8 @@ Seite „Regionen“ den Fehler; mit Netz neu geöffnet (derselbe Prozess) sind 
 **0.1.10** (02.01.2027): SHA-256 der APK `6c7e559da60c5d03318e76fb59be760dedf9068a5a4f6df88c1c89d7418535f3`. Auf Android 17 über die veröffentlichte 0.1.9 installiert:
 „Willkommen in Version 0.1.10“ erscheint einmal, die Seite „Fortschritt“ bleibt gleich, die Anleitung läuft aus den Einstellungen ganz durch. Neu installiert: Die Anleitung kommt
 nach der übersprungenen Einführung, die Kachel nimmt trotzdem sofort auf, danach kommt die Anleitung genau noch einmal. Kein Absturz. Der Vorrang vor einer automatischen Aufnahme
-und der Schritt zur Automatik sind nur mit dem Debug-Bau geprüft (dem Emulator fehlt der Sensor).
+und der Schritt zur Automatik sind nur mit dem Debug-Bau geprüft (dem Emulator fehlt der Sensor). Nach dem Veröffentlichen kündigt eine installierte 0.1.9 die 0.1.10 von selbst auf
+der Karte an, auch die Suche von Hand findet sie; „Ausblenden“ und der Knopf zu GitHub gehen. Nach dem Update ist der Hinweis weg, und die Suche meldet „neueste Version“.
 
 **0.1.9** (01.01.2027): SHA-256 der APK `90262e8f22786e2f1370792efe5c7dd28683ea020350a0672878b0253665ec93`. Auf Android 17 über die veröffentlichte 0.1.8 installiert:
 „Willkommen in Version 0.1.9“ erscheint, kein Absturz, Karte und Seite „Automatik“ öffnen sich. Die Korrekturen selbst sind nur mit dem Debug-Bau geprüft (dem Emulator fehlt der Sensor).
