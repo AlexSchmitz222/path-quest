@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.11] - 2027-01-02
+
 ### Behoben
 
 - Auf dem Weg zu einem Ort oder Kreis war die Karte ein bis zwei Sekunden lang leer. Jetzt sind die Wege schon da, bevor sie stillsteht.

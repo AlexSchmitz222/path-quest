@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.11] - 2027-01-02
+
 ### Fixed
 
 - On the way to a place or a district the map was empty for one or two seconds. Now its roads are there before the map stands still, and it goes there

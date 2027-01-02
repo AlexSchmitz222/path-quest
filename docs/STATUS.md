@@ -4,7 +4,7 @@
 **Als Nächstes:** kein Paket offen; der Inhaber entscheidet. Das Review von 16a bis 16c ist fertig und mit 0.1.9 veröffentlicht (Abschnitt „Review von 16a
 bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, und der Dauerhinweis „Bereit“ sagte nichts Verlässliches (gemeldet am
 30.12.2026). 16a ist mit 0.1.4 veröffentlicht, 16b mit 0.1.7, 16c mit 0.1.8.
-0.1.0 bis 0.1.10 sind öffentlich (29.12.2026 bis 02.01.2027, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
+0.1.0 bis 0.1.11 sind öffentlich (29.12.2026 bis 02.01.2027, Tags `v…`, Releases mit APK), alle Pakete bis 15 sind abgenommen. Freiwillig und nur durch den Inhaber: Anmeldung bei Google (`docs/steps/15f-developer-console.md`).
 
 | Paket | Inhalt | Stand |
 |---|---|---|
@@ -53,7 +53,7 @@ bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, un
 | – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
 | – | Review von 16a bis 16c mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | – | Neue allgemeine Regeln vom 01.01.2027 abgeglichen: Anleitung „So benutzt du die App“ gebaut, Code- und Security-Review dazu, Befunde behoben; Ergebnis unter „Anleitung“ | fertig, mit 0.1.10 veröffentlicht |
-| – | Offene Punkte vom 02.01.2027: leere Karte beim Sprung, neuere Bibliotheken, TalkBack auf Deutsch; Ergebnis unter „Karte: Fahrt zum Ziel“ | fertig, noch nicht veröffentlicht |
+| – | Offene Punkte vom 02.01.2027: leere Karte beim Sprung, neuere Bibliotheken, TalkBack auf Deutsch; Ergebnis unter „Karte: Fahrt zum Ziel“ | fertig, mit 0.1.11 veröffentlicht |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -565,6 +565,11 @@ Neue Aufnahme von Hand: ohne Bestätigung gesammelt, beim zweiten Besuch der Sei
 der eine importierte Fahrt auf Wegedaten wartete und „Wegedaten automatisch laden“ aus war: „Neu in dieser Version“ erscheint; eingeschaltet ohne Netz meldet die
 Seite „Regionen“ den Fehler; mit Netz neu geöffnet (derselbe Prozess) sind die Wegedaten geladen, die Fahrt ist zugeordnet und ihre Plakette gemeldet. Der Knopf
 „Regionen“ oben auf der Karte: hell, dunkel, quer, 360 dp mit 200 % Schrift, Deutsch und Englisch.
+
+**0.1.11** (02.01.2027): SHA-256 der APK `fc5814d8019b0a6798f086347f80dc562fce53972e336082d2778b6fdce984f3`. Auf Android 17 über die veröffentlichte 0.1.10 installiert:
+„Willkommen in Version 0.1.11“ erscheint einmal, die Seite „Fortschritt“ bleibt gleich, „Ansehen“ bei München fährt zu den gesammelten Wegen. Neu installiert: Einführung und Anleitung
+kommen. Auf Android 10 mit einem Wegwerf-Bau geprüft, optimiert wie das Release, aber für x86_64: Die Kopfzeile der Karte ist da, „Regionen“ öffnet sich, beim Sprung zu einer Gemeinde
+ist die Karte nicht mehr leer. Kein Absturz.
 
 **0.1.10** (02.01.2027): SHA-256 der APK `6c7e559da60c5d03318e76fb59be760dedf9068a5a4f6df88c1c89d7418535f3`. Auf Android 17 über die veröffentlichte 0.1.9 installiert:
 „Willkommen in Version 0.1.10“ erscheint einmal, die Seite „Fortschritt“ bleibt gleich, die Anleitung läuft aus den Einstellungen ganz durch. Neu installiert: Die Anleitung kommt

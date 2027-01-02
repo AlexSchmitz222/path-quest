@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Privacy policy of Path Quest
 
-As of 2 January 2027, for version 0.1.10. [Deutsche Fassung](PRIVACY.de.md)
+As of 2 January 2027, for version 0.1.11. [Deutsche Fassung](PRIVACY.de.md)
 
 **In short:** What you collect stays on your device. There is no account, no advertising and no analytics, and the app sends nothing
 to its developer. It goes online for three things only: road data and the online map, if you want them, and the check for updates, unless
