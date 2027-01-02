@@ -12,14 +12,8 @@ Speak German with the owner. Code, comments, tests, README and CHANGELOG are Eng
 - One package per session. At its end: tests green, `docs/STATUS.md`, `CHANGELOG.md` (Unreleased) and, for what a user
   notices, `CHANGELOG.de.md` updated, new public signatures added to `docs/api.md`.
 - Never commit, tag, push, create a repository or publish without being asked. Commits end with the attribution line.
-- **Version numbers** follow SemVer the way Plate Quest and Detective Clues count, below 1.0 too. The biggest change since the last
-  release decides:
-  - MINOR (0.1.10 → 0.2.0, PATCH back to 0): something new that a user notices, such as a page, a function, a setting or a guide.
-  - PATCH (0.2.0 → 0.2.1): only fixes, improvements and small additions to what is there already.
-  - MAJOR (1.4.2 → 2.0.0): breaking changes, such as data or exports of older versions that can no longer be read, a function taken
-    away, or phones that can no longer install the app. Below 1.0 they raise MINOR. Going to 1.0.0 is the owner's decision.
-  - `versionCode` goes up by 1 each time. A published version is never renumbered or replaced: 0.1.1 to 0.1.10 stay, although some of
-    them brought new functions. The next release with something new is 0.2.0.
+- Version numbers follow the owner's global rules (SemVer). 0.1.1 to 0.1.10 keep their numbers, although some of them brought new
+  functions; the next release with something new is 0.2.0.
 - Never require a connected phone; check in the emulator. Say plainly what was not checked.
 
 ## Commands
