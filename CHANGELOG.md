@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.10] - 2027-01-02
+
 ### Added
 
 - "How to use the app": a short animated guide with one thing to do on each page: open the page "Record", choose how you travel, start, stop, look at

@@ -5,6 +5,8 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+## [0.1.10] - 2027-01-02
+
 ### Neu
 
 - „So benutzt du die App“: eine kurze animierte Anleitung mit einem Handgriff pro Seite, vom Start einer Aufnahme bis zu deinem Fortschritt. Sie kommt bei

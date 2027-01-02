@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Datenschutzerklärung des Wegeatlas
 
-Stand 1. Januar 2027, für Version 0.1.9. [English version](PRIVACY.md)
+Stand 2. Januar 2027, für Version 0.1.10. [English version](PRIVACY.md)
 
 **Kurz gesagt:** Was du sammelst, bleibt auf deinem Gerät. Es gibt kein Konto, keine Werbung und keine Auswertung, und die App schickt ihrem
 Entwickler nichts. Ins Internet geht sie nur für drei Dinge: für Wegedaten und die Online-Karte, wenn du es willst, und für die Suche nach
