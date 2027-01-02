@@ -10,6 +10,11 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 - „So benutzt du die App“: eine kurze animierte Anleitung mit einem Handgriff pro Seite, vom Start einer Aufnahme bis zu deinem Fortschritt. Sie kommt bei
   einer neuen Installation einmal nach der Einführung, lässt sich jederzeit überspringen und steht immer in den Einstellungen unter „Hilfe“.
 
+### Behoben
+
+- Die Seiten nach einem Update verdeckten eine Aufnahme, die währenddessen von selbst begann, und auch über Kachel, Verknüpfung und Benachrichtigung kam
+  man nur dorthin. Jetzt gehen die Aufnahme und das, wofür du die App öffnest, vor. Die Seiten kommen, wenn du die App neu öffnest.
+
 ## [0.1.9] - 2027-01-01
 
 ### Behoben

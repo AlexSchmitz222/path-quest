@@ -305,15 +305,16 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
   oder übersprungen ist; wer die App mittendrin schließt, sieht sie beim nächsten Start. Nach einem Update kommt sie nicht von selbst, sie
   steht unter Einstellungen, „Hilfe“.
 - **Vorrang** haben eine laufende oder unterbrochene Aufnahme und alles, wofür die App geöffnet wurde (Kachel, Verknüpfung, Benachrichtigung,
-  GPX-Dateien): `AppActivity` zeigt dann die App, und die Anleitung wartet, bis die App neu geöffnet wird. Die Seiten nach einem Update
-  („Neu in dieser Version“) haben diesen Vorrang noch nicht: Beginnt dort eine Aufnahme, verdecken sie sie bis zum Schließen.
+  GPX-Dateien), auch vor den Seiten nach einem Update und der wiederholten Einführung. Nur die erste Einführung geht vor, denn sie fragt, was die
+  App darf. `AppActivity` zeigt dann die App, `putOffIntro()` stellt die Seiten zurück: Sie gelten nicht als gesehen und kommen, wenn die App
+  neu geöffnet wird (`openedAnew()`), nicht beim Drehen oder Zurückkehren. Die wiederholte Einführung endet dabei einfach.
 - **Automatik schon an:** Der Schritt dazu fehlt, denn ein Tipp auf den Schalter würde sie ausschalten.
 - **Bilder** bestehen aus den echten Bausteinen (`TabBar`, `MovementChoice`, `RunningCard`, `TotalCard` …), nur die Karte ist gezeichnet.
   Ohne Animationen stehen sie still im Moment des Tippens, mit dem Finger auf dem Ziel. Für Screenreader ist jedes ein Bild mit Beschreibung.
 - **Im Emulator gesehen** (Android 17 und 10, 01.01.2027): neue Installation mit ganzer und mit übersprungener Einführung, Abbruch mittendrin, Update von
   0.1.1 (nachgestellt über die gespeicherten Einstellungen), Aufruf aus den Einstellungen, 200 % Schrift, dunkel, Querformat, ohne Animationen,
   Tastatur. Am 02.01.2027 (Android 17): Kachel und Benachrichtigung bei wartender Anleitung, automatische Aufnahme bei offener Anleitung
-  (simulierte Fahrt) mit Stopp und Zusammenfassung, Drehen und Zurückkehren danach. TalkBack selbst lief nicht, geprüft ist nur, was es
+  (simulierte Fahrt) mit Stopp und Zusammenfassung, Drehen und Zurückkehren danach; dasselbe mit den Seiten nach einem Update von 0.1.1. TalkBack selbst lief nicht, geprüft ist nur, was es
   vorgelesen bekommt.
 
 ## Review von 12 bis 13c: was gilt

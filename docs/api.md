@@ -316,7 +316,7 @@ class PathQuestApp : Application {   // context.app; context.appRuns: false whil
     fun saveTracks(on: Boolean)   // never set settings.saveTracks: off also drops the track of a running or interrupted recording
     val loader: RoadLoader; val gpxImport: GpxImport; val backupImport: BackupImport; var changes: Int; var damaged: StorageException?; var storageFailed: StorageException?; val agreedHost: String
     val howToOpen: Boolean;  fun endHowTo()   // the guide, once after the first introduction (settings.howToPending); AppActivity lets a recording and what the app was opened for go first
-    var intro: Intro?;  fun decideIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
+    var intro: Intro?;  fun openedAnew();  fun decideIntro();  fun putOffIntro();  fun showIntroAgain();  fun endIntro()   // while intro is set: no standby, no automatic loading, no update check
     fun setDamagedAside();  val availableUpdate: String?;  val announcedUpdate: String?;  fun lookForUpdate();  fun hideUpdate();  suspend fun checkForUpdate(): Boolean?   // null: GitHub not reached
     suspend fun <T> read(default: T, block: () -> T): T   // on IO; a StorageException gives default and sets damaged or storageFailed (StorageDialog names the reason and what helps)
     fun report(e: StorageException);  fun opened();  fun changed();  fun celebrate(gain: Gain)   // changed: after a change of the collection, also without a screen

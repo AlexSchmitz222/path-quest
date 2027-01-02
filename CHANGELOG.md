@@ -16,6 +16,11 @@ All notable changes to this project are documented here. The format follows
 
 - Settings: a section "Help" with the guide and the introduction.
 
+### Fixed
+
+- A recording that began by itself while the pages after an update were open was hidden behind them, and the tile, the shortcut and notifications led
+  to these pages. Now the recording and what you opened the app for come first; the pages come when you open the app anew.
+
 ## [0.1.9] - 2027-01-01
 
 ### Fixed

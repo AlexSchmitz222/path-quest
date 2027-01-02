@@ -18,9 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.alexschmitz222.pathquest.core.CrashReport
+import io.github.alexschmitz222.pathquest.core.Intro
 import java.util.Locale
 
 /** The app's only screen. After a change of the language call `recreate()`. */
@@ -42,7 +42,10 @@ class AppActivity : ComponentActivity() {
         if (savedInstanceState == null && sendsFiles(intent) && moveToOwnTask(filesOf(intent))) return
         // Before the window is shown, or Android leaves a black strip beside the camera while the phone is held sideways.
         enableEdgeToEdge()
-        if (savedInstanceState == null) receive(intent)
+        if (savedInstanceState == null) {
+            app.openedAnew()
+            receive(intent)
+        }
         // A running recording needs its page; the report waits for the next start.
         if (!app.recording.active) crash = CrashLog.files.unseen()
         setContent {
@@ -57,18 +60,16 @@ class AppActivity : ComponentActivity() {
                 val report = crash
                 // Instead of the app, which reads nothing then: that gets out of a crash right at the start too.
                 val intro = app.intro
-                // A recording and what the app was opened for come before the guide. It then waits until the app is opened anew, so
-                // that it does not cover what the recording brought.
-                val busy = app.recording.active || requested != null || app.request
-                var howToLater by rememberSaveable { mutableStateOf(false) }
-                SideEffect { if (busy && intro == null) howToLater = true }
+                // Only the first introduction, which asks what the app may do, comes before a recording and what the app was opened for.
+                val appFirst = intro != Intro.First && (app.recording.active || requested != null || app.request)
+                if (appFirst) SideEffect { app.putOffIntro() }
                 if (report != null) CrashScreen(report) {
                     CrashLog.files.markSeen()
                     crash = null
                     app.decideIntro()
                 }
-                else if (intro != null) Onboarding(intro)
-                else if (app.howToOpen && !busy && !howToLater) HowTo(R.string.welcome_start, closesOnBack = true, app::endHowTo)
+                else if (intro != null && !appFirst) Onboarding(intro)
+                else if (app.howToOpen && !appFirst) HowTo(R.string.welcome_start, closesOnBack = true, app::endHowTo)
                 // A start asked for by the tile or the shortcut may have waited for the introduction, and a change of the
                 // language there made the activity forget the page.
                 else MainScreen(requested ?: Page.RECORD.takeIf { app.request }) { requested = null }

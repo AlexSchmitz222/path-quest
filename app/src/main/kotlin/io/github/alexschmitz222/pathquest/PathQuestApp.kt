@@ -232,9 +232,9 @@ class PathQuestApp : Application() {
     }
 
     /**
-     * Whether the introduction is shown. Once per start, when the app comes to the front: a process that only the service or a
-     * receiver started has nobody to ask. If a recording is in the way, the next time decides: with automatic recording the
-     * process can live for days.
+     * Whether the introduction is shown. Once each time the app is [openedAnew], when it comes to the front: a process that only
+     * the service or a receiver started has nobody to ask. If a recording is in the way, the next time decides: with automatic
+     * recording the process can live for days.
      */
     fun decideIntro() {
         // A running recording needs its page.
@@ -253,6 +253,20 @@ class PathQuestApp : Application() {
             else -> showIntro(decided)
         }
         introDecided = true
+    }
+
+    /** Opened from the start, not only turned or brought back to the front: what [putOffIntro] put off may come now. */
+    fun openedAnew() {
+        introDecided = false
+    }
+
+    /**
+     * Something else comes before the pages after an update and the guide. They do not count as seen, and wait until the app is
+     * [openedAnew], so that they do not cover what a recording brought.
+     */
+    fun putOffIntro() {
+        intro = null
+        howToOpen = false
     }
 
     fun showIntroAgain() = showIntro(Intro.Again)
