@@ -23,4 +23,21 @@ class MapFitTest {
         // Seen in the emulator: at 4.7 its north and south were cut off in a map 440 dp high.
         assertTrue(germany(360.0, 440.0) in 4.5..4.7)
     }
+
+    @Test fun `what is in sight at a zoom just fits at that zoom`() {
+        val area = MapFit.area(48.14, 11.58, 12.0, 411.0, 600.0)
+        fun degrees(value: Int) = value / RoadFile.E5
+        val zoom = MapFit.zoom(degrees(area.south), degrees(area.west), degrees(area.north), degrees(area.east), 411.0, 600.0)
+        assertEquals(12.0, zoom, 0.01)
+        assertEquals(11.58, (degrees(area.west) + degrees(area.east)) / 2, 0.0001)
+        assertTrue(area.contains((48.14 * RoadFile.E5).toInt(), (11.58 * RoadFile.E5).toInt()))
+    }
+
+    @Test fun `one zoom closer shows half as much`() {
+        val far = MapFit.area(48.14, 11.58, 12.0, 411.0, 600.0)
+        val near = MapFit.area(48.14, 11.58, 13.0, 411.0, 600.0)
+        assertTrue(near in far)
+        assertEquals(0.5, (near.east - near.west).toDouble() / (far.east - far.west), 0.001)
+        assertEquals(0.5, (near.north - near.south).toDouble() / (far.north - far.south), 0.001)
+    }
 }

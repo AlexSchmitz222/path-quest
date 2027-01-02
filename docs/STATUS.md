@@ -53,6 +53,7 @@ bis 16c“). Anlass der Pakete: Das automatische Aufnehmen startete zu spät, un
 | – | Frühere Ränge noch einmal abspielen (Wunsch des Inhabers); Ergebnis unter „Frühere Ränge“ | fertig |
 | – | Review von 16a bis 16c mit **Opus**: Dienst, Rechte, Datenschutz, Akku; Befunde behoben, Ergebnis im Abschnitt unten | fertig |
 | – | Neue allgemeine Regeln vom 01.01.2027 abgeglichen: Anleitung „So benutzt du die App“ gebaut, Code- und Security-Review dazu, Befunde behoben; Ergebnis unter „Anleitung“ | fertig, mit 0.1.10 veröffentlicht |
+| – | Offene Punkte vom 02.01.2027: leere Karte beim Sprung, neuere Bibliotheken, TalkBack auf Deutsch; Ergebnis unter „Karte: Fahrt zum Ziel“ | fertig, noch nicht veröffentlicht |
 
 Nach jedem Paket: Zeile hier ändern, oben das nächste eintragen, dann `/clear`.
 
@@ -314,8 +315,20 @@ letzten 5 Minuten (`docs/steps/10-recording.md`). Dasselbe gilt, wenn der Speich
 - **Im Emulator gesehen** (Android 17 und 10, 01.01.2027): neue Installation mit ganzer und mit übersprungener Einführung, Abbruch mittendrin, Update von
   0.1.1 (nachgestellt über die gespeicherten Einstellungen), Aufruf aus den Einstellungen, 200 % Schrift, dunkel, Querformat, ohne Animationen,
   Tastatur. Am 02.01.2027 (Android 17): Kachel und Benachrichtigung bei wartender Anleitung, automatische Aufnahme bei offener Anleitung
-  (simulierte Fahrt) mit Stopp und Zusammenfassung, Drehen und Zurückkehren danach; dasselbe mit den Seiten nach einem Update von 0.1.1. TalkBack selbst lief nicht, geprüft ist nur, was es
-  vorgelesen bekommt.
+  (simulierte Fahrt) mit Stopp und Zusammenfassung, Drehen und Zurückkehren danach; dasselbe mit den Seiten nach einem Update von 0.1.1. Mit TalkBack auf Deutsch ganz durchgehört
+  (Android 17): Jeder Wechsel sagt den Schritt an, danach Überschrift, Text, Bild und Knöpfe; am Ende steht man auf der Karte.
+
+## Karte: Fahrt zum Ziel
+- **`VisibleRoads.lead()`** fährt die Karte zu einer Kamera, die vorher feststeht, und berechnet die Wege dort schon unterwegs. Das Rechnen dauert nur rund 20 ms; leer war
+  die Karte (1,3 bis 1,7 s, auch im optimierten Bau), weil es auf das Ende der Fahrt wartete, die Umrisse aber ab Zoom 10 fehlen. Sind schon Wege im Bild, rechnet es erst am Ziel,
+  sonst verschwänden sie zu früh.
+- **„Ansehen“ am Kreis** fährt zu den gesammelten Wegen wie auf der Seite „Gebiete“; ohne gesammelte auf Zoom 12, dort stehen die fehlenden oder der Hinweis „keine Wege geladen“.
+- **`clipToBounds()` an `RoadMap`** muss bleiben: Android 10 löscht für die Kartenfläche sonst alles, was vorher gezeichnet wurde, auch die Kopfzeile.
+- **Bewusst bei `maplibre-compose` 0.21.0** geblieben (ausprobiert am 02.01.2027). 0.22.0 ersetzt die ganze Kartentechnik durch eine neue in Rust, laut Hersteller experimentell.
+  Die App wird 5,9 MB größer (17,7 auf 23,6 MB). Sie nimmt von sich aus Vulkan und zeigt ohne Vulkan nichts; erst mit `RenderBackend.OpenGl` ist das Bild gleich. Den Sprung macht sie nicht schneller. Vor einer
+  Umstellung neu nachzuweisen: keine Kacheln auf dem Speicher, keine Orte im Protokoll, Android 10.
+- **Geprüft** auf Android 10 und 17: Sprung zu Gemeinde und Kreis (leer, angefangen, nicht geladen), eigener Standort, „Auf der Karte ansehen“, Streckenkarte, Drehen und
+  Wischen mitten in der Fahrt, ohne Animationen, Online-Karte (nur 17). Nicht geprüft: Android 11, wo die Kopfzeile vermutlich auch fehlte.
 
 ## Review von 12 bis 13c: was gilt
 - **App-Symbol:** `showRankIcon()` ruft nur `AppActivity.onStop` auf, und nur, wenn die App wirklich verlassen ist (nicht beim Drehen, bei
@@ -589,7 +602,6 @@ den Grenzen:
 **Aus Teil 1 bis 3 offen:**
 - GPX bis in den Entwurf einer Ziel-App: Gmail bekommt die Datei, zeigt ohne Konto aber keinen Entwurf. Bild und Absturzbericht kamen in
   „Nachrichten“ an.
-- Neuere Versionen laut Lint: activity-compose 1.13.1, maplibre-compose 0.22.0. Nicht umgestellt, das wäre vor dem Release zu entscheiden.
 
 **Aus Teil 4 bis 6 offen:**
 - Eine Aufnahme über eine volle Stunde am Stück: im Ruhezustand liefen 10 min. Pause und Wecken dort sind mit auf 3 min verkürzter Frist gesehen.
@@ -598,9 +610,8 @@ den Grenzen:
 
 **Aus Teil 7 und 8 offen:**
 - Release-Bau auf einem echten arm64-Prozessor; im Emulator läuft er übersetzt.
-- TalkBack: Der Dialog über neue Plaketten ist nicht gehört; er besteht aus denselben Teilen wie der gehörte Dialog „Verwerfen“.
-- TalkBack auf Deutsch: gehört ist es auf Englisch, die deutschen Texte sind nur angesehen.
-- Die Karte bleibt beim ersten Sprung nach dem Start 3 bis 4 s leer, ohne Hinweis (Android 10, Emulator, Debug-Bau).
+- TalkBack auf Deutsch: gehört am 02.01.2027 sind Anleitung, Karte mit Kreis-Karte, „Aufnehmen“ mit laufender Aufnahme und Zusammenfassung, Plaketten-Dialog, „Fortschritt“, „Regionen“ und die
+  erste Seite der Einstellungen. Nur angesehen: die Unterseiten der Einstellungen, „Gebiete“, Plakettenheft, „Rang“, „Strecken“, „Automatik“ und die Einführung ab Schritt 2.
 
 **Aus 15g offen:**
 - Die Übertragung zwischen zwei echten Geräten; geprüft ist sie mit dem Testdienst von Android 14 und 17. Android 10 kennt dort keine

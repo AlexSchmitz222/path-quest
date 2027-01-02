@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -90,8 +91,9 @@ fun rememberRoadMapState(content: RoadMapContent, online: Boolean, start: Camera
 fun RoadMap(state: MapState, modifier: Modifier = Modifier, onTap: (Position) -> Unit = {}) {
     val tapped by rememberUpdatedState(onTap)
     MaplibreMap(
-        // The library tells there whether the keys move the map, in English only.
-        modifier.semantics { stateDescription = "" }, state,
+        // Clipped: to show the map, Android 10 clears all that was drawn before it, also the header above.
+        // The library tells in the state whether the keys move the map, in English only.
+        modifier.clipToBounds().semantics { stateDescription = "" }, state,
         cameraConstraints = CameraConstraints { minZoom = MAP_ZOOMS.start; maxZoom = MAP_ZOOMS.endInclusive; maxPitch = 0.0 },
         interactions = MapInteractions { callbacks { click { onUnhandled { event -> event.position?.let { tapped(it) }; ClickResult.Consume } } } },
         uiOptions = MapUiOptions { loadColor = Color.Transparent },

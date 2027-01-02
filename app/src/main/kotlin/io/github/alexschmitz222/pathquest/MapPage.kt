@@ -61,6 +61,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.map.MapState
@@ -149,7 +150,7 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
     val target = app.mapTarget
     LaunchedEffect(state, target) {
         if (target != null) {
-            view(state, target)
+            view(state, roads, target)
             app.mapTarget = null
         }
     }
@@ -183,9 +184,9 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
                 position = it
                 if (first) {
                     first = false
-                    state.animateCamera(
-                        CameraUpdate(Position(it.longitude, it.latitude), zoom = maxOf(state.cameraPosition.zoom, POSITION_ZOOM)),
-                    )
+                    val now = state.cameraPosition
+                    val there = now.copy(center = Position(it.longitude, it.latitude), zoom = maxOf(now.zoom, POSITION_ZOOM))
+                    roads.lead(state, there, CameraAnimation.Ease.Standard)
                 }
             }
         }
@@ -265,7 +266,12 @@ private fun CollectionMap(open: (Page) -> Unit, home: Flow<Unit>, germany: Camer
                 district,
                 onView = {
                     tappedDistrict = null
-                    scope.launch { view(state, district) }
+                    scope.launch {
+                        // To what is collected there; without any so close that missing roads show, or the map would be empty.
+                        val collected = app.read(null) { MapTarget.of(app.book.lines(district.id).all) }
+                        if (collected != null) view(state, roads, collected)
+                        else view(state, roads, bounds(district), MapDetail.MAJOR_STREETS)
+                    }
                 },
             ) { tappedDistrict = null }
         } }
@@ -400,10 +406,16 @@ private fun ZoomButtons(state: MapState, zoom: (levels: Int) -> Unit) {
     ToolButton(R.drawable.ic_minus, stringResource(R.string.map_further), { zoom(-1) }, says, enabled = further)
 }
 
-/** Moves the map to a district, close enough to see roads. */
-private suspend fun view(state: MapState, district: District) {
-    state.animateCameraToBounds(bounds(district))
-    if (state.cameraPosition.zoom < MapDetail.ROADS_FROM) state.animateCamera(CameraUpdate(zoom = MapDetail.ROADS_FROM.toDouble()))
+/**
+ * Moves the map to [box], in one go and at least so close that it shows [detail], but not closer than to the own position. If the
+ * screen cannot show all of it that way, [middle] is in the middle.
+ */
+private suspend fun view(state: MapState, roads: VisibleRoads, box: BoundingBox, detail: MapDetail, middle: Position? = null) {
+    val whole = state.cameraForBounds(box) ?: return
+    val closest = detail.from.toDouble()
+    val goal = if (whole.zoom < closest) whole.copy(center = middle ?: whole.center, zoom = closest)
+    else whole.copy(zoom = minOf(whole.zoom, POSITION_ZOOM))
+    roads.lead(state, goal, CameraAnimation.Fly.Standard)
 }
 
 /** Moves the map to a district, but not so close that its outline goes, and into the upper half: its card covers the lower one. */
@@ -428,23 +440,11 @@ private fun bounds(district: District): BoundingBox {
     )
 }
 
-/**
- * Moves the map to [target], close enough to see its roads, but not closer than to the own position. If the screen cannot show
- * all of it that way, a road is in the middle: the middle of a round trip has none.
- */
-private suspend fun view(state: MapState, target: MapTarget) {
+/** Moves the map to [target]. If it does not fit, a road is in the middle: the middle of a round trip has none. */
+private suspend fun view(state: MapState, roads: VisibleRoads, target: MapTarget) {
     val wide = target.area.wider(TARGET_MARGIN)
-    state.animateCameraToBounds(
-        BoundingBox(
-            Position(wide.west / RoadFile.E5, wide.south / RoadFile.E5),
-            Position(wide.east / RoadFile.E5, wide.north / RoadFile.E5),
-        ),
+    val box = BoundingBox(
+        Position(wide.west / RoadFile.E5, wide.south / RoadFile.E5), Position(wide.east / RoadFile.E5, wide.north / RoadFile.E5),
     )
-    val zoom = state.cameraPosition.zoom
-    val closest = target.detail.from.toDouble()
-    if (zoom < closest) {
-        state.animateCamera(CameraUpdate(Position(target.lon / RoadFile.E5, target.lat / RoadFile.E5), zoom = closest))
-    } else if (zoom > POSITION_ZOOM) {
-        state.animateCamera(CameraUpdate(zoom = POSITION_ZOOM))
-    }
+    view(state, roads, box, target.detail, Position(target.lon / RoadFile.E5, target.lat / RoadFile.E5))
 }

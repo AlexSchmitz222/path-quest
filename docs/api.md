@@ -219,7 +219,7 @@ object MapJson { const val EMPTY; fun districts(districts, state: (District) -> 
 
 // MapLines.kt: what the map draws close up; lines are like Line.e5
 data class MapArea(val south, west, north, east: Int) { fun wider(share): MapArea; operator fun contains(other); fun contains(lat: Int, lon: Int); companion { fun of(south, west, north, east: Double); fun around(lines: Collection<Line>): MapArea? } }
-object MapFit { fun zoom(south, west, north, east, width, height): Double }   // degrees and dp; the zoom at which it just fits
+object MapFit { fun zoom(south, west, north, east, width, height): Double; fun area(lat, lon, zoom, width, height): MapArea }   // degrees and dp; the zoom at which it just fits, and what is in sight at a zoom
 data class MapTarget(val area: MapArea, val lat: Int, val lon: Int, val detail: MapDetail = COLLECTED) { companion { fun of(lines: Collection<Line>): MapTarget?;  fun of(file: RoadFile, municipality: String): MapTarget? } }   // the point on a line nearest to the middle; shown at least so close that detail shows
 // PlaceSearch.kt
 data class Place(val name: String, val district: String, val municipality: String?)   // municipality null: the district itself
@@ -432,7 +432,7 @@ fun standbyText(standby, readiness): String   // one line, also on the page "Rec
 fun Context.clockTime(millis);  dayAndTime(millis)   // weekday, from 6 days on the date;  moment(millis)   // the time only, if today
 
 // VisibleRoads.kt, MapCards.kt
-class VisibleRoads(app) { var content: RoadMapContent; var withoutRoads: District?; var gapsFound: Boolean?; suspend fun follow(state: MapState, gaps: () -> Boolean) }
+class VisibleRoads(app) { var content: RoadMapContent; var withoutRoads: District?; var gapsFound: Boolean?; suspend fun follow(state: MapState, gaps: () -> Boolean); suspend fun lead(state: MapState, camera: CameraPosition, animation) }   // lead: moves the map and computes the roads there on the way
 fun PathQuestApp.roadAt(lat, lon, zoom): TappedRoad?   // reads files
 DistrictCard(district, onView, onClose);  RoadCard(road: TappedRoad, onAdd, onRemove, onClose);  NoRoadsCard(district, onClose)
 

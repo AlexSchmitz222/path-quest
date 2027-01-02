@@ -5,6 +5,13 @@ Die vollständige, englische Liste steht in `CHANGELOG.md`. Hier steht pro Versi
 
 ## [Unreleased]
 
+### Behoben
+
+- Auf dem Weg zu einem Ort oder Kreis war die Karte ein bis zwei Sekunden lang leer. Jetzt sind die Wege schon da, bevor sie stillsteht.
+- „Ansehen“ auf der Karte eines Kreises führte ins Leere, wenn du dort noch nichts oder kaum etwas gesammelt hast. Jetzt siehst du deine gesammelten Wege
+  oder, wenn es noch keine gibt, die fehlenden.
+- Auf Android 10 war der obere Rand der Kartenseite schwarz: Der Titel und die Knöpfe „Regionen“ und „Einstellungen“ fehlten.
+
 ## [0.1.10] - 2027-01-02
 
 ### Neu

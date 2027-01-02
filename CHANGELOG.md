@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- On the way to a place or a district the map was empty for one or two seconds. Now its roads are there before the map stands still, and it goes there
+  in one movement.
+- "View" on the card of a district showed an empty map if nothing, or only very little, was collected there. Now it goes to your collected roads, or,
+  without any, so close that the missing ones show.
+- On Android 10 the top of the map page was black: its title and the buttons "Regions" and "Settings" were missing.
+
 ## [0.1.10] - 2027-01-02
 
 ### Added

@@ -11,6 +11,7 @@ import io.github.alexschmitz222.pathquest.core.District
 import io.github.alexschmitz222.pathquest.core.Line
 import io.github.alexschmitz222.pathquest.core.MapArea
 import io.github.alexschmitz222.pathquest.core.MapDetail
+import io.github.alexschmitz222.pathquest.core.MapFit
 import io.github.alexschmitz222.pathquest.core.MapJson
 import io.github.alexschmitz222.pathquest.core.MapLines
 import io.github.alexschmitz222.pathquest.core.Overview
@@ -28,6 +29,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.maplibre.compose.camera.CameraAnimation
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.map.MapState
 
 /** Follows the camera and computes what the map shows, off the main thread. Use it on the main thread. */
@@ -43,10 +47,14 @@ class VisibleRoads(private val app: PathQuestApp) {
     var gapsFound by mutableStateOf<Boolean?>(null)
         private set
 
-    /** The camera and the settings at one moment. */
-    private data class Now(
-        val moving: Boolean, val visible: MapArea?, val zoom: Double, val changes: Int, val kinds: Set<RoadKind>, val gaps: Boolean,
-    )
+    /** What the map shows somewhere. */
+    private data class View(val area: MapArea, val zoom: Double)
+
+    /** Where [lead] moves the map. */
+    private var goal by mutableStateOf<View?>(null)
+
+    /** The camera and the settings at one moment. [view]: where the map stands or is led to; null while it moves otherwise. */
+    private data class Now(val view: View?, val changes: Int, val kinds: Set<RoadKind>, val gaps: Boolean)
 
     /** What to compute: [area] is the visible part and a margin. */
     private data class Request(val area: MapArea, val level: Int, val changes: Int, val kinds: Set<RoadKind>, val gaps: Boolean)
@@ -71,10 +79,9 @@ class VisibleRoads(private val app: PathQuestApp) {
         var last: Request? = null
         snapshotFlow {
             val bounds = state.viewport?.visibleBounds
-            Now(
-                state.isCameraMoving, bounds?.let { MapArea.of(it.south, it.west, it.north, it.east) }, state.cameraPosition.zoom,
-                app.changes, app.settings.kinds, gaps(),
-            )
+            val still = bounds?.takeUnless { state.isCameraMoving }
+                ?.let { View(MapArea.of(it.south, it.west, it.north, it.east), state.cameraPosition.zoom) }
+            Now(goal ?: still, app.changes, app.settings.kinds, gaps())
         }
             .distinctUntilChanged()
             // A new request cancels the running one, so only what really asks for other lines becomes one.
@@ -82,10 +89,31 @@ class VisibleRoads(private val app: PathQuestApp) {
             .collectLatest { roads(it) }
     }
 
+    /**
+     * Moves the map to [camera] and computes the roads there on the way. Or it would be empty from where the outlines of the
+     * districts end until it stands still.
+     */
+    suspend fun lead(state: MapState, camera: CameraPosition, animation: CameraAnimation) {
+        // Roads in sight stay until the map has left them.
+        val free = state.cameraPosition.zoom < MapDetail.ROADS_FROM ||
+            content.collected == MapJson.EMPTY && content.missing == MapJson.EMPTY
+        val ahead = state.viewport?.size?.takeIf { free }?.let { size ->
+            val (lat, lon) = camera.center.latitude to camera.center.longitude
+            View(MapFit.area(lat, lon, camera.zoom, size.width.value.toDouble(), size.height.value.toDouble()), camera.zoom)
+        }
+        goal = ahead
+        try {
+            state.animateCamera(CameraUpdate(camera.center, zoom = camera.zoom, bearing = camera.bearing), animation)
+        } finally {
+            // Another movement may have begun already.
+            if (goal === ahead) goal = null
+        }
+    }
+
     private fun next(now: Now, last: Request?): Request? {
-        val visible = now.visible ?: return null
-        if (now.moving || now.zoom < MapDetail.ROADS_FROM) return null
-        val level = floor(now.zoom).toInt()
+        val (visible, zoom) = now.view ?: return null
+        if (zoom < MapDetail.ROADS_FROM) return null
+        val level = floor(zoom).toInt()
         val same = last != null && visible in last.area && level == last.level && now.changes == last.changes &&
             now.kinds == last.kinds && now.gaps == last.gaps
         return if (same) null else Request(visible.wider(MapLines.MARGIN), level, now.changes, now.kinds, now.gaps)
